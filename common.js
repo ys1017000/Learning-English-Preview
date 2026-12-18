@@ -3842,11 +3842,21 @@
 
   /* ---------- 設定（端末ごと・バックアップ対象外） ---------- */
   const KEY_PREFS = 'english_app_prefs';
-  const DEFAULT_PREFS = { speakMine: true, speakPartner: false, kana: true, autoSpeak: true, drillSecs: 3, quizMode: 'quiz', drillCount: 10 };
+  const DEFAULT_PREFS = { speakMine: true, speakPartner: false, kana: true, autoSpeak: true, drillSecs: 3, quizMode: 'quiz', drillCount: 10, theme: 'matcha' };
+  const THEMES = ['night', 'pink', 'matcha', 'sky'];
+  const THEME_COLORS = { night: '#1f0f47', pink: '#33102a', matcha: '#142f20', sky: '#112640' };
+  function applyTheme() {
+    if (!document.body) return;
+    const p = getPrefs(), theme = THEMES.includes(p.theme) ? p.theme : 'matcha';
+    document.body.classList.add('dk');
+    THEMES.forEach(t => document.body.classList.toggle('theme-' + t, t === theme));
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', THEME_COLORS[theme]);
+  }
   function getPrefs() {
     try { return Object.assign({}, DEFAULT_PREFS, JSON.parse(safeGet(KEY_PREFS)) || {}); } catch (e) { return Object.assign({}, DEFAULT_PREFS); }
   }
-  function setPref(key, val) { const p = getPrefs(); p[key] = val; safeSet(KEY_PREFS, JSON.stringify(p)); }
+  function setPref(key, val) { const p = getPrefs(); p[key] = val; safeSet(KEY_PREFS, JSON.stringify(p)); if (key === 'theme') applyTheme(); }
   // 答えを出したときなどの「自動の読み上げ」。設定（ホーム ⚙️）でオフにできる。🔊ボタンでの再生は対象外
   function autoSpeak(text, lang, rate) { if (getPrefs().autoSpeak !== false) speak(text, lang, rate); }
 
@@ -5038,7 +5048,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v194-p1';
+  const APP_VERSION = 'v194-p2';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
@@ -5165,6 +5175,7 @@
       a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     }));
   }
+  applyTheme();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildMenu); else buildMenu();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kanaInit); else kanaInit();
 
