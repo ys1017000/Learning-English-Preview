@@ -30,6 +30,7 @@ jobs:
 
       - name: Copy application files
         run: |
+          git pull --rebase origin main
           rsync -a --delete \
             --exclude='.git/' \
             --exclude='_source/' \
@@ -62,7 +63,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin main
           git add -A
           if git diff --cached --quiet; then
             echo "No changes to sync."
