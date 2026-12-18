@@ -21,15 +21,15 @@
   
     /* ホーム：日本語アプリと同じタブ式レイアウト。英語アプリ独自の機能は各タブに残す */
     .hub { display:flex; align-items:stretch; gap:0; margin:0.25rem 0 1rem; --hub-c:var(--primary); }
-    .hub-main { flex:1; min-width:0; min-height:470px; padding:1rem; background:var(--card-bg); border:1px solid var(--border); border-right:0; border-radius:22px 0 22px 22px; box-shadow:0 5px 18px rgba(0,0,0,0.07); background-image:linear-gradient(160deg, color-mix(in srgb, var(--hub-c) 12%, transparent), transparent 58%); }
+    .hub-main { flex:1; min-width:0; min-height:470px; padding:1.1rem 1rem 1.2rem; background:var(--card-bg); border:1px solid var(--border); border-right:0; border-radius:26px 0 26px 26px; box-shadow:0 6px 24px rgba(0,0,0,0.2); background-image:linear-gradient(160deg, color-mix(in srgb, var(--hub-c) 16%, transparent), transparent 55%); }
     .hub-panel[hidden] { display:none !important; }
-    .hub-tabs { width:60px; flex:0 0 60px; display:flex; flex-direction:column; gap:4px; }
-    .hub-tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:64px; padding:5px 1px; border:1px solid var(--border); border-left:0; border-radius:0 16px 16px 0; background:color-mix(in srgb, var(--tc) 13%, #fff); color:var(--text-muted); font:inherit; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-    .hub-tab span { font-size:1.45rem; line-height:1; }
+    .hub-tabs { width:58px; flex:0 0 58px; display:flex; flex-direction:column; gap:0; }
+    .hub-tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:68px; padding:5px 1px; margin-bottom:4px; border:1px solid var(--border); border-left:0; border-radius:0 16px 16px 0; background:rgba(255,255,255,0.04); color:var(--text-muted); font:inherit; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .hub-tab span { font-size:1.5rem; line-height:1; filter:grayscale(.6); opacity:.75; }
     .hub-tab small { font-size:0.6rem; font-weight:800; }
-    .hub-tab.on { background:var(--card-bg); color:var(--primary); border-color:var(--border); position:relative; }
-    .hub-tab.on span { transform:scale(1.08); }
-    .hub-gear { min-height:58px; margin-top:auto; }
+    .hub-tab.on { background:color-mix(in srgb, var(--hub-c) 28%, var(--dk-panel, #222)); color:var(--text); border-color:color-mix(in srgb, var(--hub-c) 60%, transparent); position:relative; }
+    .hub-tab.on span { transform:scale(1.04); filter:none; opacity:1; }
+    .hub-gear { min-height:52px; margin-top:auto; }
     .hub-main .fuu-hello { align-items:center; gap:8px; padding:0 0 0.7rem; margin:0; }
     .hub-main .fuu-hello .fuu { width:76px; height:auto; }
     .hub-main .fuu-hello .fh-bubble { max-width:calc(100% - 82px); margin:0; padding:0.55rem 0.7rem; font-size:0.82rem; }
@@ -39,25 +39,24 @@
     .hub-title { font-size:1.45rem; line-height:1.25; margin:0.1rem 0 0.25rem; }
     .hub-desc { margin:0; font-size:0.86rem; line-height:1.45; }
     .hub-ring { width:76px; height:76px; flex:0 0 76px; }
-    .hub-ring-bg { fill:none; stroke:#e5e7eb; stroke-width:8; }
+    .hub-ring-bg { fill:none; stroke:rgba(255,255,255,0.12); stroke-width:8; }
     .hub-ring-fg { fill:none; stroke:var(--hub-c); stroke-width:8; stroke-linecap:round; }
     .hub-ring text { fill:var(--text); font-size:17px; font-weight:900; }
-    .hub-btn { display:block; width:100%; text-align:center; padding:0.85rem 0.6rem; border-radius:12px; background:var(--hub-c) !important; color:#fff !important; box-shadow:0 4px 0 color-mix(in srgb, var(--hub-c) 68%, #000) !important; font-size:1.05rem; }
+    .hub-btn { display:block; width:100%; text-align:center; padding:0.9rem 0.7rem; border-radius:999px; background:var(--btn-grad, var(--primary)) !important; color:#fff !important; box-shadow:0 6px 18px var(--btn-glow, transparent) !important; font-size:1.05rem; }
     .hub-th { margin:1rem 0 0.15rem; color:var(--text-muted); font-size:0.78rem; font-weight:800; }
     .hub-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 5px; margin-top:0.7rem; }
-    .hub-tile { display:flex; min-width:0; flex-direction:column; align-items:center; gap:5px; color:var(--text); text-align:center; text-decoration:none; -webkit-tap-highlight-color:transparent; }
-    .hub-tic { display:grid; width:56px; height:56px; place-items:center; border:2px solid color-mix(in srgb, var(--hub-c) 45%, var(--border)); border-radius:50%; background:color-mix(in srgb, var(--hub-c) 13%, #fff); font-size:1.55rem; }
-    .hub-tl { font-size:0.72rem; font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+    .hub-tile { display:flex; min-width:0; flex-direction:column; align-items:center; gap:6px; color:var(--text); text-align:center; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+    .hub-tic { display:grid; width:60px; height:60px; place-items:center; border:2px solid color-mix(in srgb, var(--hub-c) 55%, transparent); border-radius:50%; background:color-mix(in srgb, var(--hub-c) 22%, rgba(0,0,0,0.2)); font-size:1.7rem; transition:transform .15s; }
+    .hub-tl { font-size:0.74rem; font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+    .hub-tile:active .hub-tic { transform:scale(.94); }
+    .hub-th { margin:1.1rem 0 0.2rem; font-size:0.8rem; color:var(--text-muted); }
+    .hub-th + .hub-tiles { margin-top:0.4rem; }
     .hub-panel .card { margin:0.85rem 0 0; padding:0.85rem; }
     .hub-panel .card h3 { font-size:0.95rem; margin-bottom:0.55rem; }
     .hub-review-actions { display:flex; gap:7px; margin-top:0.45rem; }
     .hub-review-actions .btn { flex:1; min-width:0; padding:0.7rem 0.35rem; font-size:0.78rem; }
     .hub-review-actions .weak-cta { margin-top:0; }
     .hub-review-block { margin-top:0.75rem; }
-    .home-stats { padding:0.9rem 1rem; }
-    .home-stats h2 { margin-bottom:0.55rem; }
-    .home-stats .stat-number { font-size:1.25rem; }
-    .home-stats .stat-label { font-size:0.68rem; }
     @media (max-width:420px) {
       .container { padding:1rem; }
       .hub-main { padding:0.8rem; min-height:440px; }
@@ -65,12 +64,24 @@
       .hub-tab { min-height:62px; }
       .hub-title { font-size:1.25rem; }
       .hub-ring { width:68px; height:68px; flex-basis:68px; }
-      .hub-tic { width:50px; height:50px; font-size:1.4rem; }
+      .hub-tic { width:52px; height:52px; font-size:1.45rem; }
       .hub-tl { font-size:0.68rem; }
-      .hub-main .fuu-hello .fuu { width:68px; }
-      .hub-main .fuu-hello .fh-bubble { max-width:calc(100% - 74px); font-size:0.76rem; }
-      .home-stats { padding:0.8rem; }
+      .hub-main .fuu-hello .fuu { width:72px; }
+      .hub-main .fuu-hello .fh-bubble { max-width:calc(100% - 78px); font-size:0.76rem; }
     }
+    #learningCalendarCard { scroll-margin-top:1rem; }
+    .quote-card { padding:0.65rem 0.85rem; margin-bottom:0.75rem; border-color:var(--border) !important; background:rgba(255,255,255,0.035) !important; box-shadow:none !important; }
+    .quote-label { font-size:0.72rem; font-weight:800; color:var(--text-muted); }
+    .quote-en { display:block; font-size:0.94rem; line-height:1.35; font-weight:700; margin-top:0.18rem; }
+    .quote-ja { font-size:0.78rem; line-height:1.35; margin-top:0.12rem; }
+    .quote-card #quoteWho { font-size:0.7rem !important; }
+    .quote-card .icon-btn { min-width:34px; min-height:34px; font-size:1rem; padding:2px 5px; }
+    .quote-card .tiny-btn { font-size:0.72rem; padding:4px 10px; }
+    .quote-card > div[style*="margin-top:0.5rem"] { margin-top:0.25rem !important; }
+    .theme-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.55rem; margin-bottom:0.8rem; padding:0.65rem 0; border-bottom:1px solid var(--border); }
+    .theme-seg { display:flex; flex-wrap:wrap; gap:6px; }
+    .theme-seg button { border:1px solid var(--border); border-radius:999px; background:rgba(255,255,255,0.08); color:var(--text); padding:0.45rem 0.7rem; font:inherit; font-size:0.78rem; cursor:pointer; }
+    .theme-seg button.active { background:var(--primary); border-color:var(--primary); color:var(--on-primary); font-weight:800; }
     @media (prefers-reduced-motion:reduce) { .hub-tab span, .hub-tic { transition:none; } }
 
   </style>
@@ -82,10 +93,10 @@
   </header>
   <div class="container">
     <div id="homeView">
-    <div class="card" id="quoteCard" style="border-color:#fde68a; background:#fffbeb;">
-      <div class="muted" style="font-size:0.8rem; font-weight:700; color:#92400e;">💬 今日の名言</div>
-      <div id="quoteEn" class="en-text" style="font-size:1.05rem; font-weight:600; margin-top:0.35rem;"></div>
-      <div id="quoteJa" class="ja-text muted" style="margin-top:0.25rem;"></div>
+    <div class="card quote-card" id="quoteCard">
+      <div class="muted quote-label">💬 今日の名言</div>
+      <div id="quoteEn" class="en-text quote-en"></div>
+      <div id="quoteJa" class="ja-text muted quote-ja"></div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.35rem; gap:8px;">
         <span id="quoteWho" class="muted" style="font-size:0.8rem;"></span>
         <span style="display:flex; gap:6px;"><button class="icon-btn" id="quoteSay" aria-label="名言を読み上げる">🔊</button><button class="icon-btn" id="quoteSlow" aria-label="ゆっくり読み上げる">🐢</button><button class="icon-btn" id="quoteSave" aria-label="この名言を保存">☆</button></span>
@@ -95,21 +106,6 @@
         <button class="tiny-btn" id="quoteListBtn">⭐ 保存した名言</button>
       </div>
       <div id="quoteList" style="display:none; margin-top:0.6rem;"></div>
-    </div>
-
-    <div class="card home-stats">
-      <h2>📊 学習の記録</h2>
-      <p id="streakLine" style="font-weight:700; color:#c2410c; margin-bottom:0.6rem;">🔥 0日連続学習</p>
-      <div class="stats-grid" style="margin-bottom:0.8rem;">
-        <div><div class="stat-number" id="totalStudied">0</div><div class="stat-label">学習済み</div></div>
-        <div><div class="stat-number" id="quizAccuracy">0%</div><div class="stat-label">正答率</div></div>
-        <div><div class="stat-number" id="speakCount">0</div><div class="stat-label">話した回数</div></div>
-      </div>
-      <div class="stats-grid" style="border-top:1px solid var(--border); padding-top:0.65rem;">
-        <div><div class="stat-number" id="favCount" style="color:var(--fav);">0</div><div class="stat-label">⭐ お気に入り</div></div>
-        <div><div class="stat-number" id="customCount" style="color:#d97706;">0</div><div class="stat-label">➕ 追加単語</div></div>
-        <div><div class="stat-number" id="totalPhrasesCount">0</div><div class="stat-label">総収録数</div></div>
-      </div>
     </div>
 
     <div class="hub" id="hub">
@@ -292,14 +288,6 @@
 
     function renderDashboard() {
       const store = EA.getStore();
-      const studied = store.studied;
-      const acc = store.quizStats.total > 0 ? Math.round((store.quizStats.correct / store.quizStats.total) * 100) : 0;
-      document.getElementById('totalStudied').textContent = studied.length;
-      document.getElementById('quizAccuracy').textContent = acc + '%';
-      document.getElementById('speakCount').textContent = store.speakCount;
-      document.getElementById('favCount').textContent = store.favorites.length;
-      document.getElementById('totalPhrasesCount').textContent = EA.getAllPhrases().length;
-      document.getElementById('customCount').textContent = EA.getCustomPhrases().length;
       renderHub();
       renderCalendar(store.history);
       renderWeaknesses();
