@@ -18,6 +18,61 @@
     .rm-home-slots a { flex: 1 1 28%; text-align: center; font-size: 0.8rem; padding: 0.45rem 0.2rem; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text); text-decoration: none; }
     .rm-home-slots a:active { background: #eef2ff; }
     .rm-home-slots a.done { background: #dcfce7; border-color: #86efac; color: #166534; font-weight: 600; }
+  
+    /* ホーム：日本語アプリと同じタブ式レイアウト。英語アプリ独自の機能は各タブに残す */
+    .hub { display:flex; align-items:stretch; gap:0; margin:0.25rem 0 1rem; --hub-c:var(--primary); }
+    .hub-main { flex:1; min-width:0; min-height:470px; padding:1rem; background:var(--card-bg); border:1px solid var(--border); border-right:0; border-radius:22px 0 22px 22px; box-shadow:0 5px 18px rgba(0,0,0,0.07); background-image:linear-gradient(160deg, color-mix(in srgb, var(--hub-c) 12%, transparent), transparent 58%); }
+    .hub-panel[hidden] { display:none !important; }
+    .hub-tabs { width:60px; flex:0 0 60px; display:flex; flex-direction:column; gap:4px; }
+    .hub-tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:64px; padding:5px 1px; border:1px solid var(--border); border-left:0; border-radius:0 16px 16px 0; background:color-mix(in srgb, var(--tc) 13%, #fff); color:var(--text-muted); font:inherit; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .hub-tab span { font-size:1.45rem; line-height:1; }
+    .hub-tab small { font-size:0.6rem; font-weight:800; }
+    .hub-tab.on { background:var(--card-bg); color:var(--primary); border-color:var(--border); position:relative; }
+    .hub-tab.on span { transform:scale(1.08); }
+    .hub-gear { min-height:58px; margin-top:auto; }
+    .hub-main .fuu-hello { align-items:center; gap:8px; padding:0 0 0.7rem; margin:0; }
+    .hub-main .fuu-hello .fuu { width:76px; height:auto; }
+    .hub-main .fuu-hello .fh-bubble { max-width:calc(100% - 82px); margin:0; padding:0.55rem 0.7rem; font-size:0.82rem; }
+    .hub-sub { color:var(--primary); font-size:0.8rem; font-weight:800; margin:0.1rem 0 0.25rem; }
+    .hub-row { display:flex; align-items:center; gap:0.6rem; margin:0.15rem 0 0.9rem; }
+    .hub-txt { flex:1; min-width:0; }
+    .hub-title { font-size:1.45rem; line-height:1.25; margin:0.1rem 0 0.25rem; }
+    .hub-desc { margin:0; font-size:0.86rem; line-height:1.45; }
+    .hub-ring { width:76px; height:76px; flex:0 0 76px; }
+    .hub-ring-bg { fill:none; stroke:#e5e7eb; stroke-width:8; }
+    .hub-ring-fg { fill:none; stroke:var(--hub-c); stroke-width:8; stroke-linecap:round; }
+    .hub-ring text { fill:var(--text); font-size:17px; font-weight:900; }
+    .hub-btn { display:block; width:100%; text-align:center; padding:0.85rem 0.6rem; border-radius:12px; background:var(--hub-c) !important; color:#fff !important; box-shadow:0 4px 0 color-mix(in srgb, var(--hub-c) 68%, #000) !important; font-size:1.05rem; }
+    .hub-th { margin:1rem 0 0.15rem; color:var(--text-muted); font-size:0.78rem; font-weight:800; }
+    .hub-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 5px; margin-top:0.7rem; }
+    .hub-tile { display:flex; min-width:0; flex-direction:column; align-items:center; gap:5px; color:var(--text); text-align:center; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+    .hub-tic { display:grid; width:56px; height:56px; place-items:center; border:2px solid color-mix(in srgb, var(--hub-c) 45%, var(--border)); border-radius:50%; background:color-mix(in srgb, var(--hub-c) 13%, #fff); font-size:1.55rem; }
+    .hub-tl { font-size:0.72rem; font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+    .hub-panel .card { margin:0.85rem 0 0; padding:0.85rem; }
+    .hub-panel .card h3 { font-size:0.95rem; margin-bottom:0.55rem; }
+    .hub-review-actions { display:flex; gap:7px; margin-top:0.45rem; }
+    .hub-review-actions .btn { flex:1; min-width:0; padding:0.7rem 0.35rem; font-size:0.78rem; }
+    .hub-review-actions .weak-cta { margin-top:0; }
+    .hub-review-block { margin-top:0.75rem; }
+    .home-stats { padding:0.9rem 1rem; }
+    .home-stats h2 { margin-bottom:0.55rem; }
+    .home-stats .stat-number { font-size:1.25rem; }
+    .home-stats .stat-label { font-size:0.68rem; }
+    @media (max-width:420px) {
+      .container { padding:1rem; }
+      .hub-main { padding:0.8rem; min-height:440px; }
+      .hub-tabs { width:54px; flex-basis:54px; }
+      .hub-tab { min-height:62px; }
+      .hub-title { font-size:1.25rem; }
+      .hub-ring { width:68px; height:68px; flex-basis:68px; }
+      .hub-tic { width:50px; height:50px; font-size:1.4rem; }
+      .hub-tl { font-size:0.68rem; }
+      .hub-main .fuu-hello .fuu { width:68px; }
+      .hub-main .fuu-hello .fh-bubble { max-width:calc(100% - 74px); font-size:0.76rem; }
+      .home-stats { padding:0.8rem; }
+    }
+    @media (prefers-reduced-motion:reduce) { .hub-tab span, .hub-tic { transition:none; } }
+
   </style>
 </head>
 <body>
@@ -27,7 +82,6 @@
   </header>
   <div class="container">
     <div id="homeView">
-    <div class="fuu-hello" id="fuuHello"></div>
     <div class="card" id="quoteCard" style="border-color:#fde68a; background:#fffbeb;">
       <div class="muted" style="font-size:0.8rem; font-weight:700; color:#92400e;">💬 今日の名言</div>
       <div id="quoteEn" class="en-text" style="font-size:1.05rem; font-weight:600; margin-top:0.35rem;"></div>
@@ -42,40 +96,42 @@
       </div>
       <div id="quoteList" style="display:none; margin-top:0.6rem;"></div>
     </div>
-    <div class="card">
-      <h2>📊 学習進捗サマリー</h2>
+
+    <div class="card home-stats">
+      <h2>📊 学習の記録</h2>
       <p id="streakLine" style="font-weight:700; color:#c2410c; margin-bottom:0.6rem;">🔥 0日連続学習</p>
-      <div class="stats-grid" style="margin-bottom: 1rem;">
+      <div class="stats-grid" style="margin-bottom:0.8rem;">
         <div><div class="stat-number" id="totalStudied">0</div><div class="stat-label">学習済み</div></div>
         <div><div class="stat-number" id="quizAccuracy">0%</div><div class="stat-label">正答率</div></div>
         <div><div class="stat-number" id="speakCount">0</div><div class="stat-label">話した回数</div></div>
       </div>
-      <div class="stats-grid" style="border-top: 1px solid var(--border); padding-top: 0.75rem;">
+      <div class="stats-grid" style="border-top:1px solid var(--border); padding-top:0.65rem;">
         <div><div class="stat-number" id="favCount" style="color:var(--fav);">0</div><div class="stat-label">⭐ お気に入り</div></div>
         <div><div class="stat-number" id="customCount" style="color:#d97706;">0</div><div class="stat-label">➕ 追加単語</div></div>
         <div><div class="stat-number" id="totalPhrasesCount">0</div><div class="stat-label">総収録数</div></div>
       </div>
     </div>
 
-    <div class="card" id="roadCard" style="border-color:#a5b4fc;">
-      <h2>🗺 今日の学習メニュー</h2>
-      <div id="roadBody"></div>
-    </div>
-    <div class="card home-nav" id="homeNav">
-      <h2>🧭 練習をえらぶ</h2>
-      <div id="homeCats"></div>
-    </div>
-    <div class="card">
-      <h2>🔁 復習</h2>
-      <p class="muted" id="dueSummary" style="margin-bottom:0.75rem;"></p>
-      <a href="quiz.html?mode=due" class="btn" id="dueQuizBtn" style="margin-bottom:0.75rem;">⏰ 今日の復習クイズ</a>
-      <p class="muted" id="weakSummary">間違えたフレーズを自動で集めて、そこだけを復習できます。</p>
-      <a href="quiz.html?mode=weak" class="btn weak-cta" id="weakQuizBtn">🎯 苦手だけの復習クイズを始める</a>
-      <div style="display:flex; gap:8px; margin-top:0.5rem;">
-        <a href="writing.html?mode=weak" class="btn btn-secondary" id="weakWritingBtn" style="flex:1; font-size:0.85rem;">✍️ 英作文で復習</a>
+    <div class="hub" id="hub">
+      <div class="hub-main">
+        <div class="fuu-hello" id="fuuHello"></div>
+        <section class="hub-panel" data-pane="learn" id="homeLearn" role="tabpanel"></section>
+        <section class="hub-panel" data-pane="speak" id="homeSpeak" role="tabpanel" hidden></section>
+        <section class="hub-panel" data-pane="listen" id="homeListen" role="tabpanel" hidden></section>
+        <section class="hub-panel" data-pane="write" id="homeWrite" role="tabpanel" hidden></section>
+        <section class="hub-panel" data-pane="review" id="homeReview" role="tabpanel" hidden></section>
+        <section class="hub-panel" data-pane="roadmap" id="homeRoadmap" role="tabpanel" hidden></section>
+      </div>
+      <div class="hub-tabs" role="tablist" aria-label="ホームの学習カテゴリ">
+        <button type="button" role="tab" class="hub-tab on" data-tab="learn" aria-selected="true" style="--tc:#6366f1"><span>📚</span><small>学ぶ</small></button>
+        <button type="button" role="tab" class="hub-tab" data-tab="speak" aria-selected="false" style="--tc:#f59e0b"><span>🗣️</span><small>話す</small></button>
+        <button type="button" role="tab" class="hub-tab" data-tab="listen" aria-selected="false" style="--tc:#0ea5e9"><span>🎧</span><small>聞く</small></button>
+        <button type="button" role="tab" class="hub-tab" data-tab="write" aria-selected="false" style="--tc:#ec4899"><span>✍️</span><small>書く</small></button>
+        <button type="button" role="tab" class="hub-tab" data-tab="review" aria-selected="false" style="--tc:#22c55e"><span>🔁</span><small>復習</small></button>
+        <button type="button" role="tab" class="hub-tab" data-tab="roadmap" aria-selected="false" style="--tc:#8b5cf6"><span>🗺️</span><small>みちのり</small></button>
+        <a class="hub-tab hub-gear" href="index.html#settings" aria-label="設定"><span>⚙️</span><small>設定</small></a>
       </div>
     </div>
-
     </div>
     <div id="settingsView" hidden>
       <a href="index.html" class="btn btn-secondary" style="margin-bottom:1rem;">← ホームに戻る</a>
@@ -130,61 +186,6 @@
       <div class="status-msg" id="backupStatus" role="status"></div>
     </div>
     </div>
-    <!-- ホームに出さないもの（中の処理は残す） -->
-    <div id="homeExtra" hidden>
-    <div class="card next-step" id="nextCard">
-      <h2>📅 次に会う日</h2>
-      <div id="nextBody"></div>
-    </div>
-
-    <div class="section-title" style="margin-top:0;">📅 会う前（予習）</div>
-    <div class="nav-buttons-grid">
-      <a href="quiz.html?format=drill&amp;genre=PREMEET" class="nav-card-btn" style="background:#e0e7ff; border-color:#6366f1; color:#3730a3;"><span class="icon">📅</span><span>会う前のカード練習</span></a>
-      <a href="mylist.html" class="nav-card-btn"><span class="icon">🗒</span><span>言いたいこと</span></a>
-      <a href="scenes.html" class="nav-card-btn" style="background:#fce7f3; border-color:#ec4899; color:#9d174d;"><span class="icon">💞</span><span>気持ちから探す</span></a>
-    </div>
-    <div class="section-title">💬 会っている間</div>
-    <div class="nav-buttons-grid">
-      <a href="translator.html" class="nav-card-btn" style="background:#ccfbf1; border-color:#14b8a6; color:#115e59;"><span class="icon">💬</span><span>翻訳会話</span></a>
-      <a href="topics.html" class="nav-card-btn"><span class="icon">🎲</span><span>話題カード</span></a>
-      <a href="nihongo.html" class="nav-card-btn" style="background:#ecfeff; border-color:#06b6d4; color:#155e75;"><span class="icon">🇯🇵</span><span>日本語を教える</span></a>
-    </div>
-    <div class="section-title">📝 会ったあと（ふり返り）</div>
-    <div class="nav-buttons-grid">
-      <a href="recap.html" class="nav-card-btn"><span class="icon">📝</span><span>会話ふり返り</span></a>
-      <a href="diary.html" class="nav-card-btn"><span class="icon">📔</span><span>英語日記</span></a>
-      <a href="report.html" class="nav-card-btn" style="background:#fef3c7; border-color:#f59e0b; color:#92400e;"><span class="icon">🏆</span><span>成果レポート</span></a>
-      <a href="quiz.html?mode=due" class="nav-card-btn"><span class="icon">⏰</span><span>今日の復習</span></a>
-    </div>
-    <div class="section-title">✍️ 練習</div>
-    <div class="nav-buttons-grid">
-      <a href="roadmap.html" class="nav-card-btn" style="background:#e0e7ff; border-color:#6366f1; color:#3730a3;"><span class="icon">🗺</span><span>ロードマップ</span></a>
-      <a href="grammar.html" class="nav-card-btn" style="background:#fef3c7; border-color:#f59e0b; color:#92400e;"><span class="icon">📖</span><span>文法ノート</span></a>
-      <a href="pattern.html" class="nav-card-btn" style="background:#ede9fe; border-color:#8b5cf6; color:#5b21b6;"><span class="icon">🔁</span><span>型練習</span></a>
-      <a href="quiz.html" class="nav-card-btn"><span class="icon">❓</span><span>クイズ (10問)</span></a>
-      <a href="writing.html" class="nav-card-btn"><span class="icon">✍️</span><span>英作文</span></a>
-      <a href="speaking.html" class="nav-card-btn"><span class="icon">🎙️</span><span>発音チェック</span></a>
-      <a href="addword.html" class="nav-card-btn" style="background:#fef3c7; border-color:#f59e0b; color:#92400e;"><span class="icon">➕</span><span>単語追加</span></a>
-      <a href="phrases.html" class="nav-card-btn"><span class="icon">📚</span><span>表現集一覧</span></a>
-      <a href="quiz.html?mode=weak" class="nav-card-btn"><span class="icon">🎯</span><span>弱点復習</span></a>
-    </div>
-
-    <div class="card">
-      <h2>📅 学習カレンダー</h2>
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <button class="cal-nav-btn" id="prevMonthBtn" aria-label="前の月">◀</button>
-        <span id="calMonthTitle" style="font-weight:bold;"></span>
-        <button class="cal-nav-btn" id="nextMonthBtn" aria-label="次の月">▶</button>
-      </div>
-      <div class="calendar-grid" id="calendarGrid"></div>
-    </div>
-
-    <div class="card">
-      <h2>⚠️ 苦手ジャンル分析</h2>
-      <ul class="weakness-list" id="weaknessList"></ul>
-    </div>
-
-    </div>
     <p class="muted" id="appVersion" style="text-align:center; font-size:0.75rem; margin-top:-0.5rem;"></p>
 
   </div>
@@ -193,6 +194,91 @@
   <script src="roadmap-data.js?v=22"></script>
   <script>
     let viewDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1); // 月初固定（31日からの月送りで飛ぶのを防ぐ）
+
+
+    function homeRing(pct) {
+      const r = 34, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct));
+      return '<svg class="hub-ring" viewBox="0 0 80 80" role="img" aria-label="収録表現の学習率 ' + p + '%">' +
+        '<circle class="hub-ring-bg" cx="40" cy="40" r="' + r + '"/>' +
+        '<circle class="hub-ring-fg" cx="40" cy="40" r="' + r + '" stroke-dasharray="' + (c * p / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 40 40)"/>' +
+        '<text x="40" y="45" text-anchor="middle">' + p + '%</text></svg>';
+    }
+    function homeTiles(items, heading) {
+      return '<div class="hub-th">' + heading + '</div><div class="hub-tiles">' + items.map(x =>
+        '<a class="hub-tile" href="' + x[0] + '"><span class="hub-tic">' + x[1] + '</span><span class="hub-tl">' + EA.esc(x[2]) + '</span></a>'
+      ).join('') + '</div>';
+    }
+    function homePanel(o, pct, learned, total) {
+      return '<div class="hub-sub">📈 収録表現の学習 ' + learned + ' / ' + total + '</div>' +
+        '<div class="hub-row"><div class="hub-txt"><h2 class="hub-title">' + o.title + '</h2><p class="muted hub-desc">' + o.desc + '</p></div>' + homeRing(pct) + '</div>' +
+        '<a class="btn hub-btn" href="' + o.href + '">' + o.cta + '</a>' + (o.extra || '') +
+        homeTiles(o.tiles, o.heading || 'すぐ使えるメニュー');
+    }
+    function setHomeTab(tab) {
+      const valid = ['learn', 'speak', 'listen', 'write', 'review', 'roadmap'];
+      if (!valid.includes(tab)) tab = 'learn';
+      document.querySelectorAll('.hub-panel').forEach(p => { p.hidden = p.dataset.pane !== tab; });
+      document.querySelectorAll('.hub-tab[data-tab]').forEach(b => {
+        const on = b.dataset.tab === tab;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      const active = document.querySelector('.hub-tab[data-tab="' + tab + '"]');
+      const hub = document.getElementById('hub');
+      if (hub && active) hub.style.setProperty('--hub-c', active.style.getPropertyValue('--tc') || '#4f46e5');
+    }
+    function renderHub() {
+      const store = EA.getStore(), total = EA.getAllPhrases().length, learned = store.studied.length;
+      const pct = total ? Math.round(Math.min(learned, total) / total * 100) : 0;
+      const reviewExtra =
+        '<div class="hub-review-block">' +
+          '<p class="muted" id="dueSummary" style="margin-bottom:0.5rem;"></p>' +
+          '<p class="muted" id="weakSummary">間違えたフレーズを自動で集めて、そこだけを復習できます。</p>' +
+          '<div class="hub-review-actions"><a href="quiz.html?mode=weak" class="btn weak-cta" id="weakQuizBtn">🎯 苦手クイズ</a><a href="writing.html?mode=weak" class="btn btn-secondary" id="weakWritingBtn">✍️ 英作文で復習</a></div>' +
+        '</div>' +
+        '<div class="card"><h3>⚠️ 苦手ジャンル分析</h3><ul class="weakness-list" id="weaknessList"></ul></div>' +
+        '<div class="card"><h3>📅 学習カレンダー</h3><div style="display:flex;justify-content:space-between;align-items:center;"><button class="cal-nav-btn" id="prevMonthBtn" aria-label="前の月">◀</button><span id="calMonthTitle" style="font-weight:bold;"></span><button class="cal-nav-btn" id="nextMonthBtn" aria-label="次の月">▶</button></div><div class="calendar-grid" id="calendarGrid"></div></div>';
+      const roadExtra =
+        '<div class="card" id="roadCard"><h3>🗺 今日の学習メニュー</h3><div id="roadBody"></div></div>' +
+        '<div class="card next-step" id="nextCard"><h3>📅 次に会う日</h3><div id="nextBody"></div></div>';
+      const panels = {
+        learn: { title: '📚 学ぶ', desc: '表現・単語・文法を見ながら、クイズで使い方を身につけよう。', href: 'quiz.html', cta: '▶ クイズを始める', tiles: [
+          ['phrases.html','📚','表現集'], ['grammar.html','📖','文法ノート'], ['search.html','🔍','表現を検索'],
+          ['addword.html','➕','単語を追加'], ['nuancequiz.html','🎨','ニュアンスクイズ'], ['pattern.html','🔁','型練習']
+        ]},
+        speak: { title: '🗣️ 話す', desc: '声に出す練習や、会話で使える表現を練習しよう。', href: 'speaking.html', cta: '▶ 発音チェックを始める', heading: '会話・声に出す練習', tiles: [
+          ['pattern.html','🔁','型練習'], ['katamari.html','🧩','かたまりで言う'], ['iikae.html','🔀','言い換えチャレンジ'],
+          ['tatenaoshi.html','🛟','会話の立て直し'], ['chunk.html','🧱','長い文の練習'], ['kudaki.html','🔄','かみくだき英語'],
+          ['answer.html','💬','質問への答え方'], ['roleplay.html','🎭','ロールプレイ'], ['translator.html','🌐','翻訳会話'],
+          ['topics.html','🎲','話題カード'], ['nihongo.html','🇯🇵','日本語を教える'], ['mylist.html','🗒️','言いたいこと'],
+          ['scenes.html','💭','気持ちから探す']
+        ]},
+        listen: { title: '🎧 聞く', desc: '自然なスピードの英語を聞いて、耳と理解力を鍛えよう。', href: 'listen.html', cta: '▶ リスニングを始める', tiles: [
+          ['listen.html','🎧','聞き流し'], ['longlisten.html','🎙️','長文リスニング'], ['rephrase.html','👂','聞いて言い直す'], ['reading.html','📰','長文を読む']
+        ]},
+        write: { title: '✍️ 書く', desc: '自分の考えを、短い英語から少しずつ文章にしてみよう。', href: 'writing.html', cta: '▶ 英作文を始める', tiles: [
+          ['writing.html','✍️','英作文'], ['diary.html','📔','英語日記'], ['letter.html','💌','手紙を書く'], ['dmnote.html','📩','DMノート']
+        ]},
+        review: { title: '🔁 復習', desc: '忘れかけた表現や、間違えたフレーズをもう一度練習しよう。', href: 'quiz.html?mode=due', cta: '⏰ 今日の復習クイズ', heading: '復習・ふり返り', extra: reviewExtra, tiles: [
+          ['sukima.html','⏱️','すきま復習'], ['quiz.html?mode=weak','🎯','苦手クイズ'], ['recap.html','📝','会話ふり返り'], ['report.html','🏆','成果レポート'], ['quiz.html?mode=due','⏰','今日の復習']
+        ]},
+        roadmap: { title: '🗺️ みちのり', desc: '12週間の学習メニューと、会う前の予習プランを確認しよう。', href: 'roadmap.html', cta: '▶ ロードマップ全体を見る', heading: '予定に合わせた練習', extra: roadExtra, tiles: [
+          ['plan.html','📅','予習プラン'], ['quiz.html?format=drill&genre=PREMEET','🗓️','会う前のカード練習']
+        ]}
+      };
+      Object.keys(panels).forEach(id => { document.getElementById('home' + id.charAt(0).toUpperCase() + id.slice(1)).innerHTML = homePanel(panels[id], pct, learned, total); });
+      const tabs = document.querySelector('.hub-tabs');
+      if (tabs && !tabs.dataset.bound) {
+        tabs.dataset.bound = '1';
+        tabs.addEventListener('click', e => {
+          const b = e.target.closest('.hub-tab[data-tab]');
+          if (!b) return;
+          EA.setPref('homeTab', b.dataset.tab);
+          setHomeTab(b.dataset.tab);
+        });
+      }
+      setHomeTab(EA.getPrefs().homeTab || 'learn');
+    }
 
     function renderDashboard() {
       const store = EA.getStore();
@@ -204,6 +290,7 @@
       document.getElementById('favCount').textContent = store.favorites.length;
       document.getElementById('totalPhrasesCount').textContent = EA.getAllPhrases().length;
       document.getElementById('customCount').textContent = EA.getCustomPhrases().length;
+      renderHub();
       renderCalendar(store.history);
       renderWeaknesses();
       renderDue();
@@ -512,7 +599,6 @@
       render();
     })();
   </script>
-  <script>try { var hc = document.getElementById('homeCats'); hc.innerHTML = EA.menuCatsHtml(false); EA.menuOneOpen(hc); } catch (e) {}</script>
   <script>try { document.getElementById('appVersion').textContent = 'version ' + EA.APP_VERSION; } catch (e) {}</script>
 </body>
 </html>
