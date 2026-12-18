@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>心をつなぐ英語表現 - 長文リスニング</title>
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="英語表現">
+  <link rel="stylesheet" href="common.css?v=26">
+  <style>
+    .ll-item { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 0.7rem 0.8rem; margin-bottom: 0.5rem; cursor: pointer; color: var(--text); font-size: 0.95rem; }
+    .ll-item b { display: block; margin-bottom: 0.15rem; }
+    .ll-item .meta { font-size: 0.78rem; color: var(--text-muted); }
+    .ll-item .done { color: var(--ok); font-weight: bold; }
+    .ll-lv { color: #f59e0b; letter-spacing: 1px; }
+    .ll-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin: 0.2rem 0 0.8rem; }
+    .ll-tabs button { flex: 1; white-space: nowrap; border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 0.4rem 0; font-size: 0.72rem; cursor: pointer; color: var(--text-muted); }
+    .ll-tabs button.on { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: bold; }
+    .ll-tip { font-size: 0.85rem; color: #334155; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 0.55rem 0.65rem; margin-bottom: 0.7rem; }
+    .ll-sec { font-size: 0.85rem; font-weight: bold; margin: 0.7rem 0 0.35rem; }
+    .ll-word { display: flex; align-items: center; gap: 8px; padding: 0.4rem 0.2rem; border-bottom: 1px solid var(--border); }
+    .ll-word .w { font-weight: bold; font-size: 1.02rem; min-width: 0; flex: 1; }
+    .ll-word .w small { font-weight: normal; color: var(--text-muted); font-size: 0.75rem; margin-left: 4px; }
+    .ll-word .m { font-size: 0.8rem; color: #334155; }
+    .ll-word button { background: none; border: none; cursor: pointer; font-size: 1.1rem; }
+    .ll-who { display: inline-block; min-width: 1.4em; text-align: center; font-size: 0.75rem; font-weight: bold; border-radius: 6px; padding: 0 5px; margin-right: 6px; vertical-align: 2px; }
+    .ll-who.A { background: #dbeafe; color: #1e40af; } .ll-who.B { background: #fce7f3; color: #9d174d; }
+    .ll-dm { font-size: 0.65rem; background: #fce7f3; color: #9d174d; border-radius: 4px; padding: 0 4px; margin-left: 4px; vertical-align: middle; }
+    .t-adj { color: #c2410c; } .t-adv { color: #1d4ed8; } .t-verb { color: #15803d; }
+    mark.t-adj { background: #ffedd5; } mark.t-adv { background: #dbeafe; } mark.t-verb { background: #dcfce7; }
+    mark { border-radius: 4px; padding: 0 2px; font-weight: bold; }
+    .ll-player { text-align: center; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 1rem 0.8rem; margin: 0.4rem 0 0.7rem; }
+    .ll-big { font-size: 2.2rem; width: 4.2rem; height: 4.2rem; border-radius: 50%; border: none; background: var(--primary); color: #fff; cursor: pointer; }
+    .ll-ctrl { display: flex; justify-content: center; gap: 10px; align-items: center; margin-top: 0.6rem; }
+    .ll-ctrl button.s { background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 0.35rem 0.6rem; cursor: pointer; font-size: 0.85rem; color: var(--text); }
+    .ll-ctrl button.s.on { background: #eef2ff; border-color: var(--primary); color: var(--primary); font-weight: bold; }
+    .ll-prog { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin: 0.8rem 0 0.3rem; }
+    .ll-prog div { height: 100%; background: var(--primary); transition: width 0.3s; }
+    .ll-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0.5rem 0; }
+    .ll-chip { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 0.4rem 0.75rem; font-size: 0.95rem; cursor: pointer; color: var(--text); }
+    .ll-chip.sel { background: #eef2ff; border-color: var(--primary); color: var(--primary); font-weight: bold; }
+    .ll-chip.ok { background: #dcfce7; border-color: #22c55e; color: #166534; font-weight: bold; }
+    .ll-chip.bad { background: #fee2e2; border-color: #f87171; color: #991b1b; text-decoration: line-through; }
+    .ll-chip.miss { background: #fff7ed; border: 2px dashed #f97316; color: #9a3412; font-weight: bold; }
+    .ll-sent { border-bottom: 1px solid var(--border); padding: 0.55rem 0.1rem; }
+    .ll-sent.now { background: #fef9c3; border-radius: 8px; }
+    .ll-ck { border-radius: 4px; padding: 0 1px; }
+    .ll-ck.on { background: #c7d2fe; }
+    .ll-sl { color: var(--primary); font-weight: bold; }
+    .ll-sent .row { display: flex; justify-content: space-between; gap: 6px; align-items: flex-start; }
+    .ll-sent .en { font-size: 1.02rem; line-height: 1.7; }
+    .ll-sent .ja { font-size: 0.85rem; color: #334155; margin-top: 0.15rem; }
+    .ll-sent .acts button { background: none; border: none; cursor: pointer; font-size: 1.1rem; }
+    .ll-blank { display: inline-block; min-width: 4.5em; border: none; border-bottom: 2px solid #94a3b8; background: #f1f5f9; border-radius: 4px 4px 0 0; padding: 0 4px; cursor: pointer; font-size: 0.78rem; color: var(--text-muted); text-align: center; }
+    .ll-bar { display: flex; gap: 6px; margin: 0.5rem 0; }
+    .ll-bar .btn { margin: 0; flex: 1; padding: 0.5rem 0.3rem; font-size: 0.85rem; }
+    .ll-legend { font-size: 0.75rem; margin-bottom: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">心をつなぐ英語表現</a>
+    <span id="streakBadge" class="streak-badge">🔥 0日連続学習</span>
+  </header>
+  <div class="container">
+    <div class="card" id="box" aria-live="polite"></div>
+  </div>
+
+  <script src="common.js?v=109"></script>
+  <script src="reading-data.js?v=5"></script>
+  <script src="word-data.js?v=4"></script>
+  <script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    const esc = EA.esc;
+    const DATA = window.LISTEN_LONG || [], W = window.LISTEN_WORDS || {};
+    const TYPE = { adj: '形容詞', adv: '副詞', verb: '動詞' };
+    // 記録（この端末だけ・バックアップ対象外）{ p: { id: { n: 聞いた回数, hit: '5/7', d } }, miss: { 語: 聞き逃した回数 } }
+    const KEY = 'english_app_longlisten';
+    const getRec = () => { try { const r = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; r.p = r.p || {}; r.miss = r.miss || {}; return r; } catch (e) { return { p: {}, miss: {} }; } };
+    const saveRec = r => { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} };
+    const mark = () => { const s = EA.getStore(); EA.touchToday(s); EA.saveStore(s); EA.updateStreakBadge(); };
+    const LV = n => '★★★'.slice(0, n) + '<span style="color:#e2e8f0;">' + '★★★'.slice(n) + '</span>';
+
+    // {{語}} / {{表示|辞書の形}} を分解
+    const RX = /\{\{(.+?)\}\}/g;
+    const plain = s => String(s).replace(RX, (m, a) => a.split('|')[0]);
+    const keyOf = a => { const t = a.split('|'); return (t[1] || t[0]).toLowerCase(); };
+    function targets(p) {   // この長文のターゲット語（重複なし・出てきた順）
+      const out = [];
+      p.s.forEach(x => { let m; RX.lastIndex = 0; while ((m = RX.exec(x[0]))) { const k = keyOf(m[1]); if (W[k] && !out.includes(k)) out.push(k); } });
+      return out;
+    }
+    const exampleOf = k => { for (const p of DATA) for (const x of p.s) { let m; RX.lastIndex = 0; while ((m = RX.exec(x[0]))) if (keyOf(m[1]) === k) return { en: plain(x[0]), ja: x[1], p }; } return null; };
+    const whoTag = x => x[2] ? '<span class="ll-who no-wt ' + x[2] + '">' + x[2] + '</span>' : '';
+    const whoLine = p => p.who ? '<div style="font-size:0.82rem; margin:0.3rem 0;"><span class="ll-who A">A</span>' + esc(p.who.A) + '　<span class="ll-who B">B</span>' + esc(p.who.B) + '</div>' : '';
+    function marked(en) { return esc(en).replace(/\{\{(.+?)\}\}/g, (m, a) => { const k = keyOf(a), w = W[k]; return '<mark class="t-' + (w ? w[0] : 'adj') + '">' + a.split('|')[0] + '</mark>'; }); }
+
+    let shScript = true, shRep = 1, shN = 0, shUnit = 'chunk', shC = 0;   // shUnit：'chunk' かたまりごと／'sent' 1文ずつ
+    let dt = null;   // ✍ 書き取り { list, i, typed, shown, hit, total, res }
+      // 🗣 シャドーイング：英文を見せるか／1文を何回／今の回数
+    let cur = null, step = 0, rate = 0.9, loop = false, playing = false, pos = 0, picks = new Set(), checked = false, opts = [], showJa = false, playTag = 0, listenedOnce = false;
+    // 📱 再生中は画面を消さない（Wake Lock。iPhone は iOS 16.4 以降。読み上げは画面が消えると止まるため）
+    let wake = null, wantWake = false;
+    async function syncWake() {
+      try {
+        if (wantWake && !wake && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+          const w = await navigator.wakeLock.request('screen');
+          if (!wantWake) { w.release(); return; }
+          wake = w; w.addEventListener('release', () => { if (wake === w) wake = null; });
+        } else if (!wantWake && wake) { const w = wake; wake = null; await w.release(); }
+      } catch (e) {}
+    }
+    function keepAwake(on) { wantWake = on; syncWake(); }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && playing) keepAwake(true); });
+    function stop() { playing = false; playTag++; keepAwake(false); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+
+    /* ---------- 一覧 ---------- */
+    function renderList() {
+      stop(); cur = null;
+      const rec = getRec();
+      const miss = Object.keys(rec.miss).filter(k => W[k] && rec.miss[k] > 0).sort((a, b) => rec.miss[b] - rec.miss[a]);
+      let h = '<h2 style="margin:0 0 0.4rem; font-size:1.15rem;">🎧 長文リスニング</h2>' +
+        '<div class="ll-tip">マルちゃんがDMでよく使う<b>形容詞・副詞・動詞</b>をたくさん入れた長文を、<b>英文を見ないで</b>聞く練習です。<br>① 単語の予習 → ② 聞く → ③ 聞こえた単語をタップ → ④ 穴埋めで確認 → ⑤ 英文と訳 → ⑥ かたまりごとにシャドーイング → ⑦ かたまりの書き取り（音の変化）。<br><span class="t-adj">■形容詞</span>　<span class="t-adv">■副詞</span>　<span class="t-verb">■動詞</span>　<span class="ll-dm">DM</span>＝マルちゃんのDMに出てきた語</div>' +
+        '<p class="muted" style="font-size:0.78rem; margin:0 0 0.5rem;">文はマルちゃんの話し方をまねて作ったものです（実際のDMではありません）。</p>';
+      const item = p => {
+        const r = rec.p[p.id], ts = targets(p), na = ts.filter(k => W[k][0] === 'adj').length, nv = ts.filter(k => W[k][0] === 'adv').length;
+        const fav = EA.isLlFav(p.id);
+        return '<div style="position:relative;"><button type="button" class="ll-item" data-open="' + p.id + '" style="padding-right:2.6rem;"><b>' + esc(p.title) + '</b><span class="meta"><span class="ll-lv">' + LV(p.lv) + '</span>　' + p.s.length + '文・形容詞' + na + '・副詞' + nv +
+          (r ? '　<span class="done">✓ ' + r.n + '回</span>' + (r.hit ? '・聞き取り ' + r.hit : '') : '') + '</span></button>' +
+          '<button type="button" data-llfav="' + p.id + '" aria-pressed="' + fav + '" aria-label="聞き流しお気に入り" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; font-size:1.3rem; cursor:pointer; color:' + (fav ? 'var(--fav)' : '#94a3b8') + ';">' + (fav ? '★' : '☆') + '</button></div>';
+      };
+      const favs = DATA.filter(p => EA.isLlFav(p.id));
+      if (favs.length) h += '<div class="ll-sec">☆ お気に入り（聞き流し用）</div>' + favs.map(item).join('') + '<div style="margin-bottom:0.8rem;"></div>';
+      h += '<div class="ll-sec">🗣 ひとりで話す（DMの話し方）</div>' + DATA.filter(p => !p.who).map(item).join('');
+      h += '<div class="ll-sec" style="margin-top:0.8rem;">💬 A と B の会話</div><p class="muted" style="font-size:0.78rem; margin:0 0 0.4rem;">2人の声を変えて読みます（端末に英語の声が1つしかないときは、声の高さで分けます）。社会のニュースや恋愛の話題です。</p>' + DATA.filter(p => p.who).map(item).join('');
+      h += '<div class="ll-sec" style="margin-top:1rem;">🔁 聞き逃した単語</div>';
+      if (!miss.length) h += '<p class="muted" style="font-size:0.85rem;">③で聞き逃した単語がここにたまります。</p>';
+      else {
+        h += '<button type="button" class="btn" data-missplay="1" style="width:100%; margin:0 0 0.4rem;">' + (playing && !cur ? '⏹ 止める' : '▶ 聞き逃した単語を、例文つきで聞く') + '</button>';
+        miss.slice(0, 20).forEach(k => {
+          const w = W[k];
+          h += '<div class="ll-word"><div class="w"><span class="t-' + w[0] + '">' + esc(k) + '</span><small>' + TYPE[w[0]] + '・' + esc(w[2]) + '</small><div class="m">' + esc(w[1]) + '　<span class="muted">×' + rec.miss[k] + '</span></div></div>' +
+            '<button type="button" data-wsay="' + esc(k) + '" aria-label="読み上げ">🔊</button><button type="button" data-unmiss="' + esc(k) + '" aria-label="聞き取れるようになった" title="聞き取れるようになった">✅</button></div>';
+        });
+      }
+      $('box').innerHTML = h;
+      window.scrollTo(0, 0);
+    }
+
+    /* ---------- 練習画面 ---------- */
+    const STEPS = ['① 予習', '② 聞く', '③ 単語', '④ 穴埋め', '⑤ 英文', '⑥ シャドーイング', '⑦ 書き取り'];
+    function openP(p) { cur = p; step = 0; pos = 0; dt = null; picks = new Set(); checked = false; showJa = false; listenedOnce = false; opts = makeOpts(p); render(); window.scrollTo(0, 0); }
+    function makeOpts(p) {
+      const ts = targets(p).filter(k => W[k][0] !== 'verb');
+      const pool = Object.keys(W).filter(k => W[k][0] !== 'verb' && !ts.includes(k) && !p.s.some(x => plain(x[0]).toLowerCase().includes(k)));
+      const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+      const dis = shuffle(pool).slice(0, Math.min(6, Math.max(4, Math.round(ts.length * 0.6))));
+      return shuffle(ts.concat(dis));
+    }
+    function render() {
+      if (!cur) return renderList();
+      let h = '<button type="button" class="tiny-btn" data-back="1">← 一覧</button>' +
+        '<h2 style="margin:0.5rem 0 0.2rem; font-size:1.08rem; display:flex; justify-content:space-between; gap:8px;"><span>' + esc(cur.title) + '</span><button type="button" data-llfav="' + cur.id + '" aria-label="聞き流しお気に入り" style="background:none; border:none; font-size:1.3rem; cursor:pointer; flex-shrink:0; color:' + (EA.isLlFav(cur.id) ? 'var(--fav)' : '#94a3b8') + ';">' + (EA.isLlFav(cur.id) ? '★' : '☆') + '</button></h2>' +
+        '<div class="muted" style="font-size:0.8rem; margin-bottom:0.4rem;"><span class="ll-lv">' + LV(cur.lv) + '</span>　' + cur.s.length + '文</div>' +
+        '<div class="ll-tabs">' + STEPS.map((s, i) => '<button type="button" data-step="' + i + '" class="' + (i === step ? 'on' : '') + '">' + s + '</button>').join('') + '</div>';
+      h += [sPrep, sListen, sWords, sBlank, sScript, sShadow, sDict][step]();
+      $('box').innerHTML = h;
+      if (step >= 3 && step <= 4) EA.wordTap($('box'));
+      wtCloseIfAny();
+    }
+    function wtCloseIfAny() { const p = document.getElementById('wtPop'); if (p) p.remove(); }
+    function wordRow(k) {
+      const w = W[k];
+      return '<div class="ll-word"><div class="w"><span class="t-' + w[0] + '">' + esc(k) + '</span>' + (w[3] ? '<span class="ll-dm">DM</span>' : '') + '<small>' + esc(w[2]) + '</small><div class="m">' + esc(w[1]) + '</div></div>' +
+        '<button type="button" data-wsay="' + esc(k) + '" aria-label="読み上げ">🔊</button></div>';
+    }
+    function sPrep() {
+      const ts = targets(cur);
+      let h = whoLine(cur) + '<div class="ll-tip">この長文に出てくる単語です。<b>音と意味</b>を先に確認しておくと、聞き取りやすくなります（いきなり ② から聞いてもOK）。</div>';
+      ['adj', 'adv', 'verb'].forEach(t => {
+        const list = ts.filter(k => W[k][0] === t); if (!list.length) return;
+        h += '<div class="ll-sec t-' + t + '">' + TYPE[t] + '（' + list.length + '）</div>' + list.map(wordRow).join('');
+      });
+      h += '<div class="ll-bar" style="margin-top:0.8rem;"><button type="button" class="btn btn-secondary" data-wordsall="1">🔊 全部聞く</button><button type="button" class="btn" data-step="1">② 聞く →</button></div>';
+      return h;
+    }
+    function sListen() {
+      const pct = Math.round(pos / cur.s.length * 100);
+      return whoLine(cur) + '<div class="ll-tip">英文は見ないで、耳だけで。1回目は<b>だいたいの話</b>、2回目は<b>形容詞・副詞</b>に注意して聞いてみよう。</div>' +
+        '<div class="ll-player"><button type="button" class="ll-big" data-play="1" aria-label="' + (playing ? '止める' : '再生') + '">' + (playing ? '⏸' : '▶') + '</button>' +
+        '<div class="ll-prog"><div style="width:' + pct + '%"></div></div><div class="muted" style="font-size:0.8rem;" id="posLabel">' + Math.min(pos + (playing ? 1 : 0), cur.s.length) + ' / ' + cur.s.length + ' 文</div>' +
+        '<div class="ll-ctrl"><button type="button" class="s" data-prev="1">⏮ 1文もどる</button><button type="button" class="s' + (loop ? ' on' : '') + '" data-loop="1">🔁 くり返し</button></div>' +
+        '<p class="muted" style="font-size:0.72rem; text-align:center; margin:0.2rem 0 0;">📱 再生中は画面が自動で消えないようにしています（電源ボタンで画面を消したり、ほかのアプリに切り替えたりすると止まります）</p>' +
+        '<div class="ll-ctrl">' + [0.75, 0.9, 1.0].map(r => '<button type="button" class="s' + (rate === r ? ' on' : '') + '" data-rate="' + r + '">' + (r === 0.75 ? 'ゆっくり' : r === 0.9 ? 'ふつう' : '速め') + '</button>').join('') + '</div></div>' +
+        (cur.q && cur.q.length ? '<div class="ll-sec">聞きながら考えよう</div>' + cur.q.map((q, i) => '<div style="font-size:0.88rem; margin-bottom:0.2rem;">Q' + (i + 1) + '. ' + esc(q[0]) + '</div>').join('') +
+          '<p class="muted" style="font-size:0.75rem;">答えは ③ のあとに出ます。</p>' : '') +
+        '<button type="button" class="btn" data-step="2" style="width:100%; margin-top:0.5rem;">③ 聞こえた単語へ →</button>';
+    }
+    function sWords() {
+      const ts = targets(cur);
+      let h = '<div class="ll-tip">聞こえた<b>形容詞・副詞</b>をタップ（聞こえなかった単語もまざっています）。分からなければ ② に戻ってもう一度聞いてOK。</div><div class="ll-chips">';
+      opts.forEach(k => {
+        let c = 'll-chip';
+        if (checked) c += ts.includes(k) ? (picks.has(k) ? ' ok' : ' miss') : (picks.has(k) ? ' bad' : '');
+        else if (picks.has(k)) c += ' sel';
+        h += '<button type="button" class="' + c + '" data-pick="' + esc(k) + '"' + (checked ? ' disabled' : '') + '>' + esc(k) + '</button>';
+      });
+      h += '</div>';
+      if (!checked) return h + '<button type="button" class="btn" data-check="1" style="width:100%;">答え合わせ</button>';
+      const inOpts = opts.filter(k => ts.includes(k)), hit = inOpts.filter(k => picks.has(k)).length, wrong = [...picks].filter(k => !ts.includes(k)).length;
+      h += '<p style="font-weight:bold; text-align:center; margin:0.4rem 0;">聞き取れた単語 ' + hit + ' / ' + inOpts.length + (wrong ? '　<span style="color:var(--bad); font-size:0.85rem;">（出てこなかった単語を ' + wrong + ' 個選んだ）</span>' : '') + '</p>' +
+        '<p class="ll-legend"><span class="ll-chip ok" style="padding:0 6px;">緑</span> 聞き取れた　<span class="ll-chip miss" style="padding:0 6px;">点線</span> 聞き逃した（復習リストへ）　<span class="ll-chip bad" style="padding:0 6px;">赤</span> 出てこなかった</p>';
+      const missed = inOpts.filter(k => !picks.has(k));
+      if (missed.length) h += '<div class="ll-sec">聞き逃した単語</div>' + missed.map(wordRow).join('');
+      if (cur.q && cur.q.length) h += '<div class="ll-sec">内容の答え</div>' + cur.q.map((q, i) => '<div style="font-size:0.85rem; margin-bottom:0.3rem;">Q' + (i + 1) + '. ' + esc(q[0]) + '<br>→ <b>' + esc(q[1][q[2]]) + '</b></div>').join('');
+      return h + '<div class="ll-bar"><button type="button" class="btn btn-secondary" data-step="1">② もう一度聞く</button><button type="button" class="btn" data-step="3">④ 穴埋め →</button></div>';
+    }
+    function sBlank() {
+      let h = '<div class="ll-tip">🔊 で1文ずつ聞いて、空欄に入る単語を考えてから、空欄をタップして確認。（形）＝形容詞、（副）＝副詞、（動）＝動詞。<br>👆 英文の単語をタップすると、意味と熟語が出ます。</div>';
+      cur.s.forEach((x, i) => {
+        let n = 0;
+        const en = esc(x[0]).replace(/\{\{(.+?)\}\}/g, (m, a) => { const k = keyOf(a), w = W[k]; return '<button type="button" class="ll-blank" data-reveal="' + esc(a.split('|')[0]) + '" data-t="' + (w ? w[0] : 'adj') + '">（' + (w ? { adj: '形', adv: '副', verb: '動' }[w[0]] : '?') + '）</button>'; });
+        h += '<div class="ll-sent" id="s' + i + '"><div class="row"><div class="en wt-en">' + whoTag(x) + en + '</div><div class="acts"><button type="button" data-ssay="' + i + '" aria-label="読み上げ">🔊</button></div></div></div>';
+      });
+      return h + '<div class="ll-bar" style="margin-top:0.8rem;"><button type="button" class="btn btn-secondary" data-revealall="1">全部見る</button><button type="button" class="btn" data-step="4">⑤ 英文と訳 →</button></div>';
+    }
+    function sScript() {
+      let h = '<p class="ll-legend"><span class="t-adj">■形容詞</span>　<span class="t-adv">■副詞</span>　<span class="t-verb">■動詞</span>　👆 単語をタップで意味</p>' +
+        '<div class="ll-bar"><button type="button" class="btn btn-secondary" data-ja="1">' + (showJa ? '🙈 訳を隠す' : '👀 訳を見る') + '</button>' +
+        '<button type="button" class="btn btn-secondary" data-play="1">' + (playing ? '⏹ 止める' : '🔊 英文を見ながら聞く') + '</button></div>';
+      cur.s.forEach((x, i) => {
+        h += '<div class="ll-sent" id="s' + i + '"><div class="row"><div class="en wt-en">' + whoTag(x) + marked(x[0]) + '</div><div class="acts"><button type="button" data-ssay="' + i + '" aria-label="読み上げ">🔊</button></div></div>' +
+          (showJa ? '<div class="ja">' + esc(x[1]) + '</div>' : '') + '</div>';
+      });
+      return h + '<div class="ll-tip" style="margin-top:0.8rem;">おすすめ：英文を見ながら1回聞いたら、② に戻って<b>もう一度耳だけで</b>聞いてみよう。さっきより聞き取れるはず。</div>' +
+        '<div class="ll-bar"><button type="button" class="btn btn-secondary" data-step="1">② 耳だけで聞く</button><button type="button" class="btn" data-step="5">⑥ シャドーイング →</button></div>';
+    }
+    // 🗣 シャドーイング：1文ずつ「お手本 → 同じくらいの間」。間のあいだに、聞こえた音をまねして言う
+    const shadowMs = en => Math.round((900 + plain(en).split(/\s+/).length * 380) / rate);
+    function sShadow() {
+      const unitBtns = '<div class="ll-ctrl" style="justify-content:center; margin-bottom:0.3rem;">' + [['chunk', '✂️ かたまりごと'], ['sent', '1文ずつ']].map(u => '<button type="button" class="s' + (shUnit === u[0] ? ' on' : '') + '" data-shunit="' + u[0] + '">' + u[1] + '</button>').join('') + '</div>';
+      let h = (shUnit === 'chunk' ? '<div class="ll-tip">✂️ <b>意味のかたまり（/ の区切り）</b>ごとに読んで、間が空きます。その間に、かたまりの<b>意味を思い浮かべながら</b>まねして言おう。1文が終わったら、ふつうに通して読みます。<br>日本語に訳し直さず、<b>前から順に</b>「誰が → どうした → 何を・どこで」と理解するのがコツ。<br><span class="muted" style="font-size:0.78rem;">区切りは自動です。たまに不自然な所もあります。</span></div>' + unitBtns :
+        '<div class="ll-tip">1文読んだら、<b>同じくらいの長さの間</b>が空きます。その間に、聞こえた音を<b>そのまままねして</b>言ってみよう。意味より<b>音・リズム・つながり</b>を優先。<br>おすすめ：1回目は英文を見ながら → 慣れたら「英文を隠す」で耳だけ。</div>' + unitBtns) +
+        '<div class="ll-ctrl" style="justify-content:center; margin-bottom:0.3rem;"><button type="button" class="s' + (shScript ? ' on' : '') + '" data-shscript="1">' + (shScript ? '👀 英文を表示中' : '🙈 英文を隠し中') + '</button>' +
+        [1, 2].map(n => '<button type="button" class="s' + (shRep === n ? ' on' : '') + '" data-shrep="' + n + '">1文' + n + '回</button>').join('') + '</div>' +
+        '<div class="ll-ctrl" style="justify-content:center;">' + [0.75, 0.9, 1.0].map(r => '<button type="button" class="s' + (rate === r ? ' on' : '') + '" data-rate="' + r + '">' + (r === 0.75 ? 'ゆっくり' : r === 0.9 ? 'ふつう' : '速め') + '</button>').join('') + '</div>' +
+        '<div class="ll-bar" style="margin:0.5rem 0;"><button type="button" class="btn" data-play="1">' + (playing ? '⏹ 止める' : (pos > 0 && pos < cur.s.length ? '▶ ' + (pos + 1) + '文めから' : '▶ はじめる')) + '</button>' +
+        '<button type="button" class="btn btn-secondary" data-prev="1">⏮ 1文もどる</button></div>' +
+        '<div id="shNow" class="muted" style="text-align:center; font-size:0.85rem; min-height:1.3em;"></div>';
+      cur.s.forEach((x, i) => {
+        h += '<div class="ll-sent" id="s' + i + '"><div class="row"><div class="en">' + whoTag(x) + (shScript ? (shUnit === 'chunk' ? EA.chunkSplit(plain(x[0])).map(c => '<span class="ll-ck">' + esc(c) + '</span>').join('<span class="ll-sl"> / </span>') : esc(plain(x[0]))) : '<span style="color:#cbd5e1;">' + (i + 1) + '文め（英文を隠しています）</span>') + '</div><div class="acts"><button type="button" data-ssay="' + i + '" aria-label="読み上げ">🔊</button></div></div>' +
+          (shScript && showJa ? '<div class="ja">' + esc(x[1]) + '</div>' : '') + '</div>';
+      });
+      return h + '<div class="ll-bar" style="margin-top:0.8rem;"><button type="button" class="btn btn-secondary" data-ja="1">' + (showJa ? '🙈 訳を隠す' : '👀 訳も見る') + '</button><button type="button" class="btn" data-back="1">一覧へ</button></div>';
+    }
+
+    /* ---------- ✍ 書き取り：かたまりを1つ聞いて、聞こえたとおりに書く（音の変化に気づく練習） ---------- */
+    const normW = w => w.toLowerCase().replace(/[’]/g, "'").replace(/[^a-z0-9']/g, '');
+    function newDict() {
+      const all = [];
+      cur.s.forEach((x, si) => { const t = plain(x[0]); if (!t || /[^\x00-\x7F’‘“”—–…]/.test(t.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ''))) return; EA.chunkSplit(t).forEach(c => { if (c.split(/\s+/).length >= 3) all.push({ c, si }); }); });
+      for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+      dt = { list: all.slice(0, 8), i: 0, typed: '', shown: false, hit: 0, total: 0, res: [] };
+    }
+    function dictSay(r) { const q = dt && dt.list[dt.i]; if (q) { stop(); EA.speak(q.c, 'en-US', r || 1.0, cur.s[q.si][2]); } }
+    function sDict() {
+      if (!dt) newDict();
+      if (!dt.list.length) return '<div class="ll-tip">この話には、書き取りに使えるかたまりがありません。</div>';
+      if (dt.i >= dt.list.length) {
+        const pct = dt.total ? Math.round(dt.hit / dt.total * 100) : 0;
+        return '<div class="ll-sec">✍ 書き取りの結果</div><p style="text-align:center; font-weight:bold;">聞き取れた単語：' + dt.hit + ' / ' + dt.total + '（' + pct + '%）</p>' +
+          dt.res.map(r => '<div class="ll-sent"><div class="row"><div class="en">' + r.html + '</div><div class="acts"><button type="button" data-dsay2="' + esc(r.c) + '" data-dwho="' + esc(r.who || '') + '" aria-label="読み上げ">🔊</button></div></div></div>').join('') +
+          '<p class="muted" style="font-size:0.8rem;">赤い単語が、聞き取れなかったところ。🔊 で聞き直して、音のつながりを確かめよう。</p>' +
+          '<div class="ll-bar"><button type="button" class="btn" data-dnew="1">✍ 別のかたまりで</button><button type="button" class="btn btn-secondary" data-step="5">⑥ シャドーイングへ</button></div>';
+      }
+      const q = dt.list[dt.i];
+      let h = '<div class="ll-tip">かたまり（3〜6語くらい）を<b>ふつうの速さ</b>で1つ読みます。<b>聞こえたとおりに</b>英語で書いてみよう。<br>書けなかった所が「知っているのに聞き取れない音」です。答えで<b>音の変化</b>（つながる・消える・縮む）を確認できます。</div>' +
+        '<div class="muted" style="text-align:center;">' + (dt.i + 1) + ' / ' + dt.list.length + '</div>' +
+        '<div class="ll-player" style="padding:0.6rem 0;"><div style="display:flex; gap:12px; justify-content:center; align-items:center;"><button type="button" class="ll-big" data-dsay="1" aria-label="聞く">🔊</button><button type="button" class="s" data-dsay="0.7" style="border:1px solid var(--border); background:#fff; border-radius:999px; padding:0.4rem 0.8rem;">🐢 ゆっくり</button></div></div>';
+      if (!dt.shown) {
+        h += '<input id="dtIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="聞こえた英語を書く" value="' + esc(dt.typed) + '" style="width:100%; padding:0.6rem; font-size:1rem; border:1px solid var(--border); border-radius:10px; margin:0.4rem 0;">' +
+          '<div class="ll-bar"><button type="button" class="btn" data-dcheck="1">答え合わせ</button><button type="button" class="btn btn-secondary" data-dgive="1">わからない</button></div>';
+        return h;
+      }
+      const tw = dt.typed.split(/\s+/).map(normW).filter(Boolean), used = tw.slice();
+      const ws = q.c.split(/\s+/);
+      const html = ws.map(w => { const n = normW(w), k = used.indexOf(n); if (k >= 0) used.splice(k, 1); return '<span style="color:' + (k >= 0 ? '#15803d' : '#be123c') + '; font-weight:bold;">' + esc(w) + '</span>'; }).join(' ');
+      const notes = EA.soundNotes(q.c), x = cur.s[q.si];
+      h += '<div style="font-size:1.1rem; line-height:1.6; margin:0.5rem 0;">' + html + '</div>' +
+        (dt.typed ? '<div class="muted" style="font-size:0.85rem;">あなた：' + esc(dt.typed) + '</div>' : '') +
+        (notes.length ? '<div class="ll-sec">🔉 音の変化</div>' + notes.map(nn => '<div style="font-size:0.88rem; margin-bottom:0.3rem;"><b>' + esc(nn[0]) + '</b>' + (nn[1] ? '（' + esc(nn[1]) + '）' : '') + '　' + esc(nn[2]) + '</div>').join('') : '') +
+        '<div class="ll-sec">この文</div><div style="font-size:0.9rem;">' + esc(plain(x[0])) + '</div><div class="muted" style="font-size:0.85rem;">' + esc(x[1]) + '</div>' +
+        '<div class="ll-bar" style="margin-top:0.6rem;"><button type="button" class="btn" data-dnext="1">' + (dt.i + 1 < dt.list.length ? '次へ →' : '結果を見る') + '</button></div>';
+      return h;
+    }
+    function dictCheck(give) {
+      const q = dt.list[dt.i]; dt.typed = give ? '' : ($('dtIn') ? $('dtIn').value.trim() : '');
+      const tw = dt.typed.split(/\s+/).map(normW).filter(Boolean), ws = q.c.split(/\s+/);
+      let hit = 0; const html = ws.map(w => { const n = normW(w), k = tw.indexOf(n); if (k >= 0) { tw.splice(k, 1); hit++; } return '<span style="color:' + (k >= 0 ? '#15803d' : '#be123c') + ';">' + esc(w) + '</span>'; }).join(' ');
+      dt.hit += hit; dt.total += ws.length; dt.res.push({ c: q.c, html, who: cur.s[q.si][2] });
+      dt.shown = true; render();
+    }
+
+    /* ---------- 再生 ---------- */
+    function play(from) {
+      stop(); playing = true; keepAwake(true); pos = from; shN = 0; shC = 0; const tag = playTag; render();
+      const nextOne = () => {
+        if (tag !== playTag || !cur) return;
+        if (pos >= cur.s.length) {
+          if (!listenedOnce) { listenedOnce = true; const r = getRec(), p = r.p[cur.id] || { n: 0 }; p.n++; p.d = EA.dateKey(); r.p[cur.id] = p; saveRec(r); mark(); }
+          if (loop && step === 1) { pos = 0; setTimeout(nextOne, 1200); return; }
+          playing = false; keepAwake(false); pos = step === 1 ? cur.s.length : 0; render(); if (step === 5) { const sn = $('shNow'); if (sn) sn.innerHTML = '👏 最後まで終わりました。次は英文を隠してやってみよう'; } return;
+        }
+        if (step === 1) { const pl = $('posLabel'); if (pl) pl.innerHTML = whoTag(cur.s[pos]) + (pos + 1) + ' / ' + cur.s.length + ' 文'; const bar = document.querySelector('.ll-prog div'); if (bar) bar.style.width = Math.round((pos + 1) / cur.s.length * 100) + '%'; }
+        if (step === 4 || step === 5) { document.querySelectorAll('.ll-sent.now').forEach(e => e.classList.remove('now')); const el = $('s' + pos); if (el) { el.classList.add('now'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+        if (step === 5 && shUnit === 'chunk') {
+          const cks = EA.chunkSplit(plain(cur.s[pos][0])), who = cur.s[pos][2];
+          const sn = $('shNow');
+          if (cks.length === 1 && shC >= 1) { shC = 0; shN++; if (shN >= shRep) { shN = 0; pos++; } setTimeout(nextOne, 250); return; }   // 1かたまりだけの文は、通しを省く
+          if (shC < cks.length) {
+            const c = cks[shC];
+            document.querySelectorAll('#s' + pos + ' .ll-ck').forEach((e, j) => e.classList.toggle('on', j === shC));
+            if (sn) sn.innerHTML = '🔊 ' + (pos + 1) + '/' + cur.s.length + '　<b>' + esc(shScript ? c : '…') + '</b>';
+            EA.speakThen(c, 'en-US', rate, () => {
+              if (tag !== playTag) return;
+              const sn2 = $('shNow'); if (sn2) sn2.innerHTML = '<b style="color:var(--primary);">🗣 まねして言おう</b>' + (shScript ? '　' + esc(c) : '');
+              setTimeout(() => { if (tag !== playTag) return; shC++; setTimeout(nextOne, 250); }, shadowMs(c));
+            }, who);
+          } else {
+            document.querySelectorAll('#s' + pos + ' .ll-ck').forEach(e => e.classList.remove('on'));
+            if (sn) sn.textContent = '🔊 通しで聞いて、いっしょに言おう';
+            EA.speakThen(plain(cur.s[pos][0]), 'en-US', rate, () => {
+              if (tag !== playTag) return;
+              setTimeout(() => { if (tag !== playTag) return; shC = 0; shN++; if (shN >= shRep) { shN = 0; pos++; } setTimeout(nextOne, 350); }, 700);
+            }, who);
+          }
+          return;
+        }
+        if (step === 5) {
+          const sn = $('shNow'); if (sn) sn.textContent = '🔊 ' + (pos + 1) + '/' + cur.s.length + ' 聞いて…';
+          EA.speakThen(plain(cur.s[pos][0]), 'en-US', rate, () => {
+            if (tag !== playTag) return;
+            const sn2 = $('shNow'); if (sn2) sn2.innerHTML = '<b style="color:var(--primary);">🗣 まねして言おう</b>';
+            setTimeout(() => {
+              if (tag !== playTag) return;
+              shN++; if (shN >= shRep) { shN = 0; pos++; }
+              setTimeout(nextOne, 350);
+            }, shadowMs(cur.s[pos][0]));
+          }, cur.s[pos][2]);
+          return;
+        }
+        EA.speakThen(plain(cur.s[pos][0]), 'en-US', rate, () => { if (tag !== playTag) return; pos++; setTimeout(nextOne, cur.s[pos] && cur.s[pos][2] && cur.s[pos][2] !== cur.s[pos - 1][2] ? 650 : 450); }, cur.s[pos][2]);
+      };
+      nextOne();
+    }
+    function playWords(list, withEx) {   // 単語（と例文）を順に読む
+      stop(); playing = true; keepAwake(true); const tag = playTag; let i = 0;
+      const next = () => {
+        if (tag !== playTag || i >= list.length) { if (tag === playTag) { playing = false; keepAwake(false); if (!cur) renderList(); } return; }
+        const k = list[i++], ex = withEx ? exampleOf(k) : null;
+        EA.speakThen(k, 'en-US', 0.8, () => {
+          if (tag !== playTag) return;
+          if (ex) EA.speakThen(ex.en, 'en-US', rate, () => setTimeout(next, 600)); else setTimeout(next, 500);
+        });
+      };
+      next();
+    }
+
+    document.addEventListener('click', e => {
+      const t = e.target.closest('button'); if (!t) return;
+      const d = t.dataset;
+      if (d.open) return openP(DATA.find(p => p.id === d.open));
+      if (d.back) { history.replaceState(null, '', 'longlisten.html'); return renderList(); }
+      if (d.step != null) { stop(); step = Number(d.step); if (step === 1 && pos >= cur.s.length) pos = 0; if (step === 5) pos = 0; if (step === 6) newDict(); render(); if (step === 6) setTimeout(() => dictSay(1), 300); window.scrollTo(0, 0); return; }
+      if (d.wsay) { stop(); EA.speak(d.wsay, 'en-US', 0.8); return; }
+      if (d.wordsall) { playWords(targets(cur), false); return; }
+      if (d.llfav) { const on = EA.toggleLlFav(d.llfav); EA.toast(on ? '☆ お気に入りにしました（一覧のいちばん上に出ます）' : 'お気に入りから外しました'); if (cur) render(); else renderList(); return; }
+      if (d.shscript) { shScript = !shScript; render(); return; }
+      if (d.shunit) { stop(); shUnit = d.shunit; render(); return; }
+      if (d.dsay) { dictSay(Number(d.dsay)); return; }
+      if (d.dsay2) { stop(); EA.speak(d.dsay2, 'en-US', 1.0, d.dwho || undefined); return; }
+      if (d.dcheck) { stop(); dictCheck(false); return; }
+      if (d.dgive) { stop(); dictCheck(true); return; }
+      if (d.dnext) { dt.i++; dt.typed = ''; dt.shown = false; render(); if (dt.i < dt.list.length) setTimeout(() => dictSay(1), 300); return; }
+      if (d.dnew) { newDict(); render(); setTimeout(() => dictSay(1), 300); return; }
+      if (d.shrep) { shRep = Number(d.shrep); document.querySelectorAll('[data-shrep]').forEach(b => b.classList.toggle('on', Number(b.dataset.shrep) === shRep)); return; }
+      if (d.play) { if (playing) { stop(); render(); } else play((step === 1 || step === 5) && pos < cur.s.length ? pos : 0); return; }
+      if (d.prev) { const p = Math.max(0, pos - 1); play(p); return; }
+      if (d.loop) { loop = !loop; t.classList.toggle('on', loop); return; }
+      if (d.rate) { rate = Number(d.rate); document.querySelectorAll('[data-rate]').forEach(b => b.classList.toggle('on', Number(b.dataset.rate) === rate)); return; }
+      if (d.pick) { if (picks.has(d.pick)) picks.delete(d.pick); else picks.add(d.pick); t.classList.toggle('sel'); return; }
+      if (d.check) {
+        checked = true;
+        const ts = targets(cur), inOpts = opts.filter(k => ts.includes(k)), r = getRec(), p = r.p[cur.id] || { n: 0 };
+        inOpts.forEach(k => { if (!picks.has(k)) r.miss[k] = (r.miss[k] || 0) + 1; else if (r.miss[k]) r.miss[k] = Math.max(0, r.miss[k] - 1); });
+        p.hit = inOpts.filter(k => picks.has(k)).length + '/' + inOpts.length; p.d = EA.dateKey(); r.p[cur.id] = p; saveRec(r); mark();
+        render(); return;
+      }
+      if (d.reveal) { t.textContent = d.reveal; t.className = 't-' + d.t; t.style.cssText = 'font-weight:bold; background:none; border:none; padding:0; font-size:inherit; cursor:default;'; t.removeAttribute('data-reveal'); return; }
+      if (d.revealall) { document.querySelectorAll('[data-reveal]').forEach(b => b.click()); return; }
+      if (d.ssay != null) { stop(); const x = cur.s[Number(d.ssay)]; EA.speak(plain(x[0]), 'en-US', rate, x[2]); return; }
+      if (d.ja) { showJa = !showJa; render(); return; }
+      if (d.missplay) { if (playing) { stop(); renderList(); return; } const r = getRec(); playWords(Object.keys(r.miss).filter(k => W[k] && r.miss[k] > 0).sort((a, b) => r.miss[b] - r.miss[a]).slice(0, 20), true); t.textContent = '⏹ 止める'; return; }
+      if (d.unmiss) { const r = getRec(); delete r.miss[d.unmiss]; saveRec(r); EA.toast('✅ 復習リストから外しました'); renderList(); }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'dtIn') { e.preventDefault(); stop(); dictCheck(false); } });
+    window.addEventListener('pagehide', stop);
+
+    const qid = new URLSearchParams(location.search).get('id');
+    if (qid && DATA.some(p => p.id === qid)) openP(DATA.find(p => p.id === qid)); else renderList();
+    EA.updateStreakBadge();
+  })();
+  </script>
+</body>
+</html>

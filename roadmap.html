@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>心をつなぐ英語表現 - ロードマップ</title>
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="英語表現">
+  <link rel="stylesheet" href="common.css?v=26">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">心をつなぐ英語表現</a>
+    <span id="streakBadge" class="streak-badge">🔥 0日連続学習</span>
+  </header>
+  <div class="container">
+    <div class="chip-row" id="tabChips" role="group" aria-label="表示の切り替え">
+      <button class="chip active" data-tab="today">📍 今日のメニュー</button>
+      <button class="chip" data-tab="weeks">🗓 週間一覧</button>
+    </div>
+
+    <div class="card rm-run" id="runBox" style="display:none;" aria-live="polite"></div>
+
+    <div id="viewToday"></div>
+    <div id="viewWeeks" style="display:none;"></div>
+  </div>
+  <script src="common.js?v=109"></script>
+  <script src="usage-data.js?v=39"></script>
+  <script src="roadmap-data.js?v=22"></script>
+  <script src="pattern-data.js?v=15"></script>
+  <script src="frame-data.js?v=2"></script>
+  <script src="nuance-data.js?v=4"></script>
+  <script src="swap-data.js?v=1"></script>
+  <script src="chunkcard-data.js?v=1"></script>
+  <script src="grammar-tips-data.js?v=2"></script>
+  <script>
+    const RM = window.RM;
+    const $ = id => document.getElementById(id);
+    const esc = EA.esc;
+    const today = EA.dateKey();
+    const ICON = { am: '🌅', noon: '☀️', night: '🌙' };
+    const SYM = { full: '◎', min: '〇', skip: '✕', none: '・', future: '', before: '' };
+    let rd = EA.getRoadmap();
+    let tab = 'today', minimal = false, editStart = false, run = null, askRepeat = false;
+    let viewDay = null;   // 過去・先の日のメニューを見ているときの日付（null＝今日）
+
+    const cardsMap = () => RM.cardsByWeek(EA.getCustomPhrases());
+    function update(fn) { rd = EA.getRoadmap(); fn(rd); if (!EA.saveRoadmap(rd)) EA.toast('保存に失敗しました。ブラウザの保存領域を確認してください。'); rd = EA.getRoadmap(); }
+    function touchToday() { const s = EA.getStore(); s.history[today] = true; EA.saveStore(s); EA.updateStreakBadge(); }
+    function fmt(k) { const d = RM.parseKey(k); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + RM.DOW_JA[RM.dowOf(d) - 1] + '）'; }
+    function pos() { return RM.position(rd.start, today); }
+
+    /* ---------- 開始日 ---------- */
+    function startForm(lead) {
+      const def = rd.start || RM.nextMondayKey(today);
+      return '<div class="card"><h2>🗺 3か月ロードマップをはじめる</h2>' +
+        '<p class="muted" style="margin-bottom:0.75rem;">' + lead + '</p>' +
+        '<label class="muted" for="startDate">開始日</label>' +
+        '<input type="date" id="startDate" class="rm-date" value="' + def + '">' +
+        '<p class="muted" id="startHint" style="margin-bottom:0.75rem;"></p>' +
+        '<button class="btn" data-act="start">この日から始める</button>' +
+        '<button class="btn btn-secondary" data-act="startToday" style="margin-top:0.5rem;">今日（' + esc(fmt(today)) + '）から始める</button>' +
+        (rd.start ? '<button class="btn btn-secondary" data-act="cancelStart" style="margin-top:0.5rem;">変更しない</button>' : '') +
+        '</div>';
+    }
+    function updateStartHint() {
+      const el = $('startDate'), hint = $('startHint');
+      if (!el || !hint) return;
+      const d = RM.parseKey(el.value);
+      if (!d) { hint.textContent = '日付を選んでください。'; return; }
+      const dow = RM.dowOf(d);
+      hint.textContent = dow === 1 ? '月曜はじまりなので、第1週のカードを1日10枚ずつ進められます。' :
+        (dow >= 6 ? RM.DOW_JA[dow - 1] + '曜はじまりです。第1週は月曜から数えるので、実際の学習は次の月曜から始まります。' :
+          RM.DOW_JA[dow - 1] + '曜はじまりです。第1週のカード50枚を、残りの平日で均等に分けます。月曜はじまり（推奨）なら1日10枚です。');
+    }
+
+    /* ---------- 今日の画面 ---------- */
+    function dayChips(p) {
+      const dates = RM.weekDates(rd.start, p.week);
+      return '<div class="rm-days">' + dates.map((k, i) => {
+        let st = 'future';
+        if (k < rd.start) st = 'before';
+        else if (k <= today) st = RM.dayStatus({ dow: i + 1 }, rd.done[k], rd.skipped[k]);
+        const sym = k === today && st === 'none' ? '…' : SYM[st];
+        return '<button class="rm-day' + (k === today ? ' today' : '') + (viewDay && k === viewDay ? ' viewing' : '') + ' st-' + st + '" data-act="viewDay" data-day="' + k + '" aria-label="' + esc(fmt(k)) + 'のメニューを見る"><span>' + RM.DOW_JA[i] + '</span><b>' + sym + '</b></button>';
+      }).join('') + '</div><div class="muted" style="font-size:0.72rem; margin-top:0.35rem;">◎ 全部できた　〇 最低ライン（朝＋昼）　✕ 捨てた　・ できなかった　<b>曜日をタップでその日のメニューを見返せます</b></div>';
+    }
+    // ✏️ 補足で直した日本語（マイ単語に保存）を優先する。日曜の話し合いなど、アプリに内蔵のカードにも効くように
+    function withMine(c) {
+      const m = EA.getCustomPhrases().find(x => x[1].toLowerCase() === String(c.en).toLowerCase());
+      return m && m[2] && m[2] !== c.ja ? Object.assign({}, c, { ja: m[2] }) : c;
+    }
+    function deckFor(kind, p) {
+      return deckForRaw(kind, p).map(x => Object.assign({}, x, { c: withMine(x.c) }));
+    }
+    function deckForRaw(kind, p) {
+      const b = cardsMap();
+      if (kind === 'lunch') {
+        const d = RM.lunchDeck(p, b, rd.start, rd.cardLog, today);
+        return d.new.map(c => ({ c, t: '新しい' })).concat(d.review.map(c => ({ c, t: p.buffer ? '復習' : '前日の復習' })), d.carry.map(c => ({ c, t: '言えるまで再登場' })));
+      }
+      if (kind === 'week') return (RM.specialUpTo(today) || RM.weekDeck(b, p.week)).map(c => ({ c, t: '通し' }));   // 差し替え期間中は、そのカードを通しで
+      if (kind === 'weak') return RM.weakDeck(b, rd.cardLog, p.week).map(c => ({ c, t: '印つき' }));
+      if (kind === 'check') return RM.checkDeck(b, p.month, today).map(c => ({ c, t: 'チェック' }));
+      if (kind === 'close') return closeDeck().map(c => ({ c, t: c.t }));
+      if (kind === 'daily') return RM.dailyPick(EA.getCustomPhrases(), EA.getStore(), today).map(c => ({ c, t: c.t || '今朝の5枚' }));
+      if (kind === 'nightrev') {
+        const seen = new Set(), out = [];
+        RM.dailyPick(EA.getCustomPhrases(), EA.getStore(), today).forEach(c => { seen.add(c.en); out.push({ c, t: '今朝の日常会話' }); });
+        const noon = p.state === 'active' ? RM.dayCards(cardsMap(), rd.start, p.week, p.dow) : [];
+        const log = rd.cardLog || {};
+        noon.filter(c => !seen.has(c.en)).sort((a, b) => ((log[a.en] && log[a.en].d === today && log[a.en].f) ? 1 : 0) - ((log[b.en] && log[b.en].d === today && log[b.en].f) ? 1 : 0))
+          .slice(0, 5).forEach(c => out.push({ c, t: '今日の昼' }));
+        return out;
+      }
+      return [];
+    }
+    const DECK_LABEL = { lunch: 'カード暗唱を始める', week: '今週のカードを通しで言う', weak: '言えなかったカードだけ言う', check: '月末チェックを始める', close: '親密な時間のフレーズを言う', daily: '日常会話カードを始める', nightrev: '今日のカードを復習する' };
+    // 🌙 親密な時間：マイ単語の〔親密な時間・…〕から5つ。復習の時期が来た文・苦手な文 → まだやっていない文 → 時期が近い文の順。お休み中は除く
+    const CLOSE_RE = /^〔親密な時間/;
+    function closeDeck() {
+      const st = EA.getStore(), srs = st.srs || {}, weak = st.weakPhrases || {}, rest = new Set(st.resting || []);
+      const seed = Math.floor(Date.parse(today + 'T00:00:00') / 86400000);
+      const pool = EA.getCustomPhrases().filter(p => CLOSE_RE.test(String(p[3] || '')) && !rest.has(p[1]));
+      const rank = p => { const e = srs[p[1]]; if (weak[p[1]] || (e && e.due <= today)) return 0; if (!e) return 1; return 2; };
+      pool.forEach((p, i) => { p._r = rank(p); p._k = p._r === 2 ? srs[p[1]].due : String((i * 7919 + seed * 31) % 10007).padStart(5, '0'); });
+      pool.sort((a, b) => a._r - b._r || (b._r === 0 ? (weak[b[1]] || 0) - (weak[a[1]] || 0) : 0) || (a._k < b._k ? -1 : a._k > b._k ? 1 : 0));
+      return pool.slice(0, 5).map(p => ({ en: p[1], ja: p[2], t: p._r === 0 ? '復習' : (p._r === 1 ? 'はじめて' : 'もう一度') }));
+    }
+    // 今日の型 3つ：苦手（🔥）から1つ＋日付で回る型。同じ日は同じ3つ
+    function todayPats(day) {
+      const all = PT.PATTERNS, st = EA.getPatStats ? EA.getPatStats() : {};
+      const n = Math.floor(Date.parse(day + 'T00:00:00') / 86400000);
+      const weak = all.filter(p => { const e = st[p.id]; if (!e) return false; const said = e.ok + e.mid + e.ng; return e.l === 'ng' || e.l === 'mid' || (said && (e.ok + e.mid * 0.5) / said < 0.7); });
+      const out = [];
+      if (weak.length) out.push(weak[n % weak.length]);
+      for (let i = 0; out.length < 3 && i < all.length; i++) { const p = all[(n * 3 + i) % all.length]; if (!out.includes(p)) out.push(p); }
+      return out;
+    }
+    // ☀️ 昼のカードのあと：そのカードに出てきた型（なければ今日の型）を3つ
+    function noonPats(cards) {
+      const out = PT.patternsInCards(cards.map(c => c.en)).slice(0, 3);
+      todayPats(today).forEach(p => { if (out.length < 3 && !out.some(x => x.id === p.id)) out.push(p); });
+      return out;
+    }
+    function slotHtml(s, done, p, day) {
+      day = day || today;
+      const links = (s.links || []).map(k => {
+        const l = RM.LINKS[k];
+        return '<a class="tiny-btn rm-link" href="' + esc(l.href) + '"' + (l.ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(l.label) + (l.ext ? ' ↗' : '') + '</a>';
+      }).join('');
+      let deckBtn = '';
+      if (s.deck && day === today) {
+        const n = deckFor(s.deck, p).length;
+        deckBtn = n ? '<button class="btn rm-deck" data-act="deck" data-deck="' + s.deck + '" data-slot="' + s.id + '">▶ ' + DECK_LABEL[s.deck] + '（' + n + '枚）</button>'
+          : '<p class="muted rm-nodeck">' + (s.deck === 'weak' ? '言えなかったカードはまだありません。' : 'この枠で使うカードがまだありません。') + '</p>';
+      }
+      // 🌅 朝：今日の型 3つ（苦手な型を1つ＋日替わり）
+      if (s.id === 'am' && window.PT) {
+        const tp = todayPats(day);
+        if (tp.length) deckBtn += '<a class="btn rm-deck" href="pattern.html?from=am&ids=' + tp.map(x => x.id).join(',') + '" style="margin-top:0.4rem; display:block; text-align:center;">🔁 今日の型 3つ（1分）</a>';
+      }
+      // 🌙 夜：その日の昼のカードに出てきた型を、型練習（連続で言う）で応用
+      if ((s.id === 'diary1' || (s.links || []).includes('diary')) && window.PT) {
+        const pats = PT.patternsInCards(dayCardsOf(day).map(c => c.en)).slice(0, 5);
+        if (pats.length) deckBtn += '<a class="btn btn-secondary rm-deck" href="pattern.html?from=night&ids=' + pats.map(x => x.id).join(',') + '" style="margin-top:0.4rem; display:block; text-align:center;">🔁 昼のカードの型で応用（' + pats.length + '型・連続で言う）</a>';
+      }
+      // 🔁 終わった日・終わった枠でも、その日のカードをもう一回（記録なし）
+      if (s.deck === 'lunch' && (day !== today || done)) {
+        const n = dayCardsOf(day).length;
+        if (n) deckBtn += '<button class="btn btn-secondary rm-deck" data-act="freeDay" data-day="' + day + '" style="margin-top:0.4rem;">🔁 この日のカードをもう一回（' + n + '枚・記録なし）</button>';
+      }
+      return '<div class="rm-slot' + (done ? ' done' : '') + '" data-slot-id="' + esc(s.id) + '">' +
+        '<button class="rm-check" data-act="toggle" data-id="' + s.id + '" data-day="' + day + '" aria-pressed="' + (done ? 'true' : 'false') + '" aria-label="' + esc(s.title) + 'を' + (done ? '未完了に戻す' : '完了にする') + '">' + (done ? '✔' : '') + '</button>' +
+        '<div class="rm-slot-body"><div class="muted">' + (ICON[s.id] || '') + ' ' + esc(s.when) + '</div><div class="rm-title">' + esc(s.title) + '</div>' +
+        (s.detail ? '<div class="muted">' + esc(s.detail) + '</div>' : '') +
+        (links ? '<div class="rm-links">' + links + '</div>' : '') + deckBtn + '</div></div>';
+    }
+    // 🗺 みちのりの丸をタップ → 下のその枠までスクロールして少し光らせる
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="#slot-"]'); if (!a) return;
+      e.preventDefault();
+      const el = document.querySelector('.rm-slot[data-slot-id="' + CSS.escape(a.getAttribute('href').slice(6)) + '"]'); if (!el) return;
+      el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+    });
+    function renderToday() {
+      const box = $('viewToday');
+      if (editStart || !rd.start) {
+        box.innerHTML = startForm(rd.start ? '開始日を変えます。これまでの記録は消えません。' : '3か月（12週）の学習メニューを、毎日の「朝・昼・夜」に分けて出します。開始日を決めてください。');
+        updateStartHint();
+        return;
+      }
+      if (viewDay && viewDay !== today) { renderDay(viewDay); return; }
+      const p = pos();
+      if (p.state === 'before') {
+        box.innerHTML = '<div class="card next-step"><div class="countdown"><div class="lbl">' + esc(fmt(rd.start)) + ' に はじまります。あと</div><div class="num">' + p.daysUntil + '日</div></div>' +
+          '<p class="muted" style="text-align:center;">それまでに、第1週のカードを眺めておくのもおすすめです。</p></div>' +
+          '<button class="btn btn-secondary" data-act="editStart">開始日を変更する</button>';
+        return;
+      }
+      if (p.state === 'done') {
+        box.innerHTML = '<div class="card next-step"><h2>🎉 12週間、おつかれさまでした！</h2><p class="muted">週間一覧で、週ごとの記録と月末チェックを見返せます。</p></div>' +
+          '<button class="btn" data-act="tabWeeks">🗓 週間一覧を見る</button><button class="btn btn-secondary" data-act="editStart" style="margin-top:0.5rem;">開始日を変更する</button>';
+        return;
+      }
+      const W = RM.WEEKS[p.week - 1], M = RM.MONTHS[p.month - 1];
+      const b = cardsMap(), doneIds = rd.done[today] || [];
+      let slots = RM.planFor(p, b, rd.start);
+      if (minimal) slots = slots.filter(s => s.min);
+      const cards = b[p.week] || [];
+      const sc = RM.weekScore(b, p.week, rd.cardLog);
+      let html = '<div class="card next-step"><div class="muted">第' + p.week + '週 / 12　' + p.month + 'か月目「' + esc(M.name) + '」</div>' +
+        '<h2 style="margin:0.2rem 0 0.5rem;">' + esc(W.theme) + (W.buffer ? ' <span class="rm-badge">バッファー</span>' : '') + '</h2>' +
+        '<div class="progress-bar-container" style="margin-bottom:0.5rem;"><div class="progress-bar-fill" style="width:' + Math.round((p.week - 1) / 12 * 100 + (p.dow / 7) / 12 * 100) + '%"></div></div>' +
+        '<div class="muted">' + esc(W.focus) + '</div>' + dayChips(p) + '</div>';
+      if (W.buffer) html += '<div class="notice" style="background:#ecfeff; color:#155e75;">今週は調整週です。新しい内容は入れず、復習・録音の聞き返し・書き直しだけにします。</div>';
+      html += '<div class="section-title" style="margin-top:0;">' + esc(RM.DOW_JA[p.dow - 1]) + '曜日（' + esc(fmt(today).split('（')[0]) + '）のメニュー' + (minimal ? ' ― 最低ライン' : '') + '</div>';
+      html += '<div class="card" style="padding-bottom:0.5rem;">' + EA.roadPath(slots, doneIds, s => '#slot-' + s.id) + '</div>';
+      html += slots.map(s => slotHtml(s, doneIds.includes(s.id), p)).join('');
+      if (!W.buffer && !cards.length && !RM.specialFor(today)) html += '<div class="notice">第' + p.week + '週のカードがまだありません。別のチャットで作ったカードのJSONを、<a href="index.html">ホーム</a>の「バックアップ読み込み」から<b>統合</b>で取り込むと、ここに自動で並びます。</div>';
+      html += '<div class="bar-row" style="display:flex; gap:6px; margin:0.75rem 0;">' +
+        '<button class="tiny-btn" data-act="minimal" aria-pressed="' + minimal + '">' + (minimal ? '全部のメニューを見る' : '⏱ 時間がない日（最低ラインだけ）') + '</button>' +
+        '<button class="tiny-btn" data-act="skip">' + (rd.skipped[today] ? '↩︎ 「捨てた」を取り消す' : '🗑 今日の残りは捨てる') + '</button></div>';
+      html += '<p class="muted" style="margin-bottom:1rem;">最低ラインは「朝の単語＋昼のカード」です。できなかった分は翌週に詰め込まず、捨てて大丈夫です。</p>';
+      // ⏪ 前の週をもう一度：開始日を1週間うしろにずらす（記録は日付ごとに残るので消えない）
+      if (p.week >= 2) {
+        const pw = p.week - 1, PW = RM.WEEKS[pw - 1];
+        if (askRepeat) {
+          html += '<div class="card" style="border:2px solid var(--accent, #6366f1);"><b>⏪ 第' + pw + '週「' + esc(PW.theme) + '」をもう一度やりますか？</b>' +
+            '<p class="muted" style="margin:0.4rem 0;">予定全体（朝・昼・夜）を1週間うしろにずらします。今日から第' + pw + '週の内容になり、12週間の終わりも1週間のびます。これまでの記録は消えません。</p>' +
+            '<button class="btn" data-act="repeatWeek">はい、第' + pw + '週をもう一度</button>' +
+            '<button class="btn btn-secondary" data-act="repeatCancel" style="margin-top:0.5rem;">やめる</button></div>';
+        } else {
+          html += '<button class="tiny-btn" data-act="repeatAsk" style="margin-bottom:1rem;">⏪ 第' + pw + '週の内容をもう一度やる（予定を1週ずらす）</button>';
+        }
+      }
+      // ⏰ すきま時間：ロードマップとは別に、復習の時期が来た文・苦手・言えなかったカードをくり返す
+      html += '<a class="btn btn-secondary" href="sukima.html" style="display:block; text-align:center; margin-bottom:1rem;">⏰ すきま時間に復習する（くり返しで覚える）</a>';
+      if (cards.length) {
+        html += '<div class="card"><h2>📈 今週のカード</h2><div class="muted">' + cards.length + '枚 ・ 1回目で言えた：<b>' + sc.said + '/' + sc.tried + '</b>' + (sc.tried ? '（' + sc.pct + '%）' : '') +
+          '　目標 ' + RM.PASS_RATE + '%</div>';
+        const missing = cards.filter(c => !EA.hasPhrase(c.en)).length;
+        if (missing) html += '<button class="btn btn-secondary" data-act="addCards" style="margin-top:0.75rem; font-size:0.9rem;">➕ 第' + p.week + '週のカード' + missing + '枚を「単語」に追加（クイズ・復習で使える）</button>';
+        html += freeHtml(p.week, cards) + '<div class="muted" style="margin-top:0.4rem; font-size:0.8rem;">前の週のカードは <a href="#" data-act="tabWeeks">🗓 週間一覧</a> から練習できます。</div>';
+        html += '</div>';
+      }
+      const ts = rd.sessions.filter(x => x.d === today);
+      if (ts.length) html += '<div class="card"><h2>📋 今日のふり返り</h2>' + ts.map(sessionLine).join('') + '</div>';
+      box.innerHTML = html;
+    }
+    function sessionLine(x) {
+      const first = x.rounds[0], name = { lunch: '昼の暗唱', week: '通し', weak: '言えなかった分', check: '月末チェック' }[x.kind];
+      return '<div class="item-row"><div><b>' + esc(name) + '</b>　<span class="muted">' + esc(fmt(x.d)) + (x.w ? ' ・ 第' + x.w + '週' : '') + '</span></div>' +
+        '<div class="muted">' + x.rounds.map((r, i) => CIRCLE[i + 1] + ' ' + r[0] + '/' + r[1]).join(' → ') + '　1回目 ' + Math.round(first[0] * 100 / first[1]) + '%' +
+        (x.still.length ? '　<span style="color:var(--bad);">まだ ' + x.still.length + '枚</span>' : '　<span style="color:var(--ok);">全部言えた</span>') + '</div></div>';
+    }
+
+    /* ---------- 週間一覧 ---------- */
+    function renderWeeks() {
+      const box = $('viewWeeks'), p = rd.start ? pos() : { state: 'unset' };
+      const b = cardsMap();
+      let html = '';
+      if (rd.start) html += '<div class="card"><div class="muted">開始日：<b>' + esc(fmt(rd.start)) + '</b></div><button class="tiny-btn" data-act="editStart" style="margin-top:0.5rem;">開始日を変更</button></div>';
+      else html += '<div class="notice">開始日がまだ決まっていません。「今日のメニュー」から設定してください。</div>';
+      // これまでの全カード（今週までの週をまとめて練習）
+      const upto = p.state === 'active' ? p.week : (p.state === 'done' ? 12 : 0);
+      const allCards = allUpTo(b, upto);
+      if (allCards.length) {
+        const missAll = allCards.filter(isMiss).length;
+        html += '<div class="card"><h2>🔁 これまでの全カード</h2><div class="muted" style="margin-bottom:0.5rem;">第1〜' + upto + '週のカードをまとめてシャッフルで練習（記録なし）</div><div class="rm-free-btns">' +
+          '<button class="tiny-btn" data-act="free" data-w="all">▶ 全部（' + allCards.length + '枚）</button>' +
+          (missAll ? '<button class="tiny-btn" data-act="free" data-w="all" data-mode="miss">🎯 言えなかったもの（' + missAll + '枚）</button>' : '') + '</div></div>';
+      }
+      [1, 2, 3].forEach(m => {
+        const M = RM.MONTHS[m - 1], ch = rd.checks[String(m)];
+        html += '<div class="section-title">' + m + 'か月目：' + esc(M.name) + '</div><p class="muted" style="margin-bottom:0.5rem;">' + esc(M.goal) + '</p>';
+        if (ch) html += '<p class="muted" style="margin-bottom:0.5rem;">✅ 月末チェック：<b>' + ch.said + '/' + ch.total + '</b>（' + Math.round(ch.said * 100 / Math.max(1, ch.total)) + '%）　' + esc(fmt(ch.d)) + '</p>';
+        for (let w = 4 * (m - 1) + 1; w <= 4 * m; w++) {
+          const W = RM.WEEKS[w - 1], cur = p.state === 'active' && p.week === w;
+          const sc = RM.weekScore(b, w, rd.cardLog), n = (b[w] || []).length;
+          const spW = rd.start ? RM.specialFor(RM.weekDates(rd.start, w)[0]) : null;   // 週の月曜が差し替え期間なら、その名前と枚数を出す
+          let days = '';
+          if (rd.start) {
+            const dates = RM.weekDates(rd.start, w);
+            days = '<div class="rm-days" style="margin-top:0.5rem;">' + dates.map((k, i) => {
+              let st = 'future';
+              if (k < rd.start) st = 'before'; else if (k <= today) st = RM.dayStatus({ dow: i + 1 }, rd.done[k], rd.skipped[k]);
+              return '<button class="rm-day st-' + st + (k === today ? ' today' : '') + '" data-act="viewDay" data-day="' + k + '" aria-label="' + esc(fmt(k)) + 'のメニューを見る"><span>' + RM.DOW_JA[i] + '</span><b>' + SYM[st] + '</b></button>';
+            }).join('') + '</div>';
+          }
+          html += '<details class="day rm-week' + (W.buffer ? ' buffer' : '') + '"' + (cur ? ' open' : '') + '><summary style="padding:0.75rem 1rem; cursor:pointer;">' +
+            '<b>第' + w + '週</b>　' + esc(W.theme) + (cur ? ' <span class="rm-badge now">今週</span>' : '') + (W.buffer ? ' <span class="rm-badge">バッファー</span>' : '') + '</summary>' +
+            '<div style="padding:0 1rem 1rem;"><div class="muted">' + esc(W.focus) + '</div>' +
+            '<div class="muted" style="margin-top:0.4rem;">' + (W.buffer ? '新しいカードは入れません（月のカードを復習）' : (n ? 'カード ' + n + '枚' : (spW ? esc(spW.title) + ' ' + spW.cards.length + '枚（差し替え）' : 'カードはまだありません（JSONの取り込み待ち）'))) +
+            (sc.tried ? ' ・ 言えた <b>' + sc.said + '/' + sc.tried + '</b>（' + sc.pct + '%）' : '') + '</div>' + days + freeHtml(w, b[w] || []) + '</div></details>';
+        }
+      });
+      if (rd.sessions.length) html += '<div class="card" style="margin-top:1rem;"><h2>📋 カード暗唱のふり返り（最近）</h2>' + rd.sessions.slice(-8).reverse().map(sessionLine).join('') + '</div>';
+      html += '<div class="card" style="margin-top:1rem;"><h2>🕒 1日の型</h2><div class="muted" style="line-height:1.8;">' +
+        '<b>朝</b>　単語35個の復習＋単語アプリ5分<br><b>昼</b>　その日の型カード（8〜10枚）を3秒以内に言う → 音読×3<br>' +
+        '<b>夜（月）</b>読解　<b>（火）</b>構文暗唱　<b>（水）</b>リスニング　<b>（木）</b>ライティング　<b>（金）</b>復習<br>' +
+        '<b>土</b>　読解＋表現抽出／気持ちを3行 → 英語に／印つきカードの暗唱<br><b>日</b>　30秒の独り言を録音／彼女宛てメッセージ</div></div>';
+      html += '<div class="card"><h2>💬 深い話題の学び方（週1テーマ）</h2><ol class="muted" style="padding-left:1.2rem; margin-bottom:0.75rem;">' +
+        RM.DEEP.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' +
+        RM.DEEP.patterns.map(x => '<div class="item-row"><div class="muted">' + esc(x[0]) + '</div><div class="en-text">' + esc(x[1]) + '</div></div>').join('') + '</div>';
+      box.innerHTML = html;
+    }
+
+    /* ---------- いつでも練習（週・分類を選んで暗唱。ロードマップの記録には入れない） ---------- */
+    function freeHtml(w, cards) {
+      if (!cards.length) return '';
+      const cats = [];
+      cards.forEach(c => { if (c.tag && !cats.includes(c.tag)) cats.push(c.tag); });
+      const missN = cards.filter(isMiss).length;
+      const btn = (label, cat, mode) => '<button class="tiny-btn" data-act="free" data-w="' + w + '"' + (cat ? ' data-cat="' + esc(cat) + '"' : '') + (mode ? ' data-mode="' + mode + '"' : '') + '>' + label + '</button>';
+      return '<div class="rm-free"><div class="muted" style="margin-bottom:0.35rem;">🔁 いつでも練習（シャッフル・記録なし）</div><div class="rm-free-btns">' +
+        btn('▶ 全部（' + cards.length + '枚）') + (missN ? btn('🎯 言えなかったもの（' + missN + '枚）', '', 'miss') : '') +
+        cats.map(t => btn(esc(t) + '（' + cards.filter(c => c.tag === t).length + '）', t)).join('') + '</div></div>';
+    }
+    function shuffled(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
+    // 言えなかったカード（最後まで言えなかった／1回目で言えなかった）
+    function isMiss(c) { const l = rd.cardLog[c.en]; return !!l && (!l.ok || l.f === false); }
+    // 第1週〜第upto週のカードをまとめる（同じ英文は1枚に）
+    function allUpTo(b, upto) {
+      const out = [], seen = new Set();
+      for (let w = 1; w <= upto; w++) (b[w] || []).forEach(c => { const k = c.en.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(c); } });
+      return out;
+    }
+    function startFree(w, cat, mode) {
+      const p = pos(), all = w === 'all';
+      let cards = all ? allUpTo(cardsMap(), p.state === 'active' ? p.week : (p.state === 'done' ? 12 : 0)) : (cardsMap()[w] || []);
+      if (cat) cards = cards.filter(c => c.tag === cat);
+      if (mode === 'miss') cards = cards.filter(isMiss);
+      if (!cards.length) { EA.toast('対象のカードがありません'); return; }
+      const label = (all ? 'これまでの全カード' : '第' + w + '週') + (cat ? '「' + cat + '」' : '') + (mode === 'miss' ? 'の言えなかったもの' : '') + 'を練習';
+      run = { kind: 'free', free: { w, cat: cat || '', mode: mode || '' }, label, slot: null, all: cards, queue: shuffled(cards).map(c => ({ c, t: '練習' })), round: 1, i: 0, res: [], hist: [], said: {}, phase: 'card' };
+      renderRun();
+      $('runBox').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+
+    /* ---------- 日ごとのふり返り（過去・先の日のメニューを見る） ---------- */
+    function dayCardsOf(k) {
+      const p = RM.position(rd.start, k);
+      if (p.state !== 'active') return [];
+      return RM.dayCards(cardsMap(), rd.start, p.week, p.dow).map(withMine);
+    }
+    function startFreeDay(k) {
+      const cards = dayCardsOf(k);
+      if (!cards.length) { EA.toast('この日のカードはありません'); return; }
+      run = { kind: 'free', free: { day: k }, label: fmt(k) + 'のカードを練習', slot: null, all: cards, queue: shuffled(cards).map(c => ({ c, t: '練習' })), round: 1, i: 0, res: [], hist: [], said: {}, phase: 'card' };
+      renderRun();
+      $('runBox').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+    function cardMark(en) {
+      const l = rd.cardLog[en];
+      if (!l) return '<span class="muted">未</span>';
+      if (l.f) return '<span style="color:var(--ok);">◎</span>';
+      return l.ok ? '<span style="color:#b45309;">△</span>' : '<span style="color:var(--bad);">✕</span>';
+    }
+    function renderDay(k) {
+      const box = $('viewToday');
+      const p = RM.position(rd.start, k);
+      const nav = '<div class="rm-daynav"><button class="tiny-btn" data-act="dayShift" data-n="-1">◀ 前の日</button>' +
+        '<button class="tiny-btn" data-act="dayToday">📍 今日</button><button class="tiny-btn" data-act="dayShift" data-n="1">次の日 ▶</button></div>';
+      if (p.state !== 'active') {
+        box.innerHTML = nav + '<div class="notice">' + esc(fmt(k)) + ' はロードマップの期間外です（開始日：' + esc(fmt(rd.start)) + '）。</div>';
+        return;
+      }
+      const W = RM.WEEKS[p.week - 1], b = cardsMap(), doneIds = rd.done[k] || [];
+      const past = k < today;
+      const st = past ? RM.dayStatus({ dow: p.dow }, rd.done[k], rd.skipped[k]) : 'future';
+      const stLabel = { full: '◎ 全部できた', min: '〇 最低ライン（朝＋昼）', skip: '✕ 捨てた日', none: '・ できなかった', future: 'これからの日' }[st] || '';
+      let html = nav + '<div class="card next-step"><div class="muted">第' + p.week + '週 / 12　' + (past ? 'ふり返り' : '先の予定') + '</div>' +
+        '<h2 style="margin:0.2rem 0 0.4rem;">' + esc(fmt(k)) + 'のメニュー</h2><div class="muted">' + esc(W.theme) + '　<b>' + esc(stLabel) + '</b></div>' + dayChips(p) + '</div>';
+      html += '<div class="section-title" style="margin-top:0;">この日のメニュー</div>';
+      html += RM.planFor(p, b, rd.start).map(s => slotHtml(s, doneIds.includes(s.id), p, k)).join('');
+      if (past) html += '<p class="muted" style="margin-bottom:0.75rem;">チェックを付けると、あとからでもこの日の記録を直せます。</p>';
+      const cards = dayCardsOf(k);
+      if (cards.length) {
+        html += '<div class="card"><h2>📇 この日のカード（' + cards.length + '枚）</h2><div class="muted" style="margin-bottom:0.4rem;">◎ 1回目で言えた　△ 2回目以降で言えた　✕ 言えなかった　未 まだ</div>' +
+          cards.map(c => '<div class="item-row"><div style="display:flex; justify-content:space-between; gap:8px;"><div class="en-text" style="font-size:0.95rem;">' + esc(c.en) + '</div><div>' + cardMark(c.en) + '</div></div>' +
+            '<div class="ja-text muted">' + esc(c.ja) + (c.tag ? '　<span class="rm-badge">' + esc(c.tag) + '</span>' : '') + '</div>' + usageHtml(c.en) + '</div>').join('') +
+          '<button class="btn" data-act="freeDay" data-day="' + k + '" style="margin-top:0.6rem;">▶ この日のカードを練習（シャッフル・記録なし）</button></div>';
+      }
+      const ts = rd.sessions.filter(x => x.d === k);
+      if (ts.length) html += '<div class="card"><h2>📋 この日の暗唱の結果</h2>' + ts.map(sessionLine).join('') + '</div>';
+      const dk = EA.getDiary().filter(e => e && e.t && EA.dateKey(new Date(e.t)) === k);
+      if (dk.length) html += '<div class="card"><h2>📔 この日の英語日記</h2>' + dk.map(e => '<div class="item-row"><div class="en-text" style="font-size:0.95rem; white-space:pre-wrap;">' + esc(e.en || '') + '</div>' + (e.ja ? '<div class="ja-text muted" style="white-space:pre-wrap;">' + esc(e.ja) + '</div>' : '') + '</div>').join('') + '<a class="tiny-btn" href="diary.html" style="display:inline-block; margin-top:0.4rem;">📔 日記を開く</a></div>';
+      box.innerHTML = html;
+    }
+
+    /* ---------- カード暗唱（3秒チャレンジ・最大3ラウンド） ---------- */
+    const MAX_ROUND = 3;
+    const CIRCLE = ['', '①', '②', '③'];
+    const RUN_TITLE = { lunch: '昼のカード暗唱', week: '今週のカードを通しで', weak: '言えなかったカードだけ', check: '月末チェック', close: '🌙 親密な時間のフレーズ', daily: '🌱 日常会話カード', nightrev: '🔁 今日のカードの復習' };
+        function startRun(kind, slotId, cards) {
+      const p = pos();
+      if (p.state !== 'active') return;
+      cards = cards || deckFor(kind, p);
+      if (!cards.length) { EA.toast('対象のカードがありません'); return; }
+      run = { kind, slot: slotId, all: cards.map(x => x.c), queue: cards, round: 1, i: 0, res: [], hist: [], said: {}, phase: 'card' };
+      renderRun();
+      $('runBox').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+    function itemFor(c) {
+      const k = c.en.toLowerCase();
+      return EA.getAllPhrases().find(x => x[1].toLowerCase() === k) || [EA.CUSTOM_CAT, c.en, c.ja, ''];
+    }
+    function roundLine(hist) {
+      return hist.map(h => CIRCLE[h.round] + ' ' + h.said + '/' + h.total).join(' → ');
+    }
+    // 📍ピン留め：会う日に使いたいカードを選ぶ（会話画面の上に出て、ふり返りで「使えた」を記録）
+    function pinBtn(en, i) {
+      const on = EA.isPinned(en);
+      return '<button class="tiny-btn" data-act="pin"' + (i != null ? ' data-i="' + i + '"' : '') + ' aria-pressed="' + on + '" aria-label="' + (on ? 'ピン留めを外す' : '会う日に使いたいフレーズとしてピン留め') + '" style="white-space:nowrap;' + (on ? ' border-color:var(--primary);' : '') + '">' + (on ? '📌 ピン留め中' : '📍 会うとき使う') + '</button>';
+    }
+    function reviewHtml() {
+      const first = run.hist[0], stillN = run.all.filter(c => !run.said[c.en]).length;
+      let html = '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><h2 style="margin:0;">📋 ふり返り：' + esc(run.label || RUN_TITLE[run.kind]) + '</h2><button class="tiny-btn" data-act="closeRun" style="flex-shrink:0;">✕ 閉じる</button></div>' +
+        '<div class="stats-grid" style="margin-bottom:0.75rem;"><div><div class="stat-number">' + first.said + '/' + first.total + '</div><div class="stat-label">1回目で言えた</div></div>' +
+        '<div><div class="stat-number">' + Math.round(first.said * 100 / first.total) + '%</div><div class="stat-label">目標 ' + RM.PASS_RATE + '%</div></div>' +
+        '<div><div class="stat-number" style="color:' + (stillN ? 'var(--bad)' : 'var(--ok)') + ';">' + stillN + '</div><div class="stat-label">まだ言えない</div></div></div>' +
+        '<div class="muted" style="margin-bottom:0.6rem;">' + esc(roundLine(run.hist)) + '</div>';
+      html += run.all.map(c => {
+        const r = run.said[c.en];
+        return '<div class="item-row"><div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;"><div><div class="en-text">' + esc(c.en) + '</div><div class="ja-text muted">' + esc(c.ja) + '</div>' + usageHtml(c.en) + '</div>' +
+          '<span style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">' + pinBtn(c.en, run.all.indexOf(c)) + '<span class="rm-badge' + (r ? ' ok' : ' ng') + '">' + (r ? CIRCLE[r] + (r === 1 ? ' 1回目で言えた' : ' ' + r + '回目で言えた') : '✕ まだ') + '</span></span></div></div>';
+      }).join('');
+      if (run.free) {
+        html += '<p class="muted" style="margin:0.6rem 0;">いつでも練習の結果は、ロードマップの記録（言えた率・翌日の再登場）には入りません。</p>' +
+          '<button class="btn" data-act="freeAgain">🔀 もう一度（シャッフル）</button><button class="btn btn-secondary" data-act="closeRun" style="margin-top:0.5rem;">閉じる</button>';
+        return html;
+      }
+      if (run.kind === 'daily') return html + '<p class="muted" style="margin:0.6rem 0;">言えなかった文は、明日の朝に優先して出ます。言えた文は、間をあけてまた出ます。夜の「🔁 今日のカードを軽く復習」でもう一度出ます。</p><button class="btn" data-act="closeRun">閉じる</button>';
+      if (run.kind === 'nightrev') return html + '<p class="muted" style="margin:0.6rem 0;">おつかれさま！ 寝る前にもう一度思い出せると、もっと定着します。</p><button class="btn" data-act="closeRun">閉じる</button>';
+      if (run.kind === 'close') return html + '<p class="muted" style="margin:0.6rem 0;">言えなかった文は、明日の「🌙 親密な時間」に優先して出ます。言えた文は、間をあけてまた出ます。</p><button class="btn" data-act="closeRun">閉じる</button>';
+      html += '<p class="muted" style="margin:0.6rem 0;">' + (stillN ? '「まだ」のカードは、明日の昼にもう一度出ます。1回目で言えるようになるまで、毎日1回ずつ出ます。' : '全部言えました！ 1回目で言えなかったカードも、明日の昼にもう一度出て、定着を確かめます。') + '</p>' +
+        (run.kind === 'lunch' && window.PT ? '<a class="btn" href="pattern.html?from=noon&auto=1&ids=' + noonPats(run.all).map(x => x.id).join(',') + '" style="display:block; text-align:center; margin-bottom:0.5rem;">▶ 続けて型×3（連続で言う・1分）</a>' : '') +
+        '<button class="btn' + (run.kind === 'lunch' ? ' btn-secondary' : '') + '" data-act="closeRun">閉じる</button>';
+      return html;
+    }
+    function renderRun() {
+      const box = $('runBox');
+      EA.drillFocus(!!run && run.phase !== 'review');
+      if (!run) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      box.style.display = '';
+      const title = run.label || RUN_TITLE[run.kind];
+      if (run.phase === 'review') { box.innerHTML = reviewHtml(); return; }
+      if (run.phase === 'roundEnd') {
+        const h = run.hist[run.hist.length - 1], miss = run.res.filter(r => !r.ok);
+        box.innerHTML = '<h2>' + CIRCLE[h.round] + ' ' + h.round + '回目 おわり</h2>' +
+          '<div class="stats-grid" style="grid-template-columns:repeat(2,1fr); margin-bottom:0.75rem;"><div><div class="stat-number">' + h.said + '/' + h.total + '</div><div class="stat-label">' + EA.drillSecs() + '秒以内に言えた</div></div>' +
+          '<div><div class="stat-number" style="color:var(--bad);">' + miss.length + '</div><div class="stat-label">言えなかった</div></div></div>' +
+          '<div class="muted" style="margin-bottom:0.5rem;">言えなかったカード</div>' + miss.map(r => '<div class="item-row"><div class="en-text">' + (window.FR ? FR.enHtml(r.c.en) : esc(r.c.en)) + '</div><div class="ja-text muted">' + esc(r.c.ja) + '</div>' + usageHtml(r.c.en) + '</div>').join('') +
+          '<button class="btn" data-act="nextRound" style="margin-top:0.75rem;">▶ ' + (run.round + 1) + '回目：言えなかった' + miss.length + '枚だけ</button>' +
+          '<button class="btn btn-secondary" data-act="endSession" style="margin-top:0.5rem;">ここでおわる（ふり返りを見る）</button>';
+        return;
+      }
+      const cur = run.queue[run.i], c = cur.c;
+      box.innerHTML = EA.drillTop(run.i, run.queue.length, 'data-act="closeRun"') + '<div class="muted dr-sub">' + esc(title) + (run.kind === 'check' ? '' : ' ・ ' + run.round + '回目') +
+        ' <span class="rm-badge">' + esc(cur.t) + '</span></div>' +
+        '<div class="rm-ja">' + esc(EA.splitJa(c.ja).main) + '</div><div class="rm-timer" aria-hidden="true"><div class="rm-timer-fill" id="timerFill"></div></div>' +
+        '<p class="muted" style="text-align:center;">日本語を見て、' + EA.drillSecs() + '秒以内に声に出して言ってみよう</p>' +
+        '<div id="revealArea" style="display:none;"><div class="ans-card"><div class="rm-en" id="enText">' + (window.FR ? FR.enHtml(c.en) : esc(c.en)) + '</div>' +
+        '<div class="ans-tools"><button class="icon-btn" id="playEn" aria-label="英語を再生">🔊</button><button class="icon-btn" id="slowEn" aria-label="ゆっくり再生">🐢</button><button class="icon-btn btn-record" id="micBtn" aria-label="声に出して発音チェック">🎙️</button>' + EA.recordBtnsHtml() + '<button class="icon-btn" data-act="retry" aria-label="この文をもう一回チャレンジ（記録しない）" title="もう一回チャレンジ（記録しない）">🔁</button></div></div>' +
+        '<div class="muted note-line" id="noteLine" style="white-space:pre-wrap;' + (EA.noteHead(EA.splitJa(c.ja).note) ? '' : ' display:none;') + '">💡 ' + esc(EA.noteHead(EA.splitJa(c.ja).note)) + '</div><div id="noteEdit"></div>' +
+        '<div class="word-chips" id="chips"></div><div class="mini-score" id="micScore" style="text-align:center;"></div>' +
+        '<div id="moreWrap">' + moreFor(c) + '</div>' +
+        '<div class="judge-row"><button class="btn judge-ok" data-act="ok">⭕ ' + EA.drillSecs() + '秒以内に言えた</button><button class="btn judge-ng" data-act="ng">❌ 出なかった</button></div></div>' +
+        '<div id="preArea" style="text-align:center;">' + ((EA.recognitionSupported || EA.recordSupported) ? EA.answerMicHtml() : '') + '<div class="mini-score" id="preMsg"></div></div>' +
+        '<button class="btn" data-act="reveal" id="revealBtn">答えを見る</button>';
+      const f = $('timerFill');
+      f.style.transition = 'none'; f.style.width = '100%'; void f.offsetWidth;
+      f.style.transition = 'width ' + EA.drillSecs() + 's linear'; f.style.width = '0%';
+      // 🎙️ 声で答える → 聞き取れたら答えを出して判定を表示
+      EA.attachAnswerMic(box.querySelector('.vt-ans'), {
+        getRef: () => c.en, bar: f,
+        onHeard: r => { revealCard(); EA.showHeard($('chips'), $('micScore'), r); },
+        onRecorded: () => { revealCard(); $('micScore').innerHTML = '<span class="muted">👂 をタップすると、いま言った自分の声が聞けます</span>'; },
+        onError: m => { $('preMsg').textContent = m; }
+      });
+    }
+    // 🔗 音のつながり（did you → ディジュ など）を1行で
+    function moreFor(c) { return EA.moreBoxFor(c.en, pinBtn(c.en, null) + '<button class="tiny-btn" data-act="editNote" aria-label="日本語と補足を編集" title="日本語と補足を編集">✏️ 補足を編集</button>', { tag: c.tag, note: EA.splitJa(c.ja).note }); }
+    function linkNoteHtml(en) {
+      if (!EA.soundNotes) return '';
+      const n = EA.soundNotes(en).filter(x => x[1]);
+      return n.length ? '<div class="muted no-wt link-note" style="font-size:0.82rem; margin-top:0.3rem;">🔗 ' + n.map(x => esc(x[0]) + ' → ' + esc(x[1]) + '（' + esc(x[2]) + '）').join('　') + '</div>' : '';
+    }
+    const nuanceHtml = en => EA.nuanceHtml(en);
+    function usageHtml(en) { const u = EA.usageFor(en); return u ? '<div class="usage-line">🎬 場面：' + esc(u) + '</div>' : ''; }
+    function revealCard() {
+      if (!run || run.phase !== 'card' || run.i >= run.queue.length) return;
+      const c = run.queue[run.i].c;
+      $('revealArea').style.display = ''; $('revealBtn').style.display = 'none';
+      if ($('preArea')) $('preArea').style.display = 'none';
+      EA.freezeBar($('timerFill'));
+      $('playEn').onclick = () => EA.speak(c.en, 'en-US', 1);
+      $('slowEn').onclick = () => EA.speak(c.en, 'en-US', 0.7);
+      EA.attachPronunciation($('micBtn'), () => c.en, {
+        onResult: r => EA.showHeard($('chips'), $('micScore'), r),
+        onError: m => { $('micScore').textContent = m; }
+      });
+      EA.attachRecorder($('runBox').querySelector('.vt-rec'), $('runBox').querySelector('.vt-play'), { onError: m => { $('micScore').textContent = m; } });
+    }
+    function answer(ok) {
+      if (!run || run.phase !== 'card' || run.i >= run.queue.length) return;
+      const c = run.queue[run.i].c, round = run.round;
+      EA.stopRecorder();
+      run.res.push({ c, ok });
+      // 🫧 ふぅ のお祝い（3回つづけて言えたら少し大きく）
+      run.combo = ok ? (run.combo || 0) + 1 : 0;
+      if (ok && !run.said[c.en]) run.said[c.en] = round;
+      // 🌙 親密な時間はロードマップのカード記録には入れない（間隔反復・苦手の記録だけ）
+      if (!run.free && !['close', 'daily', 'nightrev'].includes(run.kind)) update(r => {
+        const prev = r.cardLog[c.en];
+        // f = 1回目（初回）に言えたか。ラウンド2以降は「最終的に言えたか」だけ更新する
+        r.cardLog[c.en] = round === 1 ? { ok, f: ok, d: today, w: c.w } : { ok, f: prev && typeof prev.f === 'boolean' ? prev.f : false, d: today, w: c.w };
+      });
+      if (round === 1 && !run.free) EA.recordResult(itemFor(c), ok, 'recall');
+      run.i += 1;
+      const more = run.i < run.queue.length, r0 = run;
+      if (!more) endRound();   // 記録はすぐ。画面は「結果を見る」を押してから
+      EA.resultSheet({ ok, combo: run.combo, en: c.en, left: run.queue.length - run.i, last: !more, onNext: () => { if (run !== r0) return; renderRun(); if (more) EA.scrollToCard($('runBox'), false); } });
+    }
+    function endRound() {
+      const said = run.res.filter(r => r.ok).length, total = run.res.length;
+      run.hist.push({ round: run.round, said, total });
+      const miss = run.res.filter(r => !r.ok).length;
+      if (run.kind === 'check' || miss === 0 || run.round >= MAX_ROUND) finishSession(); else run.phase = 'roundEnd';
+    }
+    function finishSession() {
+      run.phase = 'review';
+      const first = run.hist[0], still = run.all.filter(c => !run.said[c.en]).map(c => c.en);
+      if (run.free) { touchToday(); return; }
+      const p = pos();
+      update(r => {
+        if (run.slot) r.done[today] = Array.from(new Set((r.done[today] || []).concat(run.slot)));
+        if (run.kind === 'check') r.checks[String(p.month)] = { said: first.said, total: first.total, d: today };
+        r.sessions.push({ d: today, kind: run.kind, w: p.week, t: Date.now(), rounds: run.hist.map(h => [h.said, h.total]), still });
+      });
+      touchToday();
+      renderToday();
+    }
+
+    /* ---------- クリック処理 ---------- */
+    document.addEventListener('click', e => {
+      const t = e.target.closest('[data-act], [data-tab]');
+      if (!t) return;
+      if (t.tagName === 'A') e.preventDefault();
+      if (t.dataset.tab) { setTab(t.dataset.tab); return; }
+      const a = t.dataset.act;
+      if (a === 'start' || a === 'startToday') {
+        const v = a === 'startToday' ? today : ($('startDate').value || '');
+        if (!RM.parseKey(v)) { EA.toast('日付を選んでください'); return; }
+        update(r => { r.start = v; }); editStart = false; render(); return;
+      }
+      if (a === 'cancelStart') { editStart = false; render(); return; }
+      if (a === 'repeatAsk') { askRepeat = true; render(); return; }
+      if (a === 'repeatCancel') { askRepeat = false; render(); return; }
+      if (a === 'repeatWeek') {
+        const pw = pos().week - 1;
+        update(r => { r.start = RM.addDaysKey(r.start, 7); });
+        askRepeat = false; render(); EA.toast('第' + pw + '週をもう一度やります'); return;
+      }
+      if (a === 'editStart') { editStart = true; setTab('today'); return; }
+      if (a === 'tabWeeks') { setTab('weeks'); return; }
+      if (a === 'toggle') {
+        const id = t.dataset.id, day = t.dataset.day || today;
+        update(r => {
+          const cur = r.done[day] || [], i = cur.indexOf(id);
+          if (i >= 0) cur.splice(i, 1); else cur.push(id);
+          if (cur.length) r.done[day] = cur; else delete r.done[day];
+        });
+        if (day === today && (rd.done[today] || []).includes(id)) touchToday();
+        render(); return;
+      }
+      if (a === 'minimal') { minimal = !minimal; renderToday(); return; }
+      if (a === 'skip') { update(r => { if (r.skipped[today]) delete r.skipped[today]; else r.skipped[today] = true; }); renderToday(); EA.toast(rd.skipped[today] ? '今日の残りは捨てました。明日また！' : '取り消しました'); return; }
+      if (a === 'deck') { startRun(t.dataset.deck, t.dataset.slot); return; }
+      if (a === 'reveal') { revealCard(); return; }
+      if (a === 'retry') { EA.stopRecorder(); if ('speechSynthesis' in window) speechSynthesis.cancel(); renderRun(); EA.scrollToCard($('runBox'), false); return; }
+      if (a === 'free') { startFree(t.dataset.w === 'all' ? 'all' : +t.dataset.w, t.dataset.cat || '', t.dataset.mode || ''); return; }
+      if (a === 'freeAgain') { const f = run && run.free; if (f && f.day) startFreeDay(f.day); else if (f) startFree(f.w, f.cat, f.mode); EA.scrollToCard($('runBox'), true); return; }
+      if (a === 'freeDay') { startFreeDay(t.dataset.day); return; }
+      if (a === 'viewDay') { viewDay = t.dataset.day === today ? null : t.dataset.day; setTab('today'); window.scrollTo(0, 0); return; }
+      if (a === 'dayShift') { const k = RM.addDaysKey(viewDay || today, +t.dataset.n); viewDay = k === today ? null : k; renderToday(); window.scrollTo(0, 0); return; }
+      if (a === 'dayToday') { viewDay = null; renderToday(); window.scrollTo(0, 0); return; }
+      if (a === 'ok') { answer(true); return; }
+      if (a === 'ng') { answer(false); return; }
+      // ✏️ 補足の編集：日本語と💡補足を自分で書き換える（マイ単語に保存。内蔵カードは同じ英文のマイ単語で上書き）
+      if (a === 'editNote') {
+        const c = run && (run.queue[run.i] || {}).c;
+        if (!c) return;
+        const sp = EA.splitJa(c.ja);
+        $('noteEdit').innerHTML = '<div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:0.6rem; margin-top:0.5rem; text-align:left;">' +
+          '<label class="muted" for="neMain" style="font-size:0.8rem;">日本語（カードの表に出る文）</label><input type="text" id="neMain" style="margin:2px 0 0.5rem;" value="' + esc(sp.main) + '">' +
+          '<label class="muted" for="neNote" style="font-size:0.8rem;">💡 補足（答えのあとに出るメモ）</label><textarea id="neNote" rows="4" style="width:100%; margin-top:2px; font-size:16px;">' + esc(sp.note) + '</textarea>' +
+          '<div style="display:flex; gap:6px; margin-top:0.4rem;"><button class="btn" data-act="saveNote" style="flex:1;">💾 保存</button><button class="btn btn-secondary" data-act="cancelNote" style="flex:1;">やめる</button></div></div>';
+        $('neNote').focus();
+        return;
+      }
+      if (a === 'cancelNote') { $('noteEdit').innerHTML = ''; return; }
+      if (a === 'saveNote') {
+        const c = run && (run.queue[run.i] || {}).c;
+        if (!c) return;
+        const main = $('neMain').value.trim();
+        if (!main) { EA.toast('日本語を入れてください'); return; }
+        const ja = EA.joinJa(main, $('neNote').value);
+        const exists = EA.getCustomPhrases().some(p => p[1].toLowerCase() === c.en.toLowerCase());
+        const tag = exists ? null : '第' + c.w + '週カード' + c.num + (c.tag ? '（' + c.tag + '）' : '');
+        if (!EA.updateCustomPhrase(c.en, ja, tag)) { EA.toast('保存できませんでした'); return; }
+        c.ja = ja;
+        const note = EA.splitJa(ja).note, nl = $('noteLine');
+        nl.textContent = '💡 ' + EA.noteHead(note); nl.style.display = EA.noteHead(note) ? '' : 'none';
+        $('noteEdit').innerHTML = '';
+        if ($('moreWrap')) $('moreWrap').innerHTML = moreFor(c);
+        EA.toast('✏️ 補足を保存しました（次からこの内容で出ます）');
+        return;
+      }
+      if (a === 'pin') {
+        const c = t.dataset.i != null ? run.all[+t.dataset.i] : (run.queue[run.i] || {}).c;
+        if (!c) return;
+        const on = EA.togglePin(c.en, EA.splitJa(c.ja).main);
+        t.outerHTML = pinBtn(c.en, t.dataset.i != null ? +t.dataset.i : null);
+        EA.toast(on ? '📌 ピン留めしました（会話画面の上に出ます。会ったあと「ふり返り」で使えたか記録）' : 'ピン留めを外しました');
+        return;
+      }
+      if (a === 'closeRun') { run = null; renderRun(); return; }
+      if (a === 'nextRound') {
+        const miss = run.res.filter(r => !r.ok).map(r => ({ c: r.c, t: (run.round + 1) + '回目' }));
+        run.round += 1; run.queue = miss; run.i = 0; run.res = []; run.phase = 'card'; renderRun(); EA.scrollToCard($('runBox'), true); return;
+      }
+      if (a === 'endSession') { finishSession(); renderRun(); return; }
+      if (a === 'addCards') {
+        const p = pos(); let n = 0;
+        (cardsMap()[p.week] || []).forEach(c => { const r = EA.addCustomPhrase(c.en, c.ja, '第' + p.week + '週カード' + c.num + (c.tag ? '（' + c.tag + '）' : '')); if (r.added) n++; });
+        EA.toast(n + '枚を追加しました'); renderToday(); return;
+      }
+    });
+    document.addEventListener('input', e => { if (e.target && e.target.id === 'startDate') updateStartHint(); });
+
+    function setTab(name) {
+      tab = name;
+      document.querySelectorAll('#tabChips .chip').forEach(c => c.classList.toggle('active', c.dataset.tab === name));
+      render();
+    }
+    function render() {
+      $('viewToday').style.display = tab === 'today' ? '' : 'none';
+      $('viewWeeks').style.display = tab === 'weeks' ? '' : 'none';
+      if (tab === 'today') renderToday(); else renderWeeks();
+    }
+    render();
+    // ホームの「今日のメニュー」から来たとき：?start=デッキ名 ならその練習を始める／?slot=枠 ならその枠まで動かす
+    (function () {
+      const q = new URLSearchParams(location.search), st = q.get('start'), sl = q.get('slot');
+      if (!st && !sl) return;
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      setTimeout(() => {
+        const view = $('viewToday');
+        if (st) {
+          const b = view && view.querySelector('[data-act="deck"][data-deck="' + st + '"]');
+          if (b) { b.click(); return; }
+        }
+        const el = view && view.querySelector('[data-slot-id="' + (sl || '') + '"]');
+        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.outline = '3px solid var(--primary)'; setTimeout(() => { el.style.outline = ''; }, 2000); }
+      }, 50);
+    })();
+    EA.updateStreakBadge();
+
+  </script>
+</body>
+</html>

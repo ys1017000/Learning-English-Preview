@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>心をつなぐ英語表現 - ホーム</title>
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="英語表現">
+  <link rel="stylesheet" href="common.css?v=26">
+  <style>
+    /* ホームの「今日のメニュー」：タップでその枠へ */
+    .rm-home-slots { flex-wrap: wrap; }
+    .rm-home-slots a { flex: 1 1 28%; text-align: center; font-size: 0.8rem; padding: 0.45rem 0.2rem; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text); text-decoration: none; }
+    .rm-home-slots a:active { background: #eef2ff; }
+    .rm-home-slots a.done { background: #dcfce7; border-color: #86efac; color: #166534; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">心をつなぐ英語表現</a>
+    <span id="streakBadge" class="streak-badge">🔥 0日連続学習</span>
+  </header>
+  <div class="container">
+    <div id="homeView">
+    <div class="fuu-hello" id="fuuHello"></div>
+    <div class="card" id="quoteCard" style="border-color:#fde68a; background:#fffbeb;">
+      <div class="muted" style="font-size:0.8rem; font-weight:700; color:#92400e;">💬 今日の名言</div>
+      <div id="quoteEn" class="en-text" style="font-size:1.05rem; font-weight:600; margin-top:0.35rem;"></div>
+      <div id="quoteJa" class="ja-text muted" style="margin-top:0.25rem;"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.35rem; gap:8px;">
+        <span id="quoteWho" class="muted" style="font-size:0.8rem;"></span>
+        <span style="display:flex; gap:6px;"><button class="icon-btn" id="quoteSay" aria-label="名言を読み上げる">🔊</button><button class="icon-btn" id="quoteSlow" aria-label="ゆっくり読み上げる">🐢</button><button class="icon-btn" id="quoteSave" aria-label="この名言を保存">☆</button></span>
+      </div>
+      <div style="display:flex; gap:6px; margin-top:0.5rem; flex-wrap:wrap;">
+        <button class="tiny-btn" id="quoteNext">🔀 ほかの名言も見る</button>
+        <button class="tiny-btn" id="quoteListBtn">⭐ 保存した名言</button>
+      </div>
+      <div id="quoteList" style="display:none; margin-top:0.6rem;"></div>
+    </div>
+    <div class="card">
+      <h2>📊 学習進捗サマリー</h2>
+      <p id="streakLine" style="font-weight:700; color:#c2410c; margin-bottom:0.6rem;">🔥 0日連続学習</p>
+      <div class="stats-grid" style="margin-bottom: 1rem;">
+        <div><div class="stat-number" id="totalStudied">0</div><div class="stat-label">学習済み</div></div>
+        <div><div class="stat-number" id="quizAccuracy">0%</div><div class="stat-label">正答率</div></div>
+        <div><div class="stat-number" id="speakCount">0</div><div class="stat-label">話した回数</div></div>
+      </div>
+      <div class="stats-grid" style="border-top: 1px solid var(--border); padding-top: 0.75rem;">
+        <div><div class="stat-number" id="favCount" style="color:var(--fav);">0</div><div class="stat-label">⭐ お気に入り</div></div>
+        <div><div class="stat-number" id="customCount" style="color:#d97706;">0</div><div class="stat-label">➕ 追加単語</div></div>
+        <div><div class="stat-number" id="totalPhrasesCount">0</div><div class="stat-label">総収録数</div></div>
+      </div>
+    </div>
+
+    <div class="card" id="roadCard" style="border-color:#a5b4fc;">
+      <h2>🗺 今日の学習メニュー</h2>
+      <div id="roadBody"></div>
+    </div>
+    <div class="card home-nav" id="homeNav">
+      <h2>🧭 練習をえらぶ</h2>
+      <div id="homeCats"></div>
+    </div>
+    <div class="card">
+      <h2>🔁 復習</h2>
+      <p class="muted" id="dueSummary" style="margin-bottom:0.75rem;"></p>
+      <a href="quiz.html?mode=due" class="btn" id="dueQuizBtn" style="margin-bottom:0.75rem;">⏰ 今日の復習クイズ</a>
+      <p class="muted" id="weakSummary">間違えたフレーズを自動で集めて、そこだけを復習できます。</p>
+      <a href="quiz.html?mode=weak" class="btn weak-cta" id="weakQuizBtn">🎯 苦手だけの復習クイズを始める</a>
+      <div style="display:flex; gap:8px; margin-top:0.5rem;">
+        <a href="writing.html?mode=weak" class="btn btn-secondary" id="weakWritingBtn" style="flex:1; font-size:0.85rem;">✍️ 英作文で復習</a>
+      </div>
+    </div>
+
+    </div>
+    <div id="settingsView" hidden>
+      <a href="index.html" class="btn btn-secondary" style="margin-bottom:1rem;">← ホームに戻る</a>
+    <div class="card" id="settingsCard">
+      <h2>⚙️ 設定（この端末だけ）</h2>
+      <div class="radio-row" style="flex-direction:column; align-items:flex-start; gap:0.5rem;">
+        <label><input type="checkbox" id="optAutoSpeak"> 🔊 答えを自動で読み上げる（クイズ・英作文・発音・ロールプレイ）</label>
+        <label><input type="checkbox" id="optKanaHome"> 英文にカタカナ読みを付ける（発音の目安）</label>
+        <label><input type="checkbox" id="optWordTapAll"> 英文の単語をタップして意味を出す（どの画面でも）</label>
+        <label>🗣 声に出すカードの秒数
+          <select id="optDrillSecs" style="margin-left:0.4rem; padding:0.3rem 0.5rem; border:1px solid var(--border); border-radius:8px; font-size:0.95rem; background:#fff;">
+            <option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option>
+          </select>
+        </label>
+      </div>
+      <p class="muted" style="margin-top:0.4rem; font-size:0.8rem;">オフにしても、🔊ボタンを押せばいつでも聞けます。会話ページの読み上げは、会話ページの ⚙️ で切り替えます。</p>
+    </div>
+
+    <div class="card" id="voiceCard">
+      <h2>🗣 英語の声（この端末だけ）</h2>
+      <p class="muted" style="margin-bottom:0.5rem; font-size:0.85rem;">アプリ全体の英語の読み上げに使う声です。「自動」は、この端末にある声の中から自然に聞こえる声を選びます。</p>
+      <label style="display:block; font-size:0.88rem; margin-bottom:0.2rem;">ふだんの声（会話のAさんも）</label>
+      <div style="display:flex; gap:6px; margin-bottom:0.6rem;"><select id="optVoiceEn" style="flex:1; min-width:0; padding:0.4rem; border:1px solid var(--border); border-radius:8px; font-size:0.9rem; background:#fff;"></select><button type="button" class="tiny-btn" id="tryVoiceEn" style="white-space:nowrap;">▶ 試す</button></div>
+      <label style="display:block; font-size:0.88rem; margin-bottom:0.2rem;">会話のBさんの声（長文リスニングなど）</label>
+      <div style="display:flex; gap:6px; margin-bottom:0.6rem;"><select id="optVoiceEnB" style="flex:1; min-width:0; padding:0.4rem; border:1px solid var(--border); border-radius:8px; font-size:0.9rem; background:#fff;"></select><button type="button" class="tiny-btn" id="tryVoiceEnB" style="white-space:nowrap;">▶ 試す</button></div>
+      <details style="font-size:0.82rem;"><summary style="cursor:pointer; color:var(--primary);">📱 もっと自然な声にするには（無料）</summary>
+        <div style="margin-top:0.4rem; line-height:1.6;">
+          <b>iPhone</b>：設定 → アクセシビリティ → 読み上げコンテンツ → 声 → 英語 → 英語（米国）→ <b>「Ava（拡張）」「Zoe（プレミアム）」</b>などをダウンロード（数百MB・Wi-Fi推奨）。ダウンロード後にこのアプリを開き直すと、上の一覧に出ます。<br>
+          <b>Android</b>：設定 → システム → 言語と入力 → テキスト読み上げの出力 →「Google の音声サービス」の ⚙️ → 音声データのインストール → 英語（米国）で好きな声を選ぶ。<br>
+          <span class="muted">※ ブラウザによっては、ダウンロードした声が一覧に出ないことがあります。</span>
+        </div></details>
+    </div>
+
+    <div class="card" id="streakFixCard">
+      <h2>🔥 連続記録を直す</h2>
+      <p class="muted" style="margin-bottom:0.6rem;">勉強したのに記録し忘れた日を「学習した日」にできます（ここ7日のうち、記録がない日だけ）。</p>
+      <div id="streakFixBody"></div>
+    </div>
+
+    <div class="card">
+      <h2>💾 データのバックアップ</h2>
+      <p class="muted" style="margin-bottom:0.75rem;">マイ単語・お気に入り・学習履歴・会話の記録・ピン留め・もらった言葉・予習プラン・手紙の下書き・英語日記・DMノート・お題で話した記録をファイルに保存できます。機種変更やブラウザのデータ削除の前に書き出しておくと安心です。</p>
+      <div class="backup-row">
+        <button class="btn" id="exportBtn">⬇️ 書き出し</button>
+        <button class="btn btn-secondary" id="importBtn">⬆️ 読み込み</button>
+      </div>
+      <div class="radio-row" role="radiogroup" aria-label="読み込み方法">
+        <label><input type="radio" name="importMode" value="merge" checked> 今のデータに統合する（おすすめ）</label>
+        <label><input type="radio" name="importMode" value="replace"> バックアップの内容で置き換える</label>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" style="display:none;">
+      <div class="status-msg" id="backupStatus" role="status"></div>
+    </div>
+    </div>
+    <!-- ホームに出さないもの（中の処理は残す） -->
+    <div id="homeExtra" hidden>
+    <div class="card next-step" id="nextCard">
+      <h2>📅 次に会う日</h2>
+      <div id="nextBody"></div>
+    </div>
+
+    <div class="section-title" style="margin-top:0;">📅 会う前（予習）</div>
+    <div class="nav-buttons-grid">
+      <a href="quiz.html?format=drill&amp;genre=PREMEET" class="nav-card-btn" style="background:#e0e7ff; border-color:#6366f1; color:#3730a3;"><span class="icon">📅</span><span>会う前のカード練習</span></a>
+      <a href="mylist.html" class="nav-card-btn"><span class="icon">🗒</span><span>言いたいこと</span></a>
+      <a href="scenes.html" class="nav-card-btn" style="background:#fce7f3; border-color:#ec4899; color:#9d174d;"><span class="icon">💞</span><span>気持ちから探す</span></a>
+    </div>
+    <div class="section-title">💬 会っている間</div>
+    <div class="nav-buttons-grid">
+      <a href="translator.html" class="nav-card-btn" style="background:#ccfbf1; border-color:#14b8a6; color:#115e59;"><span class="icon">💬</span><span>翻訳会話</span></a>
+      <a href="topics.html" class="nav-card-btn"><span class="icon">🎲</span><span>話題カード</span></a>
+      <a href="nihongo.html" class="nav-card-btn" style="background:#ecfeff; border-color:#06b6d4; color:#155e75;"><span class="icon">🇯🇵</span><span>日本語を教える</span></a>
+    </div>
+    <div class="section-title">📝 会ったあと（ふり返り）</div>
+    <div class="nav-buttons-grid">
+      <a href="recap.html" class="nav-card-btn"><span class="icon">📝</span><span>会話ふり返り</span></a>
+      <a href="diary.html" class="nav-card-btn"><span class="icon">📔</span><span>英語日記</span></a>
+      <a href="report.html" class="nav-card-btn" style="background:#fef3c7; border-color:#f59e0b; color:#92400e;"><span class="icon">🏆</span><span>成果レポート</span></a>
+      <a href="quiz.html?mode=due" class="nav-card-btn"><span class="icon">⏰</span><span>今日の復習</span></a>
+    </div>
+    <div class="section-title">✍️ 練習</div>
+    <div class="nav-buttons-grid">
+      <a href="roadmap.html" class="nav-card-btn" style="background:#e0e7ff; border-color:#6366f1; color:#3730a3;"><span class="icon">🗺</span><span>ロードマップ</span></a>
+      <a href="grammar.html" class="nav-card-btn" style="background:#fef3c7; border-color:#f59e0b; color:#92400e;"><span class="icon">📖</span><span>文法ノート</span></a>
+      <a href="pattern.html" class="nav-card-btn" style="background:#ede9fe; border-color:#8b5cf6; color:#5b21b6;"><span class="icon">🔁</span><span>型練習</span></a>
+      <a href="quiz.html" class="nav-card-btn"><span class="icon">❓</span><span>クイズ (10問)</span></a>
+      <a href="writing.html" class="nav-card-btn"><span class="icon">✍️</span><span>英作文</span></a>
+      <a href="speaking.html" class="nav-card-btn"><span class="icon">🎙️</span><span>発音チェック</span></a>
+      <a href="addword.html" class="nav-card-btn" style="background:#fef3c7; border-color:#f59e0b; color:#92400e;"><span class="icon">➕</span><span>単語追加</span></a>
+      <a href="phrases.html" class="nav-card-btn"><span class="icon">📚</span><span>表現集一覧</span></a>
+      <a href="quiz.html?mode=weak" class="nav-card-btn"><span class="icon">🎯</span><span>弱点復習</span></a>
+    </div>
+
+    <div class="card">
+      <h2>📅 学習カレンダー</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <button class="cal-nav-btn" id="prevMonthBtn" aria-label="前の月">◀</button>
+        <span id="calMonthTitle" style="font-weight:bold;"></span>
+        <button class="cal-nav-btn" id="nextMonthBtn" aria-label="次の月">▶</button>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>⚠️ 苦手ジャンル分析</h2>
+      <ul class="weakness-list" id="weaknessList"></ul>
+    </div>
+
+    </div>
+    <p class="muted" id="appVersion" style="text-align:center; font-size:0.75rem; margin-top:-0.5rem;"></p>
+
+  </div>
+
+  <script src="common.js?v=109"></script>
+  <script src="roadmap-data.js?v=22"></script>
+  <script>
+    let viewDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1); // 月初固定（31日からの月送りで飛ぶのを防ぐ）
+
+    function renderDashboard() {
+      const store = EA.getStore();
+      const studied = store.studied;
+      const acc = store.quizStats.total > 0 ? Math.round((store.quizStats.correct / store.quizStats.total) * 100) : 0;
+      document.getElementById('totalStudied').textContent = studied.length;
+      document.getElementById('quizAccuracy').textContent = acc + '%';
+      document.getElementById('speakCount').textContent = store.speakCount;
+      document.getElementById('favCount').textContent = store.favorites.length;
+      document.getElementById('totalPhrasesCount').textContent = EA.getAllPhrases().length;
+      document.getElementById('customCount').textContent = EA.getCustomPhrases().length;
+      renderCalendar(store.history);
+      renderWeaknesses();
+      renderDue();
+      renderNext();
+      renderRoad(); renderHello();
+    }
+
+    function renderCalendar(history) {
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+      const year = viewDate.getFullYear(), month = viewDate.getMonth();
+      document.getElementById('calMonthTitle').textContent = year + '年' + (month + 1) + '月';
+      ['日', '月', '火', '水', '木', '金', '土'].forEach(d => {
+        const h = document.createElement('div');
+        h.className = 'cal-day-header';
+        h.textContent = d;
+        grid.appendChild(h);
+      });
+      const firstDay = new Date(year, month, 1).getDay();
+      const lastDate = new Date(year, month + 1, 0).getDate();
+      for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
+      const todayStr = EA.dateKey();
+      for (let day = 1; day <= lastDate; day++) {
+        const el = document.createElement('div');
+        el.className = 'cal-day';
+        const key = EA.dateKey(new Date(year, month, day));
+        el.textContent = day;
+        if (history[key]) el.classList.add('active');
+        if (key === todayStr) el.classList.add('today');
+        grid.appendChild(el);
+      }
+    }
+
+    function renderWeaknesses() {
+      const store = EA.getStore();
+      const weak = EA.getWeakPhrases();
+      const list = document.getElementById('weaknessList');
+      list.innerHTML = '';
+
+      // 弱点復習ボタンの状態
+      const summary = document.getElementById('weakSummary');
+      ['weakQuizBtn', 'weakWritingBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.opacity = weak.length ? '1' : '0.45';
+        el.style.pointerEvents = weak.length ? 'auto' : 'none';
+        el.setAttribute('aria-disabled', weak.length ? 'false' : 'true');
+      });
+      summary.textContent = weak.length
+        ? '復習が必要なフレーズが ' + weak.length + ' 件あります。復習で正解すると自動的に減っていきます。'
+        : 'まだ苦手フレーズはありません。クイズ・英作文・発音チェックで間違えたものがここに溜まります。';
+
+      // ジャンルごとの「要復習」件数
+      const byCat = {};
+      weak.forEach(p => { byCat[p[0]] = (byCat[p[0]] || 0) + 1; });
+      const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      if (entries.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'weakness-item';
+        li.innerHTML = '<span>データの蓄積をお待ちしています...</span>';
+        list.appendChild(li);
+        return;
+      }
+      entries.forEach(([cat, count]) => {
+        const miss = Number(store.weaknesses[cat]) || 0;
+        const li = document.createElement('li');
+        li.className = 'weakness-item';
+        li.innerHTML = '<span>' + EA.esc(cat) + '<br><span class="muted">累計ミス ' + miss + '回</span></span>' +
+          '<span style="color:#ef4444; font-weight:bold;">要復習 ' + count + '件</span>' +
+          '<a href="quiz.html?genre=' + encodeURIComponent(cat) + '">復習 ▶</a>';
+        list.appendChild(li);
+      });
+    }
+
+    function renderDue() {
+      const n = EA.getDuePhrases().length;
+      const btn = document.getElementById('dueQuizBtn');
+      btn.style.opacity = n ? '1' : '0.45'; btn.style.pointerEvents = n ? 'auto' : 'none'; btn.setAttribute('aria-disabled', n ? 'false' : 'true');
+      document.getElementById('dueSummary').textContent = n
+        ? '復習の時期が来たフレーズが ' + n + ' 件あります。正解するほど次の出題までの間隔が延びていきます。'
+        : '今日復習するフレーズはありません。練習したフレーズは、忘れかけたころにここへ戻ってきます。';
+    }
+
+    // 🫧 ふぅ のお出迎え：時間帯・今日のメニューの残り・連続日数で言うことが変わる
+    function renderHello() {
+      const box = document.getElementById('fuuHello'); if (!box) return;
+      const h = new Date().getHours(), streak = EA.calcStreak(EA.getStore().history);
+      let face = 'normal', msg = '';
+      const hi = h < 5 ? 'まだ起きてるの？' : h < 11 ? 'おはよう！' : h < 18 ? 'おかえり！' : 'こんばんは！';
+      try {
+        const rd = EA.getRoadmap(), today = EA.dateKey();
+        if (rd.start && window.RM) {
+          const p = RM.position(rd.start, today);
+          if (p.state === 'active') {
+            const slots = RM.planFor(p, RM.cardsByWeek(EA.getCustomPhrases()), rd.start), done = rd.done[today] || [];
+            // 数えるのは毎日のメインの枠だけ（＋のおまけ枠は入れない）
+            const left = slots.filter(s => !s.extra && !done.includes(s.id)).length;
+            if (!left) { face = 'cheer'; msg = '今日のメニューはぜんぶできた！<br>おつかれさま'; }
+            else msg = hi + '<br>今日はあと <em>' + left + 'つ</em> で完了だよ';
+          }
+        }
+      } catch (e) {}
+      if (!msg) msg = hi + '<br>今日もちょっとだけ英語しよう';
+      if (face !== 'cheer' && streak >= 3 && streak % 7 === 0) { face = 'cheer'; msg += '<br><em>' + streak + '日</em> つづいてるね！'; }
+      if (face === 'normal' && (h >= 23 || h < 5)) { face = 'sleepy'; msg += '<br>むりせず、ねてもいいよ'; }
+      box.innerHTML = EA.fuu(face, 84) + '<div class="fh-bubble">' + msg + '</div>';
+    }
+    // 🗺 今日のみちのり：メインの枠を道でつないで、左右ジグザグに並べる（終わった＝緑のチェック、次＝大きい紫＋はじめる、まだ＝グレー）。
+    // おまけの枠（＋）は下に小さいチップで。タップ先は今までと同じ（カードの枠はすぐ始まる）
+    function slotHref(s) { return 'roadmap.html?' + (s.deck ? 'start=' + encodeURIComponent(s.deck) + '&' : '') + 'slot=' + encodeURIComponent(s.id); }
+    function renderRoad() {
+      const box = document.getElementById('roadBody');
+      const rd = EA.getRoadmap(), today = EA.dateKey(), p = RM.position(rd.start, today);
+      if (!rd.start) {
+        box.innerHTML = '<p class="muted" style="margin-bottom:0.75rem;">12週間の学習メニューを、毎日の「朝・昼・夜」に分けて出します。</p><a href="roadmap.html" class="btn">🗺 ロードマップをはじめる</a>';
+      } else if (p.state === 'before') {
+        box.innerHTML = '<p class="muted" style="margin-bottom:0.75rem;">開始まであと ' + p.daysUntil + ' 日です。</p><a href="roadmap.html" class="btn">🗺 ロードマップを開く</a>';
+      } else if (p.state === 'done') {
+        box.innerHTML = '<p class="muted" style="margin-bottom:0.75rem;">12週間おつかれさまでした！</p><a href="roadmap.html" class="btn">🗓 記録を見る</a>';
+      } else {
+        const W = RM.WEEKS[p.week - 1], slots = RM.planFor(p, RM.cardsByWeek(EA.getCustomPhrases()), rd.start), done = rd.done[today] || [];
+        box.innerHTML = '<div class="muted">第' + p.week + '週 / 12 ・ ' + EA.esc(W.theme) + '</div>' +
+          EA.roadPath(slots, done, slotHref) +
+          '<a href="roadmap.html" class="btn">▶ 今日のメニューを開く</a>';
+      }
+    }
+
+    function renderNext() {
+      const box = document.getElementById('nextBody');
+      const plan = EA.getPlan();
+      box.innerHTML = '';
+      if (!plan) {
+        box.innerHTML = '<p class="muted" style="margin-bottom:0.75rem;">会う日を決めると、毎日3フレーズの予習とカウントダウンがはじまります。</p><a href="plan.html" class="btn">📅 予習プランを作る</a>';
+        return;
+      }
+      const d = EA.daysUntil(plan.date);
+      const today = EA.dateKey(), done = (plan.practiced[today] || []).length;
+      const dt = EA.parseKey(plan.date), label = (dt.getMonth() + 1) + '月' + dt.getDate() + '日';
+      if (d >= 0) {
+        box.innerHTML = '<div class="countdown"><div class="lbl">' + EA.esc(label) + (d === 0 ? ' ＝ 今日！' : ' まで あと') + '</div>' + (d === 0 ? '' : '<div class="num">' + d + '日</div>') + '</div>' +
+          '<p class="muted" style="text-align:center; margin-bottom:0.75rem;">今日の予習：' + done + ' フレーズ練習済み</p>' +
+          '<a href="' + (d === 0 ? 'translator.html' : 'quiz.html?format=drill&genre=PREMEET') + '" class="btn">' + (d === 0 ? '💬 会話をはじめる' : '📅 会う前のカード練習') + '</a>';
+      } else {
+        box.innerHTML = '<p class="muted" style="margin-bottom:0.75rem;">' + EA.esc(label) + ' のデートおつかれさま！ピン留めしたフレーズが使えたか、ふり返りましょう。</p><a href="recap.html" class="btn">📝 ふり返りをする</a>';
+      }
+    }
+
+    function showBackupStatus(type, msg) {
+      const el = document.getElementById('backupStatus');
+      el.className = 'status-msg ' + type;
+      el.textContent = msg;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      { const pr = EA.getPrefs();
+        const as = document.getElementById('optAutoSpeak'), kn = document.getElementById('optKanaHome');
+        as.checked = pr.autoSpeak !== false; kn.checked = pr.kana !== false;
+        as.addEventListener('change', () => { EA.setPref('autoSpeak', as.checked); EA.toast(as.checked ? '🔊 自動の読み上げをオンにしました' : '🔇 自動の読み上げをオフにしました'); });
+        kn.addEventListener('change', () => { EA.setPref('kana', kn.checked); EA.kanaScan(); });
+        const wta = document.getElementById('optWordTapAll'); wta.checked = pr.wordTapAll !== false;
+        wta.addEventListener('change', () => { EA.setPref('wordTapAll', wta.checked); EA.toast(wta.checked ? '👆 単語タップをオンにしました' : '単語タップをオフにしました（開き直すと反映）'); });
+        const ds = document.getElementById('optDrillSecs'); ds.value = String(EA.drillSecs());
+        ds.addEventListener('change', () => { EA.setPref('drillSecs', +ds.value); EA.toast('🗣 カードの秒数を' + ds.value + '秒にしました（カード暗唱・声に出すカード）'); }); }
+      // 🗣 英語の声を選ぶ（声の一覧は読み込みが遅れることがあるので、届いたら作り直す）
+      { const SAMPLE = "Hi! How was your day? Let's grab something to eat later.";
+        const SAMPLE_B = "Sounds great. I'm actually pretty hungry right now.";
+        const fill = () => {
+          const pr = EA.getPrefs(), vs = EA.rankedVoices('en-US');
+          [['optVoiceEn', 'voiceEn', '自動（いちばん自然な声）'], ['optVoiceEnB', 'voiceEnB', '自動（Aさんと違う声）']].forEach(([id, key, auto]) => {
+            const sel = document.getElementById(id);
+            sel.innerHTML = '<option value="">' + auto + '</option>' + vs.map((v, i) => '<option value="' + EA.esc(v.name) + '">' + EA.esc(v.name) + '（' + EA.esc(v.lang) + '）' + (i < 3 && EA.voiceScore(v, 'en-US') > 40 ? ' ⭐' : '') + '</option>').join('');
+            sel.value = vs.some(v => v.name === pr[key]) ? pr[key] : '';
+          });
+        };
+        fill();
+        if ('speechSynthesis' in window) window.speechSynthesis.addEventListener('voiceschanged', fill);
+        setTimeout(fill, 800);
+        document.getElementById('optVoiceEn').addEventListener('change', e => { EA.setPref('voiceEn', e.target.value); EA.speak(SAMPLE, 'en-US', 1); });
+        document.getElementById('optVoiceEnB').addEventListener('change', e => { EA.setPref('voiceEnB', e.target.value); EA.speak(SAMPLE_B, 'en-US', 1, 'B'); });
+        document.getElementById('tryVoiceEn').addEventListener('click', () => EA.speak(SAMPLE, 'en-US', 1));
+        document.getElementById('tryVoiceEnB').addEventListener('click', () => EA.speak(SAMPLE_B, 'en-US', 1, 'B')); }
+      renderDashboard();
+      document.getElementById('prevMonthBtn').addEventListener('click', () => { viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1); renderCalendar(EA.getStore().history); });
+      document.getElementById('nextMonthBtn').addEventListener('click', () => { viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1); renderCalendar(EA.getStore().history); });
+
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        try {
+          EA.downloadBackup();
+          showBackupStatus('ok', '✅ バックアップファイルを書き出しました。ダウンロードフォルダ（またはファイルアプリ）を確認してください。');
+        } catch (e) {
+          showBackupStatus('error', '❌ 書き出しに失敗しました: ' + e.message);
+        }
+      });
+      const fileInput = document.getElementById('importFile');
+      document.getElementById('importBtn').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const mode = document.querySelector('input[name="importMode"]:checked').value;
+        if (mode === 'replace' && !confirm('今のデータはバックアップの内容で置き換えられます。よろしいですか？')) { fileInput.value = ''; return; }
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const r = EA.importBackup(String(reader.result), mode);
+            showBackupStatus('ok', '✅ 読み込みました（マイ単語 ' + r.custom + '件 / 学習済み ' + r.studied + '件 / お気に入り ' + r.favorites + '件 / 会話 ' + r.talk + '件' + (r.dm ? ' / DM ' + r.dm + '通' : '') + (r.talks ? ' / お題 ' + r.talks + '件' : '') + '）');
+            EA.updateStreakBadge();
+            renderDashboard();
+          } catch (e) {
+            showBackupStatus('error', '❌ ' + e.message);
+          }
+          fileInput.value = '';
+        };
+        reader.onerror = () => { showBackupStatus('error', '❌ ファイルを読み込めませんでした。'); fileInput.value = ''; };
+        reader.readAsText(file);
+      });
+    });
+
+  </script>
+  <script>
+    // 💬 今日の名言（日付で日替わり。同じ日は何回開いても同じ）
+    (function () {
+      const QUOTES = [["The journey of a thousand miles begins with one step.", "千里の道も一歩から。", "老子"], ["Practice makes perfect.", "習うより慣れろ（練習すれば上手になる）。", "ことわざ"], ["Rome wasn't built in a day.", "ローマは一日にして成らず。", "ことわざ"], ["Where there's a will, there's a way.", "意志あるところに道は開ける。", "ことわざ"], ["Actions speak louder than words.", "言葉より行動が大事。", "ことわざ"], ["Better late than never.", "遅くてもやらないよりはまし。", "ことわざ"], ["Fall seven times, stand up eight.", "七転び八起き。", "日本のことわざ"], ["Persistence is power.", "継続は力なり。", "日本のことわざ"], ["Treasure every meeting, for it will never come again.", "一期一会。", "日本の言葉"], ["Fortune comes to those who smile.", "笑う門には福来る。", "日本のことわざ"], ["Doing is easier than worrying.", "案ずるより産むが易し。", "日本のことわざ"], ["Slow and steady wins the race.", "ゆっくりでも着実な者が勝つ。", "イソップ物語"], ["No act of kindness, no matter how small, is ever wasted.", "どんなに小さな親切も、むだにはならない。", "イソップ物語"], ["Little by little, one travels far.", "少しずつでも、遠くまで行ける。", "スペインのことわざ"], ["Practice is the best of all instructors.", "練習こそ最高の先生。", "プブリリウス・シルス"], ["Love all, trust a few, do wrong to none.", "すべての人を愛し、わずかな人を信じ、誰にも悪いことをするな。", "シェイクスピア"], ["The course of true love never did run smooth.", "真実の恋が平らな道だったためしはない。", "シェイクスピア"], ["Love looks not with the eyes, but with the mind.", "恋は目ではなく、心で見るもの。", "シェイクスピア"], ["Whatever our souls are made of, his and mine are the same.", "私たちの魂が何でできていても、彼と私の魂は同じもの。", "エミリー・ブロンテ"], ["The heart wants what it wants.", "心は、望むものを望む。", "エミリー・ディキンソン"], ["Hope is the thing with feathers.", "希望は羽をもつもの。", "エミリー・ディキンソン"], ["To love and be loved is to feel the sun from both sides.", "愛し愛されることは、両側から太陽を感じること。", "デヴィッド・ヴィスコット"], ["Love is friendship set on fire.", "恋とは、火がついた友情。", "ジェレミー・テイラー"], ["Happiness is only real when shared.", "幸せは、分かち合ってはじめて本物になる。", "クリス・マッカンドレス"], ["We accept the love we think we deserve.", "人は、自分にふさわしいと思う愛を受け入れる。", "スティーブン・チョボスキー"], ["Those who know nothing of foreign languages know nothing of their own.", "外国語を知らない者は、自分の言葉についても何も知らない。", "ゲーテ"], ["Knowing is not enough; we must apply.", "知るだけでは足りない。使わなければ。", "ゲーテ"], ["The limits of my language mean the limits of my world.", "私の言葉の限界が、私の世界の限界。", "ヴィトゲンシュタイン"], ["One language sets you in a corridor for life. Two languages open every door along the way.", "1つの言語は人生の廊下に立たせる。2つの言語は、その途中のすべての扉を開く。", "フランク・スミス"], ["If you talk to a man in a language he understands, that goes to his head. If you talk to him in his language, that goes to his heart.", "相手が分かる言葉で話せば頭に届く。相手の言葉で話せば心に届く。", "ネルソン・マンデラ（とされる）"], ["Without music, life would be a mistake.", "音楽がなければ、人生はまちがいだろう。", "ニーチェ"], ["Where words fail, music speaks.", "言葉が尽きたところで、音楽が語る。", "アンデルセン"], ["He who has a why to live can bear almost any how.", "生きる理由をもつ人は、ほとんどどんな状況にも耐えられる。", "ニーチェ"], ["Be patient toward all that is unsolved in your heart.", "心の中のまだ解けないものすべてに、辛抱強くあれ。", "リルケ"], ["Life is like riding a bicycle. To keep your balance, you must keep moving.", "人生は自転車に乗るようなもの。バランスを保つには、走り続けなければ。", "アインシュタイン"], ["The only way to do great work is to love what you do.", "すばらしい仕事をする唯一の方法は、自分のやることを好きになること。", "スティーブ・ジョブズ"], ["You miss 100% of the shots you don't take.", "打たないシュートは100％外れる。", "ウェイン・グレツキー"], ["Tomorrow is another day.", "明日は明日の風が吹く。", "マーガレット・ミッチェル『風と共に去りぬ』"], ["Not all those who wander are lost.", "さまよう者がみな迷っているわけではない。", "トールキン"], ["A smile is the universal welcome.", "笑顔は世界共通の「ようこそ」。", "マックス・イーストマン"], ["Home is where the heart is.", "心のあるところが我が家。", "ことわざ"], ["Two heads are better than one.", "三人寄れば文殊の知恵（2人なら1人よりいい知恵が出る）。", "ことわざ"]];
+      const d = new Date();
+      const day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+      const $ = id => document.getElementById(id), esc = EA.esc;
+      let idx = day % QUOTES.length, q = QUOTES[idx], listOpen = false;
+      function show() {
+        q = QUOTES[idx];
+        $('quoteEn').textContent = q[0];
+        $('quoteJa').textContent = q[1];
+        $('quoteWho').textContent = '— ' + q[2];
+        const on = EA.isQuoteSaved(q[0]);
+        $('quoteSave').textContent = on ? '⭐' : '☆';
+        $('quoteSave').setAttribute('aria-label', on ? '保存をやめる' : 'この名言を保存');
+        $('quoteListBtn').textContent = '⭐ 保存した名言（' + EA.getSavedQuotes().length + '）';
+        if (listOpen) renderList();
+      }
+      // ⭐ 保存した名言の一覧（新しく保存した順）
+      function renderList() {
+        const L = EA.getSavedQuotes();
+        $('quoteList').innerHTML = L.length ? L.map((x, i) =>
+          '<div style="border-top:1px dashed #fcd34d; padding:0.45rem 0;">' +
+          '<div class="en-text" style="font-weight:600;">' + esc(x.en) + '</div>' +
+          (x.ja ? '<div class="muted" style="font-size:0.85rem;">' + esc(x.ja) + '</div>' : '') +
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:0.2rem;"><span class="muted" style="font-size:0.75rem;">' + (x.who ? '— ' + esc(x.who) : '') + '</span>' +
+          '<span style="display:flex; gap:4px;"><button class="icon-btn" data-qsay="' + i + '" aria-label="読み上げ">🔊</button>' +
+          '<button class="icon-btn" data-qadd="' + i + '" aria-label="マイ単語に追加">📝</button>' +
+          '<button class="icon-btn" data-qdel="' + i + '" aria-label="保存をやめる">🗑</button></span></div></div>'
+        ).join('') + '<p class="muted" style="font-size:0.75rem; margin-top:0.3rem;">📝＝マイ単語に入れて、カードやクイズで練習できます。</p>'
+          : '<p class="muted" style="font-size:0.85rem;">まだありません。いいなと思った名言は ☆ を押して保存できます。</p>';
+      }
+      $('quoteSay').onclick = () => EA.speak(q[0], 'en-US', 1);
+      $('quoteSlow').onclick = () => EA.speak(q[0], 'en-US', 0.7);
+      $('quoteSave').onclick = () => { const on = EA.toggleQuote({ en: q[0], ja: q[1], who: q[2] }); EA.toast(on ? '⭐ 名言を保存しました' : '保存をやめました'); show(); };
+      $('quoteNext').onclick = () => { idx = (idx + 1) % QUOTES.length; show(); };
+      $('quoteListBtn').onclick = () => { listOpen = !listOpen; $('quoteList').style.display = listOpen ? '' : 'none'; if (listOpen) renderList(); };
+      $('quoteList').addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        const L = EA.getSavedQuotes();
+        if (b.dataset.qsay != null) { const x = L[+b.dataset.qsay]; if (x) EA.speak(x.en, 'en-US', 1); }
+        else if (b.dataset.qadd != null) { const x = L[+b.dataset.qadd]; if (!x) return; const r = EA.addCustomPhrase(x.en, x.ja, '〔名言〕' + (x.who ? ' ' + x.who : '')); EA.toast(r && r.added ? '📝 マイ単語に追加しました' : 'もうマイ単語に入っています'); }
+        else if (b.dataset.qdel != null) { const x = L[+b.dataset.qdel]; if (x) { EA.toggleQuote(x); show(); } }
+      });
+      show();
+    })();
+  </script>
+  <script>
+    // ⚙️ 設定（index.html#settings）のときは設定とバックアップだけを出す
+    (function () {
+      function show() {
+        const set = /^#settings/.test(location.hash);
+        document.getElementById('homeView').hidden = set;
+        document.getElementById('settingsView').hidden = !set;
+        if (set) window.scrollTo(0, 0);
+        try { const b = document.getElementById('streakBadge'), l = document.getElementById('streakLine'); if (b && l) l.textContent = b.textContent; } catch (e) {}
+      }
+      window.addEventListener('hashchange', show); show();
+      setTimeout(show, 300);
+    })();
+  </script>
+  <script>
+    // 🔥 連続記録を直す：ここ7日（今日を除く）で history がない日をボタンで出す
+    (function () {
+      const body = document.getElementById('streakFixBody');
+      if (!body) return;
+      const W = ['日', '月', '火', '水', '木', '金', '土'];
+      function render() {
+        const st = EA.getStore(), h = st.history || {};
+        const days = [];
+        for (let i = 1; i <= 7; i++) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); days.push(d); }
+        const miss = days.filter(d => !h[EA.dateKey(d)]);
+        if (!miss.length) { body.innerHTML = '<p class="muted">ここ7日はすべて記録されています。</p>'; return; }
+        body.innerHTML = miss.map(d => '<button class="btn btn-secondary" style="margin-bottom:0.4rem;" data-fix="' + EA.dateKey(d) + '">' + (d.getMonth() + 1) + '/' + d.getDate() + '（' + W[d.getDay()] + '）を学習した日にする</button>').join('');
+      }
+      body.addEventListener('click', e => {
+        const b = e.target.closest('[data-fix]');
+        if (!b) return;
+        const k = b.dataset.fix;
+        if (!confirm(k + ' を「学習した日」にします。よろしいですか？')) return;
+        const st = EA.getStore(); st.history[k] = true; EA.saveStore(st);
+        EA.updateStreakBadge();
+        try { const bd = document.getElementById('streakBadge'), l = document.getElementById('streakLine'); if (bd && l) l.textContent = bd.textContent; } catch (err) {}
+        EA.toast('記録を直しました：' + document.getElementById('streakBadge').textContent);
+        render();
+      });
+      render();
+    })();
+  </script>
+  <script>try { var hc = document.getElementById('homeCats'); hc.innerHTML = EA.menuCatsHtml(false); EA.menuOneOpen(hc); } catch (e) {}</script>
+  <script>try { document.getElementById('appVersion').textContent = 'version ' + EA.APP_VERSION; } catch (e) {}</script>
+</body>
+</html>
