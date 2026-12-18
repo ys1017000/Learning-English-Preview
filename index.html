@@ -69,6 +69,7 @@
       .hub-main .fuu-hello .fuu { width:72px; }
       .hub-main .fuu-hello .fh-bubble { max-width:calc(100% - 78px); font-size:0.76rem; }
     }
+    #learningCalendarCard { scroll-margin-top:1rem; }
     .quote-card { padding:0.65rem 0.85rem; margin-bottom:0.75rem; border-color:var(--border) !important; background:rgba(255,255,255,0.035) !important; box-shadow:none !important; }
     .quote-label { font-size:0.72rem; font-weight:800; color:var(--text-muted); }
     .quote-en { display:block; font-size:0.94rem; line-height:1.35; font-weight:700; margin-top:0.18rem; }
@@ -88,7 +89,7 @@
 <body>
   <header>
     <a href="index.html" class="logo">心をつなぐ英語表現</a> <span style="font-size:.65rem;font-weight:700;color:#fff;background:#b45309;padding:.2rem .45rem;border-radius:999px;">PREVIEW</span>
-    <span id="streakBadge" class="streak-badge">🔥 0日連続学習</span>
+    <a id="streakBadge" class="streak-badge" href="#calendar" aria-label="連続学習記録と学習カレンダー">🔥 0日連続学習</a>
   </header>
   <div class="container">
     <div id="homeView">
@@ -116,20 +117,25 @@
         <section class="hub-panel" data-pane="write" id="homeWrite" role="tabpanel" hidden></section>
         <section class="hub-panel" data-pane="review" id="homeReview" role="tabpanel" hidden></section>
         <section class="hub-panel" data-pane="roadmap" id="homeRoadmap" role="tabpanel" hidden></section>
+    <section class="hub-panel" data-pane="settings" id="settingsView" hidden>
+    <div class="card" id="settingsCard">
+      <h2>⚙️ 設定（この端末だけ）</h2>
+      <div class="theme-row">
+        <strong>🎨 画面のテーマ</strong>
+        <div class="theme-seg" id="themeSeg" aria-label="画面のテーマ">
+          <button type="button" data-theme="night">🌙 夜</button>
+          <button type="button" data-theme="pink">🌸 ピンク</button>
+          <button type="button" data-theme="matcha">🍵 抹茶</button>
+          <button type="button" data-theme="sky">🫧 ブルー</button>
+        </div>
       </div>
-      <div class="hub-tabs" role="tablist" aria-label="ホームの学習カテゴリ">
-        <button type="button" role="tab" class="hub-tab on" data-tab="learn" aria-selected="true" style="--tc:#6366f1"><span>📚</span><small>学ぶ</small></button>
-        <button type="button" role="tab" class="hub-tab" data-tab="speak" aria-selected="false" style="--tc:#f59e0b"><span>🗣️</span><small>話す</small></button>
-        <button type="button" role="tab" class="hub-tab" data-tab="listen" aria-selected="false" style="--tc:#0ea5e9"><span>🎧</span><small>聞く</small></button>
-        <button type="button" role="tab" class="hub-tab" data-tab="write" aria-selected="false" style="--tc:#ec4899"><span>✍️</span><small>書く</small></button>
-        <button type="button" role="tab" class="hub-tab" data-tab="review" aria-selected="false" style="--tc:#22c55e"><span>🔁</span><small>復習</small></button>
-        <button type="button" role="tab" class="hub-tab" data-tab="roadmap" aria-selected="false" style="--tc:#8b5cf6"><span>🗺️</span><small>みちのり</small></button>
-        <a class="hub-tab hub-gear" href="index.html#settings" aria-label="設定"><span>⚙️</span><small>設定</small></a>
-      </div>
-    </div>
-    </div>
-    <div id="settingsView" hidden>
-      <a href="index.html" class="btn btn-secondary" style="margin-bottom:1rem;">← ホームに戻る</a>
+      <div class="radio-row" style="flex-direction:column; align-items:flex-start; gap:0.5rem;">
+        <label><input type="checkbox" id="optAutoSpeak"> 🔊 答えを自動で読み上げる（クイズ・英作文・発音・ロールプレイ）</label>
+        <label><input type="checkbox" id="optKanaHome"> 英文にカタカナ読みを付ける（発音の目安）</label>
+        <label><input type="checkbox" id="optWordTapAll"> 英文の単語をタップして意味を出す（どの画面でも）</label>
+        <label>🗣 声に出すカードの秒数
+          <select id="optDrillSecs" style="margin-left:0.4rem; padding:0.3rem 0.5rem; border:1px solid var(--border); border-radius:8px; font-size:0.95rem; background:#fff;">
+            <option value="3">3秒</option><option vef="index.html" class="btn btn-secondary" style="margin-bottom:1rem;">← ホームに戻る</a>
     <div class="card" id="settingsCard">
       <h2>⚙️ 設定（この端末だけ）</h2>
       <div class="theme-row">
@@ -219,9 +225,10 @@
         homeTiles(o.tiles, o.heading || 'すぐ使えるメニュー');
     }
     function setHomeTab(tab) {
-      const valid = ['learn', 'speak', 'listen', 'write', 'review', 'roadmap'];
+      const valid = ['learn', 'speak', 'listen', 'write', 'review', 'roadmap', 'settings'];
       if (!valid.includes(tab)) tab = 'learn';
       document.querySelectorAll('.hub-panel').forEach(p => { p.hidden = p.dataset.pane !== tab; });
+      const hello = document.getElementById('fuuHello'); if (hello) hello.hidden = tab === 'settings';
       document.querySelectorAll('.hub-tab[data-tab]').forEach(b => {
         const on = b.dataset.tab === tab;
         b.classList.toggle('on', on);
@@ -241,7 +248,7 @@
           '<div class="hub-review-actions"><a href="quiz.html?mode=weak" class="btn weak-cta" id="weakQuizBtn">🎯 苦手クイズ</a><a href="writing.html?mode=weak" class="btn btn-secondary" id="weakWritingBtn">✍️ 英作文で復習</a></div>' +
         '</div>' +
         '<div class="card"><h3>⚠️ 苦手ジャンル分析</h3><ul class="weakness-list" id="weaknessList"></ul></div>' +
-        '<div class="card"><h3>📅 学習カレンダー</h3><div style="display:flex;justify-content:space-between;align-items:center;"><button class="cal-nav-btn" id="prevMonthBtn" aria-label="前の月">◀</button><span id="calMonthTitle" style="font-weight:bold;"></span><button class="cal-nav-btn" id="nextMonthBtn" aria-label="次の月">▶</button></div><div class="calendar-grid" id="calendarGrid"></div></div>';
+        '<div class="card" id="learningCalendarCard"><h3>📅 学習カレンダー</h3><div style="display:flex;justify-content:space-between;align-items:center;"><button class="cal-nav-btn" id="prevMonthBtn" aria-label="前の月">◀</button><span id="calMonthTitle" style="font-weight:bold;"></span><button class="cal-nav-btn" id="nextMonthBtn" aria-label="次の月">▶</button></div><div class="calendar-grid" id="calendarGrid"></div></div>';
       const roadExtra =
         '<div class="card" id="roadCard"><h3>🗺 今日の学習メニュー</h3><div id="roadBody"></div></div>' +
         '<div class="card next-step" id="nextCard"><h3>📅 次に会う日</h3><div id="nextBody"></div></div>';
@@ -559,17 +566,29 @@
     })();
   </script>
   <script>
-    // ⚙️ 設定（index.html#settings）のときは設定とバックアップだけを出す
+    // ⚙️ 設定も右側タブ内に表示し、右側メニューは常に残す。
+    // 🔥 連続学習バッジからは復習タブの学習カレンダーへ移動する。
     (function () {
-      function show() {
-        const set = /^#settings/.test(location.hash);
-        document.getElementById('homeView').hidden = set;
-        document.getElementById('settingsView').hidden = !set;
-        if (set) window.scrollTo(0, 0);
-        try { const b = document.getElementById('streakBadge'), l = document.getElementById('streakLine'); if (b && l) l.textContent = b.textContent; } catch (e) {}
+      const badge = document.getElementById('streakBadge');
+      if (badge) badge.addEventListener('click', e => {
+        e.preventDefault();
+        EA.setPref('homeTab', 'review');
+        setHomeTab('review');
+        history.replaceState(null, '', '#calendar');
+        setTimeout(() => {
+          const card = document.getElementById('learningCalendarCard');
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+      });
+      if (/^#settings/.test(location.hash)) {
+        EA.setPref('homeTab', 'settings');
+        setHomeTab('settings');
+      } else if (location.hash === '#calendar') {
+        EA.setPref('homeTab', 'review');
+        setHomeTab('review');
+        setTimeout(() => document.getElementById('learningCalendarCard')?.scrollIntoView({ block: 'start' }), 80);
       }
-      window.addEventListener('hashchange', show); show();
-      setTimeout(show, 300);
+      try { const b = document.getElementById('streakBadge'), l = document.getElementById('streakLine'); if (b && l) l.textContent = b.textContent; } catch (e) {}
     })();
   </script>
   <script>
