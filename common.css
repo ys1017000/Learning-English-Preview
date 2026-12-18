@@ -263,9 +263,11 @@ button.rm-day:active { transform: scale(0.96); }
 .rm-day.viewing { outline: 2px solid #4f46e5; outline-offset: 1px; }
 .chip-legend { flex-basis: 100%; font-size: 0.75rem; color: var(--text-muted); text-align: center; font-weight: normal; line-height: 1.5; margin-top: 2px; }
 
-/* ☰ メニュー（左からスライド。中身は common.js の buildMenu で差し込む） */
-.menu-btn { background: none; border: none; font-size: 1.5rem; line-height: 1; padding: 4px 8px 4px 0; margin-right: 6px; color: var(--text); cursor: pointer; }
-header .menu-left { display: flex; align-items: center; min-width: 0; }
+/* ⚙️ 設定アイコン（旧ハンバーガーメニューの位置） */
+header .menu-left { display: flex; align-items: center; min-width: 0; gap: 0.55rem; }
+.settings-icon-btn { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 11px; background: var(--card-bg); color: var(--text); text-decoration: none; font-size: 1.2rem; line-height: 1; -webkit-tap-highlight-color: transparent; }
+.settings-icon-btn:active { background: var(--border); transform: scale(0.96); }
+.settings-icon-btn:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
 .menu-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.45); opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 400; }
 .menu-overlay.open { opacity: 1; pointer-events: auto; }
 .menu-drawer { position: fixed; top: 0; bottom: 0; left: 0; width: 80vw; max-width: 300px; background: var(--card-bg); transform: translateX(-100%); transition: transform 0.22s ease; z-index: 401; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(0.8rem + env(safe-area-inset-top, 0px)) 0 calc(1rem + env(safe-area-inset-bottom, 0px)); box-shadow: 2px 0 16px rgba(0,0,0,0.15); }
