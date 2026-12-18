@@ -1,5 +1,4 @@
-name: Sync English preview
-# Preview synchronization workflow
+name: Initialize English preview from reviewed app
 
 on:
   push:
@@ -13,7 +12,7 @@ permissions:
   contents: write
 
 jobs:
-  sync:
+  copy-reviewed-app:
     runs-on: ubuntu-latest
     steps:
       - name: Check out preview repository
@@ -21,14 +20,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check out production source
+      - name: Check out reviewed source snapshot
         uses: actions/checkout@v4
         with:
           repository: ys1017000/Learning-English
-          ref: main
+          ref: 2c508caec7136808476d2fee43e89719ae33508c
           path: _source
 
-      - name: Copy application files
+      - name: Copy the reviewed app and apply preview labels
         run: |
           git pull --rebase origin main
           rsync -a --delete \
@@ -59,14 +58,15 @@ jobs:
           manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
           PY
 
-      - name: Commit and push preview copy
+      - name: Commit and push the preview copy
         run: |
+          # Remove nested checkout before staging so it cannot become a gitlink.
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          if git diff --cached --quiet; then
-            echo "No changes to sync."
+          if ! git diff --cached --quiet; then
+            git commit -m "Copy reviewed English app into preview"
+            git push origin HEAD:main
           else
-            git commit -m "Sync preview from Learning-English main"
-            git push
+            echo "Preview already matches the reviewed source."
           fi
