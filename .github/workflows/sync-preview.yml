@@ -43,8 +43,8 @@ jobs:
 
           index = Path("index.html")
           html = index.read_text(encoding="utf-8")
-          html = re.sub(r'(<title>)(?!【Preview】)', r'\\1【Preview】', html, count=1)
-          html = re.sub(r'(<meta name="apple-mobile-web-app-title" content=")[^"]*(">)', r'\\1英語表現 Preview\\2', html, count=1)
+          html = re.sub(r'(<title>)(?!【Preview】)', lambda m: m.group(1) + '【Preview】', html, count=1)
+          html = re.sub(r'(<meta name="apple-mobile-web-app-title" content=")[^"]*(">)', lambda m: m.group(1) + '英語表現 Preview' + m.group(2), html, count=1)
           logo = '<a href="index.html" class="logo">心をつなぐ英語表現</a>'
           badge = '<span style="font-size:.65rem;font-weight:700;color:#fff;background:#b45309;padding:.2rem .45rem;border-radius:999px;">PREVIEW</span>'
           if logo in html and badge not in html:
