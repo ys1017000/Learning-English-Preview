@@ -1,0 +1,49 @@
+name: Sync English preview
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/sync-preview.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out preview repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check out production source
+        uses: actions/checkout@v4
+        with:
+          repository: ys1017000/Learning-English
+          ref: main
+          path: _source
+
+      - name: Copy application files
+        run: |
+          rsync -a --delete \
+            --exclude='.git/' \
+            --exclude='_source/' \
+            --exclude='.github/' \
+            _source/ ./
+          rm -rf _source
+
+      - name: Commit and push preview copy
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to sync."
+          else
+            git commit -m "Sync preview from Learning-English main"
+            git push
+          fi
