@@ -211,7 +211,7 @@
     function homePanel(o, pct, learned, total) {
       return '<div class="hub-sub">📈 収録表現の学習 ' + learned + ' / ' + total + '</div>' +
         '<div class="hub-row"><div class="hub-txt"><h2 class="hub-title">' + o.title + '</h2><p class="muted hub-desc">' + o.desc + '</p></div>' + homeRing(pct) + '</div>' +
-        '<a class="btn hub-btn" href="' + o.href + '">' + o.cta + '</a>' + (o.extra || '') +
+        '<a class="btn hub-btn"' + (o.btnId ? ' id="' + o.btnId + '"' : '') + ' href="' + o.href + '">' + o.cta + '</a>' + (o.extra || '') +
         homeTiles(o.tiles, o.heading || 'すぐ使えるメニュー');
     }
     function setHomeTab(tab) {
@@ -259,7 +259,7 @@
         write: { title: '✍️ 書く', desc: '自分の考えを、短い英語から少しずつ文章にしてみよう。', href: 'writing.html', cta: '▶ 英作文を始める', tiles: [
           ['writing.html','✍️','英作文'], ['diary.html','📔','英語日記'], ['letter.html','💌','手紙を書く'], ['dmnote.html','📩','DMノート']
         ]},
-        review: { title: '🔁 復習', desc: '忘れかけた表現や、間違えたフレーズをもう一度練習しよう。', href: 'quiz.html?mode=due', cta: '⏰ 今日の復習クイズ', heading: '復習・ふり返り', extra: reviewExtra, tiles: [
+        review: { title: '🔁 復習', desc: '忘れかけた表現や、間違えたフレーズをもう一度練習しよう。', href: 'quiz.html?mode=due', cta: '⏰ 今日の復習クイズ', btnId: 'dueQuizBtn', heading: '復習・ふり返り', extra: reviewExtra, tiles: [
           ['sukima.html','⏱️','すきま復習'], ['quiz.html?mode=weak','🎯','苦手クイズ'], ['recap.html','📝','会話ふり返り'], ['report.html','🏆','成果レポート'], ['quiz.html?mode=due','⏰','今日の復習']
         ]},
         roadmap: { title: '🗺️ みちのり', desc: '12週間の学習メニューと、会う前の予習プランを確認しよう。', href: 'roadmap.html', cta: '▶ ロードマップ全体を見る', heading: '予定に合わせた練習', extra: roadExtra, tiles: [
