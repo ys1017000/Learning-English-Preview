@@ -5048,7 +5048,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v194-p6';
+  const APP_VERSION = 'v194-p7';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
@@ -5145,35 +5145,19 @@
   EA.menuCatsHtml = menuCatsHtml; EA.menuOneOpen = menuOneOpen;
   function buildMenu() {
     const header = document.querySelector('header');
-    if (!header || document.getElementById('menuDrawer')) return;
+    if (!header || header.querySelector('.settings-icon-btn')) return;
     document.querySelectorAll('body > nav, .subnav').forEach(el => el.remove());
-    const btn = document.createElement('button');
-    btn.className = 'menu-btn'; btn.type = 'button'; btn.textContent = '☰';
-    btn.setAttribute('aria-label', 'メニューを開く'); btn.setAttribute('aria-controls', 'menuDrawer'); btn.setAttribute('aria-expanded', 'false');
     const logo = header.querySelector('.logo');
     const left = document.createElement('div'); left.className = 'menu-left';
+    const settings = document.createElement('a');
+    settings.className = 'settings-icon-btn';
+    settings.href = 'index.html#settings';
+    settings.textContent = '⚙️';
+    settings.setAttribute('aria-label', '設定を開く');
+    settings.setAttribute('title', '設定');
     header.insertBefore(left, header.firstChild);
-    left.appendChild(btn); if (logo) left.appendChild(logo);
-    const overlay = document.createElement('div'); overlay.className = 'menu-overlay';
-    const drawer = document.createElement('div'); drawer.className = 'menu-drawer'; drawer.id = 'menuDrawer';
-    drawer.setAttribute('role', 'dialog'); drawer.setAttribute('aria-label', 'メニュー'); drawer.setAttribute('aria-hidden', 'true');
-    drawer.innerHTML = '<div class="menu-head"><b>💬 心をつなぐ英語表現</b><button class="menu-close" type="button" aria-label="メニューを閉じる">✕</button></div>' +
-      MENU_TOP.map(m => menuLink(m)).join('') + '<hr class="menu-sep">' + menuCatsHtml() + '<hr class="menu-sep">' + MENU_BOTTOM.map(m => menuLink(m)).join('');
-    document.body.appendChild(overlay); document.body.appendChild(drawer);
-    menuOneOpen(drawer);
-    const open = () => { drawer.classList.add('open'); overlay.classList.add('open'); document.body.classList.add('menu-open'); btn.setAttribute('aria-expanded', 'true'); drawer.setAttribute('aria-hidden', 'false'); };
-    const close = () => { drawer.classList.remove('open'); overlay.classList.remove('open'); document.body.classList.remove('menu-open'); btn.setAttribute('aria-expanded', 'false'); drawer.setAttribute('aria-hidden', 'true'); };
-    btn.addEventListener('click', open);
-    overlay.addEventListener('click', close);
-    drawer.querySelector('.menu-close').addEventListener('click', close);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) close(); });
-    // 同じページ内（設定へ移動など）のリンクは、閉じてから移動
-    drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', close));
-    // ホーム ⇔ 設定（#settings）の切り替えで色付きを付け直す
-    window.addEventListener('hashchange', () => drawer.querySelectorAll('a').forEach(a => {
-      const on = menuActive(a.getAttribute('href'));
-      a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-    }));
+    left.appendChild(settings);
+    if (logo) left.appendChild(logo);
   }
   applyTheme();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildMenu); else buildMenu();
