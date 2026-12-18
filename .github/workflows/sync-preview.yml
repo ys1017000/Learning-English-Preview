@@ -1,11 +1,9 @@
-name: Initialize English preview from reviewed app
+name: Refresh preview from production
 
+# 本番（ys1017000/Learning-English の main）の最新を、プレビューにコピーしなおす。
+# Claude が本番に取りこんだあと、手で動かす（Actions → Run workflow）。
+# プレビュー専用のもの（AGENTS.md・PREVIEW-CHANGES.md・.github）は残し、【Preview】の目じるし を つけなおす。
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - .github/workflows/sync-preview.yml
   workflow_dispatch:
 
 permissions:
@@ -24,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ys1017000/Learning-English
-          ref: 2c508caec7136808476d2fee43e89719ae33508c
+          ref: main
           path: _source
 
       - name: Copy the reviewed app and apply preview labels
@@ -34,6 +32,8 @@ jobs:
             --exclude='.git/' \
             --exclude='_source/' \
             --exclude='.github/' \
+            --exclude='AGENTS.md' \
+            --exclude='PREVIEW-CHANGES.md' \
             _source/ ./
           rm -rf _source
           python3 - <<'PY'
