@@ -49,14 +49,14 @@ jobs:
           logo = '<a href="index.html" class="logo">心をつなぐ英語表現</a>'
           badge = '<span style="font-size:.65rem;font-weight:700;color:#fff;background:#b45309;padding:.2rem .45rem;border-radius:999px;">PREVIEW</span>'
           if logo in html and badge not in html:
-              html = html.replace(logo, logo + '\\n    ' + badge, 1)
+              html = html.replace(logo, logo + ' ' + badge, 1)
           index.write_text(html, encoding="utf-8")
 
           manifest_path = Path("manifest.webmanifest")
           manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
           manifest["name"] = "【Preview】心をつなぐ英語表現"
           manifest["short_name"] = "英語表現 Preview"
-          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
           PY
 
       - name: Commit and push preview copy
