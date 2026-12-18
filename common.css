@@ -499,3 +499,29 @@ body.drill-focus .container { padding-top: 0.75rem; }
   .fs-conf i { animation: none; }
   .fuu-sheet.show .fuu { animation: none; }
 }
+
+
+/* v194-p2：日本語アプリと共通のシックな4色テーマ */
+body.dk {
+  --primary-hover:var(--primary); --text:#f4f0fb; --text-muted:var(--dk-muted);
+  --border:rgba(255,255,255,0.13); --card-bg:rgba(255,255,255,0.065);
+  --radius:18px; color-scheme:dark;
+}
+body.theme-night { --primary:#a78bfa; --primary-soft:#3b2a6e; --bg:#1a0b3d; --grad:linear-gradient(180deg,#2a1170 0%,#1a0b3d 45%,#12072b 100%); --dk-surface:#2a1458; --dk-surface2:#2c1b5c; --dk-deep:#160a33; --dk-line:#4c3a86; --dk-muted:#bfb3e0; --dk-panel:#1f0f47; --btn-grad:linear-gradient(90deg,#8b5cf6,#c084fc); --btn-glow:rgba(139,92,246,.35); --bar-grad:linear-gradient(90deg,#a78bfa,#f0abfc); --on-primary:#1a0b3d; }
+body.theme-pink { --primary:#f472b6; --primary-soft:#5a1d43; --bg:#2a0c22; --grad:linear-gradient(180deg,#4a1238 0%,#2a0c22 45%,#18060f 100%); --dk-surface:#451634; --dk-surface2:#47183a; --dk-deep:#1f0818; --dk-line:#7a3563; --dk-muted:#e2b8cf; --dk-panel:#33102a; --btn-grad:linear-gradient(90deg,#db2777,#f472b6); --btn-glow:rgba(219,39,119,.35); --bar-grad:linear-gradient(90deg,#f472b6,#fbcfe8); --on-primary:#2a0c22; }
+body.theme-matcha { --primary:#86d39a; --primary-soft:#1f4a30; --bg:#0f261a; --grad:linear-gradient(180deg,#1c4430 0%,#0f261a 45%,#08150e 100%); --dk-surface:#1d3d2b; --dk-surface2:#1f412f; --dk-deep:#0a1a11; --dk-line:#3c6b4f; --dk-muted:#b7d6c0; --dk-panel:#142f20; --btn-grad:linear-gradient(90deg,#2e9e5b,#86d39a); --btn-glow:rgba(46,158,91,.35); --bar-grad:linear-gradient(90deg,#86d39a,#d9f99d); --on-primary:#0f261a; }
+body.theme-sky { --primary:#7cc4fa; --primary-soft:#1d3a5e; --bg:#0d1f38; --grad:linear-gradient(180deg,#16365e 0%,#0d1f38 45%,#070f1d 100%); --dk-surface:#1a3354; --dk-surface2:#1c3759; --dk-deep:#081426; --dk-line:#355a85; --dk-muted:#b4cbe4; --dk-panel:#112640; --btn-grad:linear-gradient(90deg,#3b82f6,#7cc4fa); --btn-glow:rgba(59,130,246,.35); --bar-grad:linear-gradient(90deg,#7cc4fa,#c7d2fe); --on-primary:#0d1f38; }
+body.dk { background:var(--grad); background-attachment:fixed; min-height:100vh; }
+body.dk header { background:var(--dk-panel); border-bottom-color:var(--border); }
+body.dk .card { box-shadow:0 6px 24px rgba(0,0,0,.25); }
+body.dk .btn:not(.judge-ok):not(.judge-ng) { border-radius:999px; background:var(--btn-grad); color:#fff; box-shadow:0 6px 18px var(--btn-glow); }
+body.dk .btn-secondary { background:rgba(255,255,255,.10); color:var(--text); box-shadow:none; }
+body.dk .streak-badge { color:var(--text); background:rgba(255,255,255,.10); }
+body.dk input, body.dk textarea, body.dk select { background:rgba(255,255,255,.08); color:var(--text); border-color:rgba(255,255,255,.18); }
+body.dk select option { background:var(--dk-panel); color:var(--text); }
+body.dk .icon-btn { color:var(--text); }
+body.dk .tiny-btn { background:rgba(255,255,255,.08); color:var(--text); border-color:var(--border); }
+body.dk .hub-tab { background:rgba(255,255,255,.04); }
+body.dk .hub-tab.on { background:color-mix(in srgb,var(--hub-c) 28%,var(--dk-panel)); color:var(--text); }
+body.dk .hub-tic { background:color-mix(in srgb,var(--hub-c) 22%,rgba(0,0,0,.2)); }
+body.dk .quote-card { background:rgba(255,255,255,.035) !important; }
