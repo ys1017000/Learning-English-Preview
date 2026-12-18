@@ -1,4 +1,5 @@
 name: Sync English preview
+# Preview synchronization workflow
 
 on:
   push:
