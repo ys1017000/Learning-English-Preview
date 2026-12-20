@@ -228,13 +228,14 @@
       const rmView = !!RM_GROUPS[curGroup()];
       if (rmView) html += '<div class="muted" style="font-size:0.78rem; margin:0.2rem 0;">' + esc(groupName(curGroup())) + '（カードに多く出てくる順）</div>';
       if (rmView && !inGroup().length) html += '<p class="muted">まだ型が見つかりません。ロードマップでカードを練習すると、ここに出ます。</p>';
+      html += '<div id="patChoices">';
       inGroup().forEach(p => {
         if (!rmView && p.group !== g) { g = p.group; html += '<div class="muted" style="font-size:0.75rem; margin-top:0.3rem;">' + esc(g) + '</div>'; }
         const w = weakness(p.id);
         const mark = w ? (w.weak ? '<span class="pt-weak">🔥</span>' : '<span style="color:var(--ok);">✔</span>') : '';
         html += '<button class="pt-item' + (selected === p.id ? ' sel' : '') + '" data-pid="' + p.id + '"><span><span class="c">' + esc(PT.frame(p)) + '</span><br><span class="j">' + esc(p.head) + '</span></span>' + mark + '</button>';
       });
-      $('patList').innerHTML = html;
+      $('patList').innerHTML = html + '</div>';
       const fb = $('fromBox');
       if (fromIds.length) {
         fb.style.display = '';

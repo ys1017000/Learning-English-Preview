@@ -197,7 +197,7 @@
         '<div class="ll-prog"><div style="width:' + pct + '%"></div></div><div class="muted" style="font-size:0.8rem;" id="posLabel">' + Math.min(pos + (playing ? 1 : 0), cur.s.length) + ' / ' + cur.s.length + ' 文</div>' +
         '<div class="ll-ctrl"><button type="button" class="s" data-prev="1">⏮ 1文もどる</button><button type="button" class="s' + (loop ? ' on' : '') + '" data-loop="1">🔁 くり返し</button></div>' +
         '<p class="muted" style="font-size:0.72rem; text-align:center; margin:0.2rem 0 0;">📱 再生中は画面が自動で消えないようにしています（電源ボタンで画面を消したり、ほかのアプリに切り替えたりすると止まります）</p>' +
-        '<div class="ll-ctrl">' + [0.75, 0.9, 1.0].map(r => '<button type="button" class="s' + (rate === r ? ' on' : '') + '" data-rate="' + r + '">' + (r === 0.75 ? 'ゆっくり' : r === 0.9 ? 'ふつう' : '速め') + '</button>').join('') + '</div></div>' +
+        '<div class="ll-ctrl ea-ll-rate">' + [0.75, 0.9, 1.0].map(r => '<button type="button" class="s' + (rate === r ? ' on' : '') + '" data-rate="' + r + '">' + (r === 0.75 ? 'ゆっくり' : r === 0.9 ? 'ふつう' : '速め') + '</button>').join('') + '</div></div>' +
         (cur.q && cur.q.length ? '<div class="ll-sec">聞きながら考えよう</div>' + cur.q.map((q, i) => '<div style="font-size:0.88rem; margin-bottom:0.2rem;">Q' + (i + 1) + '. ' + esc(q[0]) + '</div>').join('') +
           '<p class="muted" style="font-size:0.75rem;">答えは ③ のあとに出ます。</p>' : '') +
         '<button type="button" class="btn" data-step="2" style="width:100%; margin-top:0.5rem;">③ 聞こえた単語へ →</button>';
@@ -244,12 +244,12 @@
     // 🗣 シャドーイング：1文ずつ「お手本 → 同じくらいの間」。間のあいだに、聞こえた音をまねして言う
     const shadowMs = en => Math.round((900 + plain(en).split(/\s+/).length * 380) / rate);
     function sShadow() {
-      const unitBtns = '<div class="ll-ctrl" style="justify-content:center; margin-bottom:0.3rem;">' + [['chunk', '✂️ かたまりごと'], ['sent', '1文ずつ']].map(u => '<button type="button" class="s' + (shUnit === u[0] ? ' on' : '') + '" data-shunit="' + u[0] + '">' + u[1] + '</button>').join('') + '</div>';
+      const unitBtns = '<div class="ll-ctrl ea-ll-unit" style="justify-content:center; margin-bottom:0.3rem;">' + [['chunk', '✂️ かたまりごと'], ['sent', '1文ずつ']].map(u => '<button type="button" class="s' + (shUnit === u[0] ? ' on' : '') + '" data-shunit="' + u[0] + '">' + u[1] + '</button>').join('') + '</div>';
       let h = (shUnit === 'chunk' ? '<div class="ll-tip">✂️ <b>意味のかたまり（/ の区切り）</b>ごとに読んで、間が空きます。その間に、かたまりの<b>意味を思い浮かべながら</b>まねして言おう。1文が終わったら、ふつうに通して読みます。<br>日本語に訳し直さず、<b>前から順に</b>「誰が → どうした → 何を・どこで」と理解するのがコツ。<br><span class="muted" style="font-size:0.78rem;">区切りは自動です。たまに不自然な所もあります。</span></div>' + unitBtns :
         '<div class="ll-tip">1文読んだら、<b>同じくらいの長さの間</b>が空きます。その間に、聞こえた音を<b>そのまままねして</b>言ってみよう。意味より<b>音・リズム・つながり</b>を優先。<br>おすすめ：1回目は英文を見ながら → 慣れたら「英文を隠す」で耳だけ。</div>' + unitBtns) +
-        '<div class="ll-ctrl" style="justify-content:center; margin-bottom:0.3rem;"><button type="button" class="s' + (shScript ? ' on' : '') + '" data-shscript="1">' + (shScript ? '👀 英文を表示中' : '🙈 英文を隠し中') + '</button>' +
+        '<div class="ll-ctrl" style="justify-content:center; margin-bottom:0.3rem;"><button type="button" class="s' + (shScript ? ' on' : '') + '" data-shscript="1">' + (shScript ? '👀 英文を表示中' : '🙈 英文を隠し中') + '</button></div><div class="ll-ctrl ea-ll-rep">' +
         [1, 2].map(n => '<button type="button" class="s' + (shRep === n ? ' on' : '') + '" data-shrep="' + n + '">1文' + n + '回</button>').join('') + '</div>' +
-        '<div class="ll-ctrl" style="justify-content:center;">' + [0.75, 0.9, 1.0].map(r => '<button type="button" class="s' + (rate === r ? ' on' : '') + '" data-rate="' + r + '">' + (r === 0.75 ? 'ゆっくり' : r === 0.9 ? 'ふつう' : '速め') + '</button>').join('') + '</div>' +
+        '<div class="ll-ctrl ea-ll-rate" style="justify-content:center;">' + [0.75, 0.9, 1.0].map(r => '<button type="button" class="s' + (rate === r ? ' on' : '') + '" data-rate="' + r + '">' + (r === 0.75 ? 'ゆっくり' : r === 0.9 ? 'ふつう' : '速め') + '</button>').join('') + '</div>' +
         '<div class="ll-bar" style="margin:0.5rem 0;"><button type="button" class="btn" data-play="1">' + (playing ? '⏹ 止める' : (pos > 0 && pos < cur.s.length ? '▶ ' + (pos + 1) + '文めから' : '▶ はじめる')) + '</button>' +
         '<button type="button" class="btn btn-secondary" data-prev="1">⏮ 1文もどる</button></div>' +
         '<div id="shNow" class="muted" style="text-align:center; font-size:0.85rem; min-height:1.3em;"></div>';

@@ -5088,7 +5088,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v194-p21';
+  const APP_VERSION = 'v194-p22';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
@@ -5147,7 +5147,7 @@
     { id: 'meet', icon: '💞', title: '会うとき', items: [['translator.html', '💬', '会話（翻訳）'], ['topics.html', '🎲', '話題カード'], ['nihongo.html', '🇯🇵', '日本語を教える']] },
     { id: 'recap', icon: '📝', title: 'ふり返り', items: [['recap.html', '📝', '会話ふり返り'], ['diary.html', '📔', '英語日記'], ['dmnote.html', '📩', 'DMノート'], ['report.html', '🏆', '成果レポート']] }
   ];
-  const MENU_BOTTOM = [['index.html#settings', '⚙️', '設定・バックアップ']];
+  const MENU_BOTTOM = [['settings.html', '⚙️', '設定・バックアップ']];
   // 今いるページ（quiz.html は「会う前」かどうかで分ける）
   function menuActive(href) {
     const page = (location.pathname.split('/').pop() || 'index.html');
@@ -5191,17 +5191,11 @@
     const left = document.createElement('div'); left.className = 'menu-left';
     const settings = document.createElement('a');
     settings.className = 'settings-icon-btn';
-    settings.href = 'index.html#settings';
-    settings.textContent = '⚙️';
-    settings.setAttribute('aria-label', '設定を開く');
-    settings.setAttribute('title', '設定');
-    settings.addEventListener('click', e => {
-      const page = location.pathname.split('/').pop() || 'index.html';
-      if (page !== 'index.html') return; // 別のページからは通常のリンクでホームへ
-      e.preventDefault();
-      if (location.hash !== '#settings') history.pushState(null, '', '#settings');
-      window.dispatchEvent(new Event('ea:open-settings'));
-    });
+    const onSettings = location.pathname.split('/').pop() === 'settings.html';
+    settings.href = onSettings ? 'index.html' : 'settings.html';
+    settings.textContent = onSettings ? '←' : '⚙️';
+    settings.setAttribute('aria-label', onSettings ? 'ホームへ戻る' : '設定を開く');
+    settings.setAttribute('title', onSettings ? 'ホームへ戻る' : '設定');
     header.insertBefore(left, header.firstChild);
     left.appendChild(settings);
     if (logo) left.appendChild(logo);
@@ -5258,7 +5252,7 @@
   }
   function uiIconForLink(href, fallback) {
     const h = String(href || '');
-    if (h.includes('#settings')) return 'settings';
+    if (h.includes('#settings') || h.split(/[?#]/)[0].endsWith('settings.html')) return 'settings';
     if (/quiz\.html\?/.test(h)) {
       if (/mode=weak/.test(h)) return 'goal';
       if (/mode=due/.test(h)) return 'timer';
@@ -5361,9 +5355,18 @@
     if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
     const page = location.pathname.split('/').pop() || 'index.html';
     const groupMap = {
-      'index.html': {'#themeSeg':'画面のテーマ','#settingsView [role="radiogroup"]':'読み込み方法'},
+      'settings.html': {'#themeSeg':'画面のテーマ','#settingsView [role="radiogroup"]':'読み込み方法','#streakFixDays':'修正する日を選ぶ'},
+      'recap.html': {'#whoChips':'話した人'},
+      'mylist.html': {'#kindChips':'リストの種類'},
+      'search.html': {'#chips':'検索対象'},
+      'speaking.html': {'.speed-controls':'再生速度'},
+      'grammar.html': {'#tabChips':'練習形式'},
+      'plan.html': {'#scenePick':'会う場面（複数選択）'},
+      'diary.html': {'#moodChips':'今日の気分'},
+      'kudaki.html': {'.kd-modes':'練習方法','.kd-chips':'分類から練習','.kd-tones':'言い方のトーン'},
+      'longlisten.html': {'.ea-ll-rate':'再生速度','.ea-ll-unit':'シャドーイングの単位','.ea-ll-rep':'1文の繰り返し'},
       'quiz.html': {'#modeChips':'出題のしかた','#drillSizeChips':'カードの枚数'},
-      'pattern.html': {'#secsChips':'間隔（1文あたり）','#countChips':'1つの型で言う数','#modeChips':'答え方'},
+      'pattern.html': {'#secsChips':'間隔（1文あたり）','#countChips':'1つの型で言う数','#modeChips':'答え方','#patChoices':'練習する型'},
       'listen.html': {'.ls-chips':'@listen'},
       'nuancequiz.html': {'.nq-chips':'問題数'},
       'rephrase.html': {'.rp-chips':'@practice'},
@@ -5379,16 +5382,17 @@
       'letter.html': {'#modeChips':'種類','#occChips':'場面','#toneChips':'言い方のトーン'}
     };
     const ownGroups = groupMap[page] || {};
-    const nativeSelector = 'select.genre-select-box,select.pt-select,#optDrillSecs,#optVoiceEn,#optVoiceEnB';
+    const nativeSelector = 'select:not([multiple])';
     const groupSelector = Object.keys(ownGroups).join(',');
     const selector = nativeSelector + (groupSelector ? ',' + groupSelector : '');
-    const toggleSelector = '#settingsView input[type=checkbox],#slotSetup input[type=checkbox],#setBox input[type=checkbox],#listenChk,#optSpeakMine,#optSpeakPartner,#optKana';
-    const entries = new WeakMap();
+    const toggleSelector = '#settingsView input[type=checkbox],#slotSetup input[type=checkbox],#setBox input[type=checkbox],#listenChk,#optSpeakMine,#optSpeakPartner,#optKana,#memoryCb,#roadCb';
+    const entries = new WeakMap(), managed = new Set();
     const dialog = document.createElement('dialog'); dialog.className = 'ea-picker';
     dialog.setAttribute('aria-labelledby','eaPickerTitle');
-    dialog.innerHTML = '<div class="ea-picker-inner"><div class="ea-picker-head"><button type="button" class="ea-picker-back" aria-label="閉じる">←</button><h2 id="eaPickerTitle"></h2></div><div class="ea-picker-body"><input class="ea-picker-search" type="search" placeholder="検索" aria-label="選択肢を検索" autocomplete="off" hidden><div class="ea-picker-options"></div></div></div>';
+    dialog.innerHTML = '<div class="ea-picker-inner"><div class="ea-picker-head"><button type="button" class="ea-picker-back" aria-label="閉じる">←</button><h2 id="eaPickerTitle"></h2></div><div class="ea-picker-body"><input class="ea-picker-search" type="search" placeholder="検索" aria-label="選択肢を検索" autocomplete="off" hidden><div class="ea-picker-options"></div></div><div class="ea-picker-footer" hidden><button type="button" class="btn ea-picker-done">完了</button></div></div>';
     document.body.appendChild(dialog);
     const heading = dialog.querySelector('h2'), back = dialog.querySelector('.ea-picker-back'), search = dialog.querySelector('input'), list = dialog.querySelector('.ea-picker-options');
+    const footer=dialog.querySelector('.ea-picker-footer');
     let active = null, oldTrigger = null, options = [];
     const clean = s => String(s || '').replace(/\s+/g,' ').trim();
     function describe(node) {
@@ -5400,10 +5404,20 @@
       if (label === '@practice') label = first?.hasAttribute('data-scene') ? '場面' : first?.hasAttribute('data-type') ? '種類' : '問題数';
       return label;
     }
+    const multi=node=>node.matches('#scenePick');
+    const repeatAction=node=>node.matches('#patChoices,.kd-modes,.kd-chips,#moodChips,.kd-tones');
+    const moods={'😊':'うれしい','🥰':'幸せ','😆':'楽しい','😌':'落ち着いた','😢':'悲しい','😴':'眠い'};
     function choices(node) {
       if (node.matches('select')) return Array.from(node.options).map((o,i)=>({label:clean(o.textContent),selected:i===node.selectedIndex,disabled:o.disabled||!!o.closest('optgroup[disabled]'),node:o,index:i}));
-      if(node.matches('[role="radiogroup"]')) return Array.from(node.querySelectorAll('input[type=radio]')).map(o=>({label:clean(o.closest('label')?.textContent),selected:o.checked,disabled:o.disabled,node:o}));
-      return Array.from(node.children).filter(b=>b.matches('button')).map(b=>({label:clean(b.textContent),selected:b.matches('.active,.on,.sel,[aria-pressed="true"]'),disabled:b.disabled, node:b}));
+      if(node.matches('[role="radiogroup"]')||multi(node)) return Array.from(node.querySelectorAll('input[type=radio],input[type=checkbox]')).map(o=>({label:clean(o.closest('label')?.textContent),selected:o.checked,disabled:o.disabled,node:o}));
+      return Array.from(node.children).filter(b=>b.matches('button')).map(b=>{
+        let label=clean(b.textContent);
+        if(node.id==='moodChips')label=label+' '+(moods[label]||'');
+        if(node.id==='patChoices')label=clean(b.querySelector('.c')?.textContent+' '+(b.querySelector('.j')?.textContent||'')+' '+(b.querySelector('.pt-weak')?.textContent||''));
+        if(node.matches('.kd-modes'))label=clean(b.querySelector('b')?.textContent+' — '+(b.querySelector('span')?.textContent||''));
+        if(node.matches('.sr-chips')&&b.querySelector('.n'))label=clean(b.childNodes[0]?.textContent)+'（'+b.querySelector('.n').textContent+'件）';
+        return {label,selected:b.matches('.active,.on,.sel,.selected,[aria-pressed="true"],[aria-selected="true"]'),disabled:b.disabled,node:b};
+      });
     }
     function setText(el, str) {
       if(el.dataset.choiceText===str)return;
@@ -5414,25 +5428,28 @@
     function refresh(node) {
       let entry=entries.get(node);
       const items=choices(node);
+      if(!items.length && !entry && !node.matches('select'))return;
       if(!entry || !entry.trigger.isConnected) {
         const trigger=document.createElement('button');
         trigger.type='button'; trigger.className='ea-choice-trigger'; trigger.setAttribute('aria-haspopup','dialog');
         trigger.innerHTML='<span class="ea-choice-label"></span><span class="ea-choice-value"></span><span class="ea-choice-chevron" aria-hidden="true"></span>';
         trigger.addEventListener('click',()=>open(node,trigger));
         node.insertAdjacentElement('afterend',trigger);
-        entry={trigger};entries.set(node,entry);node.classList.add('ea-choice-original');
+        entry={trigger};entries.set(node,entry);managed.add(node);node.classList.add('ea-choice-original');
         const prev=node.previousElementSibling;
         if(prev && (prev.matches('.pt-label,.ls-opt .t') || (page==='listen.html'&&node.matches('.ls-chips')&&prev.matches('span.muted')))) prev.classList.add('ea-choice-replaced-label');
-        if(node.matches('select,[role="radiogroup"]')) node.addEventListener('change',()=>queueMicrotask(()=>{if(node.isConnected)refresh(node);}));
+        if(node.matches('select,[role="radiogroup"],#scenePick')) node.addEventListener('change',()=>queueMicrotask(()=>{if(node.isConnected)refresh(node);}));
       }
       const trigger=entry.trigger,label=describe(node),selected=items.find(o=>o.selected);
-      setText(trigger.querySelector('.ea-choice-label'),label);
-      setText(trigger.querySelector('.ea-choice-value'),selected?.label || '選択する');
+      const prefix=page==='settings.html'?({'themeSeg':'🎨 ','optDrillSecs':'⏱️ ','optVoiceEn':'🔊 ','optVoiceEnB':'🔊 '})[node.id]||'':'';
+      setText(trigger.querySelector('.ea-choice-label'),prefix+label);
+      const current = multi(node)?(items.filter(o=>o.selected).length+'件選択中'):(selected?.label || (node.id==='moodChips'?'指定なし':'選択する'));
+      setText(trigger.querySelector('.ea-choice-value'),current);
       const disabled=!!node.disabled||!items.length||items.every(o=>o.disabled);
       if(trigger.disabled!==disabled) trigger.disabled=disabled;
       const hidden=node.hidden||node.style.display==='none'||!items.length;
       if(trigger.hidden!==hidden) trigger.hidden=hidden;
-      const name=label+'：'+(selected?.label||'選択する');
+      const name=label+'：'+current;
       if(trigger.getAttribute('aria-label')!==name)trigger.setAttribute('aria-label',name);
       return entry;
     }
@@ -5447,7 +5464,7 @@
     function open(node,trigger) {
       if(dialog.open||trigger.disabled||!node.isConnected)return;
       active=node;oldTrigger=trigger;options=choices(node);heading.textContent=describe(node);search.value='';
-      search.hidden=options.length<8;
+      search.hidden=options.length<8;footer.hidden=!multi(node);
       dialog.classList.toggle('ea-picker-page',options.length>=8);
       draw();dialog.showModal();back.focus({preventScroll:true});
       if(!search.hidden)list.querySelector('.selected')?.scrollIntoView({block:'nearest'});
@@ -5455,22 +5472,25 @@
     function close() { if(dialog.open)dialog.close(); }
     dialog.addEventListener('close',()=>{const b=oldTrigger;oldTrigger=null;active=null;if(b?.isConnected)b.focus({preventScroll:true});});
     back.addEventListener('click',close);
+    footer.querySelector('button').addEventListener('click',close);
     dialog.addEventListener('click',e=>{if(e.target===dialog)close();});
     search.addEventListener('input',draw);
     list.addEventListener('click',e=>{
       const b=e.target.closest('[data-choice-index]');if(!b||!active)return;
       const src=active,o=options[+b.dataset.choiceIndex];
       if(!o||o.disabled||!o.node.isConnected)return;
+      if(multi(src)){ o.node.click(); refresh(src); draw(); list.querySelector('[data-choice-index="'+b.dataset.choiceIndex+'"]')?.focus({preventScroll:true}); return; }
       close();
-      if(!o.selected){
+      if(!o.selected || repeatAction(src)){
         if(src.matches('select')){src.selectedIndex=o.index;src.dispatchEvent(new Event('change',{bubbles:true}));}
         else o.node.click();
       }
       if(src.isConnected)refresh(src);
     });
     function sync() {
+      for(const node of managed){if(!node.isConnected){entries.get(node)?.trigger.remove();managed.delete(node);}}
       document.querySelectorAll(selector).forEach(node=>{if(!node.matches('select[multiple]'))refresh(node);});
-      document.querySelectorAll(toggleSelector).forEach(input=>{const l=input.closest('label');if(l)l.classList.add('ea-switch-row');input.classList.add('ea-switch');});
+      document.querySelectorAll(toggleSelector).forEach(input=>{const l=input.closest('label');if(l&&!l.classList.contains('ea-switch-row'))l.classList.add('ea-switch-row');if(!input.classList.contains('ea-switch'))input.classList.add('ea-switch');if(!input.hasAttribute('role'))input.setAttribute('role','switch');});
     }
     let queued=false;
     const observer=new MutationObserver(records=>{
@@ -5479,11 +5499,11 @@
         const target=r.target.nodeType===1?r.target:r.target.parentElement;
         if(!target||target.closest('.ea-picker,.ea-choice-trigger'))return false;
         if(target.closest(selector))return true;
-        return Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches(selector+','+toggleSelector)||n.querySelector(selector+','+toggleSelector)));
+        return [...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(selector+','+toggleSelector)||n.querySelector(selector+','+toggleSelector)));
       });
       if(relevant&&!queued){queued=true;queueMicrotask(()=>{queued=false;sync();if(active&&dialog.open){if(active.isConnected)draw();else close();}});}
     });
-    observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden','disabled','selected','aria-pressed']});
+    observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden','disabled','selected','aria-pressed','aria-selected']});
     sync();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',initChoiceUI); else initChoiceUI();
