@@ -12,17 +12,72 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="英語表現">
   <link rel="stylesheet" href="common.css?v=26">
+  <style>
+    /* 実績ページだけのタブ・記録・バッジ。既存テーマの色を使う */
+    .report-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:4px; background:var(--card-bg); border:1px solid var(--border); border-radius:999px; margin:0 0 1rem; }
+    .report-tabs button { display:flex; align-items:center; justify-content:center; gap:4px; min-width:0; min-height:44px; border:0; border-radius:999px; padding:6px 3px; background:transparent; color:var(--text-muted); font-size:.88rem; font-weight:750; white-space:nowrap; cursor:pointer; }
+    .report-tabs button[aria-selected="true"] { background:var(--dk-selected,var(--primary)); color:var(--on-primary,#fff); }
+    .report-tabs button:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+    .report-pane[hidden] { display:none !important; }
+    .report-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:1rem; }
+    .report-tile { padding:14px 10px; border:1px solid var(--border); background:var(--card-bg); border-radius:var(--radius); min-width:0; }
+    .report-tile b { font-size:clamp(1.5rem,6vw,2rem); display:block; color:var(--primary); line-height:1.15; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .report-tile:nth-child(1) b { color:var(--fav); }
+    .report-tile:nth-child(3) b { color:var(--ok); }
+    .report-tile span { display:block; margin-top:5px; font-size:.8rem; font-weight:650; color:var(--text-muted); }
+    .report-week { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; margin:.8rem 0; }
+    .report-day { min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:8px 2px; border:1px solid var(--border); background:var(--dk-surface,var(--bg)); color:var(--text-muted); border-radius:12px; font-size:.76rem; line-height:1.2; }
+    .report-day i { font-style:normal; font-size:1.2rem; line-height:1.4; }
+    .report-day.done { background:var(--dk-ok,var(--primary-soft)); border-color:var(--dk-ok-line,var(--primary)); color:var(--ok); font-weight:700; }
+    .report-day.today { outline:2px solid var(--primary); outline-offset:-2px; }
+    .report-day.future { border-style:dashed; }
+    .report-progress-head { display:flex; justify-content:space-between; gap:10px; align-items:baseline; margin-bottom:8px; color:var(--text); }
+    .report-progress-head b { font-size:.82rem; white-space:nowrap; color:var(--primary); }
+    .report-progress { height:8px; border-radius:999px; overflow:hidden; background:var(--dk-surface2,var(--border)); }
+    .report-progress > span { display:block; height:100%; border-radius:999px; background:var(--primary); }
+    .report-ach-summary { color:var(--text-muted); margin-bottom:.8rem; font-size:.9rem; }
+    .report-ach-summary b { color:var(--primary); }
+    .report-ach { display:grid; grid-template-columns:56px minmax(0,1fr); gap:12px; align-items:center; padding:14px; margin-bottom:10px; }
+    .report-medal { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:64px; gap:3px; border:1px solid var(--border); border-radius:14px; background:var(--dk-surface,var(--bg)); color:var(--text-muted); }
+    .report-medal span { font-size:1.5rem; line-height:1.25; }
+    .report-medal small { font-size:.7rem; font-weight:750; }
+    .report-ach.got { border-color:var(--dk-line,var(--primary)); }
+    .report-ach.got .report-medal { background:var(--primary-soft,var(--bg)); color:var(--primary); border-color:var(--dk-line,var(--primary)); }
+    .report-ach.max .report-medal { color:var(--fav); border-color:var(--fav); }
+    .report-ach-t { font-weight:750; color:var(--text); font-size:1rem; }
+    .report-ach-d { color:var(--text-muted); font-size:.8rem; margin:3px 0 8px; }
+    .report-ach-n { display:flex; align-items:center; justify-content:space-between; gap:5px; flex-wrap:wrap; margin-top:5px; font-size:.75rem; color:var(--text-muted); }
+    .report-stars { font-size:.92rem; letter-spacing:1px; white-space:nowrap; color:var(--text-muted); }
+    .report-stars .got { color:var(--fav); }
+    .report-can { padding:1.8rem 1.25rem; text-align:center; }
+    .report-can .can-icon { font-size:2rem; margin-bottom:.4rem; }
+    .report-can p { line-height:1.7; }
+    @media(max-width:350px) { .report-tabs button{font-size:.76rem; gap:2px;} .report-tile{padding:12px 7px;} .report-tile span{font-size:.72rem;} .report-ach{grid-template-columns:48px minmax(0,1fr);padding:12px;gap:8px;} .report-week{gap:3px;} }
+  </style>
 </head>
 <body>
   <header>
     <a href="index.html" class="logo">心をつなぐ英語表現</a>
     <span id="streakBadge" class="streak-badge">🔥 0日連続学習</span>
   </header>
-  <div class="container">
-    <div class="card next-step" id="heroCard"><h2>🏆 成果レポート</h2><div id="heroMsg"></div></div>
+  <main class="container">
+    <div class="report-tabs" id="reportTabs" role="tablist" aria-label="学習実績">
+      <button id="tabStats" type="button" role="tab" data-tab="stats" aria-controls="paneStats" aria-selected="true">📊 記録</button>
+      <button id="tabAch" type="button" role="tab" data-tab="ach" aria-controls="paneAch" aria-selected="false" tabindex="-1">🏆 実績</button>
+      <button id="tabCan" type="button" role="tab" data-tab="can" aria-controls="paneCan" aria-selected="false" tabindex="-1">🎯 できること</button>
+    </div>
 
-    <div class="card">
+    <section class="report-pane" id="paneStats" role="tabpanel" aria-labelledby="tabStats">
+      <div class="report-tiles" id="reportTiles"></div>
+      <div class="card">
+        <h2>🔥 この週</h2>
+        <div class="report-week" id="reportWeek" aria-label="今週の学習記録"></div>
+        <p class="muted" id="reportWeekMsg" style="text-align:center;margin:0;"></p>
+      </div>
+
+      <div class="card">
       <h2>📈 学習のようす</h2>
+      <div id="phraseProgress" style="margin-bottom:1rem;"></div>
       <div class="stats-grid" id="statGrid" style="margin-bottom:1rem;"></div>
       <div class="muted" style="margin-bottom:4px;">直近8週間の学習日数</div>
       <div id="weekBars" style="display:flex; align-items:flex-end; gap:6px; height:90px;"></div>
@@ -30,6 +85,7 @@
       <div style="margin-top:1rem;"><a class="tiny-btn" href="index.html#calendar" style="text-decoration:none;">📅 学習カレンダーを見る</a></div>
     </div>
 
+    <div class="card next-step" id="heroCard"><h2>🏆 成果レポート</h2><div id="heroMsg"></div></div>
     <div class="card">
       <h2>💞 会った日の成果</h2>
       <div id="meetBox"></div>
@@ -41,7 +97,23 @@
       <div id="sceneBox"></div>
     </div>
 
-  </div>
+    </section>
+
+    <section class="report-pane" id="paneAch" role="tabpanel" aria-labelledby="tabAch" hidden>
+      <p class="report-ach-summary" id="achSummary"></p>
+      <div id="achievementList"></div>
+    </section>
+
+    <section class="report-pane" id="paneCan" role="tabpanel" aria-labelledby="tabCan" hidden>
+      <div class="card report-can">
+        <div class="can-icon" aria-hidden="true">🎯</div>
+        <h2>できること</h2>
+        <p class="muted">準備中です。</p>
+        <p class="muted" style="margin-bottom:0;">レベル分けが整ったら、練習を通じてできるようになったことをここで確認できます。</p>
+      </div>
+    </section>
+    <footer class="muted" style="text-align:center;font-size:.7rem;margin-top:1rem;" id="reportVersion"></footer>
+  </main>
 
   <script src="common.js?v=109"></script>
   <script src="content.js?v=8"></script>
@@ -60,19 +132,136 @@
         const used = pins.filter(p => ens.has(p.en)).reduce((n, p) => n + p.used.length, 0);
         const rps = C.ROLEPLAYS.filter(r => r.scene === id), scores = rps.map(r => best[r.id]).filter(x => x != null);
         const rpAvg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
-        let tag = '🌱 これから', cls = '#64748b';
+        let tag = '🌱 これから', cls = 'var(--text-muted)';
         const active = done + used + scores.length + weak > 0;
         if (active) {
-          if (weak >= 2 || (rpAvg != null && rpAvg < 70)) { tag = '🔥 要強化'; cls = '#b91c1c'; }
-          else if ((rpAvg != null && rpAvg >= 80) || used >= 3 || (done >= 5 && weak === 0)) { tag = '🌟 得意'; cls = '#15803d'; }
-          else { tag = '💪 練習中'; cls = '#b45309'; }
+          if (weak >= 2 || (rpAvg != null && rpAvg < 70)) { tag = '🔥 要強化'; cls = 'var(--bad)'; }
+          else if ((rpAvg != null && rpAvg >= 80) || used >= 3 || (done >= 5 && weak === 0)) { tag = '🌟 得意'; cls = 'var(--ok)'; }
+          else { tag = '💪 練習中'; cls = 'var(--warn)'; }
         }
         return { id, m: C.MEET[id], done, weak, used, rpAvg, tag, cls, total: ens.size, active };
       });
     }
 
+    // 記録は保存済みのデータから集計するだけ。新しい保存キー・レベル判定は作らない。
+    const $ = id => document.getElementById(id);
+    const num = n => Number(n).toLocaleString('ja-JP');
+    function validHistory(history, today) {
+      const result = {};
+      Object.keys(history || {}).filter(k => history[k] && k <= today).forEach(k => {
+        const d = EA.parseKey(k);
+        if (d && EA.dateKey(d) === k) result[k] = true;
+      });
+      return result;
+    }
+    function longestStreak(history) {
+      let best = 0, run = 0, prev = null;
+      Object.keys(history).filter(k => history[k]).sort().forEach(k => {
+        const day = Date.parse(k + 'T00:00:00Z') / 86400000;
+        run = prev !== null && day - prev === 1 ? run + 1 : 1;
+        best = Math.max(best, run); prev = day;
+      });
+      return best;
+    }
+    function reportCounts(store, pins) {
+      const today = EA.dateKey(), history = validHistory(store.history, today);
+      const current = EA.calcStreak(history);
+      const available = new Set(EA.getAllPhrases().map(p => p[1]));
+      const studied = new Set(store.studied);
+      const total = available.size, learned = [...studied].filter(en => available.has(en)).length;
+      return {
+        today, history, current, best: Math.max(current, longestStreak(history)),
+        days: Object.keys(history).length, total, learned, studied: studied.size,
+        quiz: Math.max(0, store.quizStats.correct), speak: Math.max(0, store.speakCount),
+        patterns: Object.values(EA.getPatStats()).filter(p => p.ok > 0).length,
+        diary: EA.getDiary().length, used: pins.reduce((n,p) => n + p.used.length, 0)
+      };
+    }
+    function progress(n, total) {
+      const pct = total > 0 ? Math.round(Math.min(1, Math.max(0, n / total)) * 100) : 0;
+      return '<div class="report-progress" role="progressbar" aria-label="達成率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span style="width:' + pct + '%"></span></div>';
+    }
+    function renderRecord(c) {
+      $('reportTiles').innerHTML = [[c.current, '日連続'],[c.best, '最高記録（日）'],[c.days, '勉強した日']].map(([n,label]) =>
+        '<div class="report-tile"><b>' + num(n) + '</b><span>' + EA.esc(label) + '</span></div>').join('');
+      const monday = EA.parseKey(c.today); monday.setHours(12,0,0,0); monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+      let week = [], completed = 0;
+      for (let i=0; i<7; i++) {
+        const d = new Date(monday); d.setDate(d.getDate()+i);
+        const k = EA.dateKey(d), on = !!c.history[k], future = k > c.today, label = '月火水木金土日'[i];
+        if (on) completed++;
+        week.push('<span class="report-day' + (on ? ' done' : '') + (k===c.today ? ' today' : '') + (future ? ' future' : '') +
+          '" aria-label="' + EA.esc(k + ' ' + label + '曜日：' + (on ? '学習済み' : future ? 'これから' : '未学習') + (k===c.today ? '（今日）' : '')) +
+          '"><i aria-hidden="true">' + (on ? '🔥' : '・') + '</i>' + label + '</span>');
+      }
+      $('reportWeek').innerHTML = week.join('');
+      $('reportWeekMsg').textContent = '今週 ' + completed + '日学習' + (c.history[c.today] ? '。今日もおつかれさま！' : '。今日もちょっとずつ。');
+      $('phraseProgress').innerHTML = '<div class="report-progress-head"><span>🃏 学習した表現</span><b>' + num(c.learned) + ' / ' + num(c.total) + '</b></div>' + progress(c.learned,c.total);
+    }
+
+    const ACH = [
+      ['🔥','連続学習','best','日連続',[3,7,14,30,60,100,365]],
+      ['📅','積み重ね','days','日学習',[1,10,30,100,200,365]],
+      ['🃏','表現を学ぶ','studied','表現を学習',[10,50,100,300,600,1000]],
+      ['❓','クイズに正解','quiz','問正解',[10,50,200,500,1000]],
+      ['🗣️','声に出す','speak','回練習',[10,50,100,300,600]],
+      ['🔁','型を言えた','patterns','種類の型を言う',[1,5,15,30,50]],
+      ['✍️','英語日記','diary','件の日記を記録',[1,5,15,30,100]],
+      ['💬','実際に使う','used','回使えたと記録',[1,5,20,50,100]]
+    ];
+    function achievementState(n, goals) {
+      const lv = goals.filter(goal => n >= goal).length, max = lv === goals.length;
+      const next = max ? goals[goals.length-1] : goals[lv], prev = lv ? goals[lv-1] : 0;
+      return { lv, max, next, pct: max ? 100 : Math.round(Math.min(1,Math.max(0,(n-prev)/(next-prev)))*100) };
+    }
+    function renderAchievements(c) {
+      let unlocked = 0, total = 0;
+      $('achievementList').innerHTML = ACH.map(([icon,label,key,unit,goals]) => {
+        const n = c[key], a = achievementState(n, goals);
+        unlocked += a.lv; total += goals.length;
+        const stars = goals.map((g,i) => '<span' + (i<a.lv ? ' class="got"' : '') + '>' + (i<a.lv ? '★' : '☆') + '</span>').join('');
+        return '<article class="card report-ach' + (a.lv?' got':'') + (a.max?' max':'') + '">' +
+          '<div class="report-medal"><span aria-hidden="true">' + icon + '</span><small>' + (a.max?'達成':a.lv?'Lv. '+a.lv:'未達成') + '</small></div>' +
+          '<div><div class="report-ach-t">' + EA.esc(label) + '</div><div class="report-ach-d">' +
+          (a.max?'すべての目標を達成！':'次の目標：' + num(a.next) + EA.esc(unit)) + '</div>' +
+          progress(a.pct,100) + '<div class="report-ach-n"><span>' + num(n) + ' / ' + num(a.next) + '</span><span class="report-stars" aria-label="' +
+          a.lv + ' / ' + goals.length + ' 段階達成">' + stars + '</span></div></div></article>';
+      }).join('');
+      $('achSummary').innerHTML = '達成した目標 <b>' + num(unlocked) + ' / ' + num(total) + '</b>';
+    }
+    function initReportTabs() {
+      const tabs = Array.from($('reportTabs').querySelectorAll('[data-tab]'));
+      const panes = {stats:$('paneStats'),ach:$('paneAch'),can:$('paneCan')};
+      function select(tab, writeHash) {
+        if (!Object.prototype.hasOwnProperty.call(panes,tab)) tab='stats';
+        tabs.forEach(b => {
+          const on=b.dataset.tab===tab;
+          b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1;
+          panes[b.dataset.tab].hidden=!on;
+        });
+        if (writeHash && history.replaceState) {
+          history.replaceState(null,'',location.pathname+location.search+(tab==='stats'?'':'#'+tab));
+        }
+      }
+      function fromHash() { select(location.hash==='#ach'?'ach':location.hash==='#can'?'can':'stats',false); }
+      tabs.forEach((b,index) => {
+        b.addEventListener('click',()=>select(b.dataset.tab,true));
+        b.addEventListener('keydown',e=>{
+          const target=e.key==='ArrowLeft'?(index+tabs.length-1)%tabs.length:e.key==='ArrowRight'?(index+1)%tabs.length:e.key==='Home'?0:e.key==='End'?tabs.length-1:null;
+          if (target===null) return;
+          e.preventDefault(); tabs[target].focus(); select(tabs[target].dataset.tab,true);
+        });
+      });
+      window.addEventListener('hashchange',fromHash); fromHash();
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+      initReportTabs();
+      $('reportVersion').textContent='version '+EA.APP_VERSION;
       const store = EA.getStore(), talk = EA.getTalkLog(), pins = EA.getPins();
+      const metrics = reportCounts(store,pins);
+      renderRecord(metrics);
+      renderAchievements(metrics);
       // ---- 会った日の成果
       let meets = EA.getMeetings().slice();
       const plan = EA.getPlan();
@@ -106,9 +295,9 @@
       });
 
       // ---- 全体
-      const days = Object.keys(store.history).length, acc = store.quizStats.total ? Math.round(store.quizStats.correct / store.quizStats.total * 100) : 0;
-      const usedTotal = pins.reduce((n, p) => n + p.used.length, 0);
-      const stat = [[days, '学習した日'], [EA.calcStreak(store.history), '連続日数'], [acc + '%', 'クイズ正答率'], [store.speakCount, '話した回数'],
+      const days = metrics.days, acc = store.quizStats.total ? Math.round(store.quizStats.correct / store.quizStats.total * 100) + '%' : '—';
+      const usedTotal = metrics.used;
+      const stat = [[num(metrics.quiz), 'クイズ正解数'], [num(metrics.patterns), '言えた型'], [acc, 'クイズ正答率'], [store.speakCount, '話した回数'],
         [talk.length, '会話の数'], [usedTotal, '使えた回数'], [EA.getDiary().length, '英語日記'], [EA.getKeepsakes().length, 'もらった言葉'], [EA.getNihongo().learned.length, '教えた日本語']];
       const g = document.getElementById('statGrid'); g.style.gridTemplateColumns = 'repeat(3, 1fr)'; g.style.rowGap = '0.9rem';
       stat.forEach(s => { const d = document.createElement('div'); d.innerHTML = '<div class="stat-number">' + EA.esc(s[0]) + '</div><div class="stat-label">' + s[1] + '</div>'; g.appendChild(d); });
@@ -117,11 +306,11 @@
       const bars = document.getElementById('weekBars'), labels = document.getElementById('weekLabels');
       const counts = [];
       for (let w = 7; w >= 0; w--) {
-        let n = 0; for (let i = 0; i < 7; i++) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (w * 7 + i)); if (store.history[EA.dateKey(d)]) n++; }
+        let n = 0; for (let i = 0; i < 7; i++) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (w * 7 + i)); if (metrics.history[EA.dateKey(d)]) n++; }
         counts.push(n);
       }
       counts.forEach((n, i) => {
-        const b = document.createElement('div'); b.style.cssText = 'flex:1; background:' + (i === 7 ? 'var(--primary)' : '#c7d2fe') + '; border-radius:4px 4px 0 0; min-height:3px; height:' + Math.max(3, Math.round(n / 7 * 90)) + 'px;';
+        const b = document.createElement('div'); b.style.cssText = 'flex:1; background:' + (i === 7 ? 'var(--primary)' : 'var(--dk-line,var(--primary-soft))') + '; border-radius:4px 4px 0 0; min-height:3px; height:' + Math.max(3, Math.round(n / 7 * 90)) + 'px;';
         b.title = n + '日'; b.setAttribute('aria-label', (8 - i) + '週前 ' + n + '日'); bars.appendChild(b);
         const l = document.createElement('div'); l.style.cssText = 'flex:1; text-align:center; font-size:0.7rem; color:var(--text-muted);'; l.textContent = n; labels.appendChild(l);
       });
