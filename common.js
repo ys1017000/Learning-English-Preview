@@ -4390,7 +4390,8 @@
     if (parseKey(v.start)) out.start = v.start;
     const dates = o => Object.keys(o && typeof o === 'object' ? o : {}).filter(k => parseKey(k)).sort().slice(-400);
     dates(v.done).forEach(k => {
-      const ids = (Array.isArray(v.done[k]) ? v.done[k] : []).filter(x => typeof x === 'string' && x.length < 8);
+      // nightrev は8文字。ほかの枠と同じく、完了チェックを保存する。
+      const ids = (Array.isArray(v.done[k]) ? v.done[k] : []).filter(x => typeof x === 'string' && (x.length < 8 || x === 'nightrev'));
       if (ids.length) out.done[k] = Array.from(new Set(ids));
     });
     dates(v.skipped).forEach(k => { if (v.skipped[k]) out.skipped[k] = true; });
@@ -5087,7 +5088,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v194-p18';
+  const APP_VERSION = 'v194-p19';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
