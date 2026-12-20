@@ -2761,9 +2761,19 @@
     return n;
   }
   function updateStreakBadge() {
-    const el = document.getElementById('streakBadge');
+    let el = document.getElementById('streakBadge');
     const t = '🔥 ' + calcStreak(getStore().history) + '日連続学習';
-    if (el) el.textContent = t;
+    // 全画面の連続学習バッジから成果レポートへ。
+    // 旧ホームの #calendar へのクリック処理が残っている場合もリンクを置き換える。
+    if (el && (el.tagName !== 'A' || el.getAttribute('href') !== 'report.html')) {
+      const a = document.createElement('a');
+      a.id = el.id; a.className = el.className; a.href = 'report.html';
+      el.replaceWith(a); el = a;
+    }
+    if (el) {
+      el.textContent = t;
+      el.setAttribute('aria-label', t + '・学習実績を開く');
+    }
     const line = document.getElementById('streakLine');
     if (line) line.textContent = t;
   }
@@ -5048,7 +5058,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v194-p11';
+  const APP_VERSION = 'v194-p12';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
