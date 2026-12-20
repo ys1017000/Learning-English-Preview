@@ -516,7 +516,8 @@ body.theme-sky { --primary:#7cc4fa; --primary-soft:#1d3a5e; --bg:#0d1f38; --grad
 body.dk { background:var(--grad); background-attachment:fixed; min-height:100vh; }
 body.dk header { background:var(--dk-panel); border-bottom-color:var(--border); }
 body.dk .card { box-shadow:0 6px 24px rgba(0,0,0,.25); }
-body.dk .btn:not(.judge-ok):not(.judge-ng) { border-radius:999px; background:var(--btn-grad); color:#fff; box-shadow:0 6px 18px var(--btn-glow); }
+body.dk .btn { border-radius:999px; }
+body.dk .btn:not(.btn-secondary):not(.btn-record):not(.btn-me):not(.btn-partner):not(.weak-cta):not(.judge-ok):not(.judge-ng):not([style*="background:"]) { background:var(--primary); color:var(--on-primary); box-shadow:none; }
 body.dk .btn-secondary { background:rgba(255,255,255,.10); color:var(--text); box-shadow:none; }
 body.dk .streak-badge { color:var(--text); background:rgba(255,255,255,.10); }
 body.dk input, body.dk textarea, body.dk select { background:rgba(255,255,255,.08); color:var(--text); border-color:rgba(255,255,255,.18); }
@@ -587,7 +588,7 @@ body.dk .swap-chip small {
 body.dk .option-btn:not(.correct):not(.wrong),
 body.dk .speed-btn:not(.active),
 body.dk .subnav a:not(.active),
-body.dk .chip,
+body.dk .chip:not(.active),
 body.dk .scene-pick label,
 body.dk .rm-date,
 body.dk .rm-day,
@@ -611,7 +612,7 @@ body.dk .mc-extra a {
   border-color:var(--dk-line) !important;
 }
 body.dk .option-btn:hover:not(:disabled):not(.correct):not(.wrong),
-body.dk .chip:active,
+body.dk .chip:not(.active):active,
 body.dk .subnav a:active {
   background:var(--dk-surface2) !important;
 }
@@ -649,3 +650,137 @@ body.dk .speed-btn:not(.active) { color:var(--text-muted) !important; }
 body.dk .btn-secondary { background:var(--dk-surface2) !important; color:var(--text) !important; }
 body.dk .hub-main .fuu-hello .fh-bubble { background:var(--dk-surface) !important; color:var(--text) !important; border-color:var(--dk-line) !important; }
 body.dk .hub-main .fuu-hello .fh-bubble em { color:var(--primary) !important; }
+
+/* v194-p10: 共通のダーク配色。ページ固有の選択肢・補足・正誤表示も同じ設計にする。
+   選択中は明るい面＋暗い文字、未選択は深い面＋柔らかい文字。 */
+body.dk {
+  --ok:#a1d9b7; --warn:#f0cd92; --bad:#f3aeb4;
+  --fav:#edc47f; --dk-ok:#203e34; --dk-warn:#453821; --dk-bad:#472a36;
+  --dk-ok-line:#539b76; --dk-warn-line:#a88a50; --dk-bad-line:#b16372;
+  --dk-selected:color-mix(in srgb,var(--primary) 78%,var(--dk-surface));
+  --text-muted:var(--dk-muted);
+  accent-color:var(--primary);
+}
+body.dk .btn:not(.btn-secondary):not(.btn-record):not(.btn-me):not(.btn-partner):not(.weak-cta):not(.judge-ok):not(.judge-ng):not([style*="background:"]) {
+  background:var(--dk-selected); color:var(--on-primary);
+}
+body.dk :is(.chip.active,.speed-btn.active,.subnav a.active,.theme-seg button.active,
+  .ls-chips button.on,.rp-chips button.on,.aq-chip.on,.ll-tabs button.on,.rd-tabs button.on,
+  .ik-chips button.on,.td-chips button.on,.sr-chips button.on,.nq-chips button.on,
+  .kd-tones button.on,.kd-chips button.on,.kd-mode.on,.ll-chip.sel,.rd-self button.on,
+  .ll-ctrl button.s.on,.ll-ck.on,.chunk-btn.on,.rm-badge.now) {
+  background:var(--dk-selected) !important; color:var(--on-primary) !important;
+  border-color:var(--primary) !important; font-weight:700;
+}
+body.dk :is(.ls-chips button,.rp-chips button,.aq-chip,.ll-tabs button,.rd-tabs button,
+  .ik-chips button,.td-chips button,.sr-chips button,.nq-chips button,.kd-tones button,
+  .kd-chips button,.kd-mode,.ll-chip,.rd-self button,.ll-ctrl button.s,.ll-ck,
+  .ck-w,.kd-opt,.nq-opt,.ls-ctrl button,.rp-small,.td-small):not(.on):not(.active):not(.sel):not(.main):not(.ok):not(.ng):not(.bad):not(.best):not(.miss):not(.no) {
+  background:var(--dk-surface) !important; color:var(--text) !important;
+  border-color:var(--dk-line) !important;
+}
+body.dk :is(.ls-ctrl button.main,.ll-big,.rp-big,.td-big) {
+  background:var(--dk-selected) !important; color:var(--on-primary) !important;
+  border-color:var(--primary) !important;
+}
+body.dk :is(.item-row,.hint-box,.genre-group-box,.chunk-area,details.more-box,.cal-day,
+  .rm-week.buffer,.rm-day.st-before,.aq-form,.dy-pat,.dy-res,.dy-res.mine,.sk-src div,
+  .kd-step,.kd-hint,.kd-stiff,.kd-nat,.kd-point,.kd-item,.kd-mine,
+  .dm-orig,.dm-pat,.dm-pat.de,.dm-pat.word,.dm-tag,.dm-emo span,.dm-note,.dm-check,
+  .ck-hide,.ck-pre,.ck-S,.ck-V,.ck-R,.ck-aux,.ck-note,.ck-src div,
+  .ll-item,.ll-tip,.ll-player,.ll-blank,.ll-sent.now,.rp-tip,
+  .rd-item,.rd-text,.rd-hide,.rd-result div,.rd-sent.now,.rd-sent .en b,.rd-sent .ja.off,.rd-tip,.rd-reply,
+  .tk-tag,.tk-pat,.tk-stats div,.tk-box,.tk-model,.ik-tip,.ik-slot b,.td-tip,.td-type,.td-partner,
+  .nq-tip,.nq-why,.pt-scene,.heard-alt,.category-badge,.talk-item .who.me,.talk-item .who.partner,
+  .rm-badge,.mc-extra a,.fs-say) {
+  background:var(--dk-surface) !important; color:var(--text) !important;
+  border-color:var(--dk-line) !important;
+}
+body.dk .next-step {
+  background:linear-gradient(135deg,var(--dk-surface),var(--dk-panel)); border-color:var(--dk-line);
+}
+body.dk :is(.swap-line,.nuance-line,.grammar-line,.style-line) {
+  background:var(--dk-surface); color:var(--text); border-color:var(--dk-line);
+}
+body.dk :is(.hint-box .t,.sec-ex span,.ck-head,.ck-a,.ck-en,.swap-outex,.dr-count,.mc-sub,
+  .aq-q,.aq-step,.dy-step,.km-step,.km-built b,.km-a,.km-pair b,.kd-easy,.kd-nat .lb,
+  .dm-sec,.ck-S .lb,.tk-step,.tk-q,.tk-pat b,.pt-q .blank) { color:var(--primary) !important; }
+body.dk :is(.kana-auto,.ls-now .ja,.rp-ja,.km-built,.km-q small,.km-full-ja,.km-pair span,
+  .ck-q small,.ck-c .ja,.ck-pre .lb,.kd-stiff .lb,.kd-stiff .en,.kd-opt .imp,
+  .dm-pat .src,.ll-word .m,.ll-sent .ja,.rd-sent .ja,.rd-sent .note,.tk-hist .t,.sr-note,
+  .rp-hidden,.td-hidden) { color:var(--text-muted) !important; }
+body.dk :is(.feedback.correct,.option-btn.correct,.word-chip.ok,.status-msg.ok,.rm-badge.ok,
+  .rm-slot.done,.rm-home-slots span.done,.mc-extra a.done,.used-badge,.tone-g,.lv1,.vt-play.has-voice,
+  .kd-simple,.kd-opt.best,.ll-chip.ok,.rp-kw.hit,.rd-flow,.tk-pat.ok,.ik-slot.on,
+  .nq-opt.ok,.pt-icon.right) {
+  background:var(--dk-ok) !important; color:var(--ok) !important; border-color:var(--dk-ok-line) !important;
+}
+body.dk :is(.feedback.wrong,.option-btn.wrong,.word-chip.miss,.status-msg.error,.notice.error,
+  .rm-badge.ng,.kd-ng span,.kd-opt.bad,.ll-chip.bad,.ck-w.no,.nq-opt.ng,.pt-icon.wrong) {
+  background:var(--dk-bad) !important; color:var(--bad) !important; border-color:var(--dk-bad-line) !important;
+}
+body.dk :is(.notice:not(.error),.word-chip.close,.category-badge.custom,.tone-c,.lv2,
+  .swap-key,.kd-scene,.ll-chip.miss,.sr-src.pt) {
+  background:var(--dk-warn) !important; color:var(--warn) !important; border-color:var(--dk-warn-line) !important;
+}
+body.dk :is(.tone-s,.lv3,.ll-who.B,.ll-dm,.sr-src.dm) {
+  background:var(--dk-bad) !important; color:var(--bad) !important;
+}
+body.dk :is(.status-msg.info,.rm-badge:not(.now):not(.ok):not(.ng),.sr-src,.ll-who.A) {
+  background:var(--dk-surface2); color:var(--text); border-color:var(--dk-line);
+}
+body.dk :is(.rm-day.st-full,.cal-day.active,.rm-slot.done .rm-check) {
+  background:var(--dk-ok) !important; color:var(--ok) !important; border-color:var(--dk-ok-line) !important;
+}
+body.dk .cal-day.today,body.dk .rm-day.today { outline:1px solid var(--primary); }
+body.dk :is(.swap-chip.on,.swap-chip.opp.on,.pt-item.sel) {
+  background:color-mix(in srgb,var(--primary) 30%,var(--dk-panel)) !important;
+  border-color:var(--primary) !important;
+}
+body.dk :is(.swap-opp,.swap-chip.opp,.kd-warn,.ck-V .lb) {color:var(--bad) !important;}
+body.dk :is(.kd-simple .lb,.ck-R .lb,.mini-score,.tk-pat.ok b::before,.ik-ex.hit .en::after) {color:var(--ok) !important;}
+body.dk :is(.progress-bar-container,.rm-timer,.dr-prog,.kd-meter,.kd-stat .bar) {background:var(--dk-deep);}
+body.dk :is(.pt-dots,.ck-dots,.km-dots,.step-dots) span:not(.done):not(.now):not(.fail) {background:var(--dk-line) !important;}
+body.dk :is(.pt-dots,.ck-dots,.km-dots) span.done {background:var(--dk-ok-line) !important;}
+body.dk :is(.pt-dots,.ck-dots,.km-dots) span.now {background:var(--primary) !important;}
+body.dk .step-dots span.fail {background:var(--warn);}
+body.dk :is(.fuu-cheer .fc-bar,.fuu-sheet .fs-panel) {background:var(--dk-ok);border-color:var(--dk-ok-line);}
+body.dk :is(.fuu-cheer.combo .fc-bar,.fuu-cheer.done .fc-bar,.fuu-sheet.combo .fs-panel) {background:var(--dk-warn);border-color:var(--dk-warn-line);}
+body.dk :is(.fuu-cheer.oops .fc-bar,.fuu-sheet.oops .fs-panel) {background:var(--dk-surface);border-color:var(--dk-line);}
+body.dk :is(.fuu-cheer .fc-bar b,.fuu-sheet .fs-txt b,.fuu-sheet .fs-txt span) {color:var(--text) !important;}
+body.dk .fuu-sheet .fs-next {color:var(--text);background:#286747;box-shadow:0 4px 0 #183e2c;}
+body.dk .fuu-sheet.oops .fs-next {background:var(--dk-selected);color:var(--on-primary);box-shadow:none;}
+body.dk .mc-dot {background:var(--dk-surface2);box-shadow:0 5px 0 var(--dk-deep);}
+body.dk .mc-node.done .mc-dot {background:var(--dk-ok-line);}
+body.dk .mc-node.next .mc-dot {background:var(--dk-selected);outline-color:var(--dk-line);}
+body.dk .mc-go {background:var(--dk-warn);color:var(--warn);box-shadow:0 3px 0 var(--dk-warn-line);}
+body.dk .mc-road path {stroke:var(--dk-line);}
+body.dk .icon-btn:hover,body.dk .icon-btn:active {background:var(--dk-surface2);}
+body.dk .nav-card-btn:active,body.dk .nav-card-btn:hover,body.dk .menu-link.active,body.dk details.nav-cat[open]>summary {background:var(--dk-surface2);color:var(--text);}
+body.dk .btn-record,body.dk .judge-row .judge-ng {background:#9c424e;color:#f5e6e8;}
+body.dk .judge-row .judge-ok {background:#286747;color:#e5f0e7;}
+body.dk :is(button,a,input,select,textarea):focus-visible {outline:2px solid var(--primary);outline-offset:3px;}
+/* 既存の動的HTMLに残る明るい面・暗い文字（画像や装飾には適用しない） */
+body.dk :is(div,section,button,span,label,p)[style*="background:#fff;"],
+body.dk :is(div,section,button,span,label,p)[style*="background:#f8fafc"],
+body.dk :is(div,section,button,span,label,p)[style*="background:#f1f5f9"],
+body.dk :is(div,section,button,span,label,p)[style*="background:#eef2ff"],
+body.dk :is(div,section,button,span,label,p)[style*="background:#e0e7ff"] {
+  background:var(--dk-surface) !important; color:var(--text) !important;
+}
+body.dk :is(div,span,p)[style*="color:#64748b"],body.dk :is(div,span,p)[style*="color:#475569"],
+body.dk :is(div,span,p)[style*="color:#334155"] {color:var(--text-muted) !important;}
+body.dk :is(div,span,p)[style*="color:#0f172a"] {color:var(--text) !important;}
+body.dk :is(div,span,p)[style*="background:#ecfeff"],
+body.dk :is(div,span,p)[style*="background:#ecfdf5"] {background:var(--dk-ok) !important;color:var(--ok) !important;}
+body.dk :is(div,span,p)[style*="color:#15803d"],body.dk :is(div,span,p)[style*="color:#047857"],
+body.dk :is(div,span,p)[style*="color:#065f46"],body.dk :is(div,span,p)[style*="color:#059669"] {color:var(--ok) !important;}
+body.dk :is(div,span,p)[style*="color:#b91c1c"],body.dk :is(div,span,p)[style*="color:#ef4444"] {color:var(--bad) !important;}
+body.dk :is(div,span,p)[style*="color:#b45309"],body.dk :is(div,span,p)[style*="color:#d97706"] {color:var(--warn) !important;}
+body.dk :is(div,span,p)[style*="color:#155e75"] {color:var(--text) !important;}
+
+body.dk .rm-badge.now {background:var(--dk-selected) !important;color:var(--on-primary) !important;}
+body.dk .ll-chip.sel {background:var(--dk-selected) !important;color:var(--on-primary) !important;}
+body.dk .pt-item.sel {background:var(--dk-selected) !important;color:var(--on-primary) !important;}
+body.dk .pt-item.sel :is(.c,.j) {color:var(--on-primary) !important;}
+body.dk .theme-seg button.active {background:var(--dk-selected) !important;color:var(--on-primary) !important;}
