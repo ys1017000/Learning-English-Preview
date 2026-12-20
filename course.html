@@ -16,7 +16,10 @@
     .course-select select{width:100%;max-width:100%;min-width:0;color:var(--text);background:var(--card-bg,#fff);border:1px solid var(--border);border-radius:12px;padding:.7rem;font-size:1rem}
     .course-mode{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1rem}
     .course-mode button,.course-actions button,.course-check button{white-space:normal;min-width:0}
-    .course-mode button[aria-pressed=true]{background:var(--primary);color:var(--on-primary,#fff);border-color:var(--primary)}
+    .course-mode .btn[aria-pressed=true],body.dk .course-mode .btn[aria-pressed=true]{background:var(--primary)!important;color:var(--on-primary,#fff)!important;border:2px solid var(--primary);font-weight:800}
+    .course-mode .btn[aria-pressed=false]{border:2px solid transparent}
+    .course-select select.ea-choice-original{display:none!important}
+    .course-select div:has(>.ea-choice-trigger) label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
     .course-compare{display:grid;gap:.6rem;margin:.75rem 0}
     .course-example{border:1px solid var(--border);padding:.8rem;border-radius:12px;overflow-wrap:anywhere}
     .course-example .en{font-weight:700;line-height:1.55;margin:0 0 .3rem}
@@ -48,8 +51,8 @@
     </section>
     <div class="card">
       <div class="course-select">
-        <div><label for="courseLevel">レベル</label><select id="courseLevel"></select></div>
-        <div><label for="courseUnit">ユニット</label><select id="courseUnit"></select></div>
+        <div><label for="courseLevel">レベル</label><select id="courseLevel" aria-label="レベル"></select></div>
+        <div><label for="courseUnit">ユニット</label><select id="courseUnit" aria-label="ユニット"></select></div>
       </div>
       <p class="muted course-hint" id="courseBand"></p>
       <div class="course-mode" role="group" aria-label="練習モード">
