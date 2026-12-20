@@ -54,18 +54,52 @@
     function touchToday() { const s = EA.getStore(); s.history[today] = true; EA.saveStore(s); EA.updateStreakBadge(); }
     function fmt(k) { const d = RM.parseKey(k); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + RM.DOW_JA[RM.dowOf(d) - 1] + '）'; }
     function pos() { return RM.position(rd.start, today); }
-    let dailyPartyShown = false;
+    const dailyParties = new Set();
     function todayMenuComplete() {
-      if (!rd.start || (rd.skipped && rd.skipped[today])) return false;
       const p = pos();
-      if (p.state !== 'active') return false;
-      const slots = RM.planFor(p,cardsMap(),rd.start).filter(s => !s.extra);
+      if (!rd.start || p.state !== 'active') return { required:false, all:false };
+      const slots = RM.planFor(p,cardsMap(),rd.start);
+      const required = slots.filter(s => !s.extra);
       const done = rd.done[today] || [];
-      return slots.length > 0 && slots.every(s => done.includes(s.id));
+      return { required:required.length > 0 && required.every(s => done.includes(s.id)),
+        all:slots.length > 0 && slots.every(s => done.includes(s.id)) };
     }
-    function dailyParty(wasComplete) {
-      if (wasComplete || dailyPartyShown || !todayMenuComplete()) return false;
-      dailyPartyShown = true; return true;
+    function dailyParty(was) {
+      const now = todayMenuComplete();
+      if (!was.all && now.all && !dailyParties.has('all')) {
+        dailyParties.add('all'); dailyParties.add('required'); return 'all';
+      }
+      if (!was.required && now.required && !dailyParties.has('required')) {
+        dailyParties.add('required'); return 'required';
+      }
+      return '';
+    }
+    function dailyTitle(kind) {
+      return kind === 'all' ? '今日のメニュー、ぜんぶ完了！' : '今日の必須メニュー、完了！';
+    }
+    // 最後のチェックが画面の下にあっても、お祝いは画面の中央に表示する。
+    function showDailyParty(kind, triggerId) {
+      if (!kind || typeof EA.completionHtml !== 'function') return;
+      const prior = $('rmDailyParty');
+      if (prior) prior.remove();
+      const panel = document.createElement('dialog');
+      panel.id = 'rmDailyParty'; panel.className = 'rm-daily-party';
+      panel.setAttribute('aria-label',dailyTitle(kind));
+      panel.innerHTML = EA.completionHtml({ title:dailyTitle(kind), variant:'daily', message:'一日分、よくやり切ったね。おつかれさま！' }) +
+        '<button type="button" class="btn rm-party-close">閉じる</button>';
+      const restore = () => {
+        panel.remove();
+        const trigger = Array.from(document.querySelectorAll('button.rm-check')).find(b => b.dataset.id === triggerId);
+        if (trigger) trigger.focus({preventScroll:true});
+      };
+      panel.querySelector('.rm-party-close').addEventListener('click',() => {
+        if (typeof panel.close === 'function' && panel.open) panel.close();
+        else restore();
+      });
+      panel.addEventListener('close',restore,{once:true});
+      document.body.appendChild(panel);
+      if (typeof panel.showModal === 'function') panel.showModal();
+      else { panel.setAttribute('open',''); panel.setAttribute('role','dialog'); panel.querySelector('button').focus(); }
     }
 
     /* ---------- 開始日 ---------- */
@@ -451,7 +485,7 @@
     function reviewHtml() {
       const first = run.hist[0], stillN = run.all.filter(c => !run.said[c.en]).length;
       const party = typeof EA.completionHtml === 'function' ? EA.completionHtml({
-        title: run.todayComplete ? '今日のメニュー、ぜんぶ完了！' : stillN ? '練習完了！' : '全部言えたね！',
+        title: run.todayComplete ? dailyTitle(run.todayComplete) : stillN ? '練習完了！' : '全部言えたね！',
         variant: run.todayComplete ? 'daily' : stillN ? 'session' : 'perfect',
         message: run.todayComplete ? '一日分、よくやり切ったね。おつかれさま！' : '最後までよくがんばったね。',
         animate: !run.completionShown
@@ -486,7 +520,7 @@
       if (!run) { box.style.display = 'none'; box.innerHTML = ''; return; }
       box.style.display = '';
       const title = run.label || RUN_TITLE[run.kind];
-      if (run.phase === 'review') { box.innerHTML = reviewHtml(); return; }
+      if (run.phase === 'review') { box.innerHTML = reviewHtml(); if (run.todayComplete) { const current = run; requestAnimationFrame(() => { if (run === current) box.scrollIntoView({block:'start',behavior:'auto'}); }); } return; }
       if (run.phase === 'roundEnd') {
         const h = run.hist[run.hist.length - 1], miss = run.res.filter(r => !r.ok);
         box.innerHTML = '<h2>' + CIRCLE[h.round] + ' ' + h.round + '回目 おわり</h2>' +
@@ -617,12 +651,7 @@
         });
         if (day === today && (rd.done[today] || []).includes(id)) touchToday();
         render();
-        if (day === today && dailyParty(wasComplete) && typeof EA.completionHtml === 'function') {
-          const anchor = Array.from(document.querySelectorAll('.rm-slot[data-slot-id]')).find(x => x.dataset.slotId === id);
-          const party = EA.completionHtml({ title:'今日のメニュー、ぜんぶ完了！', variant:'daily', message:'一日分、よくやり切ったね。おつかれさま！' });
-          if (anchor) anchor.insertAdjacentHTML('afterend',party);
-          else $('viewToday').insertAdjacentHTML('afterbegin',party);
-        }
+        if (day === today) showDailyParty(dailyParty(wasComplete), id);
         return;
       }
       if (a === 'minimal') { minimal = !minimal; renderToday(); return; }

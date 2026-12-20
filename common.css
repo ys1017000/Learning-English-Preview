@@ -1001,3 +1001,10 @@ body.dk .ea-symbol.ea-symbol-dim { filter:grayscale(1); opacity:.75; }
 .rm-title-action:active { opacity:.85; }
 body.dk .rm-title-action { color:var(--text); }
 body.dk .rm-slot.done .rm-title-action { color:var(--ok); }
+
+/* v194-p20: 手動完了のお祝いをスクロール位置によらず表示 */
+.rm-daily-party { position:fixed; inset:0; margin:auto; width:min(90vw,420px); max-height:calc(100dvh - 2rem); overflow:auto; box-sizing:border-box; padding:16px; border:1px solid var(--border); border-radius:24px; background:var(--card-bg); color:var(--text); z-index:10010; }
+.rm-daily-party::backdrop { background:rgba(8,14,24,.68); }
+body.dk .rm-daily-party { background:var(--dk-panel); border-color:var(--dk-line); }
+.rm-daily-party .completion-banner { margin:0 0 12px; }
+.rm-daily-party .rm-party-close { width:100%; }
