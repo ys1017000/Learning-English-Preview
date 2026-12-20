@@ -103,7 +103,7 @@
   <header>
     <a href="index.html" class="logo">心をつなぐ英語表現</a>
     <span style="font-size:.65rem;font-weight:700;color:#fff;background:#b45309;padding:.2rem .45rem;border-radius:999px;">PREVIEW</span>
-    <a id="streakBadge" class="streak-badge" href="#calendar" aria-label="連続学習記録と学習カレンダー">🔥 0日連続学習</a>
+    <a id="streakBadge" class="streak-badge" href="report.html" aria-label="学習実績を開く">🔥 0日連続学習</a>
   </header>
   <div class="container">
     <div id="homeView">
@@ -577,9 +577,8 @@
   </script>
   <script>
     // ⚙️ 設定は歯車から明示的に表示し、タブメニューは常に残す。
-    // 🔥 連続学習バッジから復習タブの学習カレンダーへ移動する。
+    // 📅 レポートなどから #calendar で開いた場合は復習タブの学習カレンダーを表示する。
     (function () {
-      const badge = document.getElementById('streakBadge');
       function showCalendar() {
         EA.setPref('homeTab', 'review');
         setHomeTab('review');
@@ -589,7 +588,6 @@
           if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 80);
       }
-      if (badge) badge.addEventListener('click', e => { e.preventDefault(); showCalendar(); });
       function showSettings() {
         EA.setPref('homeTab', 'settings');
         setHomeTab('settings');
