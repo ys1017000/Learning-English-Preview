@@ -527,3 +527,29 @@ body.dk .hub-tab { background:rgba(255,255,255,.04); }
 body.dk .hub-tab.on { background:color-mix(in srgb,var(--hub-c) 28%,var(--dk-panel)); color:var(--text); }
 body.dk .hub-tic { background:color-mix(in srgb,var(--hub-c) 22%,rgba(0,0,0,.2)); }
 body.dk .quote-card { background:rgba(255,255,255,.035) !important; }
+
+
+/* v194-p8：ダークテーマで白背景に明るい文字が重なる選択UIのコントラスト修正 */
+body.dk .option-btn:not(.correct):not(.wrong) {
+  background:var(--dk-surface) !important;
+  color:var(--text) !important;
+  border-color:var(--dk-line);
+}
+body.dk .option-btn:hover:not(:disabled):not(.correct):not(.wrong) {
+  background:var(--dk-surface2) !important;
+}
+body.dk select,
+body.dk .genre-select-box {
+  background:var(--dk-surface) !important;
+  color:var(--text) !important;
+  border-color:var(--dk-line) !important;
+}
+body.dk select option {
+  background:var(--dk-panel) !important;
+  color:var(--text) !important;
+}
+body.dk .theme-seg button:not(.active) {
+  background:var(--dk-surface) !important;
+  color:var(--text) !important;
+  border-color:var(--dk-line);
+}
