@@ -97,7 +97,10 @@
     }
     function renderResult() {
       const ok = run.res.filter(r => r.ok).length, miss = run.res.filter(r => !r.ok);
-      $('box').innerHTML = '<h2>📋 結果</h2><div class="stats-grid" style="grid-template-columns:repeat(2,1fr); margin-bottom:0.75rem;"><div><div class="stat-number">' + ok + '/' + run.res.length + '</div><div class="stat-label">正解</div></div><div><div class="stat-number" style="color:var(--bad);">' + miss.length + '</div><div class="stat-label">まちがえた</div></div></div>' +
+      const party = run.res.length && typeof EA.completionHtml === 'function' ? EA.completionHtml({
+        title:'クイズ完了！', variant: miss.length ? 'session' : 'perfect', message:'最後までよくがんばったね。'
+      }) : '';
+      $('box').innerHTML = '<h2>📋 結果</h2>' + party + '<div class="stats-grid" style="grid-template-columns:repeat(2,1fr); margin-bottom:0.75rem;"><div><div class="stat-number">' + ok + '/' + run.res.length + '</div><div class="stat-label">正解</div></div><div><div class="stat-number" style="color:var(--bad);">' + miss.length + '</div><div class="stat-label">まちがえた</div></div></div>' +
         (miss.length ? '<div class="muted" style="margin-bottom:0.4rem;">まちがえた問題（次回、先に出ます）</div>' + miss.map(r => '<div class="item-row"><div class="muted" style="font-size:0.85rem;">' + esc(r.x[1]) + '</div><div class="en-text">⭕ ' + esc(r.x[2][r.x[3]]) + '</div><div class="nq-why no-wt" style="margin-bottom:0;">💡 ' + esc(r.x[4]) + '</div></div>').join('') : '<p>全問正解！🎉</p>') +
         '<button class="btn" data-act="start" style="width:100%; margin-top:0.7rem;">🔀 もう一回</button><button class="btn btn-secondary" data-act="setup" style="width:100%; margin-top:0.5rem;">もどる</button>';
     }

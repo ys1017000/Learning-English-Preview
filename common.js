@@ -2827,6 +2827,22 @@
     img.onload = () => document.documentElement.classList.add('fuu-art-ready');
     img.src = 'fuu-character.webp';
   }
+  // 学習を終えた時だけ結果画面に出す、お祝いのふぅ。スコアや保存データには関与しない。
+  function completionHtml(opts) {
+    opts = opts || {};
+    const variant = ['perfect','daily'].includes(opts.variant) ? opts.variant : 'session';
+    const title = opts.title || '練習完了！', message = opts.message || '最後までよくがんばったね。';
+    const colors = ['#D9B775','#CE8F99','#83B8CA','#93BC9D','#B2A0CE'];
+    const bits = Array.from({ length: variant === 'daily' ? 18 : 12 }, (_,i) => {
+      const side = i % 2 ? 1 : -1, spread = 36 + (i % 6) * 12;
+      return '<i style="--dx:' + side * spread + 'px;--dy:' + (-38 + (i % 5) * 19) + 'px;--delay:' + (i % 4 * 0.07).toFixed(2) + 's;--tone:' + colors[i % colors.length] + '"></i>';
+    }).join('');
+    return '<div class="completion-banner completion-' + variant + (opts.animate === false ? '' : ' is-animated') + '">' +
+      '<div class="completion-stage" aria-hidden="true"><div class="completion-halo"></div>' +
+      '<span class="completion-star star-left">✦</span><span class="completion-star star-right">✦</span>' +
+      '<div class="completion-particles">' + bits + '</div>' + fuu('cheer',112) + '</div>' +
+      '<div class="completion-copy" role="status"><strong>' + esc(title) + '</strong><span>' + esc(message) + '</span></div></div>';
+  }
   const CHEER_WORDS = { ok: ['言えた！', 'いいね！', 'その調子！', 'ばっちり！', 'ナイス！'], combo: ['3回つづけて言えた！', 'のってきたね！'], done: ['ぜんぶ終わり！おつかれさま'], oops: ['おしい！次は言えるよ', 'だいじょうぶ、また出てくるよ', '答えを声に出してみよう', 'ドンマイ！'] };
   let cheerTimer = 0;
   function cheer(kind) {
@@ -4887,6 +4903,11 @@
         const still = st.phase === 'review' ? pool.filter(p => !st.hist.some(x => x.okSet.includes(p[1]))) : miss.map(r => r.p);
         let html = '<h2>' + (st.phase === 'review' ? '📋 ふり返り：' + esc(opts.title || '') : CIRC[h.round] + ' ' + h.round + '回目 おわり') + '</h2>';
         if (st.phase === 'review' && st.quit) html += '<div class="muted" style="margin-bottom:0.4rem;">途中でやめました（答えた' + pool.length + '枚のふり返り）</div>';
+        if (st.phase === 'review' && !st.quit && st.hist.length) {
+          html += completionHtml({ title: still.length ? '練習完了！' : '全部言えたね！', variant: still.length ? 'session' : 'perfect',
+            message: '最後までよくがんばったね。', animate: !st.completionShown });
+          st.completionShown = true;
+        }
         if (st.phase === 'review') {
           html += '<div class="muted" style="margin-bottom:0.5rem;">' + st.hist.map(x => CIRC[x.round] + ' ' + x.said + '/' + x.total).join(' → ') + '　1回目で言えた：<b>' + st.hist[0].said + '/' + st.hist[0].total + '</b></div>';
         } else {
@@ -5066,7 +5087,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v194-p15';
+  const APP_VERSION = 'v194-p18';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
@@ -5102,7 +5123,7 @@
     downloadBackup, importBackup,
     getPrefs, setPref, hasPhrase, addCustomPhrase, updateCustomPhrase, joinJa, setJaEdit, addToReview, getPatStats, recordPattern,
     getTalkLog, saveTalkLog, addTalkEntry, kanaHints, renderKana,
-    nuanceFor, nuanceHtml, swapFor, swapHtml, cardChunks, chunkBtnHtml, moreBoxHtml, moreBoxFor, fuu, cheer, resultSheet, closeSheet, drillTop, drillFocus, roadPath, noteSplit, noteHead, spokenOf, writtenOf, styleHtml, grammarFor, grammarHtml, getDuePhrases, daysUntil, parseKey, toast, translate, wordTap, chunkSplit, soundNotes, kanaOf, kanaScan, decodeEntities, normJa,
+    nuanceFor, nuanceHtml, swapFor, swapHtml, cardChunks, chunkBtnHtml, moreBoxHtml, moreBoxFor, fuu, cheer, completionHtml, resultSheet, closeSheet, drillTop, drillFocus, roadPath, noteSplit, noteHead, spokenOf, writtenOf, styleHtml, grammarFor, grammarHtml, getDuePhrases, daysUntil, parseKey, toast, translate, wordTap, chunkSplit, soundNotes, kanaOf, kanaScan, decodeEntities, normJa,
     getPins, savePins, isPinned, togglePin, markPinUsed,
     getKeepsakes, saveKeepsakes, addKeepsake, hasKeepsake,
     getLists, saveLists, getPlan, savePlan, clearPlan,

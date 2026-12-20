@@ -54,6 +54,19 @@
     function touchToday() { const s = EA.getStore(); s.history[today] = true; EA.saveStore(s); EA.updateStreakBadge(); }
     function fmt(k) { const d = RM.parseKey(k); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + RM.DOW_JA[RM.dowOf(d) - 1] + '）'; }
     function pos() { return RM.position(rd.start, today); }
+    let dailyPartyShown = false;
+    function todayMenuComplete() {
+      if (!rd.start || (rd.skipped && rd.skipped[today])) return false;
+      const p = pos();
+      if (p.state !== 'active') return false;
+      const slots = RM.planFor(p,cardsMap(),rd.start).filter(s => !s.extra);
+      const done = rd.done[today] || [];
+      return slots.length > 0 && slots.every(s => done.includes(s.id));
+    }
+    function dailyParty(wasComplete) {
+      if (wasComplete || dailyPartyShown || !todayMenuComplete()) return false;
+      dailyPartyShown = true; return true;
+    }
 
     /* ---------- 開始日 ---------- */
     function startForm(lead) {
@@ -154,10 +167,11 @@
         const l = RM.LINKS[k];
         return '<a class="tiny-btn rm-link" href="' + esc(l.href) + '"' + (l.ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(l.label) + (l.ext ? ' ↗' : '') + '</a>';
       }).join('');
-      let deckBtn = '';
+      let deckBtn = '', titleHtml = '<div class="rm-title">' + esc(s.title) + '</div>';
       if (s.deck && day === today) {
         const n = deckFor(s.deck, p).length;
-        deckBtn = n ? '<button class="btn rm-deck" data-act="deck" data-deck="' + s.deck + '" data-slot="' + s.id + '">▶ ' + DECK_LABEL[s.deck] + '（' + n + '枚）</button>'
+        if (n && s.deck === 'nightrev') titleHtml = '<button type="button" class="rm-title rm-title-action" data-act="deck" data-deck="' + esc(s.deck) + '" data-slot="' + esc(s.id) + '">' + esc(s.title) + '</button>';
+        deckBtn = n ? '<button type="button" class="btn rm-deck" data-act="deck" data-deck="' + s.deck + '" data-slot="' + s.id + '">▶ ' + DECK_LABEL[s.deck] + '（' + n + '枚）</button>'
           : '<p class="muted rm-nodeck">' + (s.deck === 'weak' ? '言えなかったカードはまだありません。' : 'この枠で使うカードがまだありません。') + '</p>';
       }
       // 🌅 朝：今日の型 3つ（苦手な型を1つ＋日替わり）
@@ -177,7 +191,7 @@
       }
       return '<div class="rm-slot' + (done ? ' done' : '') + '" data-slot-id="' + esc(s.id) + '">' +
         '<button class="rm-check" data-act="toggle" data-id="' + s.id + '" data-day="' + day + '" aria-pressed="' + (done ? 'true' : 'false') + '" aria-label="' + esc(s.title) + 'を' + (done ? '未完了に戻す' : '完了にする') + '">' + (done ? '✔' : '') + '</button>' +
-        '<div class="rm-slot-body"><div class="muted">' + (ICON[s.id] || '') + ' ' + esc(s.when) + '</div><div class="rm-title">' + esc(s.title) + '</div>' +
+        '<div class="rm-slot-body"><div class="muted">' + (ICON[s.id] || '') + ' ' + esc(s.when) + '</div>' + titleHtml +
         (s.detail ? '<div class="muted">' + esc(s.detail) + '</div>' : '') +
         (links ? '<div class="rm-links">' + links + '</div>' : '') + deckBtn + '</div></div>';
     }
@@ -185,7 +199,9 @@
     document.addEventListener('click', e => {
       const a = e.target.closest('a[href^="#slot-"]'); if (!a) return;
       e.preventDefault();
-      const el = document.querySelector('.rm-slot[data-slot-id="' + CSS.escape(a.getAttribute('href').slice(6)) + '"]'); if (!el) return;
+      const id = a.getAttribute('href').slice(6);
+      const el = Array.from(document.querySelectorAll('.rm-slot[data-slot-id]')).find(x => x.dataset.slotId === id); if (!el) return;
+      if (id === 'nightrev' && el.querySelector('button.rm-deck[data-deck="nightrev"]')) { startRun('nightrev', id); return; }
       el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
     });
@@ -399,14 +415,26 @@
     const MAX_ROUND = 3;
     const CIRCLE = ['', '①', '②', '③'];
     const RUN_TITLE = { lunch: '昼のカード暗唱', week: '今週のカードを通しで', weak: '言えなかったカードだけ', check: '月末チェック', close: '🌙 親密な時間のフレーズ', daily: '🌱 日常会話カード', nightrev: '🔁 今日のカードの復習' };
-        function startRun(kind, slotId, cards) {
+    function startRun(kind, slotId, cards) {
       const p = pos();
-      if (p.state !== 'active') return;
-      cards = cards || deckFor(kind, p);
+      if (p.state !== 'active') { EA.toast('今日のメニューを開いて、もう一度試してね。'); return; }
+      try {
+        cards = (cards || deckFor(kind, p)).filter(x => x && x.c && typeof x.c.en === 'string' && x.c.en.trim() && typeof x.c.ja === 'string');
+      } catch (err) {
+        console.error('Roadmap deck:', err);
+        EA.toast('カードを読み込めませんでした。もう一度試してね。'); return;
+      }
       if (!cards.length) { EA.toast('対象のカードがありません'); return; }
       run = { kind, slot: slotId, all: cards.map(x => x.c), queue: cards, round: 1, i: 0, res: [], hist: [], said: {}, phase: 'card' };
-      renderRun();
-      $('runBox').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      try { renderRun(); }
+      catch (err) {
+        console.error('Roadmap card:', err);
+        run = null; EA.drillFocus(false);
+        $('runBox').style.display = 'none'; $('runBox').innerHTML = '';
+        EA.toast('カードを開けませんでした。もう一度試してね。'); return;
+      }
+      const current = run;
+      requestAnimationFrame(() => { if (run === current) $('runBox').scrollIntoView({ block: 'start', behavior: 'auto' }); });
     }
     function itemFor(c) {
       const k = c.en.toLowerCase();
@@ -422,7 +450,14 @@
     }
     function reviewHtml() {
       const first = run.hist[0], stillN = run.all.filter(c => !run.said[c.en]).length;
-      let html = '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><h2 style="margin:0;">📋 ふり返り：' + esc(run.label || RUN_TITLE[run.kind]) + '</h2><button class="tiny-btn" data-act="closeRun" style="flex-shrink:0;">✕ 閉じる</button></div>' +
+      const party = typeof EA.completionHtml === 'function' ? EA.completionHtml({
+        title: run.todayComplete ? '今日のメニュー、ぜんぶ完了！' : stillN ? '練習完了！' : '全部言えたね！',
+        variant: run.todayComplete ? 'daily' : stillN ? 'session' : 'perfect',
+        message: run.todayComplete ? '一日分、よくやり切ったね。おつかれさま！' : '最後までよくがんばったね。',
+        animate: !run.completionShown
+      }) : '';
+      run.completionShown = true;
+      let html = '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><h2 style="margin:0;">📋 ふり返り：' + esc(run.label || RUN_TITLE[run.kind]) + '</h2><button class="tiny-btn" data-act="closeRun" style="flex-shrink:0;">✕ 閉じる</button></div>' + party +
         '<div class="stats-grid" style="margin-bottom:0.75rem;"><div><div class="stat-number">' + first.said + '/' + first.total + '</div><div class="stat-label">1回目で言えた</div></div>' +
         '<div><div class="stat-number">' + Math.round(first.said * 100 / first.total) + '%</div><div class="stat-label">目標 ' + RM.PASS_RATE + '%</div></div>' +
         '<div><div class="stat-number" style="color:' + (stillN ? 'var(--bad)' : 'var(--ok)') + ';">' + stillN + '</div><div class="stat-label">まだ言えない</div></div></div>' +
@@ -533,19 +568,20 @@
       const said = run.res.filter(r => r.ok).length, total = run.res.length;
       run.hist.push({ round: run.round, said, total });
       const miss = run.res.filter(r => !r.ok).length;
-      if (run.kind === 'check' || miss === 0 || run.round >= MAX_ROUND) finishSession(); else run.phase = 'roundEnd';
+      if (run.kind === 'check' || run.kind === 'nightrev' || miss === 0 || run.round >= MAX_ROUND) finishSession(); else run.phase = 'roundEnd';
     }
     function finishSession() {
       run.phase = 'review';
       const first = run.hist[0], still = run.all.filter(c => !run.said[c.en]).map(c => c.en);
       if (run.free) { touchToday(); return; }
-      const p = pos();
+      const p = pos(), wasComplete = todayMenuComplete();
       update(r => {
         if (run.slot) r.done[today] = Array.from(new Set((r.done[today] || []).concat(run.slot)));
         if (run.kind === 'check') r.checks[String(p.month)] = { said: first.said, total: first.total, d: today };
         r.sessions.push({ d: today, kind: run.kind, w: p.week, t: Date.now(), rounds: run.hist.map(h => [h.said, h.total]), still });
       });
       touchToday();
+      run.todayComplete = dailyParty(wasComplete);
       renderToday();
     }
 
@@ -573,13 +609,21 @@
       if (a === 'tabWeeks') { setTab('weeks'); return; }
       if (a === 'toggle') {
         const id = t.dataset.id, day = t.dataset.day || today;
+        const wasComplete = day === today && todayMenuComplete();
         update(r => {
           const cur = r.done[day] || [], i = cur.indexOf(id);
           if (i >= 0) cur.splice(i, 1); else cur.push(id);
           if (cur.length) r.done[day] = cur; else delete r.done[day];
         });
         if (day === today && (rd.done[today] || []).includes(id)) touchToday();
-        render(); return;
+        render();
+        if (day === today && dailyParty(wasComplete) && typeof EA.completionHtml === 'function') {
+          const anchor = Array.from(document.querySelectorAll('.rm-slot[data-slot-id]')).find(x => x.dataset.slotId === id);
+          const party = EA.completionHtml({ title:'今日のメニュー、ぜんぶ完了！', variant:'daily', message:'一日分、よくやり切ったね。おつかれさま！' });
+          if (anchor) anchor.insertAdjacentHTML('afterend',party);
+          else $('viewToday').insertAdjacentHTML('afterbegin',party);
+        }
+        return;
       }
       if (a === 'minimal') { minimal = !minimal; renderToday(); return; }
       if (a === 'skip') { update(r => { if (r.skipped[today]) delete r.skipped[today]; else r.skipped[today] = true; }); renderToday(); EA.toast(rd.skipped[today] ? '今日の残りは捨てました。明日また！' : '取り消しました'); return; }

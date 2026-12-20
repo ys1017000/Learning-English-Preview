@@ -48,8 +48,7 @@
       <button class="btn" id="nextBtn" style="display:none; margin-top:1rem;">次の問題へ</button>
     </div>
     <div class="card" id="resultCard" style="display:none; text-align:center;">
-      <div style="font-size:2.5rem; margin-bottom:0.5rem;">🏆</div>
-      <h2>クイズ完了！</h2>
+      <div id="quizCompletion"><h2>クイズ完了！</h2></div>
       <div id="resultScoreText" style="font-size:1.4rem; font-weight:bold; color:var(--primary); margin:0.75rem 0;"></div>
       <p id="resultMessage" style="color:var(--text-muted); margin-bottom:1rem;"></p>
       <div id="missedBox" style="display:none; text-align:left; margin-bottom:1rem;"></div>
@@ -315,6 +314,11 @@
       document.getElementById('progressBarFill').style.width = '100%';
       const total = quizSet.length;
       const pct = total ? Math.round(score / total * 100) : 0;
+      if (total && typeof EA.completionHtml === 'function') {
+        document.getElementById('quizCompletion').innerHTML = EA.completionHtml({
+          title:'クイズ完了！', variant: pct === 100 ? 'perfect' : 'session', message:'最後までよくがんばったね。'
+        });
+      }
       document.getElementById('resultScoreText').textContent = total + ' 問中 ' + score + ' 問 正解！（' + pct + '%）';
       document.getElementById('resultMessage').textContent =
         pct === 100 ? 'パーフェクト！すばらしいです 🎉' :

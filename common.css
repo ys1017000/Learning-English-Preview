@@ -935,3 +935,69 @@ button .ea-symbol, a.btn .ea-symbol, a.tiny-btn .ea-symbol { --ea-size:1.25em; }
   .fuu-cheer.show .fuu-art,
   .fuu-sheet.show .fuu-art { animation: none; }
 }
+
+
+/* 学習完了：結果や操作ボタンを遮らない、目にやさしいお祝い演出 */
+.completion-banner {
+  --completion-accent:#9bc4ad; position:relative; isolation:isolate; overflow:hidden;
+  margin:.65rem 0 1rem; padding:12px 14px 16px; text-align:center; border-radius:20px;
+  border:1px solid var(--border); background:var(--card-bg); color:var(--text);
+}
+.completion-perfect { --completion-accent:#d9b775; }
+.completion-daily { --completion-accent:#b7a4db; }
+body.dk .completion-banner { background:var(--dk-surface,var(--card-bg)); border-color:var(--dk-line,var(--border)); }
+.completion-stage { position:relative; display:grid; place-items:center; height:123px; width:min(100%,220px); margin:0 auto; isolation:isolate; }
+.completion-halo { position:absolute; width:108px; height:108px; border:1px solid var(--completion-accent); border-radius:50%; opacity:.46; z-index:-1;
+  background:radial-gradient(circle, color-mix(in srgb,var(--completion-accent) 22%,transparent),transparent 72%); }
+.completion-stage .fuu-art { display:block; flex:none; height:112px; width:112px; }
+.completion-star { position:absolute; font-size:1.1rem; color:var(--completion-accent); line-height:1; opacity:.8; }
+.completion-star.star-left { left:13%; top:28%; }
+.completion-star.star-right { right:12%; top:20%; font-size:.88rem; }
+.completion-copy { display:grid; gap:5px; justify-items:center; }
+.completion-copy strong { display:block; font-size:clamp(1.08rem,5vw,1.38rem); line-height:1.33; color:var(--text); font-weight:850; overflow-wrap:anywhere; }
+.completion-copy span { color:var(--text-muted); font-size:.88rem; line-height:1.5; }
+.completion-particles { position:absolute; inset:0; pointer-events:none; }
+.completion-particles i { display:none; position:absolute; top:52%; left:50%; width:6px; height:9px; border-radius:2px; background:var(--tone); opacity:0; }
+.completion-particles i:nth-child(3n) { width:7px; height:7px; border-radius:50%; }
+@keyframes completionFuu {
+  0%,100% { transform:translateY(0) scale(1) rotate(0deg); }
+  24% { transform:translateY(-7px) scale(1.045) rotate(-3deg); }
+  48% { transform:translateY(0) scale(.99); }
+  72% { transform:translateY(-5px) scale(1.025) rotate(3deg); }
+}
+@keyframes completionParticle {
+  0% { opacity:0; transform:translate(0,0) scale(.65) rotate(0deg); }
+  24% { opacity:.8; }
+  80% { opacity:.65; }
+  100% { opacity:0; transform:translate(var(--dx),var(--dy)) scale(.85) rotate(115deg); }
+}
+@keyframes completionHalo { 0%,100% { transform:scale(1); opacity:.46; } 50% { transform:scale(1.09); opacity:.63; } }
+@media (prefers-reduced-motion:no-preference) {
+  .completion-banner.is-animated .fuu-art { animation:completionFuu 1.05s ease-in-out 1; }
+  .completion-banner.is-animated .completion-halo { animation:completionHalo 1.1s ease-in-out 1; }
+  .completion-banner.is-animated .completion-particles i { display:block; animation:completionParticle 1.25s ease-out var(--delay) 1 both; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .completion-banner .fuu-art,.completion-banner .completion-halo { animation:none; }
+  .completion-banner .completion-particles { display:none; }
+}
+
+/* v194-p18: 既存の型・学習カードをダークテーマでも読みやすく */
+body.dk .fr-fix { color:var(--text) !important; font-weight:750; }
+body.dk .fr-slot { background:var(--dk-warn) !important; color:#efd3a2 !important; border-bottom-color:#bc965b !important; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+body.dk :is(.fr-fix,.fr-slot) .wt { color:inherit !important; }
+body.dk .wt.on,body.dk .wt:active { background:var(--dk-selected) !important; color:var(--on-primary) !important; }
+body.dk .fr-box { background:var(--dk-surface) !important; border-color:var(--dk-line) !important; color:var(--text) !important; }
+body.dk :is(.fr-head,.fr-alt) { color:var(--text) !important; }
+body.dk :is(.fr-tip,.fr-ja) { color:var(--text-muted) !important; }
+body.dk .fr-alt { border-color:var(--dk-line) !important; }
+body.dk .fr-say { color:var(--primary) !important; }
+body.dk .dr-x { color:var(--text-muted) !important; }
+body.dk .ans-card .ans-tools .icon-btn { box-shadow:0 3px 0 var(--dk-deep) !important; }
+body.dk .ans-card .ans-tools .icon-btn:active { box-shadow:0 1px 0 var(--dk-deep) !important; }
+body.dk .ea-symbol.ea-symbol-dim { filter:grayscale(1); opacity:.75; }
+.rm-title-action { display:block; width:100%; border:0; background:none; padding:0; color:inherit; font:inherit; line-height:inherit; font-weight:700; text-align:left; cursor:pointer; }
+.rm-title-action:focus-visible { outline:2px solid var(--primary); outline-offset:4px; border-radius:4px; }
+.rm-title-action:active { opacity:.85; }
+body.dk .rm-title-action { color:var(--text); }
+body.dk .rm-slot.done .rm-title-action { color:var(--ok); }
