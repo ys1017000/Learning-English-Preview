@@ -5058,7 +5058,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v194-p13';
+  const APP_VERSION = 'v194-p14';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
@@ -5176,6 +5176,150 @@
     left.appendChild(settings);
     if (logo) left.appendChild(logo);
   }
+
+  /* v194-p14: オリジナルUIアイコン（素材3枚・40種類）。
+     英文・日本語の教材、結果判定、絵文字の状態（正誤など）、保存形式には手を付けない。
+     元の絵文字はDOMに残し、画像の読込が成功したときだけ見た目を置き換える。 */
+  const UI_ICON_SHEETS = {
+    core: {file:'ui-icons-core.webp', names:['pattern','instant','listen','grammar','preposition','stats','trophy','fire']},
+    extra: {file:'ui-icons-extra.webp', names:['settings','mic','write','review','roadmap','cards','search','goal','calendar','diary','message','conversation','translate','roleplay','timer','star']},
+    tools: {file:'ui-icons-tools.webp', names:['books','add','palette','puzzle','shuffle','rescue','chunk','simplify','question','article','japanese','checklist','thought','speaker','play','pin']}
+  };
+  const UI_ICON_KIND = Object.create(null);
+  Object.keys(UI_ICON_SHEETS).forEach(sheet => UI_ICON_SHEETS[sheet].names.forEach(name => { UI_ICON_KIND[name] = sheet; }));
+  const UI_ICON_EMOJI = {
+    '⚙':'settings','🔥':'fire','📊':'stats','📈':'stats','🏆':'trophy','🎯':'goal','🔁':'review','🔄':'review','🎧':'listen','📖':'grammar','📚':'books',
+    '🗣':'mic','🎙':'mic','🎤':'mic','✍':'write','✏':'write','📝':'checklist','📔':'diary','📓':'diary','📒':'diary',
+    '🗺':'roadmap','🏠':'roadmap','🃏':'cards','🔍':'search','🔎':'search','📅':'calendar','🗓':'calendar',
+    '📩':'message','📨':'message','✉':'message','💌':'message','💬':'conversation','🌐':'translate','🌍':'translate','🎭':'roleplay',
+    '⏰':'timer','⏱':'timer','⏳':'timer','⭐':'star','🌟':'star','★':'star','☆':'star','➕':'add','🎨':'palette',
+    '🧩':'puzzle','🔀':'shuffle','🛟':'rescue','🧱':'chunk','❓':'question','❔':'question','📰':'article',
+    '🇯🇵':'japanese','🗒':'checklist','💭':'thought','🔊':'speaker','🔉':'speaker','▶':'play','⏵':'play',
+    '📌':'pin','📍':'pin','💞':'conversation','🎲':'cards','💾':'diary','👂':'listen'
+  };
+  const UI_ICON_LABELS = {
+    pattern:'型練習',instant:'瞬間英作文',listen:'聞く',grammar:'文法',preposition:'前置詞',stats:'記録',trophy:'実績',fire:'連続学習',
+    settings:'設定',mic:'発音・発話',write:'書く',review:'復習',roadmap:'みちのり',cards:'カード',search:'検索',goal:'目標',
+    calendar:'カレンダー',diary:'日記',message:'メッセージ',conversation:'会話',translate:'翻訳',roleplay:'ロールプレイ',timer:'時間',star:'お気に入り',
+    books:'表現集',add:'追加',palette:'テーマ・ニュアンス',puzzle:'かたまり',shuffle:'言い換え',rescue:'会話の立て直し',chunk:'長い文',
+    simplify:'かみくだく',question:'質問',article:'読む',japanese:'日本語',checklist:'ふり返り',thought:'気持ち',speaker:'読み上げ',play:'開始',pin:'ピン留め'
+  };
+  const UI_PAGE_ICONS = {
+    'index.html':'roadmap','roadmap.html':'roadmap','phrases.html':'books','grammar.html':'grammar','search.html':'search','addword.html':'add',
+    'nuancequiz.html':'palette','pattern.html':'pattern','speaking.html':'mic','katamari.html':'puzzle','iikae.html':'shuffle','tatenaoshi.html':'rescue',
+    'chunk.html':'chunk','kudaki.html':'simplify','answer.html':'question','roleplay.html':'roleplay','translator.html':'translate','topics.html':'cards',
+    'nihongo.html':'japanese','mylist.html':'pin','scenes.html':'thought','listen.html':'listen','longlisten.html':'mic','rephrase.html':'instant',
+    'reading.html':'article','writing.html':'instant','diary.html':'diary','letter.html':'message','dmnote.html':'message','sukima.html':'timer',
+    'recap.html':'checklist','report.html':'trophy','quiz.html':'cards','plan.html':'calendar','keepsake.html':'star','talk.html':'conversation'
+  };
+  const UI_TAB_ICONS = {learn:'books',speak:'mic',listen:'listen',write:'write',review:'review',roadmap:'roadmap',settings:'settings'};
+  const UI_ICON_KEYS = Object.keys(UI_ICON_EMOJI).sort((a,b)=>b.length-a.length);
+  function uiIconPrefix(value) {
+    const s = String(value || '').trimStart();
+    for (const emoji of UI_ICON_KEYS) {
+      if (!s.startsWith(emoji)) continue;
+      let prefix = emoji;
+      if (s[prefix.length] === '\uFE0F') prefix += '\uFE0F';
+      // 英文や教材の中の絵文字は触らない。UIラベルの先頭の単独記号だけ。
+      if (s.length !== prefix.length && !/^\s/.test(s.slice(prefix.length))) continue;
+      return { prefix, name: UI_ICON_EMOJI[emoji], leading: String(value).length-s.length, rest:s.slice(prefix.length) };
+    }
+    return null;
+  }
+  function uiIconForLink(href, fallback) {
+    const h = String(href || '');
+    if (h.includes('#settings')) return 'settings';
+    if (/quiz\.html\?/.test(h)) {
+      if (/mode=weak/.test(h)) return 'goal';
+      if (/mode=due/.test(h)) return 'timer';
+      if (/genre=PREMEET/.test(h)) return 'calendar';
+    }
+    return UI_PAGE_ICONS[h.split(/[?#]/)[0].split('/').pop()] || fallback;
+  }
+  function uiIconForLabel(label, fallback) {
+    if (/前置詞/.test(label)) return 'preposition';
+    if (/型の記録|学習記録|学習のようす/.test(label)) return 'stats';
+    if (/型練習|型を言えた|連続で言う|型を固定/.test(label)) return 'pattern';
+    if (/瞬間英作文/.test(label)) return 'instant';
+    if (/かみくだき/.test(label)) return 'simplify';
+    if (/言い換え/.test(label)) return 'shuffle';
+    if (/立て直し/.test(label)) return 'rescue';
+    if (/できること/.test(label)) return 'goal';
+    if (/学習カレンダー/.test(label)) return 'calendar';
+    if (/聞いて言い直す/.test(label)) return 'instant';
+    return fallback;
+  }
+  function uiIconNode(name, original, decorative, dim) {
+    const sheet = UI_ICON_KIND[name];
+    if (!sheet) return null;
+    const icon = document.createElement('span');
+    icon.className = 'ea-symbol ea-symbol-' + name + (dim ? ' ea-symbol-dim' : '');
+    icon.dataset.sheet = sheet;
+    if (decorative) icon.setAttribute('aria-hidden','true');
+    else { icon.setAttribute('role','img'); icon.setAttribute('aria-label',UI_ICON_LABELS[name]); }
+    const fallback = document.createElement('span');
+    fallback.className = 'ea-symbol-fallback';
+    fallback.textContent = original;
+    icon.appendChild(fallback);
+    return icon;
+  }
+  // UIの固定領域・見出し・操作ボタンだけを変える。教材内の絵文字や選択肢はそのまま。
+  const UI_ICON_SELECTOR = 'h1,h2,h3,button,a.btn,a.tiny-btn,.tiny-btn,.settings-icon-btn,#streakBadge,#streakLine,.hub-tab>span,.hub-tic,.hub-sub,.quote-label,.mi,.mc-em,.mc-extra>a,.report-day i,.report-medal>span,.can-icon,summary';
+  const UI_ICON_EXCLUDE = '.ea-symbol,.options,.option-btn,.kd-opt,.nq-opt,.answer-option,[data-answer],[contenteditable],.en-text,.ja-text,.word-chips,.fuu,.mood-chip';
+  const UI_ICON_DECORATIVE = '.hub-tab>span,.hub-tic,.mi,.mc-em,.report-day i,.report-medal>span,.can-icon';
+  function decorateUiIcon(el) {
+    if (!el || !el.matches || !el.matches(UI_ICON_SELECTOR) || el.closest(UI_ICON_EXCLUDE)) return;
+    const first = Array.from(el.childNodes).find(n => n.nodeType === 1 || (n.nodeType === 3 && n.data.trim()));
+    if (!first || first.nodeType !== 3) return;
+    const hit = uiIconPrefix(first.data);
+    if (!hit) return;
+    // 未選択・選択済みの星は別の見た目にする。実績の段階を示す星の文字は変えない。
+    if ((hit.prefix === '★' || hit.prefix === '☆') && !el.matches('button')) return;
+    const tile = el.matches('.hub-tic,.mi') ? el.closest('a[href]') : null;
+    const tab = el.matches('.hub-tab>span') ? el.parentElement : null;
+    const ach = el.matches('.report-medal>span') ? el.closest('.report-ach') : null;
+    const label = ach ? (ach.querySelector('.report-ach-t') || el).textContent : el.textContent;
+    let name = uiIconForLabel(label,hit.name);
+    if (tile) name = uiIconForLink(tile.getAttribute('href'),name);
+    if (tab) name = UI_TAB_ICONS[tab.dataset.tab] || name;
+    const dim = hit.prefix === '☆' || (hit.prefix === '📍' && el.matches('button'));
+    const icon = uiIconNode(name,hit.prefix,!!(el.matches(UI_ICON_DECORATIVE) || el.getAttribute('aria-label') || hit.rest.trim()),dim);
+    if (!icon) return;
+    const tail = first.data.slice(hit.leading+hit.prefix.length);
+    // 文字列・aria-label・イベントターゲットは維持（アイコンのpointer-eventsはnone）。
+    first.data = first.data.slice(0,hit.leading);
+    const after = first.nextSibling;
+    el.insertBefore(icon,after);
+    if (tail) el.insertBefore(document.createTextNode(tail),after);
+    if (!first.data) first.remove();
+  }
+  function initUiIcons() {
+    Object.keys(UI_ICON_SHEETS).forEach(sheet => {
+      const img = new Image();
+      img.onload = () => document.documentElement.classList.add('ea-icons-' + sheet);
+      img.src = UI_ICON_SHEETS[sheet].file;
+    });
+    function scan(root) {
+      if (!root || root.nodeType !== 1 || root.closest('.ea-symbol')) return;
+      decorateUiIcon(root);
+      root.querySelectorAll(UI_ICON_SELECTOR).forEach(decorateUiIcon);
+    }
+    scan(document.body);
+    if (typeof MutationObserver === 'undefined') return;
+    // 動的に作られる画面・選択肢の更新にも対応し、既存の操作処理には介入しない。
+    const observer = new MutationObserver(records => {
+      const roots = new Set();
+      records.forEach(r => {
+        const el = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+        if (el && el.matches(UI_ICON_SELECTOR)) roots.add(el);
+        r.addedNodes.forEach(n => { if (n.nodeType === 1 && !n.closest('.ea-symbol')) roots.add(n); });
+      });
+      roots.forEach(scan);
+    });
+    observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initUiIcons); else initUiIcons();
+
   applyTheme();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildMenu); else buildMenu();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kanaInit); else kanaInit();

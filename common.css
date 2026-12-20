@@ -799,3 +799,78 @@ body.dk .tiny-btn {background:var(--dk-surface2);border-color:var(--dk-line);}
 /* 連続学習バッジは実績ページへの共通リンク */
 a.streak-badge { text-decoration:none; cursor:pointer; flex-shrink:0; white-space:nowrap; }
 a.streak-badge:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+
+/* v194-p14: 透明WebPのオリジナルアイコン。画像未取得時は元の絵文字を表示する。 */
+.ea-symbol { --ea-size:1.35em; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; width:var(--ea-size); height:var(--ea-size); line-height:1; position:relative; vertical-align:-0.25em; pointer-events:none; background-repeat:no-repeat; background-origin:content-box; background-clip:content-box; overflow:hidden; }
+.ea-symbol-fallback { display:inline-block; font-size:1em; line-height:1; text-align:center; }
+.ea-symbol.ea-symbol-dim { filter:grayscale(1); opacity:.42; }
+.ea-icons-core .ea-symbol[data-sheet="core"] { background-image:url("ui-icons-core.webp"); background-size:400% 200%; }
+.ea-icons-core .ea-symbol[data-sheet="core"] .ea-symbol-fallback { opacity:0!important; }
+.ea-symbol-pattern { background-position:0% 0%; }
+.ea-symbol-instant { background-position:33.33333333333333% 0%; }
+.ea-symbol-listen { background-position:66.66666666666666% 0%; }
+.ea-symbol-grammar { background-position:100% 0%; }
+.ea-symbol-preposition { background-position:0% 100%; }
+.ea-symbol-stats { background-position:33.33333333333333% 100%; }
+.ea-symbol-trophy { background-position:66.66666666666666% 100%; }
+.ea-symbol-fire { background-position:100% 100%; }
+.ea-icons-extra .ea-symbol[data-sheet="extra"] { background-image:url("ui-icons-extra.webp"); background-size:400% 400%; }
+.ea-icons-extra .ea-symbol[data-sheet="extra"] .ea-symbol-fallback { opacity:0!important; }
+.ea-symbol-settings { background-position:0% 0%; }
+.ea-symbol-mic { background-position:33.33333333333333% 0%; }
+.ea-symbol-write { background-position:66.66666666666666% 0%; }
+.ea-symbol-review { background-position:100% 0%; }
+.ea-symbol-roadmap { background-position:0% 33.33333333333333%; }
+.ea-symbol-cards { background-position:33.33333333333333% 33.33333333333333%; }
+.ea-symbol-search { background-position:66.66666666666666% 33.33333333333333%; }
+.ea-symbol-goal { background-position:100% 33.33333333333333%; }
+.ea-symbol-calendar { background-position:0% 66.66666666666666%; }
+.ea-symbol-diary { background-position:33.33333333333333% 66.66666666666666%; }
+.ea-symbol-message { background-position:66.66666666666666% 66.66666666666666%; }
+.ea-symbol-conversation { background-position:100% 66.66666666666666%; }
+.ea-symbol-translate { background-position:0% 100%; }
+.ea-symbol-roleplay { background-position:33.33333333333333% 100%; }
+.ea-symbol-timer { background-position:66.66666666666666% 100%; }
+.ea-symbol-star { background-position:100% 100%; }
+.ea-icons-tools .ea-symbol[data-sheet="tools"] { background-image:url("ui-icons-tools.webp"); background-size:400% 400%; }
+.ea-icons-tools .ea-symbol[data-sheet="tools"] .ea-symbol-fallback { opacity:0!important; }
+.ea-symbol-books { background-position:0% 0%; }
+.ea-symbol-add { background-position:33.33333333333333% 0%; }
+.ea-symbol-palette { background-position:66.66666666666666% 0%; }
+.ea-symbol-puzzle { background-position:100% 0%; }
+.ea-symbol-shuffle { background-position:0% 33.33333333333333%; }
+.ea-symbol-rescue { background-position:33.33333333333333% 33.33333333333333%; }
+.ea-symbol-chunk { background-position:66.66666666666666% 33.33333333333333%; }
+.ea-symbol-simplify { background-position:100% 33.33333333333333%; }
+.ea-symbol-question { background-position:0% 66.66666666666666%; }
+.ea-symbol-article { background-position:33.33333333333333% 66.66666666666666%; }
+.ea-symbol-japanese { background-position:66.66666666666666% 66.66666666666666%; }
+.ea-symbol-checklist { background-position:100% 66.66666666666666%; }
+.ea-symbol-thought { background-position:0% 100%; }
+.ea-symbol-speaker { background-position:33.33333333333333% 100%; }
+.ea-symbol-play { background-position:66.66666666666666% 100%; }
+.ea-symbol-pin { background-position:100% 100%; }
+
+/* アイコンだけサイズを調整し、従来のタップ領域・文字サイズを維持。 */
+button .ea-symbol, a.btn .ea-symbol, a.tiny-btn .ea-symbol { --ea-size:1.25em; }
+.settings-icon-btn .ea-symbol { --ea-size:32px; }
+.streak-badge .ea-symbol { --ea-size:21px; vertical-align:-0.38em; }
+.hub-tic .ea-symbol { --ea-size:48px; }
+.hub-tab>span:has(.ea-symbol) { filter:none; opacity:.9; }
+.hub-tab .ea-symbol { --ea-size:36px; filter:none!important; opacity:1; transform:none!important; }
+.menu-link .mi .ea-symbol,.nav-cat .mi .ea-symbol { --ea-size:27px; }
+.mc-dot .ea-symbol { --ea-size:40px; }
+.report-tabs button .ea-symbol { --ea-size:23px; }
+.report-medal .ea-symbol { --ea-size:44px; }
+.report-day i .ea-symbol { --ea-size:24px; }
+.can-icon .ea-symbol { --ea-size:52px; }
+.icon-btn .ea-symbol { --ea-size:24px; vertical-align:middle; }
+@media(max-width:420px) {
+  .hub-tic .ea-symbol { --ea-size:42px; }
+  .hub-tab .ea-symbol { --ea-size:32px; }
+  .settings-icon-btn .ea-symbol { --ea-size:30px; }
+  .streak-badge .ea-symbol { --ea-size:18px; }
+  .report-tabs button .ea-symbol { --ea-size:20px; }
+  .report-day i .ea-symbol { --ea-size:20px; }
+}
+@media(max-width:350px) { .report-tabs button .ea-symbol { --ea-size:17px; } .report-medal .ea-symbol { --ea-size:36px; } }
