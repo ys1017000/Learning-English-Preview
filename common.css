@@ -553,3 +553,99 @@ body.dk .theme-seg button:not(.active) {
   color:var(--text) !important;
   border-color:var(--dk-line);
 }
+
+
+/* v194-p9：ダークテーマの文字色と面の明るさを全体調整。真っ白を避け、読みやすい柔らかな配色にする */
+body.dk {
+  --text:#e8e6e1;
+  --text-muted:#b8c2cf;
+  --border:rgba(190,205,225,.18);
+  --card-bg:rgba(225,235,248,.075);
+}
+body.dk .en-text,
+body.dk .question,
+body.dk .topic-card .q-en,
+body.dk .rm-ja,
+body.dk .gr-sentence {
+  color:var(--text) !important;
+}
+body.dk .ja-text,
+body.dk .feedback .sub,
+body.dk .swap-outja,
+body.dk .swap-tip,
+body.dk .style-note,
+body.dk .ck-prev,
+body.dk .ck-ja,
+body.dk details.more-box > summary,
+body.dk details.more-sec > summary,
+body.dk details.more-sec .more-body,
+body.dk details.more-sec .sec-memo,
+body.dk .swap-chip small {
+  color:var(--text-muted) !important;
+}
+/* 白い面をテーマ色になじむブルーグレー／各テーマの深い面に置き換える */
+body.dk .option-btn:not(.correct):not(.wrong),
+body.dk .speed-btn:not(.active),
+body.dk .subnav a:not(.active),
+body.dk .chip,
+body.dk .scene-pick label,
+body.dk .rm-date,
+body.dk .rm-day,
+body.dk .rm-check,
+body.dk .rm-run,
+body.dk .rm-home-slots span,
+body.dk .rm-home-slots a,
+body.dk .swap-chip,
+body.dk .swap-out,
+body.dk details.more-sec,
+body.dk .bubble.partner,
+body.dk .sheet,
+body.dk .ans-card,
+body.dk .ans-card .ans-tools .icon-btn,
+body.dk .fuu-sheet .fs-ans,
+body.dk .fuu-hello .fh-bubble,
+body.dk .home-nav details.nav-cat,
+body.dk .mc-extra a {
+  background:var(--dk-surface) !important;
+  color:var(--text) !important;
+  border-color:var(--dk-line) !important;
+}
+body.dk .option-btn:hover:not(:disabled):not(.correct):not(.wrong),
+body.dk .chip:active,
+body.dk .subnav a:active {
+  background:var(--dk-surface2) !important;
+}
+body.dk .rm-home-slots a.done {
+  background:color-mix(in srgb,var(--primary) 24%,var(--dk-panel)) !important;
+  color:var(--text) !important;
+  border-color:var(--primary) !important;
+}
+body.dk .rm-home-slots a:active { background:var(--dk-surface2) !important; }
+body.dk .swap-chip { color:#a9e4dc !important; }
+body.dk .swap-out { color:#a9e4dc !important; }
+body.dk .search-box,
+body.dk input,
+body.dk textarea,
+body.dk select,
+body.dk .genre-select-box {
+  background:var(--dk-surface) !important;
+  color:var(--text) !important;
+  border-color:var(--dk-line) !important;
+}
+body.dk input::placeholder,
+body.dk textarea::placeholder,
+body.dk .search-box::placeholder { color:var(--text-muted) !important; opacity:1; }
+body.dk .kana-line { background:var(--dk-surface2); color:#d7c8ff; }
+body.dk .answer-box { background:var(--dk-surface); color:var(--text); }
+body.dk .usage-line,
+body.dk .gr-tone,
+body.dk .note-line {
+  background:color-mix(in srgb,var(--primary) 13%,var(--dk-panel));
+  color:var(--text);
+  border-color:var(--dk-line);
+}
+body.dk .subnav a:not(.active) { color:var(--text-muted) !important; }
+body.dk .speed-btn:not(.active) { color:var(--text-muted) !important; }
+body.dk .btn-secondary { background:var(--dk-surface2) !important; color:var(--text) !important; }
+body.dk .hub-main .fuu-hello .fh-bubble { background:var(--dk-surface) !important; color:var(--text) !important; border-color:var(--dk-line) !important; }
+body.dk .hub-main .fuu-hello .fh-bubble em { color:var(--primary) !important; }
