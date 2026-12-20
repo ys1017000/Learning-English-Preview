@@ -86,11 +86,14 @@
     body.dk .pt-icon .w { color:var(--text) !important; }
     body.dk .pt-item .j,
     body.dk .pt-icon .n { color:var(--text-muted) !important; }
-    body.dk .pt-item.sel { background:var(--dk-surface2) !important; border-color:var(--primary) !important; }
+    body.dk .pt-item.sel { background:var(--dk-selected) !important; color:var(--on-primary) !important; border-color:var(--primary) !important; }
+    body.dk .pt-item.sel .c, body.dk .pt-item.sel .j { color:var(--on-primary) !important; }
     body.dk .pt-icon.right { background:rgba(34,176,125,.16) !important; border-color:#22b07d !important; }
     body.dk .pt-icon.wrong { background:rgba(229,72,77,.16) !important; border-color:#e5484d !important; }
     body.dk .pt-bar { background:var(--dk-deep) !important; }
-    body.dk .pt-dots span { background:var(--dk-line) !important; }
+    body.dk .pt-dots span:not(.done):not(.now) { background:var(--dk-line) !important; }
+    body.dk .pt-dots span.done { background:var(--dk-ok-line) !important; }
+    body.dk .pt-dots span.now { background:var(--primary) !important; }
 
   </style>
 </head>
