@@ -5088,7 +5088,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v194-p20';
+  const APP_VERSION = 'v194-p21';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
@@ -5356,4 +5356,136 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kanaInit); else kanaInit();
 
   document.addEventListener('DOMContentLoaded', updateStreakBadge);
+  // 設定・学習の選択UI。元のselect/ボタンとイベントをそのまま使い、保存値を変えない。
+  function initChoiceUI() {
+    if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
+    const page = location.pathname.split('/').pop() || 'index.html';
+    const groupMap = {
+      'index.html': {'#themeSeg':'画面のテーマ','#settingsView [role="radiogroup"]':'読み込み方法'},
+      'quiz.html': {'#modeChips':'出題のしかた','#drillSizeChips':'カードの枚数'},
+      'pattern.html': {'#secsChips':'間隔（1文あたり）','#countChips':'1つの型で言う数','#modeChips':'答え方'},
+      'listen.html': {'.ls-chips':'@listen'},
+      'nuancequiz.html': {'.nq-chips':'問題数'},
+      'rephrase.html': {'.rp-chips':'@practice'},
+      'iikae.html': {'.ik-chips':'@practice'},
+      'tatenaoshi.html': {'.td-chips':'@practice'},
+      'sukima.html': {'#setup .chip-row':'枚数'},
+      'talk.html': {'#lvChips':'難しさ'},
+      'topics.html': {'#lvChips':'話題の深さ'},
+      'roleplay.html': {'#sceneFilter':'場面'},
+      'scenes.html': {'#sceneChips':'場面','#toneChips':'言い方のトーン'},
+      'nihongo.html': {'#modeChips':'モード','#catChips':'カテゴリー'},
+      'answer.html': {'#aqCats':'カテゴリー'},
+      'letter.html': {'#modeChips':'種類','#occChips':'場面','#toneChips':'言い方のトーン'}
+    };
+    const ownGroups = groupMap[page] || {};
+    const nativeSelector = 'select.genre-select-box,select.pt-select,#optDrillSecs,#optVoiceEn,#optVoiceEnB';
+    const groupSelector = Object.keys(ownGroups).join(',');
+    const selector = nativeSelector + (groupSelector ? ',' + groupSelector : '');
+    const toggleSelector = '#settingsView input[type=checkbox],#slotSetup input[type=checkbox],#setBox input[type=checkbox],#listenChk,#optSpeakMine,#optSpeakPartner,#optKana';
+    const entries = new WeakMap();
+    const dialog = document.createElement('dialog'); dialog.className = 'ea-picker';
+    dialog.setAttribute('aria-labelledby','eaPickerTitle');
+    dialog.innerHTML = '<div class="ea-picker-inner"><div class="ea-picker-head"><button type="button" class="ea-picker-back" aria-label="閉じる">←</button><h2 id="eaPickerTitle"></h2></div><div class="ea-picker-body"><input class="ea-picker-search" type="search" placeholder="検索" aria-label="選択肢を検索" autocomplete="off" hidden><div class="ea-picker-options"></div></div></div>';
+    document.body.appendChild(dialog);
+    const heading = dialog.querySelector('h2'), back = dialog.querySelector('.ea-picker-back'), search = dialog.querySelector('input'), list = dialog.querySelector('.ea-picker-options');
+    let active = null, oldTrigger = null, options = [];
+    const clean = s => String(s || '').replace(/\s+/g,' ').trim();
+    function describe(node) {
+      if (node.matches('select')) return node.getAttribute('aria-label') || ({optDrillSecs:'声に出すカードの秒数',optVoiceEn:'ふだんの声（Aさん）',optVoiceEnB:'会話のBさんの声'})[node.id] || '選択';
+      let label = Object.keys(ownGroups).find(k => node.matches(k));
+      label = ownGroups[label] || node.dataset.eaChoiceLabel || node.getAttribute('aria-label') || '選択';
+      const first = node.querySelector('button');
+      if (label === '@listen') label = ({src:'何を流す？',day:'曜日',mode:'流し方',rep:'1文の繰り返し',rate:'速さ'})[first?.dataset.set] || '選択';
+      if (label === '@practice') label = first?.hasAttribute('data-scene') ? '場面' : first?.hasAttribute('data-type') ? '種類' : '問題数';
+      return label;
+    }
+    function choices(node) {
+      if (node.matches('select')) return Array.from(node.options).map((o,i)=>({label:clean(o.textContent),selected:i===node.selectedIndex,disabled:o.disabled||!!o.closest('optgroup[disabled]'),node:o,index:i}));
+      if(node.matches('[role="radiogroup"]')) return Array.from(node.querySelectorAll('input[type=radio]')).map(o=>({label:clean(o.closest('label')?.textContent),selected:o.checked,disabled:o.disabled,node:o}));
+      return Array.from(node.children).filter(b=>b.matches('button')).map(b=>({label:clean(b.textContent),selected:b.matches('.active,.on,.sel,[aria-pressed="true"]'),disabled:b.disabled, node:b}));
+    }
+    function setText(el, str) {
+      if(el.dataset.choiceText===str)return;
+      el.dataset.choiceText=str;
+      const hit=uiIconPrefix(str),icon=hit&&uiIconNode(uiIconForLabel(str,hit.name),hit.prefix,true,false);
+      if(icon)el.replaceChildren(icon,document.createTextNode(hit.rest));else el.textContent=str;
+    }
+    function refresh(node) {
+      let entry=entries.get(node);
+      const items=choices(node);
+      if(!entry || !entry.trigger.isConnected) {
+        const trigger=document.createElement('button');
+        trigger.type='button'; trigger.className='ea-choice-trigger'; trigger.setAttribute('aria-haspopup','dialog');
+        trigger.innerHTML='<span class="ea-choice-label"></span><span class="ea-choice-value"></span><span class="ea-choice-chevron" aria-hidden="true"></span>';
+        trigger.addEventListener('click',()=>open(node,trigger));
+        node.insertAdjacentElement('afterend',trigger);
+        entry={trigger};entries.set(node,entry);node.classList.add('ea-choice-original');
+        const prev=node.previousElementSibling;
+        if(prev && (prev.matches('.pt-label,.ls-opt .t') || (page==='listen.html'&&node.matches('.ls-chips')&&prev.matches('span.muted')))) prev.classList.add('ea-choice-replaced-label');
+        if(node.matches('select,[role="radiogroup"]')) node.addEventListener('change',()=>queueMicrotask(()=>{if(node.isConnected)refresh(node);}));
+      }
+      const trigger=entry.trigger,label=describe(node),selected=items.find(o=>o.selected);
+      setText(trigger.querySelector('.ea-choice-label'),label);
+      setText(trigger.querySelector('.ea-choice-value'),selected?.label || '選択する');
+      const disabled=!!node.disabled||!items.length||items.every(o=>o.disabled);
+      if(trigger.disabled!==disabled) trigger.disabled=disabled;
+      const hidden=node.hidden||node.style.display==='none'||!items.length;
+      if(trigger.hidden!==hidden) trigger.hidden=hidden;
+      const name=label+'：'+(selected?.label||'選択する');
+      if(trigger.getAttribute('aria-label')!==name)trigger.setAttribute('aria-label',name);
+      return entry;
+    }
+    function draw() {
+      if(!active||!active.isConnected)return;
+      options=choices(active);const q=clean(search.value).normalize('NFKC').toLocaleLowerCase();
+      const norm=s=>s.normalize('NFKC').toLocaleLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+      const found=options.map((o,i)=>({o,i})).filter(({o})=>!q||norm(o.label).includes(norm(q)));
+      list.innerHTML=found.length ? found.map(({o,i})=>'<button type="button" class="ea-picker-option'+(o.selected?' selected':'')+'" data-choice-index="'+i+'" aria-pressed="'+o.selected+'"'+(o.disabled?' disabled':'')+'><span class="ea-picker-label">'+esc(o.label)+'</span><span class="ea-picker-check" aria-hidden="true">'+(o.selected?'✓':'')+'</span></button>').join('') : '<p class="muted ea-picker-empty">一致する選択肢がありません。</p>';
+      list.querySelectorAll('.ea-picker-label').forEach(el=>setText(el,el.textContent));
+    }
+    function open(node,trigger) {
+      if(dialog.open||trigger.disabled||!node.isConnected)return;
+      active=node;oldTrigger=trigger;options=choices(node);heading.textContent=describe(node);search.value='';
+      search.hidden=options.length<8;
+      dialog.classList.toggle('ea-picker-page',options.length>=8);
+      draw();dialog.showModal();back.focus({preventScroll:true});
+      if(!search.hidden)list.querySelector('.selected')?.scrollIntoView({block:'nearest'});
+    }
+    function close() { if(dialog.open)dialog.close(); }
+    dialog.addEventListener('close',()=>{const b=oldTrigger;oldTrigger=null;active=null;if(b?.isConnected)b.focus({preventScroll:true});});
+    back.addEventListener('click',close);
+    dialog.addEventListener('click',e=>{if(e.target===dialog)close();});
+    search.addEventListener('input',draw);
+    list.addEventListener('click',e=>{
+      const b=e.target.closest('[data-choice-index]');if(!b||!active)return;
+      const src=active,o=options[+b.dataset.choiceIndex];
+      if(!o||o.disabled||!o.node.isConnected)return;
+      close();
+      if(!o.selected){
+        if(src.matches('select')){src.selectedIndex=o.index;src.dispatchEvent(new Event('change',{bubbles:true}));}
+        else o.node.click();
+      }
+      if(src.isConnected)refresh(src);
+    });
+    function sync() {
+      document.querySelectorAll(selector).forEach(node=>{if(!node.matches('select[multiple]'))refresh(node);});
+      document.querySelectorAll(toggleSelector).forEach(input=>{const l=input.closest('label');if(l)l.classList.add('ea-switch-row');input.classList.add('ea-switch');});
+    }
+    let queued=false;
+    const observer=new MutationObserver(records=>{
+      // 元の選択肢だけ監視する。シート・代理ボタンの描画は監視対象外。
+      const relevant=records.some(r=>{
+        const target=r.target.nodeType===1?r.target:r.target.parentElement;
+        if(!target||target.closest('.ea-picker,.ea-choice-trigger'))return false;
+        if(target.closest(selector))return true;
+        return Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches(selector+','+toggleSelector)||n.querySelector(selector+','+toggleSelector)));
+      });
+      if(relevant&&!queued){queued=true;queueMicrotask(()=>{queued=false;sync();if(active&&dialog.open){if(active.isConnected)draw();else close();}});}
+    });
+    observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden','disabled','selected','aria-pressed']});
+    sync();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',initChoiceUI); else initChoiceUI();
+
 })();

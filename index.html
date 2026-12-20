@@ -132,37 +132,30 @@
         <section class="hub-panel" data-pane="review" id="homeReview" role="tabpanel" hidden></section>
         <section class="hub-panel" data-pane="roadmap" id="homeRoadmap" role="tabpanel" hidden></section>
     <section class="hub-panel" data-pane="settings" id="settingsView" hidden>
-<div class="card" id="settingsCard">
-      <h2>⚙️ 設定（この端末だけ）</h2>
-      <div class="theme-row">
-        <strong>🎨 画面のテーマ</strong>
-        <div class="theme-seg" id="themeSeg" aria-label="画面のテーマ">
+<div class="card ea-pref-card" id="settingsCard">
+      <h2>⚙️ 一般</h2>
+      <div class="theme-seg" id="themeSeg" aria-label="画面のテーマ">
           <button type="button" data-theme="night">🌙 夜</button>
           <button type="button" data-theme="pink">🌸 ピンク</button>
           <button type="button" data-theme="matcha">🍵 抹茶</button>
           <button type="button" data-theme="sky">🫧 ブルー</button>
         </div>
-      </div>
-      <div class="radio-row" style="flex-direction:column; align-items:flex-start; gap:0.5rem;">
-        <label><input type="checkbox" id="optAutoSpeak"> 🔊 答えを自動で読み上げる（クイズ・英作文・発音・ロールプレイ）</label>
-        <label><input type="checkbox" id="optKanaHome"> 英文にカタカナ読みを付ける（発音の目安）</label>
-        <label><input type="checkbox" id="optWordTapAll"> 英文の単語をタップして意味を出す（どの画面でも）</label>
-        <label>🗣 声に出すカードの秒数
-          <select id="optDrillSecs" style="margin-left:0.4rem; padding:0.3rem 0.5rem; border:1px solid var(--border); border-radius:8px; font-size:0.95rem; background:#fff;">
-            <option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option>
-          </select>
-        </label>
-      </div>
-      <p class="muted" style="margin-top:0.4rem; font-size:0.8rem;">オフにしても、🔊ボタンを押せばいつでも聞けます。会話ページの読み上げは、会話ページの ⚙️ で切り替えます。</p>
     </div>
-
-    <div class="card" id="voiceCard">
-      <h2>🗣 英語の声（この端末だけ）</h2>
-      <p class="muted" style="margin-bottom:0.5rem; font-size:0.85rem;">アプリ全体の英語の読み上げに使う声です。「自動」は、この端末にある声の中から自然に聞こえる声を選びます。</p>
-      <label style="display:block; font-size:0.88rem; margin-bottom:0.2rem;">ふだんの声（会話のAさんも）</label>
-      <div style="display:flex; gap:6px; margin-bottom:0.6rem;"><select id="optVoiceEn" style="flex:1; min-width:0; padding:0.4rem; border:1px solid var(--border); border-radius:8px; font-size:0.9rem; background:#fff;"></select><button type="button" class="tiny-btn" id="tryVoiceEn" style="white-space:nowrap;">▶ 試す</button></div>
-      <label style="display:block; font-size:0.88rem; margin-bottom:0.2rem;">会話のBさんの声（長文リスニングなど）</label>
-      <div style="display:flex; gap:6px; margin-bottom:0.6rem;"><select id="optVoiceEnB" style="flex:1; min-width:0; padding:0.4rem; border:1px solid var(--border); border-radius:8px; font-size:0.9rem; background:#fff;"></select><button type="button" class="tiny-btn" id="tryVoiceEnB" style="white-space:nowrap;">▶ 試す</button></div>
+    <div class="card ea-pref-card">
+      <h2>📚 学習</h2>
+      <label class="ea-switch-row"><span>英文にカタカナ読みを付ける<small>発音の目安</small></span><input type="checkbox" id="optKanaHome"></label>
+      <label class="ea-switch-row"><span>英文の単語をタップして意味を出す<small>どの画面でも使う</small></span><input type="checkbox" id="optWordTapAll"></label>
+      <select id="optDrillSecs" aria-label="声に出すカードの秒数">
+        <option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option>
+      </select>
+    </div>
+    <div class="card ea-pref-card" id="voiceCard">
+      <h2>🔊 音声</h2>
+      <label class="ea-switch-row"><span>答えを自動で読み上げる<small>クイズ・英作文・発音・ロールプレイ</small></span><input type="checkbox" id="optAutoSpeak"></label>
+      <p class="muted ea-pref-note">オフでも音声ボタンで聞けます。会話ページの読み上げは会話ページの設定で切り替えます。</p>
+      <div class="ea-voice-row"><select id="optVoiceEn" aria-label="ふだんの声（Aさん）"></select><button type="button" class="tiny-btn" id="tryVoiceEn">▶ 試す</button></div>
+      <div class="ea-voice-row"><select id="optVoiceEnB" aria-label="会話のBさんの声"></select><button type="button" class="tiny-btn" id="tryVoiceEnB">▶ 試す</button></div>
+      <p class="muted ea-pref-note">「自動」は端末から自然な声を選びます。</p>
       <details style="font-size:0.82rem;"><summary style="cursor:pointer; color:var(--primary);">📱 もっと自然な声にするには（無料）</summary>
         <div style="margin-top:0.4rem; line-height:1.6;">
           <b>iPhone</b>：設定 → アクセシビリティ → 読み上げコンテンツ → 声 → 英語 → 英語（米国）→ <b>「Ava（拡張）」「Zoe（プレミアム）」</b>などをダウンロード（数百MB・Wi-Fi推奨）。ダウンロード後にこのアプリを開き直すと、上の一覧に出ます。<br>
@@ -171,13 +164,14 @@
         </div></details>
     </div>
 
-    <div class="card" id="streakFixCard">
+    <h2 class="ea-pref-group">データ管理</h2>
+    <div class="card ea-pref-card" id="streakFixCard">
       <h2>🔥 連続記録を直す</h2>
       <p class="muted" style="margin-bottom:0.6rem;">勉強したのに記録し忘れた日を「学習した日」にできます（ここ7日のうち、記録がない日だけ）。</p>
       <div id="streakFixBody"></div>
     </div>
 
-    <div class="card">
+    <div class="card ea-pref-card">
       <h2>💾 データのバックアップ</h2>
       <p class="muted" style="margin-bottom:0.75rem;">マイ単語・お気に入り・学習履歴・会話の記録・ピン留め・もらった言葉・予習プラン・手紙の下書き・英語日記・DMノート・お題で話した記録をファイルに保存できます。機種変更やブラウザのデータ削除の前に書き出しておくと安心です。</p>
       <div class="backup-row">
