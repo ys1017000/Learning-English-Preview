@@ -4128,7 +4128,7 @@
   function kanaInit() {
     if (!document.getElementById('kanaCss')) {
       const st = document.createElement('style'); st.id = 'kanaCss';
-      st.textContent = '.kana-auto{display:block;font-size:0.74em;font-weight:normal;color:#64748b;letter-spacing:0.02em;line-height:1.45;margin-top:1px;font-style:normal;text-align:inherit;}';
+      st.textContent = '.kana-auto{display:block;font-size:0.74em;font-weight:normal;color:var(--text-muted);letter-spacing:0.02em;line-height:1.45;margin-top:1px;font-style:normal;text-align:inherit;}';
       document.head.appendChild(st);
     }
     if (window.KANA_DICT) return kanaWatch();
@@ -5048,7 +5048,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v194-p9';
+  const APP_VERSION = 'v194-p10';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
@@ -5155,6 +5155,13 @@
     settings.textContent = '⚙️';
     settings.setAttribute('aria-label', '設定を開く');
     settings.setAttribute('title', '設定');
+    settings.addEventListener('click', e => {
+      const page = location.pathname.split('/').pop() || 'index.html';
+      if (page !== 'index.html') return; // 別のページからは通常のリンクでホームへ
+      e.preventDefault();
+      if (location.hash !== '#settings') history.pushState(null, '', '#settings');
+      window.dispatchEvent(new Event('ea:open-settings'));
+    });
     header.insertBefore(left, header.firstChild);
     left.appendChild(settings);
     if (logo) left.appendChild(logo);
