@@ -2815,9 +2815,17 @@
     oops: '<circle cx="46" cy="52" r="5" fill="#2E2A5A"/><circle cx="74" cy="52" r="5" fill="#2E2A5A"/><path d="M38 42 L52 46 M82 42 L68 46" stroke="#2E2A5A" stroke-width="3" stroke-linecap="round"/><path d="M54 66 Q60 61 66 66" fill="none" stroke="#2E2A5A" stroke-width="3" stroke-linecap="round"/><path d="M100 64 Q104 72 100 76 Q96 72 100 64 Z" fill="#8EC5FF"/>',
     sleepy: '<path d="M40 53 L52 53 M68 53 L80 53" stroke="#2E2A5A" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="60" cy="66" rx="4" ry="3" fill="#2E2A5A"/><text x="92" y="22" font-size="16" font-weight="700" fill="#8A85B5" font-family="sans-serif">z</text><text x="102" y="12" font-size="12" font-weight="700" fill="#8A85B5" font-family="sans-serif">z</text>'
   };
+  // ふぅ：同じキャラクターの6表情を1枚に。読み込みに失敗した場合は従来の絵を残す。
+  const FUU_EXPRESSIONS = ['normal','happy','cheer','oops','sleepy','thinking'];
   function fuu(expr, size) {
+    const face = FUU_EXPRESSIONS.includes(expr) ? expr : 'normal';
     const sz = size || 80;
-    return '<svg class="fuu" viewBox="0 0 120 120" width="' + sz + '" height="' + sz + '" aria-hidden="true">' + FUU_BODY + (FUU_FACE[expr] || FUU_FACE.normal) + '</svg>';
+    return '<svg class="fuu fuu-art fuu-face-' + face + '" viewBox="0 0 120 120" width="' + sz + '" height="' + sz + '" aria-hidden="true"><g class="fuu-fallback">' + FUU_BODY + (FUU_FACE[face] || FUU_FACE.normal) + '</g></svg>';
+  }
+  function initFuuArt() {
+    const img = new Image();
+    img.onload = () => document.documentElement.classList.add('fuu-art-ready');
+    img.src = 'fuu-character.webp';
   }
   const CHEER_WORDS = { ok: ['言えた！', 'いいね！', 'その調子！', 'ばっちり！', 'ナイス！'], combo: ['3回つづけて言えた！', 'のってきたね！'], done: ['ぜんぶ終わり！おつかれさま'], oops: ['おしい！次は言えるよ', 'だいじょうぶ、また出てくるよ', '答えを声に出してみよう', 'ドンマイ！'] };
   let cheerTimer = 0;
@@ -5058,7 +5066,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v194-p14';
+  const APP_VERSION = 'v194-p15';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
@@ -5294,6 +5302,7 @@
     if (!first.data) first.remove();
   }
   function initUiIcons() {
+    initFuuArt();
     Object.keys(UI_ICON_SHEETS).forEach(sheet => {
       const img = new Image();
       img.onload = () => document.documentElement.classList.add('ea-icons-' + sheet);

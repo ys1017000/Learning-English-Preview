@@ -874,3 +874,64 @@ button .ea-symbol, a.btn .ea-symbol, a.tiny-btn .ea-symbol { --ea-size:1.25em; }
   .report-day i .ea-symbol { --ea-size:20px; }
 }
 @media(max-width:350px) { .report-tabs button .ea-symbol { --ea-size:17px; } .report-medal .ea-symbol { --ea-size:36px; } }
+
+
+/* オリジナルマスコット「ふぅ」（v194-p15）：既存SVGの寸法と動きを維持 */
+.fuu-art-ready .fuu-art {
+  background-image: url('fuu-character.webp');
+  background-size: 300% 200%;
+  background-repeat: no-repeat;
+}
+.fuu-art-ready .fuu-art>.fuu-fallback { opacity: 0; }
+.fuu-art.fuu-face-normal { background-position: 0% 0%; }
+.fuu-art.fuu-face-happy { background-position: 50% 0%; }
+.fuu-art.fuu-face-cheer { background-position: 100% 0%; }
+.fuu-art.fuu-face-oops { background-position: 0% 100%; }
+.fuu-art.fuu-face-sleepy { background-position: 50% 100%; }
+.fuu-art.fuu-face-thinking { background-position: 100% 100%; }
+
+/* ふぅの表情ごとの動き。レイアウトには影響せず、一度だけ穏やかに動く。 */
+.fuu-art { flex: 0 0 auto; transform-origin: 50% 85%; }
+@keyframes fuuFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.025); }
+}
+@keyframes fuuSmile {
+  0% { transform: translateY(2px) scale(.96); }
+  42% { transform: translateY(-5px) scale(1.06); }
+  75% { transform: translateY(0) scale(.99); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes fuuCelebrate {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  24% { transform: translateY(-7px) rotate(-4deg) scale(1.045); }
+  46% { transform: translateY(0) rotate(0deg) scale(.99); }
+  70% { transform: translateY(-5px) rotate(3deg) scale(1.025); }
+}
+@keyframes fuuComfort {
+  0%, 100% { transform: rotate(0deg); }
+  40%, 65% { transform: rotate(-4deg); }
+}
+@keyframes fuuBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fuu-hello .fuu-art { animation: fuuFloat 3.6s ease-in-out 1; }
+  .fuu-hello .fuu-art.fuu-face-sleepy { animation: fuuBreathe 4s ease-in-out 1; }
+  .fuu-hello .fuu-art.fuu-face-cheer,
+  .fuu-cheer.show .fuu-art.fuu-face-cheer,
+  .fuu-sheet.show .fuu-art.fuu-face-cheer { animation: fuuCelebrate .95s ease-in-out 1; }
+  .fuu-hello .fuu-art.fuu-face-happy,
+  .fuu-cheer.show .fuu-art.fuu-face-happy,
+  .fuu-sheet.show .fuu-art.fuu-face-happy { animation: fuuSmile .65s ease-out 1; }
+  .fuu-hello .fuu-art.fuu-face-oops,
+  .fuu-hello .fuu-art.fuu-face-thinking,
+  .fuu-cheer.show .fuu-art.fuu-face-oops,
+  .fuu-sheet.show .fuu-art.fuu-face-oops { animation: fuuComfort .85s ease-in-out 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fuu-hello .fuu-art,
+  .fuu-cheer.show .fuu-art,
+  .fuu-sheet.show .fuu-art { animation: none; }
+}
