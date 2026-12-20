@@ -40,24 +40,29 @@
   <script src="chunkcard-data.js?v=1"></script>
   <script src="grammar-tips-data.js?v=2"></script>
   <script src="nuance-quiz-data.js?v=2"></script>
+  <script src="curriculum-map.js"></script>
   <script>
   (function () {
     const $ = id => document.getElementById(id);
     const esc = EA.esc;
-    const DATA = window.NUANCE_QUIZ || [];
+    const ALL = window.NUANCE_QUIZ || [];
+    const unit = new URLSearchParams(location.search).get('unit');
+    const related = unit && window.CURRICULUM_MAP ? ALL.filter(x=>window.CURRICULUM_MAP.quizUnit(x[0])===unit) : [];
+    const DATA = related.length ? related : ALL;
     // 記録（この端末だけ）{ id: { n: やった回数, ok: 最後に正解したか, d: 日付 } }
     const KEY = 'english_app_nuanceq';
     const getRec = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
     const saveRec = r => { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} };
     const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    let count = 10, run = null;
+    let count = DATA.length < 10 ? 0 : 10, run = null;
     function renderSetup() {
       run = null;
       const r = getRec(), done = DATA.filter(x => r[x[0]]).length, miss = DATA.filter(x => r[x[0]] && !r[x[0]].ok).length;
       $('box').innerHTML = '<h2>🔍 ニュアンスクイズ</h2>' +
+        (related.length ? '<p class="muted">コースの関連問題（' + DATA.length + '問）　<a href="nuancequiz.html">全問題</a> ・ <a href="course.html?unit=' + esc(unit) + '">コースに戻る</a></p>' : '') +
         '<div class="nq-tip"><b>同じような意味の言い方</b>を比べて、<b>どれがどんなニュアンスか</b>を見分ける練習です。問いに合う方を選んでください。<br>答えのあとに理由が出ます。🔊 で聞いて、声に出してまねしてみよう。</div>' +
         '<div style="font-weight:bold; font-size:0.9rem; margin-bottom:0.3rem;">何問？</div>' +
-        '<div class="nq-chips">' + [[10, '10問'], [20, '20問'], [0, 'ぜんぶ（' + DATA.length + '問）']].map(o => '<button type="button" data-count="' + o[0] + '" class="' + (count === o[0] ? 'on' : '') + '">' + esc(o[1]) + '</button>').join('') + '</div>' +
+        '<div class="nq-chips">' + [[10, '10問'], [20, '20問'], [0, 'ぜんぶ（' + DATA.length + '問）']].filter(o => !o[0] || o[0] < DATA.length).map(o => '<button type="button" data-count="' + o[0] + '" class="' + (count === o[0] ? 'on' : '') + '">' + esc(o[1]) + '</button>').join('') + '</div>' +
         '<button class="btn" data-act="start" style="width:100%;">▶ はじめる</button>' +
         '<p class="muted" style="font-size:0.8rem; margin-top:0.6rem;">やった：' + done + ' / ' + DATA.length + '問' + (miss ? '　・　まちがえた問題：' + miss + '問（先に出ます）' : '') + '</p>';
     }

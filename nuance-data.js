@@ -321,7 +321,7 @@ window.NUANCE = {
   "What was the best part?": "一番よかったところを聞く。How was it? より話が広がりやすい。",
   "It's been a long week.": "「長い一週間だった」は「大変だった・疲れた」の遠回しな言い方。",
   "Thank you for telling me honestly.": "honestly で「正直に」。Thanks for being honest. とほぼ同じ。",
-  "Get home safe!": "別れ際の「気をつけて帰ってね」。Get home safely. が文法的には正しいが、会話では safe が普通。",
+  "Get home safe!": "別れ際の「気をつけて帰ってね」。Get home safe! は会話で自然な言い方。Get home safely! も自然で、safely が標準的な副詞の形。safe は無事な状態を表すとも捉えられる。",
   "What made you happy today?": "What made you ～? は原因を聞く形。Did anything good happen today? も同じ。",
   "I can be myself with you.": "be myself で「ありのままでいる」。I feel comfortable with you. より深い安心感。",
   "Do you have time for a quick coffee?": "quick で「ちょっとだけ」と相手の負担を軽くする誘い方。",

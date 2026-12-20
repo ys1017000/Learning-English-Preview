@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>英語コース【Preview】</title>
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="英語表現 Preview">
+  <link rel="stylesheet" href="common.css?v=26">
+  <style>
+    .course-intro{margin:0 0 1rem}.course-intro h1{font-size:1.45rem;margin:0 0 .35rem}
+    .course-select{display:grid;gap:.65rem;margin-bottom:.8rem}
+    .course-select label{font-size:.84rem;font-weight:700;display:block;margin-bottom:.25rem}
+    .course-select select{width:100%;max-width:100%;min-width:0;color:var(--text);background:var(--card-bg,#fff);border:1px solid var(--border);border-radius:12px;padding:.7rem;font-size:1rem}
+    .course-mode{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1rem}
+    .course-mode button,.course-actions button,.course-check button{white-space:normal;min-width:0}
+    .course-mode button[aria-pressed=true]{background:var(--primary);color:var(--on-primary,#fff);border-color:var(--primary)}
+    .course-compare{display:grid;gap:.6rem;margin:.75rem 0}
+    .course-example{border:1px solid var(--border);padding:.8rem;border-radius:12px;overflow-wrap:anywhere}
+    .course-example .en{font-weight:700;line-height:1.55;margin:0 0 .3rem}
+    .course-example .en-row{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem}
+    .course-example .en-row p{flex:1;min-width:0}
+    .course-example .muted{margin:0;font-size:.9rem}
+    .course-detail{border-left:3px solid var(--primary);padding:.15rem .65rem;margin:1rem 0}
+    .course-detail h3{font-size:.93rem;margin:0 0 .3rem}.course-detail p{margin:0;font-size:.93rem;line-height:1.65}
+    .course-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+    .course-actions>*{flex:1 1 120px;text-align:center}
+    .course-prompt{font-size:1.05rem;font-weight:700;line-height:1.65}
+    #courseAnswer{box-sizing:border-box;width:100%;min-height:105px;resize:vertical;padding:.7rem;border:1px solid var(--border);border-radius:10px;color:var(--text);background:transparent;font:inherit}
+    .course-check{margin-top:1rem}.course-check h3{font-size:1rem}
+    .course-nav{display:flex;justify-content:space-between;gap:.6rem;margin:1rem 0}.course-nav button{flex:1;min-width:0}.course-nav button:disabled{opacity:.5;cursor:default}.course-mode button{font-size:.9rem;padding:.65rem .45rem}
+    .course-hint{font-size:.86rem;line-height:1.55}
+    [hidden]{display:none!important}
+    body.theme-night .course-select select{background:var(--dk-surface);color:var(--dk-muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">心をつなぐ英語表現 <span style="font-size:.65rem;font-weight:700;color:#fff;background:#b45309;padding:.2rem .45rem;border-radius:999px;">PREVIEW</span></a>
+    <span id="streakBadge" class="streak-badge">🔥 0日連続学習</span>
+  </header>
+  <main class="container">
+    <section class="course-intro">
+      <h1>英語コース</h1>
+      <p class="muted">6レベル・60ユニット。使い分けを学び、別の場面で自分の英語を試そう。</p>
+    </section>
+    <div class="card">
+      <div class="course-select">
+        <div><label for="courseLevel">レベル</label><select id="courseLevel"></select></div>
+        <div><label for="courseUnit">ユニット</label><select id="courseUnit"></select></div>
+      </div>
+      <p class="muted course-hint" id="courseBand"></p>
+      <div class="course-mode" role="group" aria-label="練習モード">
+        <button type="button" class="btn btn-secondary" id="courseLearn" aria-pressed="true">使い分けを学ぶ</button>
+        <button type="button" class="btn btn-secondary" id="coursePractice" aria-pressed="false">自由練習</button>
+      </div>
+      <div id="courseContent"></div>
+      <div class="course-nav" role="navigation" aria-label="ユニット移動">
+        <button class="btn btn-secondary" type="button" id="coursePrev">← 前へ</button>
+        <button class="btn btn-secondary" type="button" id="courseNext">次へ →</button>
+      </div>
+    </div>
+    <p class="muted course-hint">試作中：このページの回答は保存・採点しません。音声は端末の読み上げを使用します。コースの難易度は目安です。</p>
+    <a href="index.html" class="btn btn-secondary" style="width:100%;text-align:center">ホームへ</a>
+  </main>
+  <script src="common.js?v=109"></script>
+  <script src="curriculum-data.js"></script>
+  <script src="curriculum-map.js"></script>
+  <script>
+  (function(){
+    'use strict';
+    const c=window.CURRICULUM, map=window.CURRICULUM_MAP, $=id=>document.getElementById(id), esc=EA.esc;
+    const param=new URLSearchParams(location.search);
+    let unit=c.byId(param.get('unit'))||c.units[0], mode=param.get('mode')==='practice'?'practice':'learn';
+    const el=$('courseContent'), level=$('courseLevel'), select=$('courseUnit');
+    level.innerHTML=c.levels.map(l=>'<option value="'+l.id+'">レベル '+l.id+'：'+esc(l.title)+'</option>').join('');
+    function options(){
+      level.value=String(unit.level);
+      select.innerHTML=c.units.filter(x=>x.level===unit.level).map(x=>'<option value="'+x.id+'">'+Number(x.id.slice(1))+' · '+esc(x.title)+'</option>').join('');
+      select.value=unit.id;
+      $('courseBand').textContent=c.levels[unit.level-1].band;
+    }
+    function render(){
+      $('courseLearn').setAttribute('aria-pressed',String(mode==='learn'));
+      $('coursePractice').setAttribute('aria-pressed',String(mode==='practice'));
+      $('coursePrev').disabled=unit===c.units[0]; $('courseNext').disabled=unit===c.units[c.units.length-1];
+      const heading='<h2 style="font-size:1.15rem;line-height:1.4;margin:.55rem 0">'+esc(unit.title)+'</h2>';
+      if(mode==='learn'){
+        el.innerHTML=heading+'<p class="muted">'+esc(unit.goal)+'</p>'+
+          '<div class="course-compare">'+unit.compare.map((x,i)=>'<div class="course-example"><div class="en-row"><p class="en" lang="en">'+esc(x.en)+'</p><button type="button" class="tiny-btn" data-say="'+i+'" aria-label="英文を聞く">🔊</button></div><p class="muted">'+esc(x.ja)+'</p></div>').join('')+'</div>'+
+          '<div class="course-detail"><h3>ニュアンスの違い</h3><p>'+esc(unit.nuance)+'</p></div>'+
+          '<div class="course-detail"><h3>話し言葉・書き言葉</h3><p>'+esc(unit.register)+'</p></div>'+
+          '<div class="course-actions"><button type="button" class="btn" data-action="practice">別の場面で試す</button>'+
+          (map.hasQuiz(unit.id)?'<a class="btn btn-secondary" href="nuancequiz.html?unit='+unit.id+'">関連クイズ</a>':'')+'</div>';
+      }else{
+        const tr=unit.transfer;
+        el.innerHTML=heading+'<p class="course-prompt">'+esc(tr.prompt)+'</p>'+
+          (tr.mode==='audio-first'?'<button type="button" class="btn btn-secondary" data-action="listen" style="width:100%;margin-bottom:1rem">🔊 音声を聞く</button>':'')+
+          '<p class="muted course-hint">まずは声に出して答えよう。書いて確認してもOK。</p><label for="courseAnswer" class="muted">自分の英語（任意）</label><textarea id="courseAnswer" lang="en" placeholder="Your answer..."></textarea>'+
+          '<button type="button" class="btn" data-action="reveal" style="width:100%;margin-top:.65rem" aria-expanded="false">回答例と確認点を見る</button>'+
+          '<section class="course-check" id="courseCheck" hidden><h3>回答例（ほかの自然な答えもOK）</h3>'+
+          tr.examples.map((ex,i)=>'<div class="course-example" style="margin:.5rem 0"><div class="en-row"><p class="en" lang="en">'+esc(ex)+'</p><button type="button" class="tiny-btn" data-example="'+i+'" aria-label="回答例を聞く">🔊</button></div></div>').join('')+
+          '<div class="course-detail"><h3>自分の答えをチェック</h3><p>'+esc(tr.criteria)+'</p></div></section>';
+      }
+    }
+    function choose(u){if(!u)return;unit=u;options();render();}
+    level.addEventListener('change',()=>choose(c.units.find(u=>u.level===Number(level.value))));
+    select.addEventListener('change',()=>choose(c.byId(select.value)));
+    $('courseLearn').onclick=()=>{if(mode!=='learn'){mode='learn';render();}};
+    $('coursePractice').onclick=()=>{if(mode!=='practice'){mode='practice';render();}};
+    $('coursePrev').onclick=()=>choose(c.units[c.units.indexOf(unit)-1]);
+    $('courseNext').onclick=()=>choose(c.units[c.units.indexOf(unit)+1]);
+    el.addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(b.hasAttribute('data-say'))EA.speak(unit.compare[Number(b.dataset.say)].en,'en-US',1);
+      if(b.hasAttribute('data-example'))EA.speak(unit.transfer.examples[Number(b.dataset.example)],'en-US',1);
+      if(b.dataset.action==='practice'){mode='practice';render();}
+      if(b.dataset.action==='listen')EA.speak(unit.transfer.listeningText,'en-US',1);
+      if(b.dataset.action==='reveal'){$('courseCheck').hidden=false;b.setAttribute('aria-expanded','true');b.hidden=true;}
+    });
+    options();render();EA.updateStreakBadge();
+  })();
+  </script>
+</body>
+</html>

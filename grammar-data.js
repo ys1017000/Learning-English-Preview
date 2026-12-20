@@ -402,17 +402,17 @@
     intro: '「久しぶり」はもともと「久しく（長いあいだ）〜なかった」という意味。英語も同じ発想で、「しばらくの間〜していない（haven\'t ～ in a while）」「前回から時間がたった（It\'s been a while since ～）」「この期間の中で初めて（for the first time in ～）」と言います。in a while / in three years の in は「その期間の中で」。I ate ramen after a long time. は意味は通じますが、少し不自然です。',
     groups: [
       {
-        name: '会ったときの第一声：どのくらいぶり？で選ぶ',
-        note: '「久しぶり」の強さは、会っていなかった期間で変わります。迷ったら It\'s so good to see you! ＋ How have you been? が万能。',
+        name: '会ったときの第一声：会えた喜びと会っていなかった期間',
+        note: '「久しぶり」の感じ方は、会っていなかった期間・普段の頻度・関係で変わります。迷ったら It\'s so good to see you! ＋ How have you been? が万能。',
         forms: [
-          { key: 'How are you? / How\'s it going?', kana: 'ハウズ イット ゴーイング', kanaNote: '', label: '毎日〜数日ぶり：How are you? / How\'s it going?', ja: '元気？・調子どう？', nuance: 'ふだんのあいさつ。「久しぶり」の気持ちは入らない。', 
+          { key: 'How are you? / How\'s it going?', kana: 'ハウズ イット ゴーイング', kanaNote: '', label: '普段のあいさつ：How are you? / How\'s it going?', ja: '元気？・調子どう？', nuance: 'ふだんのあいさつ。「久しぶり」の気持ちは入らない。',
             ex: ["Hey! How's it going?", 'やあ、調子どう？'], tone: '返事は Good! / Pretty good! How about you?' },
-          { key: 'How have you been?', kana: 'ハウ ヴ ユー ビーン', kanaNote: '（have は弱く「ヴ」）', label: '1〜2週間ぶり：It\'s so good to see you! How have you been?', ja: '会えてうれしい！元気にしてた？', nuance: 'How have you been? は「この前から今日まで」を聞く現在完了。10日ぶりくらいにぴったり。',
+          { key: 'How have you been?', kana: 'ハウ ヴ ユー ビーン', kanaNote: '（have は弱く「ヴ」）', label: '再会の喜び・近況：It\'s so good to see you! How have you been?', ja: '会えてうれしい！元気にしてた？', nuance: 'How have you been? は「この前から今日まで」を聞く現在完了。しばらく話していなかった相手に自然。',
             ex: ["Hey! It's so good to see you! How have you been?", '会えてうれしい！元気にしてた？'], tone: "返事は I've been good! / I've been busy, but I'm doing well." },
-          { key: "It's been a while!", kana: '', kanaNote: '', label: '数週間〜数か月ぶり：It\'s been a while!', ja: '久しぶり！', nuance: '「しばらく会ってなかったね」。10日でも言えるが、少し大げさに聞こえることも。',
+          { key: "It's been a while!", kana: '', kanaNote: '', label: 'しばらくぶり：It\'s been a while!', ja: '久しぶり！', nuance: '「しばらく会ってなかったね」。普段の頻度と関係によって、同じ期間でも印象が違う。',
             ex: ["It's been a while! You look great!", '久しぶり！元気そうだね！'], tone: 'You look great!（元気そう・すてき）とセットで。' },
-          { key: 'Long time no see!', kana: '', kanaNote: '', label: '何か月〜何年ぶり：Long time no see! / It\'s been ages! / It\'s been forever!', ja: 'すっごく久しぶり！', nuance: '長い期間会っていないとき。数日〜10日で言うと冗談っぽくなる。',
-            ex: ["Long time no see! It's been ages!", 'すっごく久しぶり！何年ぶり？'], tone: 'It\'s been forever! は大げさに言うくだけた言い方。' }
+          { key: 'Long time no see!', kana: '', kanaNote: '', label: '長く会っていなかったと感じるとき：Long time no see! / It\'s been ages! / It\'s been forever!', ja: 'すっごく久しぶり！', nuance: '会っていなかった期間を意識するくだけたあいさつ。普段の頻度や冗談によっても変わり、具体的な日数の決まりはない。',
+            ex: ["Long time no see! It's been ages!", 'すっごく久しぶり！'], tone: 'It\'s been forever! は大げさに言うくだけた言い方。' }
         ]
       },
       {
@@ -461,7 +461,7 @@
     cautions: [
       "It's been a while の It's は It has（現在完了）。後ろに been や過去分詞が来たら has、それ以外（It's 3 o'clock / It's cold）は is。受け身ではありません。",
       'in a while / in years / in three years の in は「その期間の中で」。haven\'t ～ in a while＝期間の中で一度もない、for the first time in ～＝期間の中で初めて。',
-      '会ったときの「久しぶり」は期間で選ぶ：数日＝How are you?／1〜2週間＝It\'s so good to see you! How have you been?／数週間〜数か月＝It\'s been a while!／何か月〜年＝Long time no see!',
+      '「久しぶり」の言い方は期間の長さだけでなく、普段会う頻度・関係・口調で選ぶ。It\'s so good to see you! は再会の喜び、It\'s been a while! や Long time no see! は会っていなかった期間を意識する。',
       '「久しぶりに〜した」を after a long time にしない。for the first time in a while が自然。',
       '「〇年ぶり」の期間は in のあと：for the first time in three years（○）、for three years（×：3年間、の意味になる）。',
       "It's been ～ since のあとは過去形：since I came here（○）、since I have come（×）。",
@@ -486,11 +486,11 @@
     id: 'lately-recently',
     title: '「最近」の言い方：recently / lately / these days',
     short: '「最近」recently・lately・these days',
-    intro: '日本語の「最近」は、英語では3つに分かれます。①最近〜した（1回の出来事）＝ recently、②ここ最近ずっと〜している（今も続いている）＝ lately、③最近は〜する（今の習慣・状態）＝ these days。迷ったら動詞の形で決めます：過去形なら recently、have been / haven\'t なら lately、現在形なら these days。',
+    intro: '「最近」の recently は出来事にも継続にも使えます。lately は今につながる状態や反復、these days は現在の習慣や状態に合いやすい表現です。時制だけで決めず、何を伝えたいかで選びます。',
     groups: [
       {
         name: 'recently（つい最近〜した）',
-        note: '1回きりの出来事や変化。過去形と一緒に使えるのは recently。迷ったらこれ。',
+        note: '最近の出来事や変化、継続にも使える。過去形で特定の出来事を伝えるときは recently が自然。',
         forms: [
           { key: 'recently ＋ 過去形', kana: 'リースントリー', kanaNote: '', label: 'recently ＋ 過去形（最近〜した）', ja: '最近〜した', nuance: '「最近ある出来事があった」。買った・始めた・引っ越した など。',
             ex: ['I bought a new watch recently.', '最近、新しい時計を買ったんだ。'], tone: '置き場所は文の最後か、動詞の前（I recently bought ～）。' },
@@ -530,7 +530,7 @@
     },
     cautions: [
       '過去形（bought / started など）と一緒に使う「最近」は recently。lately はふつう使わない。',
-      '「ここ最近ずっと」は have been ～ / haven\'t ～ ＋ lately。この形なら recently でも通じる。',
+      '「ここ最近ずっと」は have been ～ / haven\'t ～ ＋ lately または recently が自然。',
       '現在形の「最近は〜してる」は these days。I\'m busy recently. は不自然。',
       'late（遅く・遅い）と lately（最近）は意味が別。',
       '近況を聞くなら How have you been lately? / What have you been up to lately?'
