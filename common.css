@@ -795,3 +795,7 @@ body.dk mark.t-verb {background:var(--dk-ok) !important;}
 body.dk b[style*="color:#1d4ed8"] {color:var(--primary) !important;}
 body.dk b[style*="color:#b91c1c"] {color:var(--bad) !important;}
 body.dk .tiny-btn {background:var(--dk-surface2);border-color:var(--dk-line);}
+
+/* 連続学習バッジは実績ページへの共通リンク */
+a.streak-badge { text-decoration:none; cursor:pointer; flex-shrink:0; white-space:nowrap; }
+a.streak-badge:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
