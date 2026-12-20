@@ -784,3 +784,14 @@ body.dk .ll-chip.sel {background:var(--dk-selected) !important;color:var(--on-pr
 body.dk .pt-item.sel {background:var(--dk-selected) !important;color:var(--on-primary) !important;}
 body.dk .pt-item.sel :is(.c,.j) {color:var(--on-primary) !important;}
 body.dk .theme-seg button.active {background:var(--dk-selected) !important;color:var(--on-primary) !important;}
+
+/* v194-p11: 画面点検で見つかった品詞と文の構造の固定文字色を改善 */
+body.dk .t-adj {color:var(--warn) !important;}
+body.dk .t-adv {color:var(--primary) !important;}
+body.dk .t-verb {color:var(--ok) !important;}
+body.dk mark.t-adj {background:var(--dk-warn) !important;}
+body.dk mark.t-adv {background:var(--dk-surface2) !important;}
+body.dk mark.t-verb {background:var(--dk-ok) !important;}
+body.dk b[style*="color:#1d4ed8"] {color:var(--primary) !important;}
+body.dk b[style*="color:#b91c1c"] {color:var(--bad) !important;}
+body.dk .tiny-btn {background:var(--dk-surface2);border-color:var(--dk-line);}
