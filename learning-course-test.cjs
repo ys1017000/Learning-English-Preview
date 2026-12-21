@@ -111,6 +111,7 @@ function view(query){
 }
 let ui=view('?mode=expression');
 assert(ui.screen.innerHTML.indexOf('表現力コース')<ui.screen.innerHTML.indexOf('発話力コース'));
+assert(!ui.screen.innerHTML.includes('<nav class="lc-'),'global nav CSS must not apply to course navigation');
 let nav=view('?mode=speaking&unit=u02');assert(nav.screen.innerHTML.indexOf('表現力コース')<nav.screen.innerHTML.indexOf('発話力コース'));assert(nav.screen.innerHTML.includes('mode=speaking&unit=u02" aria-current="page"'));
 ui=view('?mode=expression&stage=learn');for(let i=0;i<12;i++)ui.act('learned');
 assert(ui.screen.innerHTML.includes('練習完了')&&ui.screen.innerHTML.includes('次へ：語句を思い出す'));
