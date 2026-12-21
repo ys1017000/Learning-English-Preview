@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ユニット学習【Preview】</title>
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="英語表現 Preview">
+  <link rel="stylesheet" href="common.css?v=26">
+  <style>
+    .ce-top{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin:.25rem 0 .8rem}
+    .ce-top h1{font-size:1.25rem;overflow-wrap:anywhere;margin:0}
+    .ce-top a{flex-shrink:0;font-size:.85rem;color:var(--primary)}
+    .ce-progress{height:7px;background:var(--border);border-radius:8px;overflow:hidden;margin:.4rem 0 1rem}
+    .ce-progress span{display:block;height:100%;background:var(--primary);border-radius:8px}
+    .ce-step{display:flex;justify-content:space-between;gap:.5rem;color:var(--text-muted);font-size:.85rem;margin-bottom:0.8rem}
+    .ce-prompt{font-size:1.12rem;line-height:1.6;font-weight:700;margin:.5rem 0 .9rem;overflow-wrap:anywhere}
+    .ce-stimulus{padding:.85rem;border:1px solid var(--border);border-radius:12px;font-size:1.1rem;font-weight:650;line-height:1.55;margin-bottom:1rem;overflow-wrap:anywhere}
+    .ce-options{display:grid;gap:.65rem}
+    .ce-option{display:flex;gap:.5rem;text-align:left;align-items:flex-start;width:100%;border:2px solid var(--border);border-radius:12px;padding:.85rem;background:var(--card-bg);color:var(--text);font:inherit;line-height:1.55;cursor:pointer;overflow-wrap:anywhere}
+    .ce-option span:last-child{min-width:0;flex:1}
+    .ce-option:disabled{cursor:default;opacity:1}
+    .ce-option.ce-correct{border-color:#16a34a}
+    .ce-option.ce-wrong{border-color:#dc2626}
+    body.dk .ce-option{background:var(--dk-surface2);color:var(--text);border-color:var(--dk-line)}
+    body.dk .ce-option.ce-correct{border-color:#4ade80}
+    body.dk .ce-option.ce-wrong{border-color:#fb7185}
+    .ce-explain{border-left:3px solid var(--primary);padding:.25rem .75rem;margin:1rem 0;line-height:1.6;overflow-wrap:anywhere}
+    .ce-explain h3{font-size:1rem;margin:0 0 .35rem}
+    .ce-actions{display:grid;gap:.55rem;margin:1rem 0 0}
+    .ce-actions>*{white-space:normal;min-width:0}
+    .ce-audio{display:grid;gap:.55rem;margin:.5rem 0 1rem}
+    .ce-link{background:none;color:var(--primary);border:0;font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:.35rem}
+    .ce-input{width:100%;min-height:100px;resize:vertical;padding:.75rem;border:1px solid var(--border);border-radius:10px;font:inherit;background:transparent;color:var(--text);box-sizing:border-box}
+    .ce-model{border:1px solid var(--border);border-radius:10px;padding:.8rem;margin:.5rem 0;line-height:1.6;overflow-wrap:anywhere}
+    .ce-summary{font-size:1.5rem;font-weight:750;margin:.35rem 0}
+    .ce-result-list{list-style:none;padding:0;margin:.65rem 0}
+    .ce-result-list li{padding:.6rem 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+    .ce-note{font-size:.85rem;line-height:1.6;margin:.6rem 0;color:var(--text-muted)}
+    .ce-skip{width:100%}
+    [hidden]{display:none!important}
+    @media(max-width:420px){.container{padding:1rem .75rem}.card{padding:1rem}.ce-option{padding:.7rem}.ce-top h1{font-size:1.12rem}}
+
+    .step-track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:.6rem 0 1rem}
+    .step-track a{display:flex;align-items:center;justify-content:center;min-width:0;border:1px solid var(--border);border-radius:8px;font-size:.8rem;font-weight:700;padding:.5rem .2rem;text-decoration:none;color:var(--text)}
+    .step-track a[aria-current=step]{background:var(--primary);color:var(--on-primary,#fff);border-color:var(--primary)}
+    .step-track a.done{border-color:var(--ok,#15803d)}
+    .step-track a.review{border-color:var(--warn,#b45309)}
+    .ce-chunks{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+    .ce-chunks button{width:auto;max-width:100%;white-space:normal;padding:.55rem .75rem;overflow-wrap:anywhere}
+    .ce-chunks button:disabled{opacity:.35}
+    .ce-assembled{min-height:58px;border:1px dashed var(--border);padding:.7rem;border-radius:10px;overflow-wrap:anywhere}
+    .ce-example{border:1px solid var(--border);border-radius:10px;padding:.75rem;margin:.5rem 0;overflow-wrap:anywhere}
+    .ce-example p{margin:.25rem 0}
+    @media(max-width:420px){.step-track a{font-size:.74rem}}
+  </style>
+</head>
+<body>
+<header>
+  <a href="index.html" class="logo">心をつなぐ英語表現 <span style="font-size:.65rem;font-weight:700;color:#fff;background:#b45309;padding:.2rem .45rem;border-radius:999px;">PREVIEW</span></a>
+  <span id="streakBadge" class="streak-badge">🔥 0日連続学習</span>
+</header>
+<main class="container">
+  <div class="ce-top"><h1 id="ceTitle">ユニット練習</h1><a id="ceBack" href="course.html">コースに戻る</a></div>
+  <div class="step-track" id="stepTrack" aria-label="ユニットの7ステップ"></div>
+  <div class="card" id="ceScreen" aria-live="polite"><p>問題を読み込んでいます…</p></div>
+  <p class="ce-note">結果は端末内に保存されます（現行のバックアップ対象外）。話す・応用は自己確認。クリアはこの教材の目安で、英語力全体の認定ではありません。</p>
+</main>
+<script src="common.js?v=109"></script>
+<script src="curriculum-data.js"></script>
+<script src="course-exercises-data.js"></script>
+<script src="course-steps-data.js"></script>
+<script src="course-progress-data.js"></script>
+<script>
+(function(){
+'use strict';
+const c=window.CURRICULUM, cp=window.COURSE_PROGRESS, $=id=>document.getElementById(id), esc=EA.esc;
+const params=new URLSearchParams(location.search), unit=c.byId(params.get('unit'))||c.units[0];
+const step=Math.min(7,Math.max(1,Number(params.get('step'))||1))|0;
+const base=window.COURSE_EXERCISES.forUnit(unit.id), extra=window.COURSE_STEP_BANK.forUnit(unit.id);
+const tr=unit.transfer, transfer={id:unit.id+'-transfer',kind:'P',prompt:tr.prompt,models:tr.examples,criteria:tr.criteria,stimulus:tr.listeningText};
+const queue=[[],[],base.filter(q=>q.kind==='M'||q.kind==='C'),base.filter(q=>q.kind==='L'),extra.filter(q=>q.kind==='B'||q.kind==='F'),base.filter(q=>q.kind==='P'),[transfer],extra.filter(q=>q.id.includes('-test'))][step];
+const screen=$('ceScreen'), labels={M:'意味・ニュアンス',C:'場面に合う表現',L:'リスニング',P:'自分の言葉で表現',B:'並べ替え',F:'穴埋め',T:'初見の場面'};
+const url=(s,id=unit.id)=>'course-unit.html?unit='+id+'&step='+s;
+const back='course.html?unit='+unit.id, test=step===7;
+$('ceTitle').textContent=unit.title+' · '+step+'/7 '+cp.steps[step-1][0];
+$('ceBack').href=back;
+let pos=0,results=[],selected=null,assisted=false,shown=false,draft='',order=[],assembled=[],heard=false;
+const button=(a,t,secondary=false)=>'<button type="button" class="btn'+(secondary?' btn-secondary':'')+'" data-act="'+a+'">'+esc(t)+'</button>';
+const link=(href,t,secondary=false)=>'<a class="btn'+(secondary?' btn-secondary':'')+'" href="'+href+'">'+esc(t)+'</a>';
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function current(){return queue[pos];}
+function track(){
+ const st=cp.state(unit.id);
+ $('stepTrack').innerHTML=cp.steps.map((s,i)=>'<a href="'+url(i+1)+'" class="'+st.status[i]+'" '+(i+1===step?'aria-current="step" ':'')+'aria-label="'+esc((i+1)+' '+s[0]+' '+({done:'確認済み',review:'要復習',new:'未実施'}[st.status[i]]))+'">'+(i+1)+(st.status[i]==='done'?' ✓':st.status[i]==='review'?' !':'')+'</a>').join('');
+}
+function init(){
+ const q=current();selected=null;assisted=false;shown=false;draft='';assembled=[];heard=false;
+ const n=q?.kind==='B'?q.chunks.length:q?.options?.length||0;
+ order=shuffle(Array.from({length:n},(_,i)=>i));
+ if(q?.kind==='B'&&order.every((v,i)=>v===i)&&n>1)order.push(order.shift());
+}
+function header(){
+ return '<div class="ce-step"><b>'+esc(cp.steps[step-1][0])+'</b><span>'+(pos+1)+' / '+queue.length+'</span></div><div class="ce-progress" role="progressbar" aria-label="問題の進行" aria-valuemin="0" aria-valuemax="'+queue.length+'" aria-valuenow="'+pos+'"><span style="width:'+(pos/queue.length*100)+'%"></span></div>';
+}
+function intro(){
+ const knowledge=step===1;
+ return '<h2>'+esc(knowledge?'基本の表現':'使い分けのポイント')+'</h2><p>'+esc(unit.goal)+'</p>'+
+ (knowledge?'<ul class="ce-result-list">'+window.COURSE_STEP_BANK.focus(unit.id).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+unit.compare.map((x,i)=>'<div class="ce-example"><p lang="en"><b>'+esc(x.en)+'</b></p><p class="muted">'+esc(x.ja)+'</p>'+button('example'+i,'英文を聞く',true)+'</div>').join(''):
+ '<div class="ce-explain"><h3>ニュアンス</h3><p>'+esc(unit.nuance)+'</p><h3>話し言葉・書き言葉</h3><p>'+esc(unit.register)+'</p></div>');
+}
+function soundNote(s){
+ const notes=[];
+ if(/\b(to|for|of|can|and)\b/i.test(s))notes.push('to・for・of・can・and などは、強調しないときに弱く短く聞こえることがあります。');
+ if(/\b(you|your)\b/i.test(s))notes.push('子音の後の you は前の音とつながることがあります（did you など）。');
+ notes.push('語末の子音と次の母音がつながることがあります。読み上げは端末の合成音声で、実際の会話では話者や速度によって変わります。');
+ return notes.join(' ');
+}
+function render(){
+ track();
+ if(step===1){
+  screen.innerHTML=intro()+'<p class="ce-note">英文・意味を確認し、声に出してみよう。</p><div class="ce-actions">'+button('knowledge','基本表現を確認した')+'</div>';return;
+ }
+ const q=current();if(!q){finish();return;}
+ const end=selected!==null;
+ let h=(step===2&&pos===0?intro():'')+header()+(test?'<p class="ce-note">テスト中は正解・解説を最後にまとめて表示します。</p>':'')+'<p class="ce-prompt">'+esc(q.prompt)+'</p>';
+ if(q.kind==='P'){
+  if(q.stimulus)h+=button('audio','英文を聞く',true);
+  h+='<p class="ce-note">'+(step===5?'まず声に出して英文を作ろう。':'初めて見る場面で、自分の言葉で意図を伝えよう。')+' 回答は一つではありません。</p><label for="ceDraft" class="muted">自分の答え（任意）</label><textarea id="ceDraft" class="ce-input" lang="en" placeholder="Your answer...">'+esc(draft)+'</textarea>';
+  if(!shown)h+='<div class="ce-actions">'+button('reveal','回答例と確認点を見る')+'</div>';
+  else h+='<div class="ce-explain"><h3>回答例</h3>'+q.models.map(m=>'<div class="ce-model">'+esc(m)+'</div>').join('')+'<h3>確認点</h3><p>'+esc(q.criteria)+'</p></div><div class="ce-actions">'+button('self-ok','自分の言葉で伝えられた')+button('self-review','もう少し練習したい',true)+'</div>';
+ }else if(q.kind==='B'){
+  h+='<p class="ce-note">指定された語句を順番に選ぼう。選んだ語句を取り消せます。</p><div class="ce-assembled" aria-label="組み立てた英文">'+(assembled.length?esc(assembled.map(i=>q.chunks[i]).join(' ')):'ここに英文を組み立てる')+'</div><div class="ce-chunks">'+order.map(i=>'<button type="button" class="btn btn-secondary" data-chunk="'+i+'"'+(assembled.includes(i)||end?' disabled':'')+'>'+esc(q.chunks[i])+'</button>').join('')+'</div>';
+  if(!end)h+='<div class="ce-actions">'+button('undo','一つ戻す',true)+button('reset','最初から並べる',true)+'<button class="btn" data-act="check"'+(assembled.length!==q.chunks.length?' disabled':'')+'>答え合わせ</button></div>';
+  else h+='<div class="ce-explain"><h3>'+(selected===0?'正解！':'確認しよう')+'</h3><p>'+esc(q.chunks.join(' '))+'</p><p>'+esc(q.explain)+'</p></div><div class="ce-actions">'+button('next','次の問題')+'</div>';
+ }else{
+  if(q.kind==='L'){
+   h+='<div class="ce-audio">'+button('audio','🔊 英文を聞く',true)+(!assisted&&!end&&!test?button('transcript','文字補助を表示する',true):'')+'</div>';
+   if(assisted||(end&&!test))h+='<div class="ce-stimulus" lang="en">'+esc(q.stimulus)+'</div>';
+   if(test&&!end)h+='<p class="ce-note">音声が再生できない場合は「聞けなかった」を選択できます。</p>';
+  }else if(q.stimulus)h+='<div class="ce-stimulus">'+esc(q.stimulus)+'</div>';
+  h+='<div class="ce-options">'+order.map(i=>'<button type="button" class="ce-option'+(end&&!test?(i===q.correct?' ce-correct':i===selected?' ce-wrong':''):'')+'" data-option="'+i+'"'+(end||(q.kind==='L'&&!heard&&!assisted)?' disabled':'')+'><span aria-hidden="true">○</span><span>'+esc(q.options[i])+'</span></button>').join('')+'</div>';
+  if(!end&&test&&q.kind==='L')h+='<div class="ce-actions">'+button('skip-audio','聞けなかった',true)+'</div>';
+  if(end)h+=(test?'<p class="ce-note">回答を記録しました。</p>':'<div class="ce-explain"><h3>'+(selected===q.correct?'正解！':'正解：'+esc(q.options[q.correct]))+'</h3><p>'+esc(q.explain)+'</p>'+(q.kind==='L'?'<h3>音のつながり・弱形</h3><p>'+esc(soundNote(q.stimulus))+'</p>':'')+'</div>')+'<div class="ce-actions">'+button('next',pos+1===queue.length?'結果を見る':'次の問題')+'</div>';
+ }
+ screen.innerHTML=h;
+}
+function advance(r){results.push(r);pos++;init();render();if(typeof window.scrollTo==='function')window.scrollTo(0,0);}
+function finish(){
+ const pass=step===1||results.length===queue.length&&results.every(r=>r.ok&&!r.assisted);
+ const saved=cp.record(unit.id,step,pass?'done':'review'), state=cp.state(unit.id);
+ track();
+ let h='<h2>'+esc(cp.steps[step-1][0])+'の結果</h2><p class="ce-summary">'+(pass?'確認完了':'要復習')+'</p>';
+ if(step===5||step===6)h+='<p>自己確認による結果です。発話や英文の正確さを自動採点したものではありません。</p>';
+ else if(step!==1)h+='<p>'+results.filter(r=>r.ok&&!r.assisted).length+' / '+results.length+' 問を補助なしで正解</p>';
+ if(test){
+  h+='<ul class="ce-result-list">'+results.map((r,i)=>'<li><b>'+labels[queue[i].kind]+'：'+(r.ok&&!r.assisted?'正解':'要復習')+'</b>'+(queue[i].stimulus?'<p>'+esc(queue[i].stimulus)+'</p>':'')+'<p>'+esc(queue[i].explain)+'</p></li>').join('')+'</ul>';
+  h+='<p class="ce-note">この2問は初回のみ初見です。同じ問題を再受験できますが、習熟度を厳密に測るものではありません。</p>';
+  h+=state.clear?'<h3>ユニットクリア（確認済み）</h3>':'<p>全7ステップの確認が完了するとユニットクリアになります。</p>';
+ }
+ if(!saved)h+='<p class="ce-note">端末への保存に失敗しました。ブラウザ設定を確認してください。</p>';
+ const nextUnit=c.units[c.units.indexOf(unit)+1];
+ h+='<div class="ce-actions">'+(step<7?link(url(step+1),'次へ：'+cp.steps[step][0]):state.clear&&nextUnit?link(url(1,nextUnit.id),'次のユニット：'+nextUnit.title):'')+
+ link(url(step),'このステップをもう一度',true)+link(back,'ユニット一覧に戻る',true)+'</div>';
+ screen.innerHTML=h;
+}
+screen.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const a=b.dataset.act,q=current();
+ if(step===1){if(a==='knowledge')finish();else if(a==='example0'||a==='example1')EA.speak(unit.compare[Number(a.slice(-1))].en,'en-US',1);return;}
+ if(!q)return;
+ if(a==='audio'&&q.stimulus){EA.speak(q.stimulus,'en-US',1);if(q.kind==='L'&&!heard){heard=true;render();}return;}
+ if(q.kind==='P'){
+  const input=$('ceDraft');if(input)draft=input.value;
+  if(a==='reveal'&&!shown){shown=true;render();}
+  if(shown&&(a==='self-ok'||a==='self-review'))advance({ok:a==='self-ok',assisted:false});
+  return;
+ }
+ if(q.kind==='B'){
+  if(selected===null){
+   if(b.hasAttribute('data-chunk')){const i=Number(b.dataset.chunk);if(order.includes(i)&&!assembled.includes(i))assembled.push(i);render();}
+   if(a==='undo'){assembled.pop();render();}
+   if(a==='reset'){assembled=[];render();}
+   if(a==='check'&&assembled.length===q.chunks.length){selected=assembled.every((i,j)=>i===j)?0:1;render();}
+  }
+  if(a==='next'&&selected!==null)advance({ok:selected===0,assisted:false});
+  return;
+ }
+ if(a==='transcript'&&q.kind==='L'&&!test&&selected===null){assisted=true;render();return;}
+ if(a==='skip-audio'&&test&&q.kind==='L'&&selected===null){selected=-1;assisted=true;render();return;}
+ if(b.hasAttribute('data-option')&&selected===null&&(q.kind!=='L'||heard||assisted)){const i=Number(b.dataset.option);if(q.options[i]!==undefined){selected=i;render();}return;}
+ if(a==='next'&&selected!==null)advance({ok:selected===q.correct,assisted});
+});
+init();render();EA.updateStreakBadge();
+})();
+</script>
+</body>
+</html>
