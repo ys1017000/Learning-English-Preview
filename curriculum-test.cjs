@@ -217,3 +217,35 @@ assert.equal(rv.state('u18',day+2).weak.join(','),'F');
 assert(rv.dueUnits(c.units,cp,day+2).some(x=>x.id==='u18'&&x.step===7));
 cp.record('u19',7,'done');assert(rv.dueUnits(c.units,cp,day).some(x=>x.id==='u19'&&x.reason==='新版テストで再確認'));
 console.error('60 seven-step paths, 240 additional test problems, alternate tests and review intervals OK');
+
+// 60ユニットの反復学習：2型×4例、型なしでの順序変更、ヒント付きと自力回答の区別。
+const fl=w.COURSE_FLUENCY, flIds=new Set();
+for(const u of c.units){
+ const frames=fl.forUnit(u.id);assert.equal(frames.length,2);
+ const models=new Set();
+ for(const f of frames){
+  assert(f.frame.includes('%')&&f.note&&(!f.related||w.PT.byId(f.related)));
+  assert.equal(f.examples.length,4);
+  for(const q of f.examples){assert(q.ja&&q.en&&!/undefined|%/.test(q.en));assert(!flIds.has(q.id)&&!models.has(q.en));flIds.add(q.id);models.add(q.en);}
+ }
+}
+assert.equal(flIds.size,480);
+const flUnit=simulate('course-fluency.html','?unit=u17'), flScreen=flUnit.element('flScreen'), flAct=a=>flScreen.events.click(flUnit.event({act:a}));
+assert(flScreen.innerHTML.includes('16回'));assert(flScreen.innerHTML.includes('pattern.html?auto=1'));assert(!flScreen.innerHTML.includes('Trust is important to me.'));
+flAct('full');assert(flScreen.innerHTML.includes('1周目：型あり'));assert(flScreen.innerHTML.includes('［入れ替え］'));assert(!flScreen.innerHTML.includes('Trust is important to me.'));
+flAct('reveal');assert(flScreen.innerHTML.includes('Trust is important to me.'));flAct('audio');assert.equal(flUnit.spoken(),'Trust is important to me.');flAct('next');
+for(let i=1;i<8;i++){flAct('reveal');flAct('next');}
+assert(flScreen.innerHTML.includes('次は、型を見ずに'));flAct('second');
+assert(flScreen.innerHTML.includes('ヒントなし'));assert(!flScreen.innerHTML.includes('［入れ替え］'));
+flAct('hint');assert(flScreen.innerHTML.includes('［入れ替え］'));flAct('reveal');assert(!flScreen.innerHTML.includes('data-act="quick"'));flAct('quick');assert(flScreen.innerHTML.includes('要復習として次へ'));flAct('weak');
+flAct('reveal');flAct('slow');
+for(let i=2;i<8;i++){flAct('reveal');flAct('quick');}
+assert(flScreen.innerHTML.includes('6 / 8 問'));assert(flScreen.innerHTML.includes('苦手だけ再挑戦（2問）'));
+flAct('retry');assert(flScreen.innerHTML.includes('苦手だけ再挑戦'));flAct('reveal');flAct('quick');flAct('reveal');flAct('quick');
+assert(flScreen.innerHTML.includes('8 / 8 問'));assert(flScreen.innerHTML.includes('初回 6 / 8 問'));assert(flScreen.innerHTML.includes('苦手の再挑戦 1 周'));
+assert.equal(Object.keys(flUnit.memory).length,0);
+flAct('menu');flAct('prior');assert(flScreen.innerHTML.includes('1 / 16'));assert(!flScreen.innerHTML.includes('［入れ替え］'));
+const firstFl=simulate('course-fluency.html','?unit=u01');
+assert(!firstFl.element('flScreen').innerHTML.includes('前のユニットと混ぜて'));
+assert(lesson.element('courseContent').innerHTML.includes('course-fluency.html?unit=u17'));
+console.error('480 fluency examples, guided/mixed rounds, retry and related pattern links OK');

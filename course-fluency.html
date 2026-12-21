@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>型の反復練習【Preview】</title>
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="英語表現 Preview">
+<link rel="stylesheet" href="common.css?v=26">
+<style>
+.fl-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:1rem}
+.fl-top h1{font-size:1.25rem;margin:0;min-width:0;overflow-wrap:anywhere}
+.fl-top a{flex-shrink:0;font-size:.85rem;color:var(--primary)}
+.fl-model{font-size:1.18rem;font-weight:700;line-height:1.55;overflow-wrap:anywhere;padding:.75rem;border:1px solid var(--border);border-radius:12px;margin:.65rem 0}
+.fl-model[lang=en]{color:var(--primary)}
+.fl-note{color:var(--text-muted);font-size:.88rem;line-height:1.6;margin:.55rem 0}
+.fl-actions{display:grid;gap:.55rem;margin:1rem 0 0}
+.fl-actions>*{min-width:0;white-space:normal;text-align:center}
+.fl-meta{display:flex;justify-content:space-between;gap:.5rem;color:var(--text-muted);font-size:.85rem}
+.fl-progress{background:var(--border);height:7px;border-radius:8px;overflow:hidden;margin:.55rem 0 1rem}
+.fl-progress span{display:block;height:100%;background:var(--primary)}
+.fl-question{font-size:1.32rem;line-height:1.6;font-weight:700;margin:.75rem 0;overflow-wrap:anywhere}
+.fl-list{list-style:none;padding:0;margin:.5rem 0}
+.fl-list li{padding:.75rem 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.fl-list p{margin:.25rem 0}
+.fl-flag{font-weight:700;color:var(--text)}
+@media(max-width:420px){.container{padding:1rem .75rem}.card{padding:1rem}.fl-top h1{font-size:1.1rem}.fl-question{font-size:1.2rem}}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html" class="logo">心をつなぐ英語表現 <span style="font-size:.65rem;font-weight:700;color:#fff;background:#b45309;padding:.2rem .45rem;border-radius:999px;">PREVIEW</span></a>
+<span id="streakBadge" class="streak-badge">🔥 0日連続学習</span>
+</header>
+<main class="container">
+<div class="fl-top"><h1 id="flTitle">型の反復練習</h1><a id="flBack" href="course.html">コースに戻る</a></div>
+<section class="card" id="flScreen" aria-live="polite"><p>読み込み中…</p></section>
+<p class="fl-note">発話の速さ・正確さは自己確認です。音声は端末の読み上げ。結果はこの練習中のみ保持し、ユニットのクリア条件や既存の学習記録を変更しません。</p>
+</main>
+<script src="common.js?v=109"></script>
+<script src="curriculum-data.js"></script>
+<script src="pattern-data.js"></script>
+<script src="course-fluency-data.js"></script>
+<script>
+(function(){
+'use strict';
+const c=window.CURRICULUM, data=window.COURSE_FLUENCY, esc=EA.esc, $=id=>document.getElementById(id);
+const p=new URLSearchParams(location.search), unit=c.byId(p.get('unit'))||c.units[0], idx=c.units.indexOf(unit);
+const frames=data.forUnit(unit.id), screen=$('flScreen'), back='course.html?unit='+unit.id, next='course-unit.html?unit='+unit.id+'&step=5';
+$('flTitle').textContent=unit.title+' · 型の反復';$('flBack').href=back;
+const button=(act,label,secondary=false)=>'<button type="button" class="btn'+(secondary?' btn-secondary':'')+'" data-act="'+act+'">'+esc(label)+'</button>';
+const link=(href,label,secondary=false)=>'<a class="btn'+(secondary?' btn-secondary':'')+'" href="'+esc(href)+'">'+esc(label)+'</a>';
+const frameText=f=>f.frame.replace(/%/g,'［入れ替え］');
+const flatten=f=>f.flatMap(frame=>frame.examples.map(x=>({...x,frame:frame.frame,note:frame.note})));
+const all=flatten(frames);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const mixedOrder=a=>{const copy=shuffle(a);if(copy.length>1&&copy.every((x,i)=>x.id===a[i].id))copy.push(copy.shift());return copy;};
+const oldIds=[...new Set(frames.map(f=>f.related).filter(id=>id&&window.PT.byId(id)))];
+let phase='menu', queue=[],pos=0,revealed=false,hint=false,results=[],latest=[],first=[],retryCount=0;
+const names={guided:'1周目：型あり',mixed:'ヒントなし',retry:'苦手だけ再挑戦'};
+const resetQuestion=()=>{revealed=false;hint=false;};
+function menu(){
+ phase='menu';
+ screen.innerHTML='<h2>型を使って口から出す</h2><p>日本語を見て声に出し、回答例と比較します。5秒ほどで話し始めることを目安に、焦らず練習してください。</p>'+
+ frames.map(f=>'<div class="fl-model" lang="en">'+esc(frameText(f))+'</div><p class="fl-note">'+esc(f.note)+'</p>').join('')+
+ '<div class="fl-actions">'+button('full','型あり → ヒントなし（16回）')+button('mixed','ヒントなしで8問',true)+(idx>0?button('prior','前のユニットと混ぜて復習（'+(8+Math.min(idx,2)*4)+'問）',true):'')+
+ (oldIds.length?link('pattern.html?auto=1&ids='+encodeURIComponent(oldIds.join(',')),'関連する既存の型練習を開く',true):'')+link(next,'話すステップへ',true)+'</div>';
+}
+function start(which){
+ first=[];latest=[];results=[];retryCount=0;pos=0;resetQuestion();
+ if(which==='full'){phase='guided';queue=all.slice();}
+ else{
+  phase='mixed';
+  const previous=which==='prior'?c.units.slice(Math.max(0,idx-2),idx).flatMap(u=>data.forUnit(u.id).flatMap(f=>shuffle(flatten([f])).slice(0,2))):[];
+  queue=mixedOrder([...all,...previous]);
+ }
+ render();
+}
+function render(){
+ const q=queue[pos];if(!q){endRound();return;}
+ let h='<div class="fl-meta"><b>'+names[phase]+'</b><span>'+(pos+1)+' / '+queue.length+'</span></div><div class="fl-progress" role="progressbar" aria-label="練習の進行" aria-valuemin="0" aria-valuemax="'+queue.length+'" aria-valuenow="'+pos+'"><span style="width:'+(pos/queue.length*100)+'%"></span></div>';
+ h+='<p class="fl-note">'+(phase==='guided'?'型を使い、語句を入れ替えて声に出そう。':'どの型が合うか自分で選び、声に出そう。')+'</p>';
+ if(phase==='guided'||hint)h+='<div class="fl-model" lang="en">'+esc(frameText(q))+'</div><p class="fl-note">'+esc(q.note)+'</p>';
+ h+='<p class="fl-question">'+esc(q.ja)+'</p>';
+ if(!revealed)h+='<div class="fl-actions">'+button('reveal','答えを言った・回答例を見る')+button('stuck','思いつかなかった・例を見る',true)+(phase!=='guided'&&!hint?button('hint','型のヒントを見る',true):'')+'</div>';
+ else{
+  h+='<div class="fl-model" lang="en">'+esc(q.en)+'</div><p class="fl-note">'+esc(q.note)+'</p><p class="fl-note">回答例を聞いて、声に出して言い直そう。意味・語調が合えば別の自然な答えもOK。</p><div class="fl-actions">'+button('audio','英文を聞く',true);
+  if(phase==='guided')h+=button('next','声に出して練習した・次へ');
+  else if(hint)h+=button('weak','要復習として次へ');
+  else h+=button('quick','すぐ言えた（意味・語調も合っている）')+button('slow','考えてから言えた',true)+button('weak','言えなかった・意味が違った',true);
+  h+='</div>';
+ }
+ screen.innerHTML=h;
+}
+function advance(r){
+ if(phase!=='guided')results.push({q:queue[pos],rating:r});
+ pos++;resetQuestion();render();
+}
+function endRound(){
+ if(phase==='guided'){
+  phase='bridge';
+  screen.innerHTML='<h2>次は、型を見ずに</h2><p>いまの2つの型を使って、自分の生活や考えに合う英文をそれぞれ1つ声に出してみよう。その後、順番を変えた8問に挑戦します。</p>'+frames.map(f=>'<div class="fl-model" lang="en">'+esc(frameText(f))+'</div>').join('')+'<div class="fl-actions">'+button('second','ヒントなしの8問へ')+'</div>';
+ }else{
+  if(phase==='mixed'){first=results.slice();latest=results.slice();}
+  else for(const r of results){const i=latest.findIndex(x=>x.q.id===r.q.id);if(i>=0)latest[i]=r;}
+  phase='result';
+  const weak=latest.filter(r=>r.rating!=='quick'), quick=latest.length-weak.length;
+  screen.innerHTML='<h2>反復練習の結果</h2><p class="fl-model">'+quick+' / '+latest.length+' 問をヒントなしですぐ言えた（自己確認）</p><p class="fl-note">初回 '+first.filter(r=>r.rating==='quick').length+' / '+first.length+' 問。'+(retryCount?'苦手の再挑戦 '+retryCount+' 周。':'')+' 固定問題での練習結果です。初見の会話力や発音の自動評価ではありません。</p>'+
+  (weak.length?'<h3>もう一度練習したい表現</h3><ul class="fl-list">'+weak.map(r=>'<li><p class="fl-flag">'+esc(r.rating==='slow'?'考えて言えた':'要復習')+'</p><p>'+esc(r.q.ja)+'</p><p lang="en">'+esc(r.q.en)+'</p></li>').join('')+'</ul>':'<p>次は、話す・応用ステップで別の状況に挑戦しよう。翌日もヒントなしで練習すると定着を確かめられます。</p>')+
+  '<div class="fl-actions">'+(weak.length?button('retry','苦手だけ再挑戦（'+weak.length+'問）'):'')+link(next,'話すステップへ',true)+button('menu','練習方法を選び直す',true)+link(back,'コースに戻る',true)+'</div>';
+ }
+}
+screen.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const a=b.dataset.act,q=queue[pos];
+ if(phase==='menu'&&['full','mixed','prior'].includes(a)){start(a);return;}
+ if(phase==='bridge'&&a==='second'){phase='mixed';queue=mixedOrder(all);pos=0;results=[];resetQuestion();render();return;}
+ if(phase==='result'){
+  if(a==='menu')menu();
+  if(a==='retry'){queue=mixedOrder(latest.filter(r=>r.rating!=='quick').map(r=>r.q));if(!queue.length)return;phase='retry';pos=0;results=[];retryCount++;resetQuestion();render();}
+  return;
+ }
+ if(!q)return;
+ if(!revealed){
+  if(a==='hint'&&phase!=='guided'){hint=true;render();}
+  if(a==='reveal'||a==='stuck'){if(a==='stuck')hint=true;revealed=true;render();}
+ }else{
+  if(a==='audio')EA.speak(q.en,'en-US',1);
+  if(a==='next'&&phase==='guided')advance('guided');
+  if(phase!=='guided'&&['quick','slow','weak'].includes(a)&&(!hint||a==='weak'))advance(a);
+ }
+});
+menu();EA.updateStreakBadge();
+})();
+</script>
+</body>
+</html>
