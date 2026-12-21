@@ -276,3 +276,38 @@ console.error('190 contextual questions, 60 additional patterns, timed mixed dri
 
 assert.equal(items.filter(x=>x.source==='pattern'&&x.status==='direct').length,267);
 fa('menu');fa('fast-past');assert(fsc.innerHTML.includes('1 / 30'));assert.equal([...fast.timers.values()][0].ms,3000);fa('fast-stop');assert.equal(fast.timers.size,0);
+
+// 追加: 全ユニットの音声反応・型の変形。独立した固定問題で、進捗保存を変えない。
+const react=w.COURSE_RESPONSE, transform=w.COURSE_TRANSFORM, dialogueIds=new Set();
+for(const u of c.units){
+ const a=react.forUnit(u.id), b=transform.forUnit(u.id);assert.equal(a.length,2);assert.equal(b.length,3);
+ for(const q of [...a,...b]){assert.equal(q.unit,u.id);assert(q.model&&q.criteria&&q.id);assert(!dialogueIds.has(q.id));dialogueIds.add(q.id);}
+ for(const q of a){assert(q.audio&&q.scene&&q.model!==q.audio);}
+ for(const q of b){assert(q.seed&&q.prompt&&q.model!==q.seed);}
+ assert.equal(new Set(a.map(q=>q.audio)).size,2);assert.equal(new Set(b.map(q=>q.prompt)).size,3);
+}
+assert.equal(dialogueIds.size,300);
+let spokenUtterance=null;
+w.SpeechSynthesisUtterance=function(text){this.text=text;};
+w.speechSynthesis={cancel(){},resume(){},getVoices(){return [];},speak(u){spokenUtterance=u;}};
+const dialogue=simulate('course-dialogue.html','?unit=u31&mode=react'), ds=dialogue.element('drScreen'), da=a=>ds.events.click(dialogue.event({act:a}));
+assert(ds.innerHTML.includes('このユニット（2問）'));da('start');
+const [r1,r2]=react.forUnit('u31'), html=s=>s.replace(/'/g,'&#39;');
+assert(!ds.innerHTML.includes(html(r1.audio)));assert(!ds.innerHTML.includes(html(r1.model)));
+da('answered');assert(!ds.innerHTML.includes(html(r1.model)));da('play');assert.equal(spokenUtterance.text,r1.audio);assert(ds.innerHTML.includes('相手が話しています'));
+const stale=spokenUtterance;da('stop-audio');stale.onend();assert(!ds.innerHTML.includes('今、英語で返答しよう'));
+da('play');spokenUtterance.onend();assert(ds.innerHTML.includes('今、英語で返答しよう'));assert(!ds.innerHTML.includes(html(r1.audio)));da('answered');assert(ds.innerHTML.includes(html(r1.audio))&&ds.innerHTML.includes(html(r1.model)));da('quick');
+assert(!ds.innerHTML.includes(html(r2.audio)));da('play');spokenUtterance.onerror();assert(ds.innerHTML.includes('音声を再生できませんでした'));da('transcript');assert(ds.innerHTML.includes(html(r2.audio)));da('answered');da('quick');
+assert(ds.innerHTML.includes('0 / 2'));assert(ds.innerHTML.includes('要復習だけ再挑戦（2問）'));assert.equal(Object.keys(dialogue.memory).length,0);
+da('retry');da('play');spokenUtterance.onend();da('answered');da('quick');da('play');spokenUtterance.onend();da('answered');da('quick');
+assert(ds.innerHTML.includes('2 / 2'));assert(ds.innerHTML.includes('初回：0 / 2'));
+da('menu');da('mixed');assert(ds.innerHTML.includes('1 / 6'));da('stuck');da('quick');assert(ds.innerHTML.includes('要復習・次へ'));da('weak');assert(ds.innerHTML.includes('2 / 6'));
+delete w.speechSynthesis;delete w.SpeechSynthesisUtterance;
+const noAudio=simulate('course-dialogue.html','?unit=u01&mode=react'), ns=noAudio.element('drScreen'),na=a=>ns.events.click(noAudio.event({act:a}));
+na('start');na('play');assert(ns.innerHTML.includes('音声を再生できませんでした'));na('transcript');assert(ns.innerHTML.includes('文字補助あり'));na('menu');
+const variation=simulate('course-dialogue.html','?unit=u17&mode=transform'), vs=variation.element('drScreen'), va=a=>vs.events.click(variation.event({act:a}));
+va('start');assert(vs.innerHTML.includes('Music is important to me.'));assert(!vs.innerHTML.includes('回答例</h3>'));
+va('answered');assert(vs.innerHTML.includes('確認する点'));va('quick');va('stuck');va('weak');va('answered');va('slow');
+assert(vs.innerHTML.includes('1 / 3'));assert(vs.innerHTML.includes('要復習だけ再挑戦（2問）'));va('retry');va('answered');va('quick');va('answered');va('quick');assert(vs.innerHTML.includes('3 / 3'));
+assert.equal(Object.keys(variation.memory).length,0);
+console.error('120 audio response questions, 180 transformation questions, audio gating and retry OK');

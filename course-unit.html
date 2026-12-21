@@ -138,7 +138,7 @@ function render(){
  }
  const q=current();if(!q){finish();return;}
  const end=selected!==null;
- let h=(step===2&&pos===0?'<details class="ce-explain"><summary>学習ポイントを見る</summary>'+intro()+'</details>':'')+(step===5&&pos===0?'<div class="ce-actions" style="margin:0 0 1rem">'+link('course-fluency.html?unit='+unit.id,'先に型の高速反復（30回）',true)+'</div>':'')+header()+(test?'<p class="ce-note">セット '+testSet+'・全3問。正解・解説は最後にまとめて表示します。</p>':'')+(q.scene?'<div class="ce-stimulus"><b>場面・伝えたい意図</b><p>'+esc(q.scene)+'</p></div>':'')+'<p class="ce-prompt">'+esc(q.prompt)+'</p>';
+ let h=(step===2&&pos===0?'<details class="ce-explain"><summary>学習ポイントを見る</summary>'+intro()+'</details>':'')+(step===5&&pos===0?'<div class="ce-actions" style="margin:0 0 1rem">'+link('course-fluency.html?unit='+unit.id,'先に型の高速反復（30回）',true)+link('course-dialogue.html?unit='+unit.id+'&mode=transform','型の変形・組み合わせ（3問）',true)+link('course-dialogue.html?unit='+unit.id+'&mode=react','英語を聞いて英語で返答（2問）',true)+'</div>':'')+header()+(test?'<p class="ce-note">セット '+testSet+'・全3問。正解・解説は最後にまとめて表示します。</p>':'')+(q.scene?'<div class="ce-stimulus"><b>場面・伝えたい意図</b><p>'+esc(q.scene)+'</p></div>':'')+'<p class="ce-prompt">'+esc(q.prompt)+'</p>';
  if(q.kind==='P'){
   if(q.stimulus)h+=button('audio','英文を聞く',true);
   h+='<p class="ce-note">'+(step===5?'まず声に出して英文を作ろう。':'別の場面で、自分の言葉で意図を伝えよう。')+' 回答は一つではありません。</p>';
@@ -195,7 +195,7 @@ function finish(){
  if(!saved)h+='<p class="ce-note">端末への保存に失敗しました。ブラウザ設定を確認してください。</p>';
  const nextUnit=c.units[c.units.indexOf(unit)+1];
  h+='<div class="ce-actions">'+(step===4?link('course-fluency.html?unit='+unit.id,'次へ：型の反復・話す'):step<7?link(url(step+1),'次へ：'+cp.steps[step][0]):state.clear&&nextUnit?link(url(1,nextUnit.id),'次のユニット：'+nextUnit.title):'')+
- ([5,7].includes(step)?link('course-fluency.html?unit='+unit.id,'型の反復練習で定着させる',true):'')+link(url(step),test?'別セットで再確認':'このステップをもう一度',true)+link(back,'ユニット一覧に戻る',true)+'</div>';
+ ([5,7].includes(step)?link('course-fluency.html?unit='+unit.id,'型の反復練習で定着させる',true):'')+([3,5,6].includes(step)?link('course-dialogue.html?unit='+unit.id+'&mode=react','英語を聞いて英語で返答（2問）',true):'')+([4,5].includes(step)?link('course-dialogue.html?unit='+unit.id+'&mode=transform','型の変形・組み合わせ（3問）',true):'')+link(url(step),test?'別セットで再確認':'このステップをもう一度',true)+link(back,'ユニット一覧に戻る',true)+'</div>';
  screen.innerHTML=h;
 }
 screen.addEventListener('click',e=>{

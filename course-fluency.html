@@ -103,7 +103,7 @@ function menu(){
  '<div class="fl-actions">'+[3,2,4].map(sec=>button('speed'+sec,'高速反復30回・'+sec+'秒',sec!==3)).join('')+(idx>0?button('fast-past','前の2ユニットまで混ぜて30回・3秒',true):'')+
  link('pattern.html?auto=1&tempo=3&course='+unit.id+'&ids='+encodeURIComponent(patternIds.join(',')),'型を固定して連続発話（既存の型練習・'+patternIds.length+'型）',true)+
  button('full','じっくり：型あり → ヒントなし（16回）',true)+button('mixed','ヒントなしで8問',true)+(idx>0?button('prior','前のユニットと混ぜて復習（'+(8+Math.min(idx,2)*4)+'問）',true):'')+
- link(next,'話すステップへ',true)+'</div><details style="margin-top:1rem"><summary>今回の型・ニュアンスを確認</summary>'+frames.map(f=>'<div class="fl-model" lang="en">'+esc(frameText(f))+'</div><p class="fl-note">'+esc(f.note)+'</p>').join('')+'<div class="fl-model" lang="en">'+esc(PT.frame(supplement))+'</div><p class="fl-note">'+esc(supplement.note)+'</p></details>';
+ link('course-dialogue.html?unit='+unit.id+'&mode=transform','型の変形・組み合わせ（3問）',true)+link('course-dialogue.html?unit='+unit.id+'&mode=react','英語を聞いて英語で返答（2問）',true)+link(next,'話すステップへ',true)+'</div><details style="margin-top:1rem"><summary>今回の型・ニュアンスを確認</summary>'+frames.map(f=>'<div class="fl-model" lang="en">'+esc(frameText(f))+'</div><p class="fl-note">'+esc(f.note)+'</p>').join('')+'<div class="fl-model" lang="en">'+esc(PT.frame(supplement))+'</div><p class="fl-note">'+esc(supplement.note)+'</p></details>';
 }
 function start(which){
  first=[];latest=[];results=[];retryCount=0;pos=0;resetQuestion();
