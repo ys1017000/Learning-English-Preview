@@ -367,3 +367,66 @@ const broken32={[srKey]:'{'};
 assert(simulate('course.html','',broken32).element('speakingPlan').innerHTML.includes('読み書きできません'));
 mark32(100,false);assert.equal(broken32[srKey],'{');
 console.error('Independent speaking review: retirement, lapse, rotations, legacy patterns, audio, limits and storage failure OK');
+
+// 意図別の発話。別場面でも同じ意図を取り出せた時だけ復習を進める。
+const tones=w.COURSE_TONE, intentIds=new Set();
+let writtenCount=0;
+for(const u of c.units){
+ const groups=tones.groups(u.id);
+ assert(groups.length>=2&&groups.length%2===0);
+ for(const [i,group] of groups.entries()){
+  assert.equal(group.length,2);const [a,b]=group;
+  assert(!intentIds.has(a.id));intentIds.add(a.id);
+  assert.equal(a.id,b.id);assert.equal(a.prompt,b.prompt);assert.notEqual(a.scene,b.scene);assert.notEqual(a.model,b.model);
+  for(const [slot,q] of group.entries()){
+   const other=groups[i^1][slot];
+   assert.equal(q.unit,u.id);assert.equal(q.slot,slot);assert.equal(q.scene,other.scene);
+   assert.equal(q.other,other.model);assert.notEqual(q.model,q.other);assert.equal(q.otherGoal,other.prompt);
+   assert(q.criteria&&q.prompt&&q.model&&q.scene);
+   const item=tones.written(q);if(item){assert(item.title&&item.en&&item.note);writtenCount++;}
+  }
+ }
+}
+assert.equal(intentIds.size,128);assert.equal(writtenCount,60);
+assert(course.element('courseContent').innerHTML.includes('mode=tone'));
+const toneMemory={...oldMemory};
+function toneScreen(query,mem=toneMemory){
+ const e=simulate('course-dialogue.html',query,mem), el=e.element('drScreen');
+ return {act:(...actions)=>actions.forEach(act=>el.events.click(e.event({act}))),view:()=>el.innerHTML};
+}
+const t33=toneScreen('?unit=u31&mode=tone');
+assert(t33.view().includes('このユニット（8問）'));
+t33.act('pace','start');
+const before=t33.view();
+assert(!before.includes('lang="en"'));assert(!before.includes('書くときは'));
+const selected=tones.forUnit('u31').find(q=>before.includes(q.prompt));
+assert(selected);t33.act('answered');
+assert(t33.view().includes(html(selected.model))&&t33.view().includes(html(selected.other)));
+assert(t33.view().includes('書くときは')&&t33.view().includes('5秒'));
+t33.act('slow');
+for(let i=1;i<8;i++)t33.act('answered','quick');
+assert(t33.view().includes('要復習だけ再挑戦（1問）'));
+t33.act('retry','answered','quick');assert(t33.view().includes('8 / 8'));
+const saved=JSON.parse(toneMemory[srKey]);
+assert.equal(Object.keys(saved).length,1);
+assert.equal(saved['tone:'+selected.id].slot,0);
+t33.act('switch-scene');
+assert(tones.forUnit('u31',1).some(q=>t33.view().includes(q.scene)));
+t33.act('menu','mixed');assert(t33.view().includes('1 / 12'));
+const other33=tones.groups('u31').find(g=>g[0].id===selected.id)[1];
+const tomorrow=saved['tone:'+selected.id].due;
+sr.record('tone',selected.id,0,true,tomorrow);assert.equal(sr.schedule(tomorrow).due.length,1);
+sr.record('tone',selected.id,0,false,tomorrow-2);
+assert(simulate('course.html','',toneMemory).element('speakingPlan').innerHTML.includes('review=1&amp;mode=tone'));
+const due33=toneScreen('?mode=tone&review=1');
+assert(due33.view().includes(other33.scene)&&due33.view().includes(selected.prompt));
+assert(!due33.view().includes('lang="en"'));
+due33.act('answered','quick');assert.equal(sr.schedule().next.stage,1);
+assert.equal(sr.schedule().next.slot,1);assert.equal(sr.schedule().next.due,tomorrow+2);
+sr.record('tone',selected.id,1,false,tomorrow-2);
+const again33=toneScreen('?mode=tone&review=1');
+assert(again33.view().includes(selected.scene));again33.act('stuck','quick');assert(again33.view().includes('要復習・次へ'));again33.act('weak');
+assert.equal(sr.schedule().next.stage,0);assert.equal(sr.schedule().next.due,tomorrow);
+assert.equal(toneMemory.english_app_store,'unchanged');assert.equal(toneMemory.english_app_course_review_v1,'{}');
+assert.equal(Object.keys(toneMemory).length,3);
+console.error('128 tone goals, 256 prompts, contrast after speaking, mixed/retry and spaced transfer OK');

@@ -15,7 +15,7 @@
     .course-select label{font-size:.84rem;font-weight:700;display:block;margin-bottom:.25rem}
     .course-select select{width:100%;max-width:100%;min-width:0;color:var(--text);background:var(--card-bg,#fff);border:1px solid var(--border);border-radius:12px;padding:.7rem;font-size:1rem}
     .course-mode{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1rem}
-    .course-mode button,.course-actions button,.course-check button{white-space:normal;min-width:0}
+    .course-mode button,.course-actions button,.course-actions a,.course-check button{white-space:normal;min-width:0}
     .course-mode .btn[aria-pressed=true],body.dk .course-mode .btn[aria-pressed=true]{background:var(--primary)!important;color:var(--on-primary,#fff)!important;border:2px solid var(--primary);font-weight:800}
     .course-mode .btn[aria-pressed=false]{border:2px solid transparent}
     .course-select select.ea-choice-original{display:none!important}
@@ -106,7 +106,7 @@
       const cp=window.COURSE_PROGRESS, st=cp.state(unit.id), rv=window.COURSE_REVIEW, check=rv.state(unit.id), dest=i=>'course-unit.html?unit='+unit.id+'&step='+i;
       return '<section class="course-detail"><h3>ユニットの学習ステップ</h3><p>'+st.done+' / 7 ステップ確認済み'+(st.clear?' · ユニットクリア':'')+'</p><p>'+esc(check.attempted?'新版テスト：'+check.passes+' / 2セット確認済み'+(check.passes===2&&check.due!==null?'・次回 '+rv.dateLabel(check.due):''):(st.status[6]==='done'?'旧テスト確認済み・新版での再確認を推奨':'新版テスト：未実施'))+'</p></section>'+
         '<div class="course-actions"><a class="btn" href="'+(st.next===5?'course-fluency.html?unit='+unit.id:dest(st.next))+'">'+(st.clear?'最初から復習':'学習を始める・続ける')+'</a></div>'+
-        '<div class="course-actions"><a class="btn btn-secondary" href="course-fluency.html?unit='+unit.id+'">型の高速反復（30回・既存の型も活用）</a><a class="btn btn-secondary" href="course-dialogue.html?unit='+unit.id+'&mode=react">英語を聞いて英語で返答（2問）</a><a class="btn btn-secondary" href="course-dialogue.html?unit='+unit.id+'&mode=transform">型の変形・組み合わせ（3問）</a></div>'+'<div class="course-steps">'+cp.steps.map((v,i)=>'<a class="course-step '+st.status[i]+'" href="'+dest(i+1)+'"><span class="course-step-num">'+(i+1)+'</span><span><strong>'+esc(v[0])+'</strong><small>'+esc(v[1])+'</small></span><span class="course-step-status">'+({done:'確認済',review:'要復習',new:'未実施'}[st.status[i]])+'</span></a>').join('')+'</div>';
+        '<div class="course-actions"><a class="btn btn-secondary" href="course-fluency.html?unit='+unit.id+'">型の高速反復（30回・既存の型も活用）</a><a class="btn btn-secondary" href="course-dialogue.html?unit='+unit.id+'&mode=react">英語を聞いて英語で返答（2問）</a><a class="btn btn-secondary" href="course-dialogue.html?unit='+unit.id+'&mode=transform">型の変形・組み合わせ（3問）</a><a class="btn btn-secondary" href="course-dialogue.html?unit='+unit.id+'&mode=tone">ニュアンスを言い分ける</a></div>'+'<div class="course-steps">'+cp.steps.map((v,i)=>'<a class="course-step '+st.status[i]+'" href="'+dest(i+1)+'"><span class="course-step-num">'+(i+1)+'</span><span><strong>'+esc(v[0])+'</strong><small>'+esc(v[1])+'</small></span><span class="course-step-status">'+({done:'確認済',review:'要復習',new:'未実施'}[st.status[i]])+'</span></a>').join('')+'</div>';
     }
     function render(){
       reviewList();
