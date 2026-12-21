@@ -25,7 +25,7 @@ for(const t of D.targets){
   if(q.role==='transfer')assert(q.goal&&q.tip&&q.goal!==q.ja&&(!q.related||D.byId(q.related).unit==='u01'));
  }
 }
-for(const q of D.contrasts){assert(q.scene&&q.goal&&q.options.length===3&&q.options.filter(o=>o.correct).length===1);assert.equal(new Set(q.options.map(o=>o.en)).size,3);for(const o of q.options)assert(o.en&&o.ja&&o.note);}
+for(const q of D.contrasts){assert(q.scene&&q.goal&&q.options.length===3&&q.options.filter(o=>o.correct).length>=1);assert.equal(new Set(q.options.map(o=>o.en)).size,3);for(const o of q.options)assert(o.en&&o.ja&&o.note);}
 for(const q of D.nuances)assert(q.en&&q.ja&&q.alt&&q.altJa&&q.note&&q.goal&&q.scene&&q.en!==q.alt);
 let state=L.empty(),day=L.today(),n=0;const rng=()=>((++n*0.61803398875)%1);
 let learned=0,total=0;
@@ -115,20 +115,44 @@ assert(!ui.screen.innerHTML.includes('<nav class="lc-'),'global nav CSS must not
 let nav=view('?mode=speaking&unit=u02');assert(nav.screen.innerHTML.indexOf('表現力コース')<nav.screen.innerHTML.indexOf('発話力コース'));assert(nav.screen.innerHTML.includes('mode=speaking&unit=u02" aria-current="page"'));
 ui=view('?mode=expression&stage=learn');for(let i=0;i<12;i++)ui.act('learned');
 assert(ui.screen.innerHTML.includes('練習完了')&&ui.screen.innerHTML.includes('次へ：語句を思い出す'));
+// Multiple allowed responses, optionally a distinct best example. No artificial best for equivalent wording.
+const multi=D.contrasts.find(q=>q.target==='make-person'&&q.slot===0);
+assert.equal(multi.options.filter(o=>o.correct).length,2);
+assert(L.choiceAssessment(multi.options,0).accepted&&L.choiceAssessment(multi.options,1).accepted);
+assert.equal(L.choiceAssessment(multi.options,1).hasBest,false);
+assert.equal(L.choiceAssessment(multi.options,2).accepted,false);
+const bestOptions=[{correct:true,best:true},{correct:true},{correct:false}];
+assert.equal(L.choiceAssessment(bestOptions,1).accepted,true);
+assert.equal(L.choiceAssessment(bestOptions,1).best,false);
+assert.equal(L.choiceAssessment(bestOptions,0).best,true);
+// A failed write must not advance, change due dates, or duplicate attempt on retry.
+const failure=L.empty(),failureSession=L.session('speaking','fast',failure,true,rng,day),previous=JSON.stringify(failure),write=storage.setItem;
+storage.setItem=()=>{throw Error('quota');};
+assert(!L.commit(failure,'speaking','fast',failureSession,false,day,'u01',{method:'self',outcome:'alternative',assisted:false}));
+assert.equal(JSON.stringify(failure),previous);
+storage.setItem=write;
+assert(L.commit(failure,'speaking','fast',failureSession,false,day,'u01',{method:'self',outcome:'alternative',assisted:false}));
+assert.equal(failureSession.pos,1);
+assert.equal(failureSession.results[0].assessment.outcome,'alternative');
+assert.equal(Object.values(failure.records)[0].attempts,1);
+assert.equal(Object.values(failure.records)[0].due,day+1);
+// Keep UI's test state clean.
+delete mem[L.key];
 let recall=view('?mode=expression&stage=recall');const rq=L.example(L.load().sessions['expression:recall'].items[0]);
-assert(recall.screen.innerHTML.includes('＿＿＿')&&!recall.screen.innerHTML.includes(rq.en));recall.act('reveal');assert(recall.screen.innerHTML.includes('空欄：'));recall.act('ok');recall.act('next');
+assert(recall.screen.innerHTML.includes('＿＿＿')&&!recall.screen.innerHTML.includes(rq.en));recall.act('reveal');assert(recall.screen.innerHTML.includes('空欄：'));recall.act('ok');assert.equal(L.load().sessions['expression:recall'].pos,1);assert(!recall.screen.innerHTML.includes('data-act="next"'));
 let contrast=view('?mode=expression&stage=contrast');
-assert(!contrast.screen.innerHTML.includes('lc-explain'));
+assert(!contrast.screen.innerHTML.includes('lc-explain'));assert(contrast.screen.innerHTML.indexOf('lc-question')<contrast.screen.innerHTML.indexOf('lc-scene'));
 contrast.act('',{choice:'0'});assert(contrast.screen.innerHTML.includes('lc-explain')&&contrast.screen.innerHTML.includes('lc-correct'));contrast.act('next');
 let ui2=view('?mode=speaking&stage=nuance');assert(!ui2.screen.innerHTML.includes('別の意図なら'));
 for(let i=0;i<12;i++){
  ui2.act('reveal');assert(ui2.screen.innerHTML.includes('回答例')&&ui2.screen.innerHTML.includes('別の意図なら'));
- if(i===0)ui2.act('weak');else ui2.act('ok');
- if(i<11)ui2.act('next');
+ if(i===0)ui2.act('weak');else if(i===1)ui2.act('alternative');else if(i===2)ui2.act('considered');else ui2.act('ok');
+ if(i<11){assert.equal(L.load().sessions['speaking:nuance'].pos,i+1);assert(!ui2.screen.innerHTML.includes('data-act="next"'));}
 }
-assert(ui2.screen.innerHTML.includes('練習完了')&&ui2.screen.innerHTML.includes('回答例')&&ui2.screen.innerHTML.includes('苦手だけ別場面で再挑戦（1問）'));
+assert(ui2.screen.innerHTML.includes('練習完了')&&ui2.screen.innerHTML.includes('回答例')&&ui2.screen.innerHTML.includes('苦手だけ別場面で再挑戦（3問）'));
 const before=JSON.stringify(mem);ui2.act('ok');assert.equal(JSON.stringify(mem),before);
-ui2.act('retry');assert(ui2.screen.innerHTML.includes('1 / 1'));ui2.act('reveal');ui2.act('ok');assert(ui2.screen.innerHTML.includes('練習完了'));
+assert.deepEqual(Array.from(L.load().sessions['speaking:nuance'].results.slice(0,3),r=>r.assessment.outcome),['unable','alternative','considered']);
+ui2.act('retry');assert(ui2.screen.innerHTML.includes('1 / 3'));for(let i=0;i<3;i++){ui2.act('reveal');ui2.act('ok');}assert(ui2.screen.innerHTML.includes('練習完了'));
 let listening=view('?mode=speaking&stage=listen');const planned=L.load().sessions['speaking:listen'].items[0],q=L.example(planned);
 assert(!listening.screen.innerHTML.includes(q.en));assert.equal((listening.screen.innerHTML.match(/data-choice=/g)||[]).length,3);
 listening.act('transcript');assert(listening.screen.innerHTML.includes('lc-model'));listening.act('skip');assert(listening.screen.innerHTML.includes('聞き取れなかった'));
@@ -137,4 +161,20 @@ for(let i=0;i<bq.en.split(' ').length;i++)build.act('',{chip:String(i)});
 build.act('check');assert(build.screen.innerHTML.includes('正解'));build.act('next');assert(L.load().sessions['expression:build'].pos===1);
 let transfer=view('?mode=speaking&stage=transfer');const tq=L.example(L.load().sessions['speaking:transfer'].items[0]);
 assert(transfer.screen.innerHTML.includes(tq.goal)&&!transfer.screen.innerHTML.includes(tq.en));transfer.act('reveal');assert(transfer.screen.innerHTML.includes('確認点：'));
-console.log('p38: 18 expressions, 288 examples, 36 contrasts, 36 nuance tasks; unit01 132 learning opportunities, unit02 102 when previously learned (30 prior + 6 combined); role variation, held-out check, mixed practice, storage, resume and UI tests OK');
+// Saving from feedback should retry the same problem without losing an earlier result.
+const previousTransfer=JSON.stringify(L.load().sessions['speaking:transfer']);
+storage.setItem=()=>{throw Error('quota');};
+transfer.act('ok');assert(transfer.screen.innerHTML.includes('記録を保存できませんでした'));
+assert.equal(JSON.stringify(L.load().sessions['speaking:transfer']),previousTransfer);
+storage.setItem=write;transfer.act('ok');assert.equal(L.load().sessions['speaking:transfer'].pos,1);
+// Both alternatives receive a correct marker while the actual selection remains identifiable.
+const multiState=L.empty(),multiSession=L.session('expression','contrast',multiState,true,rng,day);
+multiSession.items[0]={target:'make-person',kind:'contrast',slot:0};L.save(multiState);
+const multiView=view('?mode=expression&stage=contrast');
+const correctIndex=(multiView.screen.innerHTML.match(/data-choice="(\d+)"[^>]*>I made a sandwich for you\./)||[])[1];
+assert.notEqual(correctIndex,undefined);
+multiView.act('',{choice:correctIndex});
+assert.equal((multiView.screen.innerHTML.match(/lc-correct/g)||[]).length,2);
+assert(multiView.screen.innerHTML.includes('あなたの回答'));
+assert.equal(L.load().sessions['expression:contrast'].results[0].ok,true);
+console.log('p40: alteration-safe assessment, multiple accepted choices, transactional save, auto-advance; 18 expressions, 288 examples, 36 contrasts, 36 nuance tasks; unit01 132 learning opportunities, unit02 102 when previously learned (30 prior + 6 combined); role variation, held-out check, mixed practice, storage, resume and UI tests OK');

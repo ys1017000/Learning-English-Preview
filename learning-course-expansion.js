@@ -4,7 +4,7 @@
    fast: [場面, 和訳, 英文]
    react: [場面, 相手の英文, 相手の和訳, 回答例, 回答例の和訳]
    transfer: [場面, 伝達条件, 回答例, 和訳, 確認点, 既習表現ID(任意)]
-   contrast: [場面, 意図, [英文, 和訳, 選択理由]×3]（先頭が最適）
+   contrast: [場面, 意図, [英文, 和訳, 選択理由, 許容解(任意), 最適例(任意)]×3]（未指定時は先頭が正解）
    check: [初回確認用の新しい場面, 和訳, 英文]
 */
 (function(){
@@ -30,7 +30,7 @@ const bank={
  transfer:[['友人が疲れて訪ねてきた','相手のために簡単な食事を作ると申し出て、無理に食べなくていいと伝える。','I can make you a bowl of rice. You don’t have to eat it right away.','ご飯を用意できるよ。すぐに食べなくても大丈夫。','受け手への申し出と配慮。'],['来客前の相談','友人のために飲み物を作ったことと、どこに置いたかを説明する。','I made you a cup of cocoa. It’s on the kitchen table.','君にココアを淹れたよ。台所のテーブルにあるよ。','誰のためか、場所が伝わるか。']],
  check:[['夕食後','祖父が私たちにお茶を淹れてくれた。','My grandpa made us some tea.']],
  contrast:[
- ['友人の分の軽食を用意','相手専用に用意したことを明示したい。',['I made you a sandwich.','君にサンドイッチを作った。','you が受け手。'],['I made a sandwich.','サンドイッチを作った。','受け手は明示しない。'],['I made a sandwich with you.','君とサンドイッチを作った。','with は一緒にした相手。']],
+ ['友人が家に来たので、友人のために作ったサンドイッチを出す。','君のためにサンドイッチを作ったよ、と伝える。',['I made you a sandwich.','君にサンドイッチを作ったよ。','人を先に置く日常的な語順。受け手は you。',true],['I made a sandwich for you.','君のためにサンドイッチを作ったよ。','for you は誰のためかを表す。この場面ではどちらも自然で、大きなニュアンスの差はない。',true],['I made a sandwich with you.','君とサンドイッチを作ったよ。','with you は一緒に作った相手。この場面では意図と異なる。',false]],
  ['友人を自宅に招く','友人自身に飲み物を用意すると約束する。',["I'll make you a smoothie.","君にスムージーを作るね。","人＋物の語順。"],["I'll make a smoothie with you.","君とスムージーを作るよ。","共同作業になる。"],["I'll make myself a smoothie.","自分にスムージーを作るよ。","myself は自分が受け手。"]]
  ]},
 'buy-for':{
@@ -254,7 +254,7 @@ const extraTransfer=[
 
 function install(t,b,base){
  examples(t,base,b);
- b.contrast.forEach(([scene,goal,...options],slot)=>contrasts.push({target:t.id,slot,scene,goal,options:options.map(([en,ja,note],i)=>({id:i,en,ja,note,correct:i===0}))}));
+ b.contrast.forEach(([scene,goal,...options],slot)=>contrasts.push({target:t.id,slot,scene,goal,options:options.map(([en,ja,note,accepted,best],i)=>({id:i,en,ja,note,correct:accepted??i===0,...(best===true&&accepted!==false?{best:true}:{})}))}));
 }
 for(const t of units[0].targets){t.unit='u01';install(t,bank[t.id]);}
 for(const [i,row] of second.entries()){
@@ -287,7 +287,7 @@ D.contrasts=contrasts;D.normalise=norm;
 const answerRefs=new Map(),ref=(en,key)=>{if(!en)return;const k=norm(en);if(!answerRefs.has(k))answerRefs.set(k,[]);answerRefs.get(k).push(key);};
 for(const t of D.targets){for(const q of t.examples)ref(q.en,t.id+':example:'+q.slot);
  D.nuances.filter(q=>q.target===t.id).forEach((q,i)=>ref(q.en,t.id+':nuance:'+i));
- contrasts.filter(q=>q.target===t.id).forEach(q=>ref(q.options[0].en,t.id+':contrast:'+q.slot));
+ contrasts.filter(q=>q.target===t.id).forEach(q=>q.options.filter(o=>o.correct).forEach(o=>ref(o.en,t.id+':contrast:'+q.slot)));
 }
-D.answerRefs=q=>answerRefs.get(norm(q.en||q.options?.[0]?.en||''))||[];
+D.answerRefs=q=>[...new Set((q.en?[q.en]:(q.options||[]).filter(o=>o.correct).map(o=>o.en)).flatMap(en=>answerRefs.get(norm(en))||[]))];
 })();

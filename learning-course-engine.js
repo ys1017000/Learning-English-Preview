@@ -109,7 +109,7 @@ function seen(s,item){
  count(base+':'+item.slot);s.recent[base]=item.slot;
  if(!bankKind(item.kind)){count(item.target+':example:'+item.slot);s.recent[item.target+':example']=item.slot;}
 }
-function record(s,item,ok,day=today()){
+function record(s,item,ok,day=today(),assessment=null){
  seen(s,item);
  if(item.kind==='learn')return;
  const id=item.target+':'+item.kind,p=s.records[id];
@@ -118,7 +118,7 @@ function record(s,item,ok,day=today()){
   if(p.due<=day&&item.slot!==p.slot){level=Math.min(p.level+1,intervals.length-1);due=day+intervals[level];}
   else{level=p.level;due=p.due;slot=p.slot;}
  }
- s.records[id]={target:item.target,kind:item.kind,slot,level,due,ok:!!ok,attempts:(p?.attempts||0)+1};
+ s.records[id]={...p,target:item.target,kind:item.kind,slot,level,due,ok:!!ok,attempts:(p?.attempts||0)+1,...(assessment?{assessment}:{} )};
  // 合同課題で別表現も練習するが、個別に検証できないため旧表現の習熟度は自動で上げない。
 }
 function dueRows(s=load()||empty(),day=today()){
@@ -146,17 +146,33 @@ function retry(s,mode,stage,old,rng=Math.random,all=false,unit='u01'){
  }
  const out={revision,items,pos:0,results:[],complete:false,retry:true};s.sessions[sk(mode,stage,unit)]=out;save(s);return out;
 }
-function commit(s,mode,stage,session,ok,day=today(),unit='u01'){
+// 既存のbool呼び出しも引き続き有効。自己評価の内容・客観判定・補助使用を別々に保存する。
+function assessmentFor(input){
+ if(!input||typeof input!=='object')return null;
+ const kinds={self:['quick','considered','alternative','unable','assisted','recalled'],objective:['correct','incorrect','skipped'],learn:['confirmed']};
+ if(!Object.hasOwn(kinds,input.method)||!kinds[input.method].includes(input.outcome))return null;
+ return {method:input.method,outcome:input.outcome,assisted:input.assisted===true,replays:Number.isInteger(input.replays)?Math.max(0,input.replays):0};
+}
+function choiceAssessment(options,index){
+ const x=options[index],accepted=x?.correct===true,hasBest=options.some(o=>o.correct===true&&o.best===true);
+ return {accepted,hasBest,best:accepted&&x.best===true};
+}
+function commit(s,mode,stage,session,ok,day=today(),unit='u01',assessment=null){
  if(session.complete||!session.items[session.pos])return false;
- const item=session.items[session.pos];
- record(s,item,ok,day);session.results.push({...item,ok:!!ok});
- if(session.pos===session.items.length-1){session.complete=true;if(!session.retry)s.finished[sk(mode,stage,unit)]={day,total:session.results.length,ok:session.results.filter(r=>r.ok).length};}
- else session.pos++;
- return save(s);
+ // 保存できなければ現在の問題・記録・復習日を一切進めない。
+ const k=sk(mode,stage,unit),next=JSON.parse(JSON.stringify(s)),pending=JSON.parse(JSON.stringify(session));
+ next.sessions[k]=pending;
+ const item=pending.items[pending.pos],details=assessmentFor(assessment);
+ record(next,item,ok,day,details);pending.results.push({...item,ok:!!ok,...(details?{assessment:details}:{})});
+ if(pending.pos===pending.items.length-1){pending.complete=true;if(!pending.retry)next.finished[k]={day,total:pending.results.length,ok:pending.results.filter(r=>r.ok).length};}
+ else pending.pos++;
+ if(!save(next))return false;
+ Object.assign(session,pending);next.sessions[k]=session;Object.assign(s,next);
+ return true;
 }
 function summary(s=load()||empty(),unit=null){
  const records=Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&(!unit||unitOf(d.byId(r.target))===unit));
  return {due:dueRows(s).filter(r=>!unit||unitOf(d.byId(r.target))===unit).length,targets:new Set(records.map(r=>r.target)).size,attempts:records.reduce((n,r)=>n+(r.attempts||0),0),long:new Set(records.filter(r=>r.level>=2&&r.ok&&['fast','react','transfer','nuance'].includes(r.kind)).map(r=>r.target)).size,next:records.filter(r=>r.due>today()).sort((a,b)=>a.due-b.due)[0]?.due};
 }
-window.LEARNING_COURSE={key,revision,stages,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor};
+window.LEARNING_COURSE={key,revision,stages,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment};
 })();
