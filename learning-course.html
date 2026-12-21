@@ -34,7 +34,7 @@
 'use strict';
 const $=id=>document.getElementById(id),e=EA.esc,D=window.LEARNING_COURSE_DATA,L=window.LEARNING_COURSE,params=new URLSearchParams(location.search),screen=$('lcScreen');
 if(!D?.units||!L?.validStage){screen.innerHTML='<div class="card">教材の更新がまだ揃っていません。アプリを開き直してください。</div>';return;}
-const mode=['expression','speaking','review','related'].includes(params.get('mode'))?params.get('mode'):'expression',stage=mode==='review'?'due':params.get('stage'),unit=D.unit(params.get('unit')),unitId=unit.id,active=mode==='review'?params.get('practice')==='1':L.validStage(mode,stage);
+const mode=['expression','speaking','review','related'].includes(params.get('mode'))?params.get('mode'):'expression',stage=mode==='review'?'due':params.get('stage'),unit=D.unit(params.get('unit')),unitId=unit.id,reviewLimit=L.reviewSize(Number(params.get('limit'))),active=mode==='review'?params.get('practice')==='1':L.validStage(mode,stage);
 let state=L.load()||L.empty(),session=null,item=null,q=null,phase='question',draft='',selection=null,assembled=[],order=[],choices=[],heard=false,assisted=false,plays=0,slowPlays=0,stuck=false,playing=false,playEpoch=0,playGuard=null,notice='',lastResult=null,clock=null,fastStart=null,speechStartMs=null,hint={level:'none',text:''},autoMic=false,wordDrag=null;
 const title=mode==='expression'?'表現力コース':mode==='speaking'?'発話力コース':mode==='related'?'関連表現トレーニング':'復習・定着';
 $('lcTitle').textContent=active&&mode!=='review'?title+' · ユニット'+unitId.slice(1):title;
@@ -43,6 +43,7 @@ if(!active&&mode==='related')$('lcBack').href='learning-course.html?mode=express
 const btn=(act,t,secondary=false,disabled=false)=>'<button type="button" class="btn'+(secondary?' btn-secondary':'')+'" data-act="'+act+'"'+(disabled?' disabled':'')+'>'+e(t)+'</button>';
 const link=(href,t,secondary=false)=>'<a class="btn'+(secondary?' btn-secondary':'')+'" href="'+e(href)+'">'+e(t)+'</a>';
 const url=(m,s,u=unitId)=>'learning-course.html?mode='+m+(m==='review'?(s?'&practice=1':''):'&unit='+u+(s?'&stage='+s:''));
+const reviewUrl=n=>url('review',true)+'&limit='+n;
 function warn(){ $('lcWarning').hidden=!L.failed(); }
 function goTop(){window.scrollTo(0,0);}
 function stopClock(){if(clock!==null){clearInterval(clock);clock=null;}}
@@ -81,8 +82,10 @@ function stats(){
 function overview(){
  const isReview=mode==='review';
  if(isReview){
-  const summary=L.summary(state);
-  screen.innerHTML='<section class="card"><h2 class="lc-card-title">ユニット共通復習</h2>'+stats()+(summary.due?'<div class="lc-actions">'+link(url('review',true),'今日の復習を始める（最大12問）')+'</div>':'<p class="lc-note">今日の予定はありません。'+(summary.next?'次回 '+L.dayLabel(summary.next):'まずはコースで練習しましょう。')+'</p>')+'<p class="lc-small">聞けなかった、迷った、言えなかった表現を別の場面で再出題します。自力で答えられた表現も後日出題します。同じ中核語句は1セットにつき1技能まで出題し、残りの予定は保持します。</p></section><section class="card"><h2 class="lc-card-title">従来の教材の復習</h2><div id="speakingPlan"></div><div class="lc-actions">'+link('course.html','従来のユニット復習',true)+link('quiz.html?mode=due','従来の表現カードの復習',true)+'</div></section><div class="lc-actions">'+link(url('expression'),'表現力コース',true)+link(url('speaking'),'発話力コース',true)+'</div>';
+  const summary=L.summary(state),ongoing=state.sessions[L.sk('review','due')],resume=ongoing?.revision===L.revision&&!ongoing.complete&&ongoing.items?.length>ongoing.pos;
+  const defaultSize=L.reviewSize();
+  const reviewActions=resume?'<div class="lc-actions">'+link(reviewUrl(defaultSize),'続きから（残り'+(ongoing.items.length-ongoing.pos)+'問）')+'</div>':summary.due?'<p class="lc-note">期限に達した復習 '+summary.due+'件。1セットの問題数を選ぼう。'+(defaultSize===24?'今日は週末。多めの復習がおすすめ。':'')+'</p><div class="lc-actions">'+L.reviewSizes.map(n=>link(reviewUrl(n),'最大'+n+'問'+(n===defaultSize?'（おすすめ）':''),n!==defaultSize)).join('')+'</div>':'<p class="lc-note">今日の予定はありません。'+(summary.next?'次回 '+L.dayLabel(summary.next):'まずはコースで練習しましょう。')+'</p>';
+  screen.innerHTML='<section class="card"><h2 class="lc-card-title">ユニット共通復習</h2>'+stats()+reviewActions+'<p class="lc-small">聞けなかった、迷った、言えなかった表現を別の場面で再出題します。自力で答えられた表現も後日出題します。苦手と期限超過を優先し、残りの予定は保持します。同じ中核語句は1セットにつき1技能まで。週末は24問セットがおすすめです。</p></section><section class="card"><h2 class="lc-card-title">従来の教材の復習</h2><div id="speakingPlan"></div><div class="lc-actions">'+link('course.html','従来のユニット復習',true)+link('quiz.html?mode=due','従来の表現カードの復習',true)+'</div></section><div class="lc-actions">'+link(url('expression'),'表現力コース',true)+link(url('speaking'),'発話力コース',true)+'</div>';
   window.SPEAKING_REVIEW.mount();warn();return;
  }
  if(mode==='related'){
@@ -111,6 +114,9 @@ function overview(){
 function model(en,ja,a='model'){
  return '<div class="lc-model"><strong lang="en">'+e(en)+'</strong><p>'+e(ja)+'</p>'+btn(a,'🔊 英文を聞く',true)+(phase!=='question'&&audioQuestion()?btn(a+'-slow','🐢 ゆっくり聞く',true):'')+'</div>';
 }
+const guidedHint=()=>hint.level!=='none';
+const hintBox=()=>guidedHint()?'<div class="lc-hint">'+(hint.level==='pattern'?'今回使う型・語句':'今回使う語句のヒント')+'<strong>'+e(hint.text)+'</strong></div>':'';
+const canRevealHint=()=>!guidedHint()&&(item.kind==='recall'||item.kind==='fast'||(item.kind==='related'&&item.group));
 function coreDetail(){return item.group?'<p class="lc-note">中核語句：'+e(q.focus)+'（'+e(q.focusJa)+'）</p>':'';}
 function scene(t){return '<div class="lc-scene"><b>場面</b>'+e(t)+'</div>';}
 function progress(){
@@ -120,14 +126,14 @@ function progress(){
  return '<div class="lc-count"><b>'+e(session.retry?'苦手だけ再挑戦':mode==='review'?'定着復習':L.stageInfo(mode,stage)[1])+'</b><span>'+Math.min(session.items.length,idx)+' / '+session.items.length+'</span></div><div class="lc-progress" role="progressbar" aria-label="練習の進行" aria-valuemin="0" aria-valuemax="'+session.items.length+'" aria-valuenow="'+position+'"><span style="width:'+(position/session.items.length*100)+'%"></span></div>'+(source?'<p class="lc-source">'+e(source)+'</p>':'');
 }
 function completion(){
- const rows=session.results,ok=rows.filter(r=>r.ok).length,stageList=L.stagesFor(mode,unitId),i=stageList.findIndex(s=>s[0]===stage),next=stageList[i+1],weak=rows.length-ok;
+ const rows=session.results,ok=rows.filter(r=>r.ok).length,stageList=L.stagesFor(mode,unitId),i=stageList.findIndex(s=>s[0]===stage),next=stageList[i+1],weak=rows.filter(r=>!r.ok).length,guided=rows.filter(r=>r.ok&&['pattern','word'].includes(r.assessment?.hintLevel)).length;
  const self=rows.filter(r=>r.assessment?.method==='self'),objective=rows.filter(r=>r.assessment?.method==='objective'),legacy=rows.filter(r=>!r.assessment);
  const count=(outcome)=>self.filter(r=>r.assessment.outcome===outcome).length;
- const details=(self.length?'<p>自己評価：すぐ言えた・想起 '+(count('quick')+count('recalled'))+' ／ 考えて '+count('considered')+' ／ 自然な別解 '+count('alternative')+' ／ 要復習・補助 '+(count('unable')+count('assisted'))+'（聞き直し・低速・文字補助 '+self.filter(r=>r.assessment.assisted).length+'、型・語句ヒント '+self.filter(r=>['pattern','word'].includes(r.assessment.hintLevel)).length+'）</p>':'')+(objective.length?'<p>選択・語順の正解：'+objective.filter(r=>r.assessment.outcome==='correct').length+' / '+objective.length+'</p>':'')+(legacy.length?'<p>従来方式の確認済み：'+legacy.filter(r=>r.ok).length+' / '+legacy.length+'</p>':'');
- return '<div class="lc-completion" aria-label="練習終了"><h3>練習完了</h3>'+(item.kind==='learn'&&stage==='learn'?'<p>'+rows.length+'表現を確認</p>':details+'<p>復習が必要な問題：'+weak+'問（自然な別解・時間のかかった想起も対象表現の復習へ）</p>')+'<div class="lc-actions">'+(next?link(url(mode,next[0]),'次へ：'+next[1]):mode==='expression'?link(url('speaking'),'発話力コースへ'):mode==='speaking'?link(url('review'),'復習・定着へ')+(D.units[D.units.indexOf(unit)+1]?link(url('expression',null,D.units[D.units.indexOf(unit)+1].id),'次のユニットへ',true):''):mode==='related'?link(url('related'),'関連練習を選ぶ'):link(url('review'),'復習一覧に戻る'))+(weak?btn('retry','苦手だけ別場面で再挑戦（'+weak+'問）',true):'')+btn('repeat','もう一度（別の場面）',true)+link(url(mode),'練習一覧へ',true)+'</div></div>';
+ const details=(self.length?'<p>自己評価：すぐ言えた・想起 '+(count('quick')+count('recalled'))+' ／ 考えて '+count('considered')+' ／ 自然な別解 '+count('alternative')+' ／ ヒントありで言えた '+self.filter(r=>r.assessment.outcome==='assisted'&&['pattern','word'].includes(r.assessment.hintLevel)).length+' ／ 要復習 '+self.filter(r=>!r.ok&&(r.assessment.outcome==='unable'||(r.assessment.outcome==='assisted'&&!['pattern','word'].includes(r.assessment.hintLevel)))).length+'（補助あり '+self.filter(r=>r.assessment.assisted).length+'、型・語句ヒント '+self.filter(r=>['pattern','word'].includes(r.assessment.hintLevel)).length+'）</p>':'')+(objective.length?'<p>選択・語順の正解：'+objective.filter(r=>r.assessment.outcome==='correct').length+' / '+objective.length+'</p>':'')+(legacy.length?'<p>従来方式の確認済み：'+legacy.filter(r=>r.ok).length+' / '+legacy.length+'</p>':'');
+ return '<div class="lc-completion" aria-label="練習終了"><h3>練習完了</h3>'+(item.kind==='learn'&&stage==='learn'?'<p>'+rows.length+'表現を確認</p>':details+'<p>復習が必要な問題：'+weak+'問'+(guided?'／ヒントあり成功 '+guided+'問は後日ヒントなしで確認':'')+'（自然な別解・時間のかかった想起も対象表現の復習へ）</p>')+'<div class="lc-actions">'+(next?link(url(mode,next[0]),'次へ：'+next[1]):mode==='expression'?link(url('speaking'),'発話力コースへ'):mode==='speaking'?link(url('review'),'復習・定着へ')+(D.units[D.units.indexOf(unit)+1]?link(url('expression',null,D.units[D.units.indexOf(unit)+1].id),'次のユニットへ',true):''):mode==='related'?link(url('related'),'関連練習を選ぶ'):link(url('review'),'復習一覧に戻る'+(L.summary(state).due?'（残り '+L.summary(state).due+'件）':'')))+(weak?btn('retry','苦手だけ別場面で再挑戦（'+weak+'問）',true):'')+btn('repeat','もう一度（別の場面）',true)+link(url(mode),'練習一覧へ',true)+'</div></div>';
 }
 function loadItem(){
- clearWordDrag();speechStop();item=session.items[session.pos];q=L.example(item);phase='question';draft='';selection=null;assembled=[];heard=false;assisted=false;plays=0;slowPlays=0;stuck=false;notice='';lastResult=null;fastStart=null;speechStartMs=null;hint=L.speechHint(mode,stage,session,item);
+ clearWordDrag();speechStop();item=session.items[session.pos];q=L.example(item);phase='question';draft='';selection=null;assembled=[];heard=false;assisted=false;plays=0;slowPlays=0;stuck=false;notice='';lastResult=null;fastStart=null;speechStartMs=null;hint=L.speechHint(mode,stage,session,item,state);
  if(!q){overview();return;}
  if(item.kind==='build'){
   order=L.shuffledWords(L.wordTiles(q.en,q.keepCase||[]));
@@ -146,12 +152,12 @@ function render(){
   h+='<p class="lc-colloc">'+e(t.en)+'</p><p>'+e(t.ja)+'</p><p class="lc-small">'+e(t.note)+'</p>'+model(q.en,q.ja);
   if(!lastResult)h+='<div class="lc-actions">'+btn('learned','確認して次へ')+'</div>';
  }else if(k==='recall'){
-  h+='<p class="lc-question">'+e(q.ja)+'</p>'+scene(q.scene)+'<p class="lc-small">空欄の語句だけを思い出そう。</p><p class="lc-gap" lang="en">'+e(q.en.replace(q.gap,'　＿＿＿　'))+'</p>';
-  if(!feedback)h+=(item.group&&assisted?'<div class="lc-hint">語句のヒント<strong>'+e(q.focus)+'</strong><p>'+e(q.focusJa)+'</p></div>':'')+voiceControls()+'<div class="lc-actions">'+btn('reveal','語句を確認する')+(item.group&&!assisted?btn('core-hint','語句のヒントを見る',true):'')+btn('stuck','思い出せなかった',true)+'</div>';
+  h+='<p class="lc-question">'+e(q.ja)+'</p>'+scene(q.scene)+'<p class="lc-small">空欄の語句を思い出そう。英文全体で答えてもOK。</p><p class="lc-gap" lang="en">'+e(q.en.replace(q.gap,'　＿＿＿　'))+'</p>';
+  if(!feedback)h+=hintBox()+voiceControls()+'<div class="lc-actions">'+btn('reveal','語句を確認する')+(canRevealHint()?btn('core-hint','型のヒントを見る',true):'')+btn('stuck','思い出せなかった',true)+'</div>';
   else{
    if(draft.trim())h+='<p class="lc-small">あなたの回答：'+e(draft)+'</p>';
    h+='<div class="lc-feedback"><h3>空欄：'+e(q.gap)+'</h3>'+model(q.en,q.ja)+coreDetail()+'<p>'+e(t.note)+'</p></div>';
-   if(lastResult===null)h+='<div class="lc-actions">'+(!assisted?btn('ok','自力で思い出せた'):'')+btn('weak','要復習',true)+'</div>';
+   if(lastResult===null)h+='<div class="lc-actions">'+(stuck?'':guidedHint()||assisted?btn('guided-ok','ヒントありで言えた・次へ')+btn('alternative','別の自然な表現で言えた・次へ',true):btn('ok','自力で思い出せた・次へ')+btn('considered','少し考えて言えた・次へ',true)+btn('alternative','別の自然な表現で言えた・次へ',true))+btn('weak','要復習として次へ',stuck?false:true)+'</div>';
   }
  }else if(k==='contrast'){
   h+='<p class="lc-question">'+e(q.goal)+'</p>'+scene(q.scene)+'<div class="lc-actions">'+choices.map((x,i)=>'<button type="button" class="lc-choice'+(feedback?(x.correct?' lc-correct':selection===i?' lc-wrong':''):'')+'" data-choice="'+i+'"'+(feedback?' disabled':'')+'>'+(feedback?(x.correct?'✓ ':selection===i?'✕ ':''):'')+e(x.en)+(feedback?(x.correct&&x.best?'（最適な例）':'')+(selection===i?'（あなたの回答）':''):'')+'</button>'+(feedback?'<div class="lc-explain"><b>'+e(x.ja)+'</b>'+e(x.note)+'</div>':'')).join('')+'</div>';
@@ -186,20 +192,20 @@ function render(){
    else h+='<div class="lc-actions">'+btn('transcript','音声が使えない・文字で確認',true)+'</div>';
   }else{
    h+='<p class="lc-question">'+e(k==='nuance'||k==='transfer'?q.goal||q.ja:q.ja)+'</p>'+scene(q.scene);
-   if(item.group&&!feedback)h+='<p class="lc-small">ヒントなしで、自然な英文を声に出そう。</p>';
+   if(item.group&&!feedback)h+='<p class="lc-small">'+(guidedHint()?'指定の型・語句で英文を作ろう。':'ヒントなしで、自然な英文を声に出そう。')+'</p>';
    if(k==='transfer')h+='<p class="lc-small">表現の指定はありません。場面に合う英文を自分で組み立てよう。</p>';
-   if(hint.level!=='none'&&!feedback)h+='<div class="lc-hint">'+(hint.level==='pattern'?'今回使う型':'今回使う語句')+'<strong>'+e(hint.text)+'</strong></div>';
+   if(!feedback)h+=hintBox();
    if(timed()&&!feedback)h+='<p class="lc-small" id="lcTimer">マイクが準備できてから3秒を目安に話し始めよう。</p>';
   }
   if(!feedback){
-   if(k!=='react'||((heard||assisted)&&!playing))h+=voiceControls()+'<div class="lc-actions">'+btn('reveal','回答例と比べる')+'</div>';
+   if(k!=='react'||((heard||assisted)&&!playing))h+=voiceControls()+'<div class="lc-actions">'+btn('reveal','回答例と比べる')+(canRevealHint()&&stage!=='check'?btn('core-hint','型のヒントを見る',true):'')+'</div>';
    h+='<div class="lc-actions">'+btn('stuck','言えなかった・回答例',true)+'</div>';
   }else{
    if(draft.trim())h+='<p class="lc-small">認識された英文</p><div class="lc-model" lang="en">'+e(draft)+'</div>';
    h+='<div class="lc-feedback"><h3>回答例</h3>'+model(q.en,q.ja)+(k==='nuance'?'<h3>別の意図なら</h3>'+model(q.alt,q.altJa,'alt')+'<p>'+e(q.note)+'</p>':'<p>'+e(t.note)+'</p>')+(k==='transfer'?'<p class="lc-note">確認点：'+e(q.tip||'場面に合う意図が伝わるか。')+'</p>':(k==='related'||item.group)&&q.tip?'<p class="lc-note">'+e(q.tip)+'</p>':'')+'<p class="lc-note">今回の練習対象：'+e(q.focus||t.en)+(item.group?'（'+e(q.focusJa)+'）':'')+(q.related?' ＋ '+e(D.byId(q.related).en):'')+'。自然な別解も会話ではOK。対象の表現を使えなかった場合は復習へ。自動採点はしていません。</p></div>';
    if(lastResult===null&&!session.complete){
     const open=k==='transfer'||k==='react';
-    h+='<p class="lc-note">自分の回答を評価すると次に進みます。別の自然な表現も会話では正解です。迷った表現・対象表現は後日練習します。</p><div class="lc-actions">'+(stuck?btn('weak', '要復習として次へ'):btn('ok',open?'対象の表現も使ってすぐに言えた':'対象の表現ですぐに言えた（話し始めの目安3秒）')+btn('considered',open?'対象の表現も使って、少し考えたら言えた':'練習対象の表現で、少し考えたら言えた',true)+btn('alternative','別の自然な表現で言えた',true)+btn('weak','言えなかった・要復習',true))+'</div>';
+    h+='<p class="lc-note">自分の回答を評価すると次に進みます。別の自然な表現も会話では正解です。迷った表現・対象表現は後日練習します。</p><div class="lc-actions">'+(stuck?btn('weak', '要復習として次へ'):(guidedHint()?btn('guided-ok','ヒントありで言えた・次へ'):btn('ok',open?'対象の表現も使ってすぐに言えた':'対象の表現ですぐに言えた（話し始めの目安3秒）'))+btn('considered',open?'対象の表現も使って、少し考えたら言えた':'練習対象の表現で、少し考えたら言えた',true)+btn('alternative','別の自然な表現で言えた',true)+btn('weak','言えなかった・要復習',true))+'</div>';
    }
   }
  }
@@ -209,7 +215,7 @@ function render(){
 }
 function rate(ok,method,outcome,advance=false){
  if(lastResult!==null||session.complete)return;
- if(!L.commit(state,mode,stage,session,ok,L.today(),unitId,{method,outcome,assisted:assisted||plays>1||slowPlays>0,replays:Math.max(0,plays-1),...(audioQuestion()?{audioPlays:plays,slowPlays}:{}),...(item.kind==='fast'||timed()?{hintLevel:hint.level}:{}),...(speechStartMs!==null?{speechStartMs}:{})})){
+ if(!L.commit(state,mode,stage,session,ok,L.today(),unitId,{method,outcome,assisted:assisted||guidedHint()||plays>1||slowPlays>0,replays:Math.max(0,plays-1),...(audioQuestion()?{audioPlays:plays,slowPlays}:{}),...(['recall','fast','related'].includes(item.kind)?{hintLevel:hint.level}:{}),...(speechStartMs!==null?{speechStartMs}:{})})){
   notice='記録を保存できませんでした。学習記録は進めていません。もう一度評価してください。';render();return;
  }
  notice='';lastResult=!!ok;phase='rated';
@@ -237,7 +243,7 @@ function play(text,speed=1,automatic=false){
  guard(5000);try{synth.resume();synth.speak(u);}catch(_){finish(false);}
 }
 function start(restart=false){
- session=L.session(mode,stage,state,restart,Math.random,L.today(),unitId);
+ session=L.session(mode,stage,state,restart,Math.random,L.today(),unitId,reviewLimit);
  if(!session.items.length){screen.innerHTML='<div class="card lc-empty"><h2 class="lc-card-title">'+(mode==='related'?'出題できる関連表現がありません':'今日の復習はありません')+'</h2><div class="lc-actions">'+link(url(mode),'練習一覧へ')+'</div></div>';warn();return;}
  loadItem();
 }
@@ -306,7 +312,7 @@ screen.addEventListener('click',ev=>{
  if(a==='mic'&&phase==='question'&&!playing){window.COURSE_VOICE.toggle('lcDraft',b,v=>draft=v,micOptions());return;}
  if(lastResult!==null)return;
  if((a==='play'||a==='play-slow')&&phase==='question'){const input=$('lcDraft');if(input)draft=input.value;play(k==='listen'?q.en:q.audio,a==='play-slow'?.75:1);return;}
- if(a==='core-hint'&&phase==='question'&&k==='recall'&&item.group&&!assisted){draft=$('lcDraft')?.value||draft;speechStop();assisted=true;render();return;}
+ if(a==='core-hint'&&phase==='question'&&canRevealHint()&&stage!=='check'){draft=$('lcDraft')?.value||draft;speechStop();hint=L.patternHint(item);assisted=true;render();return;}
  if(a==='transcript'&&phase==='question'){speechStop();assisted=true;render();if(k==='react')maybeAutoMic();return;}
  if(a==='learned'&&k==='learn'){rate(true,'learn','confirmed',true);return;}
  if(k==='contrast'&&phase==='question'){
@@ -333,9 +339,12 @@ screen.addEventListener('click',ev=>{
   reveal();return;
  }
  if(phase==='feedback'){
-  if(a==='weak')rate(false,'self',stuck?'unable':assisted?'assisted':'unable',true);
-  else if(!stuck&&(!assisted||k!=='recall')&&['ok','considered','alternative'].includes(a)){
-   rate(a==='ok'&&!assisted,'self',a==='ok'?(k==='recall'?'recalled':'quick'):a,true);
+  if(a==='weak')rate(false,'self','unable',true);
+  else if(!stuck&&a==='guided-ok'&&guidedHint())rate(mode!=='review','self','assisted',true);
+  else if(!stuck&&['ok','considered','alternative'].includes(a)){
+   // ヒントを使って成功しても、自力での想起・発話とは区別。
+   if(a==='ok'&&guidedHint())rate(mode!=='review','self','assisted',true);
+   else rate(a==='ok'&&!assisted,'self',a==='ok'?(k==='recall'?'recalled':'quick'):a,true);
   }
  }
 });

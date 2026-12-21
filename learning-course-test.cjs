@@ -164,7 +164,7 @@ assert.equal(Object.values(failure.records)[0].due,day+1);
 // Keep UI's test state clean.
 delete mem[L.key];
 let recall=view('?mode=expression&stage=recall');const rq=L.example(L.load().sessions['expression:recall'].items[0]);
-assert(recall.screen.innerHTML.includes('＿＿＿')&&!recall.screen.innerHTML.includes(rq.en));recall.act('reveal');assert(recall.screen.innerHTML.includes('空欄：'));recall.act('ok');assert.equal(L.load().sessions['expression:recall'].pos,1);assert(!recall.screen.innerHTML.includes('data-act="next"'));
+assert(recall.screen.innerHTML.includes('＿＿＿')&&!recall.screen.innerHTML.includes(rq.en)&&recall.screen.innerHTML.includes('今回使う型・語句'));recall.act('reveal');assert(recall.screen.innerHTML.includes('空欄：')&&recall.screen.innerHTML.includes('ヒントありで言えた・次へ'));recall.act('guided-ok');assert.equal(L.load().sessions['expression:recall'].pos,1);assert(!recall.screen.innerHTML.includes('data-act="next"'));
 let contrast=view('?mode=expression&stage=contrast');
 assert(!contrast.screen.innerHTML.includes('lc-explain'));assert(contrast.screen.innerHTML.indexOf('lc-question')<contrast.screen.innerHTML.indexOf('lc-scene'));
 contrast.act('',{choice:'0'});assert(contrast.screen.innerHTML.includes('lc-explain')&&contrast.screen.innerHTML.includes('lc-correct'));contrast.act('next');
@@ -360,7 +360,7 @@ for(const [mode,stage] of corePairs){
   assert(item.group&&item.source==='core');const q=L.example(item),g=D.coreById(item.group);
   assert(q.gap&&q.en.includes(q.gap)&&q.focus===g.en);
   const used=usedCore.get(g.id)||new Set();assert(!used.has(item.slot),'Core uses different examples across stages');used.add(item.slot);usedCore.set(g.id,used);
-  assert.equal(L.speechHint(mode,stage,s,item).level,'none');
+  assert.equal(L.speechHint(mode,stage,s,item,cs).level,item.kind==='build'?'none':'pattern');
   assert(L.commit(cs,mode,stage,s,true,day,'u01',{method:item.kind==='build'?'objective':'self',outcome:item.kind==='build'?'correct':item.kind==='recall'?'recalled':'quick',hintLevel:'none'}));
  }
  assert(s.complete);
@@ -398,16 +398,75 @@ assert(coreMenu.screen.innerHTML.includes('中核語句を思い出す')&&coreMe
 const coreRecall=view('?mode=expression&unit=u01&stage=core-recall');
 const recallItem=L.load().sessions['expression:core-recall'].items[0],recallModel=L.example(recallItem);
 assert(coreRecall.screen.innerHTML.includes('＿＿＿'));assert(!coreRecall.screen.innerHTML.includes(recallModel.en));
-coreRecall.act('core-hint');assert(coreRecall.screen.innerHTML.includes('語句のヒント'));
+assert(coreRecall.screen.innerHTML.includes('今回使う型・語句'));
 coreRecall.act('reveal');assert(coreRecall.screen.innerHTML.includes('中核語句：'));assert(!coreRecall.screen.innerHTML.includes('自力で思い出せた'));
-coreRecall.act('weak');assert.equal(L.load().sessions['expression:core-recall'].pos,1);
+assert(coreRecall.screen.innerHTML.includes('要復習として次へ')&&coreRecall.screen.innerHTML.includes('ヒントありで言えた・次へ'));coreRecall.act('guided-ok');assert.equal(L.load().sessions['expression:core-recall'].pos,1);
 assert(L.load().records[L.recordKey(recallItem)].assessment.assisted);
 const coreSpeak=view('?mode=speaking&unit=u01&stage=core-speak');
 const speakItem=L.load().sessions['speaking:core-speak'].items[0];
-assert(coreSpeak.screen.innerHTML.includes('ヒントなしで、自然な英文を声に出そう。')&&!coreSpeak.screen.innerHTML.includes(L.example(speakItem).en));
-coreSpeak.act('reveal');assert(coreSpeak.screen.innerHTML.includes('今回の練習対象：'));coreSpeak.act('ok');
+assert(coreSpeak.screen.innerHTML.includes('指定の型・語句で英文を作ろう。')&&!coreSpeak.screen.innerHTML.includes(L.example(speakItem).en));
+coreSpeak.act('reveal');assert(coreSpeak.screen.innerHTML.includes('今回の練習対象：'));coreSpeak.act('guided-ok');
 assert.equal(L.load().sessions['speaking:core-speak'].pos,1);
-assert(L.load().records[L.recordKey(speakItem)].ok);
+assert(L.load().records[L.recordKey(speakItem)].ok);assert(!L.coreStatus(L.load(),D.coreById(speakItem.group)).spoken);
 const focusMenu=view('?mode=related&unit=u01');assert(focusMenu.screen.innerHTML.includes('中核語句ごとの集中練習（30語句）'));
 assert(focusMenu.screen.innerHTML.includes('stage=send-message-10'));
 console.log('p44: 30 core groups, 90 different role opportunities, 53 reused / 37 added exemplars; existing records preserved, same-group alternate/due/retry, independent word and speech skills, focused practice & UI OK');
+
+// p45: both recall screens and core speech start guided; attempts persist across sessions.
+const hs=L.empty(),hi={target:'send',kind:'recall',slot:msg.slots[0],group:msg.id},hSession={items:[hi],pos:0};
+assert.equal(L.speechHint('expression','core-recall',hSession,hi,hs).level,'pattern');
+L.record(hs,hi,true,day,{method:'self',outcome:'assisted',assisted:true,hintLevel:'pattern'});
+assert.equal(L.speechHint('expression','core-recall',hSession,hi,hs).level,'word');
+L.record(hs,{...hi,slot:msg.slots[1]},true,day,{method:'self',outcome:'assisted',assisted:true,hintLevel:'word'});
+assert.equal(L.speechHint('expression','core-recall',hSession,hi,hs).level,'none');
+assert.equal(L.speechHint('review','due',hSession,hi,hs).level,'none');
+assert.equal(L.speechHint('speaking','check',hSession,{...hi,kind:'fast'},hs).level,'none');
+assert.equal(hs.records[L.recordKey(hi)].level,0);
+// Screenshot regression: the learner sees a meaningful path forward after a hint or no answer.
+const targetRecall={target:'send',kind:'recall',slot:D.byId('send').examples.find(q=>q.role==='recall').slot};
+const rr=L.empty();
+L.record(rr,targetRecall,true,day,{method:'self',outcome:'assisted',hintLevel:'pattern'});
+L.record(rr,targetRecall,true,day,{method:'self',outcome:'assisted',hintLevel:'word'});
+rr.sessions['expression:recall']={revision:L.revision,items:[targetRecall,targetRecall],pos:0,results:[],complete:false};
+L.save(rr);
+let rrView=view('?mode=expression&stage=recall');
+assert(!rrView.screen.innerHTML.includes('今回使う型・語句')&&rrView.screen.innerHTML.includes('型のヒントを見る'));
+rrView.act('core-hint');assert(rrView.screen.innerHTML.includes('今回使う型・語句'));
+rrView.el('lcDraft').value='I sent him the new schedule';rrView.act('reveal');
+assert(rrView.screen.innerHTML.includes('ヒントありで言えた・次へ')&&rrView.screen.innerHTML.includes('要復習として次へ')&&!rrView.screen.innerHTML.includes('自力で思い出せた'));
+rrView.act('guided-ok');assert.equal(L.load().sessions['expression:recall'].pos,1);
+rrView.act('stuck');assert(rrView.screen.innerHTML.includes('要復習として次へ')&&!rrView.screen.innerHTML.includes('data-act="guided-ok"'));
+rrView.act('weak');assert(L.load().sessions['expression:recall'].complete&&rrView.screen.innerHTML.includes('練習完了'));
+assert.deepEqual(Array.from(L.load().sessions['expression:recall'].results,x=>x.assessment.outcome),['assisted','unable']);
+// Long intervals only grow after due-date independent retrieval, preserving existing due dates.
+const lt=L.empty(),li={target:'send',kind:'fast',slot:0};let date=day;
+L.record(lt,li,true,date,{method:'self',outcome:'quick',hintLevel:'none'});
+for(const [level,interval] of [3,7,14,30,60,90,120,180,180].entries()){
+ const prev=lt.records['send:fast'];date=prev.due;
+ L.record(lt,{...li,slot:prev.slot===0?1:0},true,date,{method:'self',outcome:'quick',hintLevel:'none'});
+ assert.equal(lt.records['send:fast'].due,date+interval);assert.equal(lt.records['send:fast'].level,Math.min(level+1,8));
+}
+const oldDue=lt.records['send:fast'].due;
+L.record(lt,li,true,date,{method:'self',outcome:'assisted',hintLevel:'pattern'});
+assert.equal(lt.records['send:fast'].due,oldDue);
+L.record(lt,li,false,date,{method:'self',outcome:'assisted',hintLevel:'pattern'});
+assert.equal(lt.records['send:fast'].due,date+1);assert.equal(lt.records['send:fast'].level,0);
+const saturday=Date.UTC(2026,11,26)/86400000;
+assert.equal(L.reviewSize(undefined,saturday),24);assert.equal(L.reviewSize(undefined,saturday+2),12);
+assert.equal(L.reviewSize(6,saturday),6);assert.equal(L.reviewSize(999,saturday),24);
+const backlog=L.empty();
+for(const g of D.coreGroups)for(const kind of ['recall','build','fast'])L.record(backlog,{target:g.target,kind,slot:g.slots[0],group:g.id},true,day-10);
+const firstOld=L.dueRows(backlog,day)[0],newWeak={target:'send',kind:'react',slot:1};
+L.record(backlog,newWeak,false,day-1);
+assert.equal(L.dueRows(backlog,day)[0],firstOld,'long-overdue good record not starved by fresh weaknesses');
+const beforePlan=JSON.stringify(backlog.records);
+for(const size of [6,12,24]){const a=L.plan('review','due',backlog,rng,day,'u01',size);assert.equal(a.length,size);assert.equal(new Set(a.map(i=>i.group)).size,size);}
+assert.equal(JSON.stringify(backlog.records),beforePlan);
+L.save(backlog);const reviewMenu=view('?mode=review');
+assert(reviewMenu.screen.innerHTML.includes('limit=6')&&reviewMenu.screen.innerHTML.includes('limit=12')&&reviewMenu.screen.innerHTML.includes('limit=24'));
+const shortReview=L.session('review','due',backlog,false,rng,day,'u01',6);
+assert.equal(shortReview.items.length,6);
+assert.equal(L.session('review','due',backlog,false,rng,day,'u01',24),shortReview);
+const resumeView=view('?mode=review');
+assert(resumeView.screen.innerHTML.includes('続きから（残り6問）'));
+console.log('p45: initial pattern → word → independent; explicit guided/alternative/weak advance, no guided mastery; 60–180 day intervals, aged due priority, 6/12/24 sets and resume OK');

@@ -3,14 +3,14 @@
 'use strict';
 const d=window.LEARNING_COURSE_DATA,key='learning-english-preview.learning-course.v1',revision=2;
 const stages={
- expression:[['learn','表現を知る','意味・型・自然な組み合わせ'],['recall','語句を思い出す','英文の空欄を自力で埋める'],['contrast','似た表現を比べる','意図・前置詞・自然な語の選択'],['build','語順を組み立てる','別の英文で文の組み立て']],
+ expression:[['learn','表現を知る','意味・型・自然な組み合わせ'],['recall','語句を思い出す','型ヒントから空欄を埋め、次第に自力で'],['contrast','似た表現を比べる','意図・前置詞・自然な語の選択'],['build','語順を組み立てる','別の英文で文の組み立て']],
  speaking:[['fast','型の高速反復','型指定→語句ヒントで異なる英文を発話'],['nuance','伝え方を使い分ける','場面に合わせ自分で英文を作る'],['listen','聞き取り（意味理解）','似た意味から聞き分ける'],['react','聞いて英語で返す','訳さず会話に反応する'],['transfer','初めての場面で応用','理由・意見・提案などを自分で組み合わせる'],['check','混合定着チェック','未出の英文・既習表現で確認']]
 };
 // 既存のステップ・保存キーをそのままに、中核練習だけ差し込む。
 const coreStages={
- 'core-recall':['core-recall','中核語句を思い出す','日常頻出の組み合わせを空欄で想起'],
+ 'core-recall':['core-recall','中核語句を思い出す','語句のヒントから始め、空欄で想起'],
  'core-build':['core-build','中核語句で文を組み立てる','別の英文で語順を練習'],
- 'core-speak':['core-speak','中核語句を声に出す','別の場面でヒントなしの短文発話']
+ 'core-speak':['core-speak','中核語句を声に出す','別の場面で型を使い、ヒントを減らして発話']
 };
 const coreKinds={'core-recall':'recall','core-build':'build','core-speak':'fast'};
 const groupsFor=unit=>(d.coreGroups||[]).filter(g=>unitOf(d.byId(g.target))===unit);
@@ -37,14 +37,29 @@ const fullHints={
  'work-on':'work on / work in','feel-like':'feel like + 名詞 / -ing または feel + 形容詞','have-time':'have time / make time（for / to）/ have a minute'
 };
 const wordHints={'make-food':'make','make-person':'make','buy-for':'buy','give-hand':'give','send':'send','tell':'tell','say':'say','ask':'ask','show':'show','bring':'bring','pick-up':'pick','care':'care','be-ready':'ready','be-late':'late','be-worried':'worry','work-on':'work','feel-like':'feel','have-time':'have / time'};
-function speechHint(mode,stage,session,item){
- if(item?.kind!=='fast'||mode!=='speaking'||stage!=='fast')return {level:'none',text:''};
- const earlier=session.items.slice(0,session.pos).some(x=>x.target===item.target&&x.kind==='fast');
- const level=earlier?'word':'pattern';
- return {level,text:(earlier?wordHints:fullHints)[item.target]||d.byId(item.target).en};
+// 初回は型・組み合わせを提示し、2回目は語句、3回目以降は原則ヒントなし。
+// 復習・定着チェックは初めから自力で取り出す。ヒントを求めたときだけ補助する。
+function patternHint(item,level='pattern'){
+ const g=item.group&&d.coreById?.(item.group);
+ const pattern=g?g.en:fullHints[item.target]||d.byId(item.target).en;
+ const word=g?g.en.split(/\s+/)[0]:wordHints[item.target]||pattern.split(/\s+/)[0];
+ return {level,text:level==='word'?word:pattern};
+}
+function speechHint(mode,stage,session,item,s=empty()){
+ const guidedStage=mode==='expression'&&['recall','core-recall'].includes(stage)&&item?.kind==='recall'
+  ||mode==='speaking'&&['fast','core-speak'].includes(stage)&&item?.kind==='fast'
+  ||mode==='related'&&item?.kind==='related'&&!!item.group;
+ if(!guidedStage)return {level:'none',text:''};
+ const key=recordKey(item);
+ const earlier=session.items.slice(0,session.pos).filter(x=>recordKey(x)===key).length;
+ const attempts=Math.max(earlier,s.records[key]?.attempts||0);
+ if(attempts>=2)return {level:'none',text:''};
+ return patternHint(item,attempts?'word':'pattern');
 }
 const labels={recall:'語句の想起',contrast:'似た表現の選択',listen:'聞き取り',build:'語順',fast:'瞬間発話',nuance:'ニュアンス',react:'会話反応',transfer:'応用',related:'関連表現の発話'};
-const intervals=[1,3,7,14,30];
+const intervals=[1,3,7,14,30,60,90,120,180];
+const reviewSizes=[6,12,24];
+const reviewSize=(n,day=today())=>reviewSizes.includes(n)?n:[0,6].includes(new Date(day*86400000).getUTCDay())?24:12;
 const today=()=>{const x=new Date();return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/86400000;};
 const empty=()=>({records:{},sessions:{},finished:{},seen:{},recent:{},order:{}});
 let failed=false,blocked=false;
@@ -152,7 +167,7 @@ function priorTargets(s,unit,kind,day,rng){
  const score=t=>{const r=s.records[t.id+':'+kind];return r?(r.due<=day?4:0)+(!r.ok?2:0):1;};
  return shuffle(earlier,rng).sort((a,b)=>score(b)-score(a));
 }
-function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01'){
+function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01',limit=12){
  const make=(t,kind,exclude=[],opts={},source='current')=>{const slot=choose(s,t,kind,rng,exclude,opts);return slot===null?null:{target:t.id,kind,slot,...(opts.group?{group:opts.group}:{}),...(source==='current'?{}:{source})};};
  if(mode==='review'){
   const due=dueRows(s,day),used=new Set(),items=[];
@@ -161,7 +176,7 @@ function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01
    if(r.group&&used.has(r.group))continue;
    const item=make(d.byId(r.target),r.kind,[r.slot],r.group?{group:r.group}:{},'review');
    if(item){items.push(item);if(r.group)used.add(r.group);}
-   if(items.length===12)break;
+   if(items.length===reviewSize(limit,day))break;
   }
   return items;
  }
@@ -251,15 +266,16 @@ function record(s,item,ok,day=today(),assessment=null){
  s.records[id]={...p,target:item.target,kind:item.group?groupKind(item.kind):item.kind,...(item.group?{group:item.group}:{}),slot,level,due,ok:!!ok&&!retainedWeak,attempts:(p?.attempts||0)+1,...(!retainedWeak&&assessment&&!(guided&&ok&&p?.ok&&p.assessment&&!['pattern','word'].includes(p.assessment.hintLevel))?{assessment}:{} )};
  // 合同課題で別表現も練習するが、個別に検証できないため旧表現の習熟度は自動で上げない。
 }
+// 苦手には7日分の優先を付ける。長く期限超過した定着済み語句も取りこぼさない。
 function dueRows(s=load()||empty(),day=today()){
- return Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&Number.isInteger(r.slot)&&(!r.group||validGroup(r))&&r.due<=day).sort((a,b)=>Number(a.ok)-Number(b.ok)||a.due-b.due);
+ return Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&Number.isInteger(r.slot)&&(!r.group||validGroup(r))&&r.due<=day).sort((a,b)=>(a.due-(a.ok?0:7))-(b.due-(b.ok?0:7))||a.due-b.due||Number(a.ok)-Number(b.ok));
 }
 function dayLabel(n){if(!Number.isFinite(n))return '—';const x=new Date(n*86400000);return (x.getUTCMonth()+1)+'/'+x.getUTCDate();}
-function session(mode,stage,s=load()||empty(),restart=false,rng=Math.random,day=today(),unit='u01'){
+function session(mode,stage,s=load()||empty(),restart=false,rng=Math.random,day=today(),unit='u01',limit=12){
  const k=sk(mode,stage,unit),old=s.sessions[k];
  if(!restart&&old?.revision===revision&&!old.complete&&Array.isArray(old.items)&&old.items.length&&old.items.every(valid)&&Number.isInteger(old.pos)&&old.pos>=0&&old.pos<old.items.length)return old;
  // 旧版の途中セットだけ新形式で出し直す。回答済みの記録・復習日は残る。
- const items=plan(mode,stage,s,rng,day,unit);
+ const items=plan(mode,stage,s,rng,day,unit,limit);
  const out={revision,items,pos:0,results:[],complete:false};
  s.sessions[k]=out;if(items.length)s.order[k]=items[0].target;
  save(s);return out;
@@ -326,5 +342,5 @@ function summary(s=load()||empty(),unit=null){
  const records=Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&(!unit||unitOf(d.byId(r.target))===unit));
  return {due:dueRows(s).filter(r=>!unit||unitOf(d.byId(r.target))===unit).length,targets:new Set(records.map(r=>r.target)).size,attempts:records.reduce((n,r)=>n+(r.attempts||0),0),long:new Set(records.filter(r=>!r.group&&r.level>=2&&r.ok&&!['pattern','word'].includes(r.assessment?.hintLevel)&&['fast','react','transfer','nuance'].includes(r.kind)).map(r=>r.target)).size,next:records.filter(r=>r.due>today()).sort((a,b)=>a.due-b.due)[0]?.due};
 }
-window.LEARNING_COURSE={key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,wordTiles,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint};
+window.LEARNING_COURSE={key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,wordTiles,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint,patternHint,reviewSize,reviewSizes};
 })();
