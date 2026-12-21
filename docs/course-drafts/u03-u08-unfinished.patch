@@ -1,0 +1,545 @@
+diff --git a/learning-course-expansion.js b/learning-course-expansion.js
+index d2996b8..1474c6a 100644
+--- a/learning-course-expansion.js
++++ b/learning-course-expansion.js
+@@ -201,7 +201,7 @@ const second=[
+  contrast:[['会話をお願いする','今、少し時間が取れるか聞く。',['Do you have a minute?','今、少し時間ある？','短時間の余裕。'],['Are you free this weekend?','週末は空いてる？','特定の予定の空き。'],['Can you make time next week?','来週時間を作ってくれる？','調整して時間を確保する依頼。']],['忙しくても友人に会う','意識して時間を確保する。',['I’ll make time for you.','君のために時間を作るよ。','意識的に確保。'],['I have time for you now.','今なら君に使える時間があるよ。','現在の空き。'],['I’m free for now.','今のところ空いてるよ。','予定が空いている。']]
+  ]}}
+ ];
+-const units=[{id:'u01',title:'基本の語順・日常で使う12表現',goal:'誰が誰に何をするか、自然な語順で伝える。',targets:D.targets.slice()}, {id:'u02',title:'be動詞と一般動詞',goal:'状態・行動・気分・時間の余裕を区別して会話に使う（横断練習の検証用）。',targets:[]}];
++const units=[{id:'u01',title:'基本の語順・日常で使う12表現',goal:'誰が誰に何をするか、自然な語順で伝える。',targets:D.targets.slice()}, {id:'u02',title:'be動詞と一般動詞',goal:'状態・行動・気分・時間の余裕を区別して会話に使う。',targets:[]}];
+ const norm=s=>s.replace(/[’‘]/g,"'").toLowerCase().replace(/[.!?。]/g,'').trim().replace(/\s+/g,' ');
+ const examples=(t,base,b)=>{
+  const add=(role,p)=>{const slot=t.examples.length; t.examples.push({id:t.id+'-'+slot,target:t.id,slot,role,...p});return slot;};
+@@ -285,9 +285,10 @@ D.nuances.push(...secondNuance.map(([target,scene,goal,en,ja,alt,altJa,note])=>(
+ D.units=units;D.unit=id=>units.find(u=>u.id===id)||units[0];
+ D.contrasts=contrasts;D.normalise=norm;
+ const answerRefs=new Map(),ref=(en,key)=>{if(!en)return;const k=norm(en);if(!answerRefs.has(k))answerRefs.set(k,[]);answerRefs.get(k).push(key);};
+-for(const t of D.targets){for(const q of t.examples)ref(q.en,t.id+':example:'+q.slot);
++D.refreshAnswerRefs=()=>{answerRefs.clear();for(const t of D.targets){for(const q of t.examples)ref(q.en,t.id+':example:'+q.slot);
+  D.nuances.filter(q=>q.target===t.id).forEach((q,i)=>ref(q.en,t.id+':nuance:'+i));
+  contrasts.filter(q=>q.target===t.id).forEach(q=>ref(q.options[0].en,t.id+':contrast:'+q.slot));
+ }
++};D.refreshAnswerRefs();
+ D.answerRefs=q=>answerRefs.get(norm(q.en||q.options?.[0]?.en||''))||[];
+ })();
+diff --git a/learning-course-units.js b/learning-course-units.js
+new file mode 100644
+index 0000000..ab6af2b
+--- /dev/null
++++ b/learning-course-units.js
+@@ -0,0 +1,514 @@
++/* u03–10: 既存フレーム・型の例文を再利用し、役割を分けた場面問題を追加する。
++   同じ型の語句だけを変える場合も、場面と選ぶ意図を個別指定。
++   旧教材と進捗は変更しない。IDとslotは追加順を維持する。 */
++(function(){
++'use strict';
++const D=window.LEARNING_COURSE_DATA, F=window.COURSE_FLUENCY, PT=window.PT;
++const units=[
++ ['u03','冠詞・数・量','初出・特定・数え方を自然に区別する','店や物を紹介する'],
++ ['u04','代名詞・所有格','誰の物か、誰のためか、何を指すかを明確にする','忘れ物や持ち物'],
++ ['u05','形容詞・副詞','印象、程度、話し方を細かく表す','感想や人への評価'],
++ ['u06','否定・疑問・確認','相手に尋ねる、断る、予想を確認する','予定や情報の確認'],
++ ['u07','現在形・頻度・進行形','普段と今、頻度や例外を自然に伝える','暮らしや習慣'],
++ ['u08','場所・時間の前置詞','待ち合わせ・位置・時間を誤解なく伝える','移動や予定'],
++ ['u09','基本動詞・日常の語句','似た動詞や句動詞を場面に応じて使う','探し物や日常の用事'],
++ ['u10','自己紹介・趣味・関心','好みの温度感、背景、相手への関心を伝える','初対面や趣味の会話']
++].map(([id,title,goal,scene])=>({id,title,goal,scene,targets:[],rounds:{learn:1,recall:1,contrast:2,build:1,listen:2,fast:3,nuance:2,react:1,transfer:1,check:2}}));
++const unitMap=new Map(units.map(u=>[u.id,u]));
++const unpack=s=>s.trim().split('\n').map(x=>x.split('|'));
++function addTarget(unitId,id,en,ja,note,frameIndexes,patterns,manual,comparison,rows){
++ const u=unitMap.get(unitId),t={id:unitId+'-'+id,en,ja,note,unit:unitId,examples:[],legacyPatterns:patterns.slice(),legacyFrames:[]};
++ u.targets.push(t);D.targets.push(t);
++ const seen=new Set(),add=(role,fields)=>{
++  const k=D.normalise(fields.en);if(seen.has(k))return;seen.add(k);
++  const slot=t.examples.length;t.examples.push({id:t.id+'-'+slot,target:t.id,slot,role,...fields});
++ };
++ for(const i of frameIndexes){const f=F.forUnit(unitId)[i];t.legacyFrames.push(f.id);f.examples.forEach((q,j)=>add(j<2?'base':'fast',{scene:u.scene+'・型の言い換え',ja:q.ja,en:q.en,legacyId:q.id}));}
++ for(const pid of patterns){
++  const p=PT.byId(pid);if(!p)throw Error('Missing pattern: '+pid);
++  for(const sl of p.slots) add('fast',{scene:PT.noteOf(p,sl)?.scene||u.scene+'・'+p.group,ja:PT.jaOf(p,sl),en:PT.sentence(p,sl[1]),legacyId:pid});
++ }
++ for(const [role,scene,a,b,c,d,e] of unpack(manual)){
++  if(role==='B'||role==='F'||role==='K')add({B:'base',F:'fast',K:'check'}[role],{scene,ja:a,en:b});
++  else if(role==='R')add('recall',{scene,ja:a,en:b,gap:c});
++  else if(role==='A')add('react',{scene,audio:a,audioJa:b,en:c,ja:d});
++  else if(role==='T')add('transfer',{scene,goal:a,en:b,ja:c,tip:d,related:e||undefined});
++  else throw Error('Unknown role '+role);
++ }
++ // Each triple is valid English; the stated context establishes the most fitting one.
++ // Three independently authored scenes for each role. No shared primary answer across roles.
++ const [opts,notes]=comparison,sub=(s,x,y)=>s.replaceAll('%',x).replaceAll('@',y);
++ for(const [i,[eng,jp,scene,goal,answer]] of unpack(rows).entries()){
++  const k=+answer,options=opts.map(([en,ja],o)=>({id:o,en:sub(en,eng,jp),ja:sub(ja,eng,jp),note:notes[o],correct:o===k}));
++  const chosen=options[k],alt=options[(k+1)%3],role=i%3;
++  if(role===0)add('listen',{scene,en:chosen.en,ja:chosen.ja,distractors:options.filter((_,o)=>o!==k).map(o=>o.ja),tip:chosen.note+' '+alt.note});
++  if(role===1){const slot=D.contrasts.filter(q=>q.target===t.id).length;D.contrasts.push({target:t.id,slot,scene,goal,options:[chosen,...options.filter((_,o)=>o!==k)]});}
++  if(role===2)D.nuances.push({target:t.id,scene,goal,en:chosen.en,ja:chosen.ja,alt:alt.en,altJa:alt.ja,note:chosen.note+' '+alt.note});
++ }
++}
++addTarget('u03','a-an','a / an + 名詞','初めて話す一つ・どれでもよい一つ','a/an は未特定の一つ。音が母音で始まれば an。the は相手も特定できる物。',[0],[],`
++B|落とし物|古い傘を見つけた。|I found an old umbrella.
++F|作業開始|新しいノートが要る。|I need a new notebook.
++R|受付|身分証を一枚持ってます。|I have an ID card.|an ID card
++R|外出|銀行を一軒探している。|I'm looking for a bank.|a bank
++A|道を尋ねられる|Do you know where I can get a snack?|軽食を買える所は知ってる？|There's a convenience store nearby.|近くにコンビニがあるよ。
++A|仕事の休憩|Where can we sit?|どこに座れる？|Let's find an empty table.|空いているテーブルを探そう。
++T|友人と旅行|未定の宿を一軒探したい、予算も伝える。|Let's find a hotel under eighty dollars a night.|一泊80ドル未満のホテルを探そう。|未特定の一軒・予算。
++T|友人宅で作業|何か書く物を借りたい、理由も言う。|Could I borrow a pencil? I need to write down an address.|鉛筆を借りてもいい？住所を書き留めたいんだ。|一つの物、必要な理由。
++T|朝食の準備|友達に卵を一つ使ってオムレツを作ると提案。|I can make you an omelet with one egg.|卵一つでオムレツを作ってあげられるよ。|冠詞と make 人 物。|make-person
++T|贈り物|まだ決めていないマグカップを母に買うつもりだと伝える。|I'll buy a mug for my mom.|母にマグカップを買うね。|未特定の一つと受け手。|buy-for
++K|駅の売店|雑誌を一冊買った。|I bought a magazine.
++K|会議|別の案が一つある。|I have an alternative idea.
++`,[[["Let's find a %.","どこか@を一軒探そう。"],["Let's find the %.","例の@を探そう。"],["Let's find another %.","別の@を一軒探そう。"]],['a は未特定の一軒。','the は双方が共有する対象。','another は今のものとは別の一つ。']],`
++café|カフェ|散歩中|店は決めていないので休める店を探そう。|0
++bakery|パン屋|旅行中、昨日地図で見た店を思い出した|昨日話した店を探す提案。|1
++bookstore|書店|入った店に欲しい本がなかった|別の書店を探す提案。|2
++restaurant|レストラン|お昼の相談|どこでもいいので一軒探そう。|0
++pharmacy|薬局|ホテルで教わった薬局への道を確認|教わった特定の薬局を探す。|1
++supermarket|スーパー|最初の店が閉店している|別のスーパーを探そうと提案。|2
++park|公園|近所を初めて散歩している|どこか公園を探す提案。|0
++library|図書館|昨日予約した資料の受取先を確認|二人で話した図書館を探そう。|1
++coffee shop|コーヒー店|満席の店から出た|別の店を探すよう提案。|2
++`);
++addTarget('u03','the','the / this / that','共有済みの対象と指し示す物','the は特定できる物。this/that は近さや指示を伴う。',[1],[],`
++B|部屋に入る|窓を開けてもいい？|Can I open the window?
++F|道案内|そのホテルは川のすぐそばだ。|The hotel is right by the river.
++R|会議の後|その資料は机の上にあるよ。|The document is on the desk.|The document
++R|帰宅|電気を消してくれる？|Could you turn off the light?|the light
++A|友人が家で探し物|Have you seen my phone?|私のスマホ見た？|It's on the kitchen counter.|台所のカウンターにあるよ。
++A|駅の案内|Which exit should I use?|どの出口を使えばいい？|Use the exit next to the ticket office.|切符売場の隣の出口を使って。
++T|旅行の話|初めて見つけた店を紹介し、その店の特徴を続けて話す。|I found a little bookstore. The store has a café at the back.|小さな書店を見つけた。店の奥にカフェがある。|初出と再言及。
++T|部屋の案内|相手も知っている椅子の場所を説明し、座ってよいと伝える。|The chair by the window is free. You can sit there.|窓際の椅子が空いているよ。そこに座っていいよ。|特定と場所。
++T|職場|先ほど話したファイルを同僚に送ると伝える。|I'll send you the file we talked about.|さっき話したファイルを送るね。|the と send 人 物。|send
++T|待ち合わせ|二人で決めた入口に着いたと連絡し、相手を迎えに行く。|I'm at the entrance. I'll pick you up there.|例の入口にいるよ。そこで迎えに行くね。|共有地点と迎え。|pick-up
++K|旅先で|駅前のホテルは満室だった。|The hotel near the station was full.
++K|共有の作業|昨日のメールを確認した？|Did you check the email from yesterday?
++`,[[["Where's the %?","例の@はどこ？"],["Where's this %?","この@はどこにある？"],["Where's that %?","あの@はどこにある？"]],['the は共通知識で特定。','this は手元の資料・目の前などで指示。','that は離れた対象を指示。']],`
++charger|充電器|ホテルの部屋|二人で使っている充電器の場所を聞く。|0
++shop|店|地図上で指を置く|今指している店の場所を尋ねる。|1
++building|建物|遠くの建物を見ながら地図で位置を確かめる|あの建物がどの位置か聞く。|2
++key|鍵|家族との電話|いつもの鍵の場所を聞く。|0
++museum|美術館|ガイドブックを指しながら|このページの美術館の場所を聞く。|1
++café|カフェ|遠くの看板を見ながら地図を見る|指しているあの店の場所を聞く。|2
++remote|リモコン|テレビを見る前|いつものリモコンはどこか聞く。|0
++restaurant|レストラン|スマホで店を見せながら|この店がどこか聞く。|1
++tower|塔|遠くに見える塔を指して|あの塔の場所を地図で確認する。|2
++`);
++addTarget('u03','amount','some / a little / a lot of','不可算名詞と量','some は不特定量、a little は少量、a lot of は多量。a glass of など容器で数えられる。',[],['course-u03'],`
++B|飲食店|水を一杯ください。|I'd like a glass of water, please.
++B|友人宅|少しアドバイスが欲しい。|I could use some advice.
++F|カフェ|ミルクをもう少し入れようか？|Would you like a little more milk?
++F|買い出し|パスタを二袋買った。|I bought two bags of pasta.
++F|朝食|パンを一切れ食べた。|I had a slice of bread.
++R|宿泊先|情報を少しもらえますか？|Could I get some information?|some information
++R|台所|砂糖を小さじ一杯入れて。|Add a teaspoon of sugar.|a teaspoon of sugar
++A|飲食店|Would you like another glass?|もう一杯いかが？|Yes, please. Just a little more.|お願いします。ほんの少しだけ。
++A|友人|How much bread do we need?|パンはどれくらい必要？|Two loaves should be enough.|二斤あれば十分だと思う。
++T|お茶の時間|紅茶がほしい、ミルクと砂糖は少量にしてほしいと頼む。|I'd like some tea with a little milk and sugar, please.|紅茶にミルクと砂糖を少し入れてください。|飲料・量。
++T|引っ越し|荷物が多いが時間は少しあると説明する。|We have a lot of luggage, but we still have a little time.|荷物が多いけど、まだ少し時間がある。|不可算名詞の量。
++T|友人が疲れて来た|水を一杯出してあげると言う。|I'll bring you a glass of water.|水を一杯持ってくるね。|量と bring 人 物。|bring
++T|共同作業|手伝いが少し必要なので時間があるか聞く。|I need a little help. Do you have time right now?|少し手伝ってほしい。今時間ある？|少量と時間。|have-time
++K|朝食|コーヒーを二杯注文した。|I ordered two cups of coffee.
++K|相談|それには多くの忍耐が必要だ。|It takes a lot of patience.
++`,[[["We need some %.","@がいくらか必要だ。"],["We need a little %.","@が少量必要だ。"],["We need a lot of %.","@が大量に必要だ。"]],['some は量を特に強調しない。','a little は少量で足りるという焦点。','a lot of は多量を表す。']],`
++water|水|買い出し|量を決めず水が必要と言う。|0
++salt|塩|調理中、味が少し足りない|少量だけ塩が必要だと伝える。|1
++ice|氷|大人数の野外イベント|大量の氷が必要だと伝える。|2
++coffee|コーヒー|事務所の備品|量は未定で買い足す必要がある。|0
++oil|油|フライパンに薄くひく|ほんの少し油が必要。|1
++rice|米|来客が20人いる|かなり多くの米が必要。|2
++milk|牛乳|冷蔵庫の中身|量は未定で必要と告げる。|0
++flour|小麦粉|生地が少しべたついている|少量だけ必要。|1
++paper|紙|参加者全員に資料を配る|大量の紙が必要。|2
++`);
++addTarget('u04','possessive','my / your / their + 名詞','名詞の前で持ち主を示す','所有格は名詞の前。my own は自分専用を強調する。',[0],['course-u04'],`
++B|集まり|自分のカップを持参するよ。|I'll bring my own cup.
++F|帰宅|君の上着を車に置いたよ。|I left your coat in the car.
++R|受付|彼女の名前を教えてください。|Could you tell me her name?|her name
++R|仕事|彼らの予定を確認するね。|I'll check their schedule.|their schedule
++A|旅行|Do we need to share towels?|タオルは共用なの？|No, you can bring your own towel.|いや、自分のタオルを持ってこられるよ。
++A|準備|Have you seen my ticket?|チケットを見た？|Your ticket is on the table.|君のチケットはテーブルにあるよ。
++T|友人と外出|相手の傘を借りたい、雨が降っていると説明する。|Can I borrow your umbrella? It's raining outside.|傘を借りてもいい？ 外は雨だよ。|持ち主と理由。
++T|共同作業|自分の担当と相手の担当を区別して説明する。|I'll finish my part today. Can you check your part tomorrow?|今日自分の担当を終えるね。明日君の担当を確認してくれる？|所有と役割。
++T|持ち寄り|自分の作った料理と、相手への分を区別して伝える。|This is my lunch, but I made you a sandwich too.|これは私の昼食だけど君にもサンドイッチを作ったよ。|所有格と make 人 物。|make-person
++T|職場|同僚の連絡先を別の同僚に送ると伝える。|I'll send you his contact details.|彼の連絡先を送るね。|所有格と send。|send
++K|駅|彼のかばんを見かけた。|I saw his bag.
++K|旅行|自分専用の充電器がある。|I have my own charger.
++`,[[["Is this your %?","これはあなたの@？"],["Is this my %?","これは私の@？"],["Is this their %?","これは彼らの@？"]],['your は会話相手の所有。','my は自分の所有。','their は第三者の所有。']],`
++notebook|ノート|会議室|相手のノートか聞く。|0
++ticket|切符|同じ切符が並ぶ受付|自分の切符か確認する。|1
++bottle|ボトル|先に帰った二人の荷物|その二人のボトルか聞く。|2
++scarf|マフラー|友人の家|友人本人のマフラーか尋ねる。|0
++passport|パスポート|旅の準備|手に取った物が自分のか確認する。|1
++key|鍵|別のグループが去った後|そのグループの鍵か聞く。|2
++phone|携帯|席を離れた友人に|相手自身の携帯か尋ねる。|0
++jacket|上着|コート掛け|似た上着のうち自分のものか尋ねる。|1
++bag|かばん|友人夫婦が先に帰宅|夫婦の物か確認する。|2
++`);
++addTarget('u04','mine','mine / yours / theirs','名詞を繰り返さず所有を示す','mine は my + 名詞に相当。所有者と受け取る人は別。',[1],[],`
++B|荷物の確認|こちらは私のじゃない。|This isn't mine.
++F|持ち寄り|君のと私のは似ているね。|Yours looks like mine.
++R|集合|赤いのは彼女のです。|The red one is hers.|hers
++R|図書館|あの本は彼らのだよ。|That book is theirs.|theirs
++A|忘れ物|Is this your umbrella?|あなたの傘？|No, mine is blue.|違うよ、私のは青い。
++A|食事|Which dessert is mine?|どれが私のデザート？|Yours is the one with strawberries.|いちごが載っているのが君のだよ。
++T|料理の持ち寄り|自分の料理は辛く、相手のは控えめだと説明する。|Mine is quite spicy, but yours is mild.|私のはかなり辛いけど、君のは控えめだね。|代名詞と形容詞。
++T|職場|似たペンを区別し、自分のものだけ借りてよいと言う。|Mine is the silver one. You're welcome to borrow it.|銀色が私のだよ。よければ借りていいよ。|対象と許可。
++T|友人との旅行|相手の切符を見つけ、自分のは別にあると伝える。|I found yours. Mine is in my wallet.|君のを見つけたよ。私のは財布にある。|所有代名詞と a/the の既習語句。|u03-the
++T|買い物|自分のバッグは青、相手の分は黒を買ったと話す。|Mine is blue. I bought a black one for you.|私のは青。君の分は黒を買ったよ。|所有と受け手。|buy-for
++K|カフェ|この席は私たちのだ。|This seat is ours.
++K|音楽|彼のギターは私のより古い。|His guitar is older than mine.
++`,[[["The % is mine.","@は私のものだ。"],["The % is yours.","@は君のものだ。"],["The % is for you.","@は君のために用意したものだ。"]],['mine は自分の所有。','yours は相手の所有。','for you は相手用・受け手。所有権を明示しない。']],`
++mug|マグカップ|職場の台所|自分の所有物と伝える。|0
++plate|皿|片付け中|相手が持参した皿だと知らせる。|1
++sandwich|サンドイッチ|昼休み|相手に用意したものだと知らせる。|2
++suitcase|スーツケース|空港|これが自分のものと説明。|0
++coat|上着|玄関|友人の上着だと教える。|1
++parcel|荷物|受付|相手宛ての荷物だと知らせる。|2
++pen|ペン|机の上|自分のペンと明示。|0
++scarf|マフラー|忘れ物を整理|相手の持ち物と明示。|1
++cake|ケーキ|誕生日|相手のために用意したと伝える。|2
++`);
++addTarget('u04','whose','whose / which / who','所有者・選択・人を訪ねる','whose は所有者、which は選択、who は人そのもの。',[],['whose'],`
++B|受付|これは誰の荷物ですか？|Whose luggage is this?
++B|買い物|どちらの色が好き？|Which color do you prefer?
++F|会議室|あの書類は誰の？|Whose are those papers?
++F|駅|誰と待ち合わせなの？|Who are you meeting?
++F|道案内|どちらの出口を使えばいい？|Which exit should I use?
++R|教室|この辞書は誰の？|Whose dictionary is this?|Whose
++R|写真|誰がその写真を撮ったの？|Who took that picture?|Who
++A|忘れ物|Do you know whose umbrella this is?|これ誰の傘か知ってる？|It might be my friend's.|友達のかもしれない。
++A|店内|There are two blue jackets here.|青い上着が二つあるよ。|Which one is yours?|どっちが君の？
++T|落とし物|誰の物かわからない、受付で確認すると伝える。|I don't know whose wallet this is. I'll ask at reception.|誰の財布か分からない。受付で聞いてみるね。|所有者＋次の行動。
++T|荷物の整理|誰の充電器か、どちらが自分のかを確認する。|Whose charger is on the floor? Which one is mine?|床の充電器は誰の？ どっちが自分の？|whose と which の役割。
++T|旅行先|誰の傘か尋ね、見当たらない人には店を探す提案。|Whose umbrella is this? If you need one, let's find a shop.|これは誰の傘？ 必要なら店を探そう。|所有と未特定の一軒。|u03-a-an
++T|職場|この資料の持ち主を確認してから相手に渡すと伝える。|I'll ask whose folder this is and give it back to them.|このフォルダーが誰のか聞いて、その人に返すね。|所有者への質問と返却。|ask
++K|楽屋|これは誰の楽器？|Whose instrument is this?
++K|友人の写真|誰がその人に花をあげたの？|Who gave her the flowers?
++`,[[["Whose % is this?","これは誰の@？"],["Which % is yours?","どの@が君の？"],["Is this your %?","これは君の@？"]],['whose は未知の所有者。','which は候補から選ぶ。','Is this your は特定の物が相手のか確認。']],`
++hat|帽子|忘れ物|誰の帽子か広く尋ねる。|0
++bike|自転車|駐輪場|何台かある中から相手の自転車を聞く。|1
++wallet|財布|相手の近くに落ちていた|持ち主が相手か確認する。|2
++pencil|鉛筆|教室の落とし物|持ち主が誰か聞く。|0
++seat|席|複数席を案内|どの席が相手のか聞く。|1
++laptop|ノートPC|相手が使っていたらしいPCを見せる|そのPCが相手のか確認。|2
++headphone case|ヘッドホンケース|共有スペース|誰の物か聞く。|0
++desk|机|オフィス案内|どの机が相手のか尋ねる。|1
++camera|カメラ|友人のそばに置いてある|それが相手のか尋ねる。|2
++`);
++addTarget('u05','impression','sound / look / feel + 形容詞','聞こえ方・見え方・感覚','sound は聞いた印象、look は見た印象、feel は触感や実感。',[0],['looks-cute','you-look','can-sound','can-look','course-u05'],`
++B|休日の話|それは良さそうだね。|That sounds nice.
++F|試着|その色、似合ってるね。|That color looks good on you.
++R|お店|そのスープ、おいしそう。|That soup looks delicious.|looks delicious
++R|友人の提案|それはちょっと危なそうに聞こえる。|That sounds a bit risky.|sounds a bit risky
++A|旅行の相談|I found a quiet place by the sea.|海辺に静かな場所を見つけたよ。|That sounds lovely.|すてきそうだね。
++A|試着室|What do you think of this coat?|このコート、どう思う？|It looks great on you.|すごく似合ってるよ。
++T|友人の話|計画は楽しそう、ただ費用が気になると伝える。|That sounds fun, but I'm a bit worried about the cost.|楽しそうだけど費用が少し心配。|印象と懸念。
++T|試着|見た目は素敵だが生地が硬いと伝える。|It looks beautiful, but the fabric feels stiff.|見た目はすてきだけど生地が硬く感じる。|視覚と触感。
++T|友人の仕事|新しい仕事は大変そう、手伝えることがあるか聞く。|That sounds exhausting. Can I give you a hand with anything?|大変そうだね。何か手伝おうか？|印象＋申し出。|give-hand
++T|料理|おいしそうな料理を見て、自分も作りたいと伝える。|That looks delicious. I'd like to make some at home.|おいしそう。家でも作ってみたい。|見た印象と make。|make-food
++K|内見|この部屋は明るく見える。|This room looks bright.
++K|アイデア|その説明は納得できそうだ。|That explanation sounds reasonable.
++`,[[["It sounds %.","聞いた感じは@。"],["It looks %.","見た感じは@。"],["It feels %.","実際に触れたり体験した感じは@。"]],['sound は耳や説明からの判断。','look は視覚からの判断。','feel は直接の感覚・体験。']],`
++good|良い|電話で音楽を聴く|耳で判断した感想。|0
++comfortable|快適そう|写真でソファを見る|見た印象を伝える。|1
++soft|柔らかい|生地を触る|触った感覚を伝える。|2
++strange|変|友人の話を聞いた|聞いた印象を伝える。|0
++heavy|重そう|持つ前に荷物を見る|見た目の印象。|1
++warm|暖かい|手袋をはめた|直接の感覚。|2
++relaxing|安らげそう|旅の話を聞く|聞いた印象。|0
++cheap|安っぽい|写真で家具を見る|見た目だけの印象。|1
++rough|ざらざらする|木材をなでた|触感を伝える。|2
++`);
++addTarget('u05','adverbs','clearly / calmly / briefly','動作の仕方を表す副詞','明瞭さ・落ち着き・短さは別の評価。形容詞は名詞や状態を説明する。',[1],[],`
++B|仕事|彼女は問題を丁寧に説明した。|She explained the problem carefully.
++F|レッスン|もう少しゆっくり話せますか？|Could you speak a little more slowly?
++R|友人|彼は意見を正直に述べた。|He expressed his opinion honestly.|honestly
++R|報告|彼女は静かに部屋を出た。|She left the room quietly.|quietly
++A|英会話|Was my explanation easy to follow?|説明は分かりやすかった？|Yes, you explained it very clearly.|うん、とても明瞭に説明してくれた。
++A|友人|How did the meeting go?|会議はどうだった？|Everyone spoke quite calmly.|みんなかなり落ち着いて話したよ。
++T|案内を聞いた後|親切だったが速すぎて一部聞き逃したと話す。|The staff were helpful, but they spoke too quickly for me.|店員は親切だったけど、私には話すのが速すぎた。|人の評価と動作の評価。
++T|レッスン|丁寧かつ簡潔に説明してもらったことを感謝する。|Thanks for explaining it so clearly and briefly.|とても明瞭かつ簡潔に説明してくれてありがとう。|二つの副詞、感謝。
++T|職場|相手に変更点を簡潔に伝え、資料も送ると約束。|I'll explain the changes briefly and send you the updated file.|変更点を簡潔に説明して、更新したファイルを送るね。|副詞と send。|send
++T|授業|先生にもう少しゆっくり話してと頼み、不明点も聞く。|Could you speak more slowly? I'd like to ask about the last point.|もう少しゆっくり話せますか？ 最後の点を質問したいです。|副詞と ask about。|ask
++K|発表|彼は自信を持って質問に答えた。|He answered the question confidently.
++K|会話|彼女は自然に英語を話す。|She speaks English naturally.
++`,[[["He explained % clearly.","彼は@を明瞭に説明した。"],["He explained % calmly.","彼は@を落ち着いて説明した。"],["He explained % briefly.","彼は@を手短に説明した。"]],['clearly は理解しやすさ。','calmly は感情に左右されない態度。','briefly は時間・情報量の短さ。']],`
++the rules|ルール|新人研修|全員が理解できた明瞭さを評価。|0
++the change|変更|意見が衝突した会議|感情的にならず話した態度を評価。|1
++the plan|計画|残り時間1分|短くまとめたことを評価。|2
++the instructions|指示|作業の説明|迷わず作業できた明瞭さ。|0
++the problem|問題|苦情を受けた後|動揺せず説明した態度。|1
++the results|結果|急いでいる相手に|説明時間が短かった点を示す。|2
++the process|手順|研修後|手順が理解しやすかったこと。|0
++his decision|彼の判断|反論が続く中|冷静に話したこと。|1
++the schedule|日程|電車が来る直前|必要な内容を手短に説明した。|2
++`);
++addTarget('u05','degree','a little / really / too','程度と評価の違い','a little は少し、really は強調、too は基準を超え問題になる程度。',[],['thats-adj','youre-so'],`
++B|友人の話|今日は少し疲れてる。|I'm a little tired today.
++B|音楽|その演奏は本当に素晴らしいね。|That performance was really impressive.
++F|買い物|これはちょっと高すぎる。|This is a bit too expensive.
++F|食事|これはかなり辛いね。|This is pretty spicy.
++F|仕事|その案は少し複雑だ。|That idea is somewhat complicated.
++R|旅|道が混みすぎて進めない。|The road is too crowded to move.|too crowded
++R|レッスン|本当に助かった。|That was really helpful.|really helpful
++A|友人|Do you want to go running?|走りに行きたい？|I'm a little tired, but a short run sounds nice.|少し疲れてるけど短いランなら良さそう。
++A|店員|Is the music all right?|音楽の音量は大丈夫ですか？|It's a bit too loud for me.|私には少し大きすぎます。
++T|友人の料理|本当においしいが自分には少し辛すぎると伝える。|It's really tasty, but a little too spicy for me.|本当においしいけど、私には少し辛すぎる。|褒める＋基準超過。
++T|会議|少し難しそうなのでゆっくり説明してほしいと頼む。|It sounds a little complicated. Could you explain it more slowly?|少し複雑そうですね。もう少しゆっくり説明してもらえますか？|程度・依頼。
++T|仕事|少し不安だが、準備はできていると伝える。|I'm a little nervous, but I'm ready to give it a try.|少し緊張しているけど、挑戦する準備はできている。|程度と ready。|be-ready
++T|友人宅|音が大きすぎると言い、自分の音量を下げる提案。|It's a bit too loud. I'll turn down my speaker.|少し音が大きすぎるね。私のスピーカーを小さくするよ。|程度と所有格。|u04-possessive
++K|店内|この部屋は本当に快適だ。|This room is really comfortable.
++K|荷物|この箱は一人で運ぶには重すぎる。|This box is too heavy to carry alone.
++`,[[["It's a little %.","少し@。"],["It's really %.","本当に@。"],["It's too %.","@すぎる。"]],['a little は程度が小さい。','really は強く評価。','too は許容範囲を超える。']],`
++cold|寒い|部屋の温度|少し寒いと言う。|0
++noisy|うるさい|駅前|かなり音が大きいが許容内だと強調。|1
++hot|熱い|飲み物|飲めないほど熱いと言う。|2
++dark|暗い|部屋|ほんの少し暗いと伝える。|0
++expensive|高い|店|値段に驚いたが買える範囲と強調。|1
++heavy|重い|荷物|一人では運べない重さ。|2
++late|遅い|待ち合わせ|少し時刻が遅いと伝える。|0
++difficult|難しい|課題|かなり難しいが挑戦できると強調。|1
++salty|塩辛い|夕食|食べづらいほど塩辛いと言う。|2
++`);
++addTarget('u06','be-question','Are you / Is it ...?','状態・都合を尋ねる','be を主語の前に置く。Can は可能・都合、Are you -ing は予定や行動。',[0],['are-you-free'],`
++B|仕事|明日の準備はできてる？|Are you ready for tomorrow?
++F|友達|今、家にいる？|Are you at home now?
++R|会場|この席は空いていますか？|Is this seat free?|Is this
++R|電話|まだ忙しい？|Are you still busy?|Are you
++A|予定|Are you free this evening?|今晩空いてる？|Yes, I'm free after seven.|うん、7時以降なら空いてるよ。
++A|友達|Is everything ready for the trip?|旅行の準備は全部できた？|Almost. I just need to pack my bag.|もう少し。荷物を詰めるだけだよ。
++T|会場|友人の都合を確認し、難しければ別の日を提案する。|Are you free on Saturday? If not, how about Sunday?|土曜空いてる？ 無理なら日曜はどう？|状態と代案。
++T|店員|在庫があるか、試着できるか尋ねる。|Is this in stock? Can I try it on?|これは在庫がありますか？ 試着できますか？|状態と可能性。
++T|外出|相手の準備を聞き、自分は迎えに行けると話す。|Are you ready? I can pick you up in ten minutes.|準備できた？ 10分で迎えに行けるよ。|be の質問＋迎え。|pick-up
++T|仕事|資料の準備ができたか聞き、すぐ送ってほしいと依頼。|Is the report ready? Could you send it to me?|報告書は完成した？ 送ってもらえる？|be と send。|send
++K|出先|この店は今開いてる？|Is the shop open now?
++K|集まり|あなたも参加する予定？|Are you joining us?
++`,[[["Are you free %?","@空いてる？"],["Can you come %?","@来られる？"],["Are you coming %?","@来る予定？"]],['free は都合・空き。','can は参加できるか。','coming は参加の予定。']],`
++tonight|今夜|まだ誘う前|空き時間を確認する。|0
++tomorrow|明日|急な集まり|参加可能か聞く。|1
++on Friday|金曜に|すでに招待済み|参加予定か聞く。|2
++this evening|今夕|予定を聞く前|時間が空いているか確認。|0
++this Saturday|今度の土曜|当日手伝いが必要|来られるか聞く。|1
++next week|来週|予約済みのイベント|参加予定を確かめる。|2
++after lunch|昼食後|相談したい|空いているか聞く。|0
++on Sunday|日曜に|練習の人数が不足|来ることが可能か聞く。|1
++on Monday|月曜に|参加表明を聞いた後|予定を再確認。|2
++`);
++addTarget('u06','do-question','Do / Does ...?・Do you happen to know ...?','習慣・事実・情報を尋ねる','do/does の後は動詞原形。happen to know は知っていれば、という柔らかい質問。',[1],['course-u06'],`
++B|店員|現金を受け付けていますか？|Do you accept cash?
++F|道案内|このバスは駅に行きますか？|Does this bus go to the station?
++R|雑談|彼はここで働いているの？|Does he work here?|Does he
++R|施設|何時に閉まるかご存じですか？|Do you happen to know when it closes?|happen to know
++A|店員|Do you need anything else?|他に何か必要ですか？|Yes. Do you sell batteries?|はい。電池は売っていますか？
++A|同僚|Is there anything you need to know?|何か知りたいことはある？|Do you know how the system works?|そのシステムの仕組みを知っていますか？
++T|ジム|タオルを持っていないので貸出を尋ねる。|I don't have a towel with me. Do you rent them out?|タオルを持っていません。貸し出していますか？|否定と疑問。
++T|道案内|駅への行き方が分からず、相手が知っているか控えめに聞く。|Do you happen to know how to get to the station?|駅への行き方をご存じだったりしますか？|間接疑問の語順。
++T|友達と料理|普段料理するか尋ね、一緒に何か作ろうと提案。|Do you cook often? Let's make something together.|よく料理する？ 一緒に何か作ろう。|do と make。|make-food
++T|受付|この財布の持ち主を知っているか尋ねる。|Do you happen to know whose wallet this is?|この財布が誰のかご存じですか？|間接疑問と whose。|u04-whose
++K|習い事|彼女は毎日練習するの？|Does she practice every day?
++K|旅行|どの電車に乗ればいいか知ってる？|Do you know which train to take?
++`,[[["Do you know %?","@知ってる？"],["Do you happen to know %?","もしかして@ご存じ？"],["Don't you know %?","@知らないの？"]],['do は中立的な質問。','happen to は知らなくても当然という余地。','否定疑問は知っていると思った、などの含みが出やすい。']],`
++where it is|それがどこにあるか|親しい友人|単純に知っているか聞く。|0
++when it opens|いつ開くか|初対面の人|知らなくても当然という形で聞く。|1
++who she is|彼女が誰か|相手も面識があると思っていた|意外そうに尋ねる。|2
++how it works|どう動くか|同僚|中立的に知っているか聞く。|0
++where he lives|彼がどこに住んでいるか|共通の知人に|もしかして知っていたらと聞く。|1
++what this means|これが何を意味するか|説明済みだと思っていた|知らないことに驚く質問。|2
++which one to choose|どれを選ぶべきか|共同作業|普通に知っているか聞く。|0
++what time it starts|何時に始まるか|会場近くの人|知っていれば教えてと遠慮気味に聞く。|1
++where we agreed to meet|どこで会う約束だったか|約束を忘れた様子の友人|知っているはずという含みを出す。|2
++`);
++addTarget('u06','negative','don’t / isn’t / 否定疑問・付加疑問','否定と予想の含み','be と一般動詞の否定は別。否定疑問・付加疑問は予想や確認を含みやすい。',[],['tag-question'],`
++B|仕事|今日は忙しくないよ。|I'm not busy today.
++B|趣味|私はテニスをしない。|I don't play tennis.
++F|同僚|彼は今日働かない。|He doesn't work today.
++F|友人|それはまだ決まってないよ。|It isn't decided yet.
++F|確認|これはあなたの席だよね？|This is your seat, isn't it?
++R|会議|彼女はそれに賛成していない。|She doesn't agree with it.|doesn't agree
++R|仕事|私はその担当じゃない。|I'm not in charge of that.|I'm not
++A|誘い|Aren't you coming with us?|一緒に来るんじゃなかったの？|Sorry, I can't make it tonight.|ごめん、今夜は行けないんだ。
++A|友人|You don't eat meat, do you?|肉は食べないんだよね？|That's right. I don't eat meat.|そうだよ。肉は食べない。
++T|友人|今夜は来られない理由を説明し、別の日を提案。|I can't come tonight because I have work. Could we meet tomorrow instead?|仕事があるから今夜は行けない。代わりに明日会わない？|否定・理由・代案。
++T|認識の違い|相手が予定を知らないと思い込んだが、中立的に聞き直す。|Sorry, I thought you knew. Do you know when we're meeting?|ごめん、知ってると思ってた。いつ会うか知ってる？|決めつけを避ける。
++T|友人宅|これは自分の物ではなく友人のだろうと話す。|This isn't mine. I think it's yours.|これは私のじゃない。君のだと思う。|否定と所有代名詞。|u04-mine
++T|予定|まだ準備していないと謝り、あと5分と伝える。|I'm not ready yet. Give me five more minutes.|まだ準備できてない。あと5分ちょうだい。|否定と ready。|be-ready
++K|会話|そんな意味で言ったんじゃないよ。|I didn't mean it that way.
++K|確認|彼女はもう出発したよね？|She's already left, hasn't she?
++`,[[["Are you %?","@する予定？"],["Aren't you %?","@するんじゃなかったの？"],["You're %, aren't you?","@するよね？"]],['普通の疑問は中立。','否定疑問は予想とのずれ・驚き。','付加疑問は認識の確認や同意を求める。']],`
++coming tonight|今夜来る|招待後|単純に予定を知りたい。|0
++joining us tomorrow|明日参加|来ると聞いていたが別の予定を話す相手|意外そうに確認する。|1
++leaving at six|6時に出発|6時に出ると確認済み|共有認識を確認。|2
++working next week|来週働く|予定をまだ聞いていない|普通に質問する。|0
++eating with us|一緒に食べる|一緒に食べると思っていた相手が帰り支度|驚きながら尋ねる。|1
++meeting her today|今日彼女に会う|昨日予定を共有した|そうだったよね、と確認。|2
++staying here|ここに泊まる|初対面の旅人|中立的に尋ねる。|0
++taking the bus|バスに乗る|バスの予定だった友人がタクシーを探す|予定変更が意外な質問。|1
++going to class|授業に行く|行くとすでに聞いた友人に|再確認する。|2
++`);
++addTarget('u07','usually','usually / often / sometimes','普段の習慣と頻度','usually は普段の傾向、often は頻繁、sometimes は時々。厳密な数値の境界はない。',[0],['i-usually','freq-be','course-u07'],`
++B|友人|たいてい寝る前に本を読む。|I usually read before bed.
++F|休日|ときどき朝ランする。|I sometimes go for a run in the morning.
++R|仕事|私はよく家で仕事をする。|I often work from home.|often work
++R|生活|私は夜更かししがちだ。|I tend to stay up late.|tend to
++A|同僚|What do you usually make for dinner?|夕食は普段何を作る？|I usually make pasta or soup.|普段はパスタかスープを作るよ。
++A|友達|Do you go to the gym much?|ジムによく行く？|I go about three times a week.|週に3回くらい行くよ。
++T|生活習慣|普段は家で料理するが時間がない日は外食すると説明。|I usually cook at home, but I eat out when I'm short on time.|普段は家で作るけど時間がない日は外食する。|習慣・例外・条件。
++T|仕事|普段早く出勤する理由と今日の例外を話す。|I usually get to work early because I hate rushing, but today I overslept.|慌てるのが嫌で普段早く出社するけど今日は寝坊した。|習慣と例外。
++T|朝|普段は自分で朝食を作ると伝える。|I usually make my own breakfast before work.|普段は仕事の前に自分で朝食を作る。|頻度と make。|make-food
++T|職場|普段は心配しないが今回は気になると伝える。|I don't usually worry about deadlines, but I'm concerned about this one.|普段は締切を心配しないけど今回は懸念がある。|普段と心配。|be-worried
++K|帰宅|たいてい駅から歩く。|I usually walk home from the station.
++K|仕事|彼女はよく昼休みに散歩する。|She often takes a walk at lunchtime.
++`,[[["I usually %.","普段は@。"],["I often %.","よく@。"],["I sometimes %.","ときどき@。"]],['usually は典型的な普段の行動。','often は頻繁なことを示す。','sometimes は時々ある。']],`
++cook at home|家で料理する|普段の食事|いつもの行動として伝える。|0
++go hiking|ハイキングに行く|趣味|頻繁に行くが普段の決まりではない。|1
++take the bus|バスに乗る|通勤|基本は徒歩だが時々乗る。|2
++have tea after lunch|昼食後にお茶を飲む|日課|普段の決まったパターン。|0
++call my parents|両親に電話する|家族|頻繁に電話すると言いたい。|1
++watch movies|映画を見る|友人との雑談|時々見る程度。|2
++get up early|早起きする|生活|いつもの習慣を話す。|0
++visit museums|美術館に行く|趣味|頻繁に訪れると強調。|1
++order pizza|ピザを注文する|夕食|普段は作るが時々注文する。|2
++`);
++addTarget('u07','progressive','現在形 / be -ing','習慣と進行中・一時的状況','現在形は習慣・一般的事実、進行形は今進行中や一時的行動。',[1],[],`
++B|電話|今、帰り道を歩いている。|I'm walking home right now.
++F|作業|今週は家から働いてる。|I'm working from home this week.
++R|電話|今は電車を待っているところ。|I'm waiting for the train.|waiting for
++R|職場|彼女は今電話で話している。|She's talking on the phone.|talking on
++A|友人|What are you doing right now?|今何している？|I'm making dinner.|夕食を作ってるよ。
++A|職場|Do you normally work here?|普段ここで働いているの？|No, I'm just helping out this week.|いや、今週だけ手伝ってるんだ。
++T|旅行中|普段あまりコーヒーを飲まないが今は飲んでいる。|I don't usually drink coffee, but I'm having some now.|普段はコーヒーを飲まないけど今は飲んでいる。|習慣と現在。
++T|仕事|通常は出勤するが今週は一時的に在宅、理由も話す。|I normally go to the office, but I'm working from home this week because of the repairs.|普段は出社するけど修理のため今週は在宅だよ。|通常と一時的状況。
++T|仕事|普段は忙しくないが新しい企画に取り組んでいる。|I'm usually not this busy, but I'm working on a new project this month.|普段はこんなに忙しくないけど今月は新企画に取り組んでいる。|一時的作業と work on。|work-on
++T|料理|普段は少量だが今は大勢の分を作っている。|I usually make a little soup, but I'm cooking for ten people today.|普段は少量のスープを作るけど今日は10人分作ってる。|頻度・量と進行。|u03-amount
++K|旅行|今、友達と博物館を見ている。|I'm visiting a museum with a friend.
++K|仕事|今日は別のチームを手伝っている。|I'm helping another team today.
++`,[[["I % every day.","毎日@。"],["I'm @ right now.","今まさにその最中だ。"],["I'm @ this week.","今週はその活動をしている。"]],['every day は習慣。','right now は今進行中。','this week は一時的な期間。']],`
++study English|studying English|英語学習|日課として勉強していると伝える。|0
++read|reading|電話中|今読書している。|1
++work from home|working from home|出勤の話|今週だけ在宅勤務中。|2
++practice guitar|practicing guitar|趣味|毎日の練習を話す。|0
++make dinner|making dinner|電話|今夕食を作っている。|1
++take the train|taking the train|普段は車通勤|今週だけ電車通勤。|2
++walk to work|walking to work|通勤の話|毎日歩くと話す。|0
++clean my room|cleaning my room|ビデオ通話|今掃除中。|1
++help my sister|helping my sister|家族の話|今週だけ姉を手伝っている。|2
++`);
++/* 進行形の対比は英語スロットを二つ使うため、和訳を文ごとに明示する。 */
++{
++ const t=D.byId('u07-progressive');
++ const ja=[['毎日英語を勉強する。','今英語を勉強している。','今週は英語を勉強している。'],['毎日本を読む。','今本を読んでいる。','今週は読書している。'],['毎日在宅勤務する。','今在宅勤務中だ。','今週は在宅勤務している。'],['毎日ギターを練習する。','今ギターを練習している。','今週はギターを練習している。'],['毎日夕食を作る。','今夕食を作っている。','今週は夕食を作っている。'],['毎日電車に乗る。','今電車に乗っている。','今週は電車を利用している。'],['毎日歩いて出勤する。','今歩いて出勤中だ。','今週は歩いて出勤している。'],['毎日部屋を掃除する。','今部屋を掃除している。','今週は部屋を掃除している。'],['毎日姉を手伝う。','今姉を手伝っている。','今週は姉を手伝っている。']];
++ const ls=t.examples.filter(q=>q.role==='listen');ls.forEach((q,i)=>{q.ja=ja[i*3][0];q.distractors=ja[i*3].slice(1);});
++ D.contrasts.filter(q=>q.target===t.id).forEach((q,i)=>q.options.forEach(o=>o.ja=ja[i*3+1][o.id]));
++ D.nuances.filter(q=>q.target===t.id).forEach((q,i)=>{q.ja=ja[i*3+2][2];q.altJa=ja[i*3+2][0];});
++}
++addTarget('u07','rare','rarely / hardly ever / never・How often','低い頻度と例外、頻度の質問','rarely と hardly ever は意味が重なる。hardly ever は「ほぼしない」を会話で強調。never は例外なし。',[],['what-do-you-usually','how-often'],`
++B|暮らし|めったに外食しない。|I rarely eat out.
++B|旅行|ほとんど海外に行かない。|I hardly ever travel abroad.
++F|健康|甘い飲み物は全く飲まない。|I never drink sugary drinks.
++F|趣味|どのくらいの頻度で走る？|How often do you go running?
++F|友人|休日は普段何をするの？|What do you usually do on your days off?
++R|通勤|週末はめったに電車に乗らない。|I rarely take the train on weekends.|rarely
++R|友達|夜更かしはほとんどしない。|I hardly ever stay up late.|hardly ever
++A|雑談|How often do you eat out?|どれくらい外食する？|Hardly ever. Maybe once every few months.|ほとんどしないよ。数か月に一度くらいかな。
++A|仕事|Do you ever work on Sundays?|日曜に仕事することある？|Rarely, only when there's an emergency.|めったにないよ。緊急の時だけ。
++T|生活|平日は電車、休日はめったに乗らないと話す。|I take the train on weekdays, but I rarely do on weekends.|平日は電車に乗るけど休日はめったに乗らない。|頻度・例外。
++T|友人|外食の頻度と理由、相手の習慣も尋ねる。|I hardly ever eat out because I enjoy cooking. How often do you eat out?|料理が好きだからほとんど外食しない。君はどれくらい？|頻度と理由・質問。
++T|趣味|音楽にあまり取り組む時間がなく、週末に少し練習すると話す。|I rarely have time to practice, but I try on weekends.|練習する時間がめったにないけど、週末はやってみる。|頻度と時間。|have-time
++T|職場|めったに遅刻しないが今日は遅れそうだと伝える。|I'm hardly ever late, but I'm running behind today.|ほとんど遅刻しないけど今日は遅れそう。|頻度と現在の遅れ。|be-late
++K|日常|私は滅多にタクシーを使わない。|I rarely take taxis.
++K|友人|どのくらい家族に会うの？|How often do you see your family?
++`,[[["I rarely %.","めったに@しない。"],["I hardly ever %.","ほとんど@しない。"],["I never %.","一度も@しない。"]],['rarely は低頻度、例外あり。','hardly ever はほぼしないことを強く表す（rarely と重なる）。','never は文字どおりなら例外なし。']],`
++go to concerts|コンサートに行く|趣味|低頻度だが時々あると伝える。|0
++watch TV|テレビを見る|生活|ほぼ見ないことを会話で強調（rarely も可能）。|1
++smoke|喫煙|健康|一切吸わないと明言。|2
++take taxis|タクシーに乗る|通勤|少ないが時々あると話す。|0
++drink soda|炭酸飲料を飲む|食生活|ほぼ飲まないと強調。|1
++eat meat|肉を食べる|食事|一切食べないと明言。|2
++go camping|キャンプに行く|休日|めったに行かないが時々行く。|0
++check social media|SNSを見る|生活|ほぼ見ていないと強調。|1
++gamble|賭け事をする|雑談|例外なくしないと言う。|2
++`);
++/* 低頻度の同義語は正答として競合し得る。比較は意図が一意な never / sometimes / hardly ever に変更。 */
++for(const q of D.contrasts.filter(q=>q.target==='u07-rare')){
++ const rare=q.options.find(o=>o.id===0);
++ rare.en=rare.en.replace('rarely','sometimes');rare.ja=rare.ja.replace('めったに','ときどき').replace('しない。','する。');rare.note='sometimes は時々する。';
++}
++for(const q of D.byId('u07-rare').examples.filter(q=>q.role==='listen')){
++ q.distractors[0]=q.distractors[0].replace('ほとんど','頻繁に').replace('しない。','する。');q.tip='rarely は頻度が低い。never は例外なし。';
++}
++addTarget('u08','place','at / in / by + 場所','地点・内部・近く','at は地点、in は内部、by はすぐ近く。outside/inside なら内外を明確にできる。',[0],[],`
++B|集合|改札口で待ってる。|I'm waiting at the ticket gate.
++F|電話|駅の外にいるよ。|I'm outside the station.
++R|道案内|カフェの向かいで待ってる。|I'm waiting across from the café.|across from
++R|友達|入口のそばにいる。|I'm by the entrance.|by the entrance
++A|待ち合わせ|Where should I meet you tomorrow?|明日どこで会えばいい？|Let's meet outside the station.|駅の外で会おう。
++A|電話|Are you inside the building?|建物の中？|No, I'm right by the main entrance.|いや、正面入口のすぐそばだよ。
++T|雨の日|駅の中で待つ理由、相手が着いたら出ると伝える。|I'm inside the station because it's raining. I'll come out when you arrive.|雨なので駅の中にいる。着いたら出るね。|場所・理由・行動。
++T|集合場所|駅の向かいのカフェへ変更し、理由を伝える。|Let's meet at the café across from the station instead. It's less crowded there.|代わりに駅向かいのカフェで会おう。そっちは比較的空いてる。|位置と理由。
++T|待ち合わせ|遅れそうと伝え、駅の出口近くで待ってほしいと頼む。|I'm running late. Could you wait by the east exit?|遅れそう。東口のそばで待っててくれる？|遅れと場所。|be-late
++T|店の案内|昨日話した店は図書館の隣にあると伝える。|The shop we talked about is next to the library.|話していた店は図書館の隣だよ。|共有対象と位置。|u03-the
++K|イベント|受付で会おう。|Let's meet at the reception desk.
++K|電話|レストランのすぐ横にいるよ。|I'm right next to the restaurant.
++`,[[["I'm at the %.","@という地点にいる。"],["I'm inside the %.","@の中にいる。"],["I'm by the %.","@のすぐそばにいる。"]],['at は地点、内外は未指定。','inside は中と明示。','by は付近、地点そのものではない。']],`
++station|駅|待ち合わせ|到着地点だけを伝える。|0
++museum|美術館|雨が降ってきた|屋内に入ったことを明示。|1
++hotel|ホテル|ホテル脇の道路|ホテル近くで待っていると伝える。|2
++library|図書館|友人への連絡|到着した地点を伝える。|0
++cinema|映画館|入場後|内部にいることを明示。|1
++bank|銀行|銀行の横の歩道|すぐそばにいると伝える。|2
++theater|劇場|集合の連絡|地点のみを伝える。|0
++mall|モール|外でなく建物内|内部にいると絞り込む。|1
++restaurant|レストラン|店のすぐ横のベンチ|そばで待つと知らせる。|2
++`);
++addTarget('u08','time','at / on / in + 時間','時刻・曜日・期間','at は時刻、on は曜日・特定の日、in は月や年・長い期間。',[1],['course-u08'],`
++B|約束|金曜の7時に会おう。|Let's meet at seven on Friday.
++F|会議|会議は午後に始まる。|The meeting starts in the afternoon.
++R|予定|水曜の朝に電話しよう。|Let's call on Wednesday morning.|on Wednesday morning
++R|連絡|6時半に到着するよ。|I'll arrive at six thirty.|at six thirty
++A|友達|What time works for you?|何時が都合いい？|Around six in the evening.|夕方6時くらいだよ。
++A|予定|Will you be here on Monday?|月曜はここにいる？|No, I'll be back on Tuesday.|いや、火曜に戻るよ。
++T|劇場|金曜の夜7時、入口で会う提案。|Let's meet at the theater entrance at seven on Friday evening.|金曜夜7時に劇場の入口で会おう。|時刻・曜日・場所。
++T|職場|来月の会議日と時刻を指定して変更を伝える。|Let's move the meeting to April 12 at ten in the morning.|会議を4月12日の午前10時に変更しよう。|日付・時刻・時間帯。
++T|友達|火曜の夜なら時間があるので食事に誘う。|I have some free time on Tuesday evening. Want to grab dinner?|火曜夜なら少し空いてる。夕食行かない？|曜日と have time。|have-time
++T|職場|いつ資料を送るか尋ね、午後なら受け取れると話す。|When can you send me the file? I'll be available in the afternoon.|いつファイルを送れる？ 午後なら対応できるよ。|時間帯と send。|send
++K|研修|研修は来週木曜の9時に始まる。|The training starts at nine next Thursday.
++K|旅行|私たちは8月に旅行する予定だ。|We're traveling in August.
++`,[[["Let's meet at %.","@に会おう。"],["Let's meet before %.","@より前に会おう。"],["Let's meet after %.","@より後に会おう。"]],['at は指定した時刻。','before は指定時刻より前。','after は指定時刻より後。']],`
++six|6時|夕食の計画|6時ちょうどを提案する。|0
++nine|9時|開演が9時|開演より前に会うと提案。|1
++noon|正午|午前中は会議|正午以降に会おう。|2
++three|3時|打ち合わせ|3時ちょうどを提案。|0
++five|5時|閉店5時|5時より前を提案。|1
++eight|8時|8時まで仕事|8時を過ぎてから会おう。|2
++seven thirty|7時半|映画|7時半を指定。|0
++ten|10時|10時に授業開始|10時より前に会おう。|1
++four|4時|4時まで用事|4時より後を提案。|2
++`);
++addTarget('u08','duration','in / for / within + 長さ','経過後・継続・期限内','in は今から何分後、for は継続時間、within は期限以内。',[],[],`
++B|移動|10分で着くよ。|I'll be there in ten minutes.
++B|電話|20分ほど待っていた。|I've been waiting for twenty minutes.
++F|仕事|1時間以内に返事する。|I'll reply within an hour.
++F|予定|2時間滞在できる。|I can stay for two hours.
++F|旅行|3日後に出発する。|We're leaving in three days.
++R|待ち合わせ|あと5分で着くよ。|I'll arrive in five minutes.|in five minutes
++R|仕事|書類を2日以内に返してください。|Please return the form within two days.|within two days
++A|友人|How much longer will you be?|あとどれくらいかかる？|I'll be there in about fifteen minutes.|15分くらいで着くよ。
++A|同僚|How long can we use the room?|部屋をどのくらい使える？|We can use it for an hour.|1時間使えるよ。
++T|待ち合わせ|5分後に着く、待たせて申し訳ないと伝える。|I'll be there in five minutes. Sorry to keep you waiting.|5分で着くよ。待たせてごめん。|経過後と謝罪。
++T|業務|いつまでに返事するか、必要な作業時間も説明する。|I'll get back to you within two days. It'll take about an hour to check the details.|2日以内に返事します。詳細確認に1時間くらいかかると思います。|期限と所要時間。
++T|仕事|準備できていない、あと10分で準備できると伝える。|I'm not ready yet, but I will be in ten minutes.|まだ準備できていないけど10分でできるよ。|ready と in。|be-ready
++T|友人|会える時間は30分だけだが話を聞くと伝える。|I have time for about half an hour, so let's talk.|30分くらいなら時間があるから話そう。|have time と継続。|have-time
++K|電話|1時間以内に折り返す。|I'll call back within an hour.
++K|旅|1週間滞在した。|We stayed for a week.
++`,[[["I'll be back in %.","@後に戻るよ。"],["I'll be back within %.","@以内に戻るよ。"],["I'll be away for %.","@の間、不在だよ。"]],['in は何分後に戻る見通し。','within は遅くともその時間内。','for は離れている継続時間。']],`
++ten minutes|10分|休憩|約10分後に戻ると言う。|0
++an hour|1時間|仕事の約束|遅くとも1時間以内に戻ると保証。|1
++three days|3日|旅行|不在期間が3日間と伝える。|2
++five minutes|5分|電話|5分後に戻る見通し。|0
++twenty minutes|20分|会議前|遅くとも20分以内と言う。|1
++two weeks|2週間|出張|不在期間を伝える。|2
++half an hour|30分|外出|30分後に戻る予定。|0
++two hours|2時間|配達待ち|遅くとも2時間以内に戻る。|1
++a month|1か月|長期旅行|1か月間不在だと伝える。|2
++`);
