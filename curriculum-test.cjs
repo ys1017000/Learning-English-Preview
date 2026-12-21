@@ -88,3 +88,32 @@ quiz.docEvents.click(quiz.event({pick:'0'}));
 assert(quiz.element('box').innerHTML.includes('nq-why'));
 assert.equal(Object.keys(JSON.parse(quiz.memory.english_app_nuanceq)).length,1);
 console.error('Course/quiz mock interactions OK');
+
+// 新規コース練習は60ユニット・各4形式。既存教材や保存形式とは独立。
+const ce=w.COURSE_EXERCISES, ids=new Set();
+for(const u of c.units){
+  const qs=ce.forUnit(u.id);
+  assert.equal(qs.map(q=>q.kind).join(','),'M,C,L,P');
+  for(const q of qs){
+    assert.equal(q.unit,u.id);assert(q.prompt.trim());assert(!ids.has(q.id));ids.add(q.id);
+    if(q.kind==='P'){assert.equal(q.models.length,2);assert(q.models.every(x=>x.trim()));assert(q.criteria.trim());}
+    else{assert.equal(q.options.length,3);assert.equal(new Set(q.options).size,3);assert(q.options.every(x=>x.trim()));assert(q.explain.trim());assert(q.correct>=0&&q.correct<3);if(q.kind==='L')assert(q.stimulus.trim());}
+  }
+}
+assert.equal(ids.size,240);
+const lesson=simulate('course.html','?unit=u17');
+assert(lesson.element('courseContent').innerHTML.includes('course-exercises.html?unit=u17'));
+const ex=simulate('course-exercises.html','?unit=u17'), es=ex.element('ceScreen');
+const act=(v)=>es.events.click(ex.event({act:v})), pick=(v)=>es.events.click(ex.event({option:String(v)}));
+assert(es.innerHTML.includes('意味・ニュアンス'));pick(0);assert(es.innerHTML.includes('正解！'));act('next');
+pick(1);assert(es.innerHTML.includes('ce-wrong'));act('next');
+assert(!es.innerHTML.includes('I agree with you on the price'));
+act('audio');assert.equal(ex.spoken(),'I agree with you on the price, but not on the date.');
+act('transcript');assert(es.innerHTML.includes('I agree with you on the price'));pick(0);act('next');
+assert(!es.innerHTML.includes('Communication is important for my new job'));
+ex.element('ceDraft').value='My <answer>';act('reveal');assert(es.innerHTML.includes('My &lt;answer&gt;'));assert(es.innerHTML.includes('Communication is important for my new job'));
+act('self-review');assert(es.innerHTML.includes('2 / 3 問 正解'));assert(es.innerHTML.includes('文字補助あり：1問'));assert(es.innerHTML.includes('要復習の問題をもう一度'));
+act('retry');assert(es.innerHTML.includes('場面に合う表現'));pick(0);act('next');assert(es.innerHTML.includes('リスニング'));pick(0);act('next');act('reveal');act('self-ok');
+assert(es.innerHTML.includes('2 / 2 問 正解'));assert(es.innerHTML.includes('自己確認済み'));assert(!es.innerHTML.includes('要復習の問題をもう一度'));
+act('restart');assert(es.innerHTML.includes('意味・ニュアンス'));assert.equal(Object.keys(ex.memory).length,0);
+console.error('240 course exercises and practice flow OK');

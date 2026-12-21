@@ -47,7 +47,7 @@
   <main class="container">
     <section class="course-intro">
       <h1>英語コース</h1>
-      <p class="muted">6レベル・60ユニット。使い分けを学び、別の場面で自分の英語を試そう。</p>
+      <p class="muted">6レベル・60ユニット。使い分けを学び、問題で理解と表現を確かめよう。</p>
     </section>
     <div class="card">
       <div class="course-select">
@@ -71,6 +71,7 @@
   <script src="common.js?v=109"></script>
   <script src="curriculum-data.js"></script>
   <script src="curriculum-map.js"></script>
+  <script src="course-exercises-data.js"></script>
   <script>
   (function(){
     'use strict';
@@ -95,7 +96,8 @@
           '<div class="course-compare">'+unit.compare.map((x,i)=>'<div class="course-example"><div class="en-row"><p class="en" lang="en">'+esc(x.en)+'</p><button type="button" class="tiny-btn" data-say="'+i+'" aria-label="英文を聞く">🔊</button></div><p class="muted">'+esc(x.ja)+'</p></div>').join('')+'</div>'+
           '<div class="course-detail"><h3>ニュアンスの違い</h3><p>'+esc(unit.nuance)+'</p></div>'+
           '<div class="course-detail"><h3>話し言葉・書き言葉</h3><p>'+esc(unit.register)+'</p></div>'+
-          '<div class="course-actions"><button type="button" class="btn" data-action="practice">別の場面で試す</button>'+
+          '<div class="course-actions"><a class="btn" href="course-exercises.html?unit='+unit.id+'">練習問題を解く（'+window.COURSE_EXERCISES.forUnit(unit.id).length+'問）</a></div>'+
+          '<div class="course-actions"><button type="button" class="btn btn-secondary" data-action="practice">別の場面で試す</button>'+
           (map.hasQuiz(unit.id)?'<a class="btn btn-secondary" href="nuancequiz.html?unit='+unit.id+'">関連クイズ</a>':'')+'</div>';
       }else{
         const tr=unit.transfer;

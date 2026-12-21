@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>コース練習問題【Preview】</title>
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="英語表現 Preview">
+  <link rel="stylesheet" href="common.css?v=26">
+  <style>
+    .ce-top{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin:.25rem 0 .8rem}
+    .ce-top h1{font-size:1.25rem;overflow-wrap:anywhere;margin:0}
+    .ce-top a{flex-shrink:0;font-size:.85rem;color:var(--primary)}
+    .ce-progress{height:7px;background:var(--border);border-radius:8px;overflow:hidden;margin:.4rem 0 1rem}
+    .ce-progress span{display:block;height:100%;background:var(--primary);border-radius:8px}
+    .ce-step{display:flex;justify-content:space-between;gap:.5rem;color:var(--text-muted);font-size:.85rem;margin-bottom:0.8rem}
+    .ce-prompt{font-size:1.12rem;line-height:1.6;font-weight:700;margin:.5rem 0 .9rem;overflow-wrap:anywhere}
+    .ce-stimulus{padding:.85rem;border:1px solid var(--border);border-radius:12px;font-size:1.1rem;font-weight:650;line-height:1.55;margin-bottom:1rem;overflow-wrap:anywhere}
+    .ce-options{display:grid;gap:.65rem}
+    .ce-option{display:flex;gap:.5rem;text-align:left;align-items:flex-start;width:100%;border:2px solid var(--border);border-radius:12px;padding:.85rem;background:var(--card-bg);color:var(--text);font:inherit;line-height:1.55;cursor:pointer;overflow-wrap:anywhere}
+    .ce-option span:last-child{min-width:0;flex:1}
+    .ce-option:disabled{cursor:default;opacity:1}
+    .ce-option.ce-correct{border-color:#16a34a}
+    .ce-option.ce-wrong{border-color:#dc2626}
+    body.dk .ce-option{background:var(--dk-surface2);color:var(--text);border-color:var(--dk-line)}
+    body.dk .ce-option.ce-correct{border-color:#4ade80}
+    body.dk .ce-option.ce-wrong{border-color:#fb7185}
+    .ce-explain{border-left:3px solid var(--primary);padding:.25rem .75rem;margin:1rem 0;line-height:1.6;overflow-wrap:anywhere}
+    .ce-explain h3{font-size:1rem;margin:0 0 .35rem}
+    .ce-actions{display:grid;gap:.55rem;margin:1rem 0 0}
+    .ce-actions>*{white-space:normal;min-width:0}
+    .ce-audio{display:grid;gap:.55rem;margin:.5rem 0 1rem}
+    .ce-link{background:none;color:var(--primary);border:0;font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:.35rem}
+    .ce-input{width:100%;min-height:100px;resize:vertical;padding:.75rem;border:1px solid var(--border);border-radius:10px;font:inherit;background:transparent;color:var(--text);box-sizing:border-box}
+    .ce-model{border:1px solid var(--border);border-radius:10px;padding:.8rem;margin:.5rem 0;line-height:1.6;overflow-wrap:anywhere}
+    .ce-summary{font-size:1.5rem;font-weight:750;margin:.35rem 0}
+    .ce-result-list{list-style:none;padding:0;margin:.65rem 0}
+    .ce-result-list li{padding:.6rem 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+    .ce-note{font-size:.85rem;line-height:1.6;margin:.6rem 0;color:var(--text-muted)}
+    .ce-skip{width:100%}
+    [hidden]{display:none!important}
+    @media(max-width:420px){.container{padding:1rem .75rem}.card{padding:1rem}.ce-option{padding:.7rem}.ce-top h1{font-size:1.12rem}}
+  </style>
+</head>
+<body>
+<header>
+  <a href="index.html" class="logo">心をつなぐ英語表現 <span style="font-size:.65rem;font-weight:700;color:#fff;background:#b45309;padding:.2rem .45rem;border-radius:999px;">PREVIEW</span></a>
+  <span id="streakBadge" class="streak-badge">🔥 0日連続学習</span>
+</header>
+<main class="container">
+  <div class="ce-top"><h1 id="ceTitle">ユニット練習</h1><a id="ceBack" href="course.html">コースに戻る</a></div>
+  <div class="card" id="ceScreen" aria-live="polite"><p>問題を読み込んでいます…</p></div>
+  <p class="ce-note">この練習の結果は今回の正答・自己確認を示すもので、ユニットの習熟度やクリア判定ではありません。途中の回答は保存されません。</p>
+</main>
+<script src="common.js?v=109"></script>
+<script src="curriculum-data.js"></script>
+<script src="course-exercises-data.js"></script>
+<script>
+(function(){
+  'use strict';
+  const c=window.CURRICULUM, bank=window.COURSE_EXERCISES, esc=EA.esc, $=id=>document.getElementById(id);
+  const unit=c.byId(new URLSearchParams(location.search).get('unit'))||c.units[0];
+  const original=bank.forUnit(unit.id), labels={M:'意味・ニュアンス',C:'場面に合う表現',L:'リスニング',P:'自分の言葉で表現'};
+  const screen=$('ceScreen');
+  $('ceTitle').textContent=unit.title+' · 練習問題';
+  $('ceBack').href='course.html?unit='+unit.id;
+  let queue=[],pos=0,results=[],selected=null,assisted=false,shown=false,draft='',order=[];
+  const shuffled=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  function current(){return queue[pos];}
+  function initQuestion(){selected=null;assisted=false;shown=false;draft='';order=shuffled([0,1,2]);}
+  function start(list){queue=list.slice();pos=0;results=[];initQuestion();render();}
+  function progress(){return '<div class="ce-step"><b>'+esc(labels[current().kind])+'</b><span>'+(pos+1)+' / '+queue.length+'</span></div><div class="ce-progress" role="progressbar" aria-label="問題の進行" aria-valuemin="0" aria-valuemax="'+queue.length+'" aria-valuenow="'+pos+'"><span style="width:'+(pos/queue.length*100)+'%"></span></div>';}
+  const button=(action,text,secondary=false)=>'<button type="button" class="btn'+(secondary?' btn-secondary':'')+'" data-act="'+action+'">'+esc(text)+'</button>';
+  function render(){
+    const q=current();if(!q){renderResult();return;}
+    const end=selected!==null;let html=progress()+'<p class="ce-prompt">'+esc(q.prompt)+'</p>';
+    if(q.kind==='P'){
+      html+='<p class="ce-note">まず声に出すか、自分の英文を考えてください。正解は一つではありません。</p>'+
+        '<label for="ceDraft" class="muted">自分の答え（任意）</label><textarea id="ceDraft" class="ce-input" lang="en" placeholder="Your answer...">'+esc(draft)+'</textarea>';
+      if(!shown){html+='<div class="ce-actions">'+button('reveal','回答例と確認点を見る')+'</div>';}
+      else{
+        html+='<div class="ce-explain"><h3>回答例</h3>'+q.models.map((m,i)=>'<div class="ce-model">'+esc(m)+'</div>').join('')+'<h3>自分の答えをチェック</h3><p>'+esc(q.criteria)+'</p><p class="ce-note">回答例と違っても、同じ意図が自然に伝わるならOKです。</p></div>'+
+          '<div class="ce-actions">'+button('self-ok','自分の言葉で伝えられた')+button('self-review','もう少し練習したい',true)+'</div>';
+      }
+    }else{
+      if(q.kind==='L'){
+        html+='<div class="ce-audio">'+button('audio','🔊 英文を聞く',true)+
+          (!assisted&&!end?'<button type="button" class="ce-link" data-act="transcript">音声が聞けない場合は英文で確認（文字補助）</button>':'')+'</div>';
+        if(assisted||end)html+='<div class="ce-stimulus" lang="en">'+esc(q.stimulus)+'</div>';
+        if(assisted&&!end)html+='<p class="ce-note">文字補助ありとして結果に表示します。</p>';
+      }else if(q.stimulus){html+='<div class="ce-stimulus">'+esc(q.stimulus)+'</div>';}
+      html+='<div class="ce-options">'+order.map(i=>{
+        const cl=end?(i===q.correct?' ce-correct':i===selected?' ce-wrong':''):'';
+        return '<button type="button" class="ce-option'+cl+'" data-option="'+i+'"'+(end?' disabled':'')+'><span aria-hidden="true">'+(end?(i===q.correct?'✓':i===selected?'✕':'○'):'○')+'</span><span>'+esc(q.options[i])+'</span></button>';
+      }).join('')+'</div>';
+      if(end){
+        html+='<div class="ce-explain"><h3>'+(selected===q.correct?'正解！':'正解：'+esc(q.options[q.correct]))+'</h3><p>'+esc(q.explain)+'</p></div>'+
+          '<div class="ce-actions">'+button('next',pos+1===queue.length?'結果を見る':'次の問題')+'</div>';
+      }
+    }
+    screen.innerHTML=html;
+  }
+  function advance(r){results.push(r);pos++;initQuestion();render();if(typeof window.scrollTo==='function')window.scrollTo(0,0);}
+  function renderResult(){
+    const objective=results.filter(r=>r.kind!=='P'), correct=objective.filter(r=>r.correct), help=objective.filter(r=>r.assisted), p=results.find(r=>r.kind==='P');
+    const retry=results.filter(r=>r.kind==='P'?r.self==='review':!r.correct||r.assisted).map(r=>original.find(q=>q.id===r.id)).filter(Boolean);
+    const next=c.units[c.units.indexOf(unit)+1];
+    screen.innerHTML='<h2>練習結果</h2><p class="ce-summary">'+(objective.length?correct.length+' / '+objective.length+' 問 正解':'発話・英作文の自己確認')+'</p>'+
+      (help.length?'<p class="ce-note">文字補助あり：'+help.length+'問（リスニングだけで理解できたとは判定しません）</p>':'')+
+      (p?'<p>自分の言葉で表現：'+(p.self==='ok'?'自己確認済み':'要練習（自己確認）')+'</p>':'')+
+      '<ul class="ce-result-list">'+results.map(r=>'<li><b>'+esc(labels[r.kind])+'</b> · '+(r.kind==='P'?(r.self==='ok'?'自己確認済み':'要練習'):r.correct?'正解':'要復習')+(r.assisted?'（文字補助）':'')+'</li>').join('')+'</ul>'+
+      '<div class="ce-actions">'+(retry.length?button('retry','要復習の問題をもう一度'):'')+button('restart','4問をもう一度',true)+
+      '<a class="btn btn-secondary" href="course.html?unit='+unit.id+'">このユニットの解説に戻る</a>'+
+      (next?'<a class="btn" href="course.html?unit='+next.id+'">次のユニット '+esc(next.title)+'</a>':'')+'</div>';
+    screen._retry=retry;
+  }
+  screen.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const action=b.dataset.act,q=current();
+    if(action==='restart'){start(original);return;}
+    if(action==='retry'){if(screen._retry?.length)start(screen._retry);return;}
+    if(!q)return;
+    if(q.kind==='P'){
+      const input=$('ceDraft');if(input)draft=input.value;
+      if(action==='reveal'&&!shown){shown=true;render();}
+      if(shown&&(action==='self-ok'||action==='self-review'))advance({id:q.id,kind:q.kind,self:action==='self-ok'?'ok':'review'});
+      return;
+    }
+    if(action==='audio'&&q.kind==='L'){EA.speak(q.stimulus,'en-US',1);return;}
+    if(action==='transcript'&&q.kind==='L'&&selected===null){assisted=true;render();return;}
+    if(b.hasAttribute('data-option')&&selected===null){const i=Number(b.dataset.option);if(q.options[i]!==undefined){selected=i;render();}return;}
+    if(action==='next'&&selected!==null)advance({id:q.id,kind:q.kind,correct:selected===q.correct,assisted});
+  });
+  if(original.length)start(original);else screen.innerHTML='<p>このユニットの問題は準備中です。</p>';
+  EA.updateStreakBadge();
+})();
+</script>
+</body>
+</html>
