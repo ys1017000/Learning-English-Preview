@@ -73,6 +73,9 @@
 <script src="course-exercises-data.js"></script>
 <script src="course-steps-data.js"></script>
 <script src="course-progress-data.js"></script>
+<script src="course-test-data.js"></script>
+<script src="course-contrast-data.js"></script>
+<script src="course-review-data.js"></script>
 <script>
 (function(){
 'use strict';
@@ -81,7 +84,8 @@ const params=new URLSearchParams(location.search), unit=c.byId(params.get('unit'
 const step=Math.min(7,Math.max(1,Number(params.get('step'))||1))|0;
 const base=window.COURSE_EXERCISES.forUnit(unit.id), extra=window.COURSE_STEP_BANK.forUnit(unit.id);
 const tr=unit.transfer, transfer={id:unit.id+'-transfer',kind:'P',prompt:tr.prompt,models:tr.examples,criteria:tr.criteria,stimulus:tr.listeningText};
-const queue=[[],[],base.filter(q=>q.kind==='M'||q.kind==='C'),base.filter(q=>q.kind==='L'),extra.filter(q=>q.kind==='B'||q.kind==='F'),base.filter(q=>q.kind==='P'),[transfer],extra.filter(q=>q.id.includes('-test'))][step];
+const review=window.COURSE_REVIEW, testSet=review.state(unit.id).nextSet;
+const queue=[[],[],[...base.filter(q=>q.kind==='M'||q.kind==='C'),...window.COURSE_CONTRAST.forUnit(unit.id)],base.filter(q=>q.kind==='L'),extra.filter(q=>q.kind==='B'||q.kind==='F'),base.filter(q=>q.kind==='P'),[transfer],window.COURSE_TEST_BANK.forUnit(unit.id,testSet)][step];
 const screen=$('ceScreen'), labels={M:'意味・ニュアンス',C:'場面に合う表現',L:'リスニング',P:'自分の言葉で表現',B:'並べ替え',F:'穴埋め',T:'初見の場面'};
 const url=(s,id=unit.id)=>'course-unit.html?unit='+id+'&step='+s;
 const back='course.html?unit='+unit.id, test=step===7;
@@ -125,7 +129,7 @@ function render(){
  }
  const q=current();if(!q){finish();return;}
  const end=selected!==null;
- let h=(step===2&&pos===0?intro():'')+header()+(test?'<p class="ce-note">テスト中は正解・解説を最後にまとめて表示します。</p>':'')+'<p class="ce-prompt">'+esc(q.prompt)+'</p>';
+ let h=(step===2&&pos===0?intro():'')+header()+(test?'<p class="ce-note">セット '+testSet+'・全3問。正解・解説は最後にまとめて表示します。</p>':'')+'<p class="ce-prompt">'+esc(q.prompt)+'</p>';
  if(q.kind==='P'){
   if(q.stimulus)h+=button('audio','英文を聞く',true);
   h+='<p class="ce-note">'+(step===5?'まず声に出して英文を作ろう。':'初めて見る場面で、自分の言葉で意図を伝えよう。')+' 回答は一つではありません。</p><label for="ceDraft" class="muted">自分の答え（任意）</label><textarea id="ceDraft" class="ce-input" lang="en" placeholder="Your answer...">'+esc(draft)+'</textarea>';
@@ -150,20 +154,24 @@ function render(){
 function advance(r){results.push(r);pos++;init();render();if(typeof window.scrollTo==='function')window.scrollTo(0,0);}
 function finish(){
  const pass=step===1||results.length===queue.length&&results.every(r=>r.ok&&!r.assisted);
- const saved=cp.record(unit.id,step,pass?'done':'review'), state=cp.state(unit.id);
+ const check=test?review.record(unit.id,testSet,results.map((r,i)=>({...r,kind:queue[i].kind}))):null;
+ const saved=test&&!check?false:cp.record(unit.id,step,(test?check?.passes===2&&pass:pass)?'done':'review'), state=cp.state(unit.id);
  track();
- let h='<h2>'+esc(cp.steps[step-1][0])+'の結果</h2><p class="ce-summary">'+(pass?'確認完了':'要復習')+'</p>';
+ let h='<h2>'+esc(cp.steps[step-1][0])+'の結果</h2><p class="ce-summary">'+(pass?(test&&check?.passes!==2?'このセット合格':'確認完了'):'要復習')+'</p>';
  if(step===5||step===6)h+='<p>自己確認による結果です。発話や英文の正確さを自動採点したものではありません。</p>';
  else if(step!==1)h+='<p>'+results.filter(r=>r.ok&&!r.assisted).length+' / '+results.length+' 問を補助なしで正解</p>';
  if(test){
-  h+='<ul class="ce-result-list">'+results.map((r,i)=>'<li><b>'+labels[queue[i].kind]+'：'+(r.ok&&!r.assisted?'正解':'要復習')+'</b>'+(queue[i].stimulus?'<p>'+esc(queue[i].stimulus)+'</p>':'')+'<p>'+esc(queue[i].explain)+'</p></li>').join('')+'</ul>';
-  h+='<p class="ce-note">この2問は初回のみ初見です。同じ問題を再受験できますが、習熟度を厳密に測るものではありません。</p>';
+  if(check)h+='<p>別問題セットの確認：'+check.passes+' / 2'+(check.passes===2?'（両セット確認済み）':'（両セットで正解するとステップ完了）')+'</p>';
+  h+='<ul class="ce-result-list">'+results.map((r,i)=>'<li><b>'+labels[queue[i].kind]+'：'+(r.ok&&!r.assisted?'正解':'要復習')+'</b><p>'+esc(queue[i].prompt)+'</p>'+(queue[i].stimulus?'<p>'+esc(queue[i].stimulus)+'</p>':'')+'<p>回答：'+esc(r.answer??'聞けなかった')+'</p><p>'+esc(queue[i].explain)+'</p></li>').join('')+'</ul>';
+  h+='<p class="ce-note">A・Bで出題が変わります。どちらも固定問題のため、各セットの初回のみ初見です。クリアは会話力全体の認定ではありません。</p>';
+  if(check?.passes===2&&check.due!==null)h+='<p>次回の定着チェック：'+review.dateLabel(check.due)+'</p>';
+  if(check?.weak.length){const targets={F:4,T:2,L:3};h+='<div class="ce-actions">'+check.weak.map(k=>link(url(targets[k]),'復習する：'+cp.steps[targets[k]-1][0],true)).join('')+'</div>';}
   h+=state.clear?'<h3>ユニットクリア（確認済み）</h3>':'<p>全7ステップの確認が完了するとユニットクリアになります。</p>';
  }
  if(!saved)h+='<p class="ce-note">端末への保存に失敗しました。ブラウザ設定を確認してください。</p>';
  const nextUnit=c.units[c.units.indexOf(unit)+1];
  h+='<div class="ce-actions">'+(step<7?link(url(step+1),'次へ：'+cp.steps[step][0]):state.clear&&nextUnit?link(url(1,nextUnit.id),'次のユニット：'+nextUnit.title):'')+
- link(url(step),'このステップをもう一度',true)+link(back,'ユニット一覧に戻る',true)+'</div>';
+ link(url(step),test?'別セットで再確認':'このステップをもう一度',true)+link(back,'ユニット一覧に戻る',true)+'</div>';
  screen.innerHTML=h;
 }
 screen.addEventListener('click',e=>{
@@ -191,7 +199,7 @@ screen.addEventListener('click',e=>{
  if(a==='transcript'&&q.kind==='L'&&!test&&selected===null){assisted=true;render();return;}
  if(a==='skip-audio'&&test&&q.kind==='L'&&selected===null){selected=-1;assisted=true;render();return;}
  if(b.hasAttribute('data-option')&&selected===null&&(q.kind!=='L'||heard||assisted)){const i=Number(b.dataset.option);if(q.options[i]!==undefined){selected=i;render();}return;}
- if(a==='next'&&selected!==null)advance({ok:selected===q.correct,assisted});
+ if(a==='next'&&selected!==null)advance({ok:selected===q.correct,assisted,answer:q.options[selected]});
 });
 init();render();EA.updateStreakBadge();
 })();

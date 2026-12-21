@@ -141,19 +141,56 @@ function unitStep(n,id=uid){
 }
 let st=unitStep(1);
 assert(st.screen.innerHTML.includes('important to＝'));st.a('knowledge');assert(st.screen.innerHTML.includes('確認完了'));assert.equal(cp.state(uid).status[0],'done');
-st=unitStep(2);assert(st.screen.innerHTML.includes('話し言葉・書き言葉'));st.p(0);st.a('next');st.p(0);st.a('next');assert.equal(cp.state(uid).status[1],'done');
+st=unitStep(2);assert(st.screen.innerHTML.includes('話し言葉・書き言葉'));st.p(0);st.a('next');st.p(0);st.a('next');st.p(0);st.a('next');assert.equal(cp.state(uid).status[1],'done');
 st=unitStep(3);assert(!st.screen.innerHTML.includes('I agree with you on the price'));st.a('audio');assert.equal(st.f.spoken(),'I agree with you on the price, but not on the date.');
 st.a('transcript');st.p(0);st.a('next');assert.equal(cp.state(uid).status[2],'review');st=unitStep(3);st.a('audio');st.p(0);assert(st.screen.innerHTML.includes('音のつながり・弱形'));st.a('next');assert.equal(cp.state(uid).status[2],'done');
 st=unitStep(4);assert(st.screen.innerHTML.includes('ここに英文を組み立てる'));
 st.chunk(1);st.a('undo');st.chunk(0);st.chunk(1);st.chunk(2);st.a('check');assert(st.screen.innerHTML.includes('正解！'));st.a('next');st.p(0);st.a('next');assert.equal(cp.state(uid).status[3],'done');
 st=unitStep(5);st.f.element('ceDraft').value='My answer';st.a('reveal');assert(st.screen.innerHTML.includes('My answer'));st.a('self-ok');assert.equal(cp.state(uid).status[4],'done');
 st=unitStep(6);assert(st.screen.innerHTML.includes('趣味が自分にとって'));st.a('reveal');st.a('self-review');assert.equal(cp.state(uid).status[5],'review');
-st=unitStep(7);st.p(0);assert(!st.screen.innerHTML.includes('正解！'));st.a('next');assert(!st.screen.innerHTML.includes('Having a quiet space is important to her.'));st.a('skip-audio');st.a('next');assert.equal(cp.state(uid).status[6],'review');assert(!cp.state(uid).clear);
-st=unitStep(7);st.p(0);st.a('next');st.a('audio');assert.equal(st.f.spoken(),'Having a quiet space is important to her.');st.p(0);st.a('next');assert.equal(cp.state(uid).status[6],'done');assert(!cp.state(uid).clear);assert(st.screen.innerHTML.includes('全7ステップ'));
+// A and B have distinct question IDs and content; one completed set is insufficient.
+const tb=w.COURSE_TEST_BANK, rv=w.COURSE_REVIEW, added=new Set();
+for(const u of c.units){
+ const a=tb.forUnit(u.id,'A'), b=tb.forUnit(u.id,'B');
+ assert.equal(a.map(q=>q.kind).join(','),'F,T,L');assert.equal(b.map(q=>q.kind).join(','),'F,T,L');
+ assert.equal(new Set([...a,...b].map(q=>q.id)).size,6);
+ for(const q of [...a,...b]){
+  assert(q.prompt&&q.explain);assert(q.options.every(Boolean));assert.equal(new Set(q.options).size,3);
+  if(q.id.includes('-check-')){assert(!ids.has(q.id)&&!newIds.has(q.id)&&!added.has(q.id));added.add(q.id);}
+ }
+ assert.notEqual(a[0].stimulus,b[0].stimulus);assert.notEqual(a[1].options[0],b[1].options[0]);assert.notEqual(a[2].stimulus,b[2].stimulus);
+}
+assert.equal(added.size,240);
+for(const u of c.units){const [q]=w.COURSE_CONTRAST.forUnit(u.id);assert(q.prompt&&q.explain&&q.options.length===3&&q.options.every(Boolean)&&new Set(q.options).size===3);assert(!added.has(q.id)&&!ids.has(q.id)&&!newIds.has(q.id));added.add(q.id);}
+assert.equal(added.size,300);
+function doTest(set,opts={}){
+ let t=unitStep(7);
+ assert(t.screen.innerHTML.includes('セット '+set));
+ t.p(opts.failF?1:0);assert(!t.screen.innerHTML.includes('正解！'));t.a('next');
+ t.p(0);t.a('next');
+ assert(!t.screen.innerHTML.includes(tb.forUnit(uid,set)[2].stimulus));
+ if(opts.skip)t.a('skip-audio');else{t.a('audio');assert.equal(t.f.spoken(),tb.forUnit(uid,set)[2].stimulus);t.p(0);}
+ t.a('next');return t;
+}
+st=doTest('A',{skip:true});assert.equal(cp.state(uid).status[6],'review');assert(!cp.state(uid).clear);assert(st.screen.innerHTML.includes('復習する：聞く'));
+st=doTest('B');assert.equal(rv.state(uid).passes,1);assert.equal(cp.state(uid).status[6],'review');assert(st.screen.innerHTML.includes('このセット合格'));
+st=doTest('A');assert.equal(rv.state(uid).passes,2);assert.equal(cp.state(uid).status[6],'done');assert(!cp.state(uid).clear);assert(st.screen.innerHTML.includes('全7ステップ'));
 st=unitStep(6);st.a('reveal');st.a('self-ok');assert(cp.state(uid).clear);assert.equal(cp.state(uid).done,7);
-st=unitStep(7);st.p(0);st.a('next');st.a('audio');st.p(0);st.a('next');assert(st.screen.innerHTML.includes('ユニットクリア'));assert(st.screen.innerHTML.includes('u18&step=1'));
+st=doTest('B');assert(st.screen.innerHTML.includes('ユニットクリア'));assert(st.screen.innerHTML.includes('u18&step=1'));
 const resume=simulate('course.html','?unit=u17',mem);
 assert(resume.element('courseContent').innerHTML.includes('7 / 7 ステップ確認済み'));
-assert.deepEqual(Object.keys(mem),['english_app_course_steps_v1']);
+assert(resume.element('courseContent').innerHTML.includes('2 / 2セット確認済み'));
+assert.deepEqual(Object.keys(mem).sort(),['english_app_course_review_v1','english_app_course_steps_v1']);
 assert.equal(cp.state('u18').done,0);
-console.error('60 seven-step paths, 240 new problems, progress and clear checks OK');
+// Deterministic calendar and immediate retry: cannot extend a future due date.
+const day=20000, clean=[{kind:'F',ok:true},{kind:'T',ok:true},{kind:'L',ok:true}];
+assert.equal(rv.record('u18','A',clean,day).due,day);
+assert.equal(rv.record('u18','B',clean,day).due,day+1);
+assert.equal(rv.record('u18','A',clean,day).due,day+1);
+assert.equal(rv.record('u18','B',clean,day+1).due,day+4);
+const wrong=[{kind:'F',ok:false},{kind:'T',ok:true},{kind:'L',ok:true}];
+assert.equal(rv.record('u18','A',wrong,day+2).due,day+2);
+assert.equal(rv.state('u18',day+2).weak.join(','),'F');
+assert(rv.dueUnits(c.units,cp,day+2).some(x=>x.id==='u18'&&x.step===7));
+cp.record('u19',7,'done');assert(rv.dueUnits(c.units,cp,day).some(x=>x.id==='u19'&&x.reason==='新版テストで再確認'));
+console.error('60 seven-step paths, 240 additional test problems, alternate tests and review intervals OK');

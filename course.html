@@ -55,6 +55,7 @@
       <h1>英語コース</h1>
       <p class="muted">6レベル・60ユニット。使い分けを学び、問題で理解と表現を確かめよう。</p>
     </section>
+    <div class="card" id="courseReview"></div>
     <div class="card">
       <div class="course-select">
         <div><label for="courseLevel">レベル</label><select id="courseLevel" aria-label="レベル"></select></div>
@@ -79,6 +80,7 @@
   <script src="curriculum-map.js"></script>
   <script src="course-exercises-data.js"></script>
   <script src="course-progress-data.js"></script>
+  <script src="course-review-data.js"></script>
   <script>
   (function(){
     'use strict';
@@ -93,13 +95,19 @@
       select.value=unit.id;
       $('courseBand').textContent=c.levels[unit.level-1].band;
     }
+    function reviewList(){
+      const cp=window.COURSE_PROGRESS, rv=window.COURSE_REVIEW, due=rv.dueUnits(c.units,cp);
+      const box=$('courseReview');
+      box.innerHTML=due.length?'<h2 style="font-size:1.1rem;margin:0 0 .6rem">今日の復習（'+due.length+'ユニット）</h2><div class="course-steps">'+due.slice(0,6).map(r=>'<a class="course-step" href="course-unit.html?unit='+r.id+'&step='+r.step+'"><span><strong>'+esc(c.byId(r.id).title)+'</strong><small>'+esc(r.reason)+'</small></span><span class="course-step-status">'+esc(cp.steps[r.step-1][0])+' →</span></a>').join('')+'</div>'+(due.length>6?'<p class="muted">優先度順で最初の6件を表示。確認後、次の候補が表示されます。</p>':''):'<p class="muted" style="margin:0">今日の復習：予定・要復習のユニットはありません。</p>';
+    }
     function stepList(){
-      const cp=window.COURSE_PROGRESS, st=cp.state(unit.id), dest=i=>'course-unit.html?unit='+unit.id+'&step='+i;
-      return '<section class="course-detail"><h3>ユニットの学習ステップ</h3><p>'+st.done+' / 7 ステップ確認済み'+(st.clear?' · ユニットクリア':'')+'</p></section>'+
+      const cp=window.COURSE_PROGRESS, st=cp.state(unit.id), rv=window.COURSE_REVIEW, check=rv.state(unit.id), dest=i=>'course-unit.html?unit='+unit.id+'&step='+i;
+      return '<section class="course-detail"><h3>ユニットの学習ステップ</h3><p>'+st.done+' / 7 ステップ確認済み'+(st.clear?' · ユニットクリア':'')+'</p><p>'+esc(check.attempted?'新版テスト：'+check.passes+' / 2セット確認済み'+(check.passes===2&&check.due!==null?'・次回 '+rv.dateLabel(check.due):''):(st.status[6]==='done'?'旧テスト確認済み・新版での再確認を推奨':'新版テスト：未実施'))+'</p></section>'+
         '<div class="course-actions"><a class="btn" href="'+dest(st.next)+'">'+(st.clear?'最初から復習':'学習を始める・続ける')+'</a></div>'+
         '<div class="course-steps">'+cp.steps.map((v,i)=>'<a class="course-step '+st.status[i]+'" href="'+dest(i+1)+'"><span class="course-step-num">'+(i+1)+'</span><span><strong>'+esc(v[0])+'</strong><small>'+esc(v[1])+'</small></span><span class="course-step-status">'+({done:'確認済',review:'要復習',new:'未実施'}[st.status[i]])+'</span></a>').join('')+'</div>';
     }
     function render(){
+      reviewList();
       $('courseLearn').setAttribute('aria-pressed',String(mode==='learn'));
       $('coursePractice').setAttribute('aria-pressed',String(mode==='practice'));
       $('coursePrev').disabled=unit===c.units[0]; $('courseNext').disabled=unit===c.units[c.units.length-1];
@@ -109,7 +117,7 @@
           '<div class="course-compare">'+unit.compare.map((x,i)=>'<div class="course-example"><div class="en-row"><p class="en" lang="en">'+esc(x.en)+'</p><button type="button" class="tiny-btn" data-say="'+i+'" aria-label="英文を聞く">🔊</button></div><p class="muted">'+esc(x.ja)+'</p></div>').join('')+'</div>'+
           '<div class="course-detail"><h3>ニュアンスの違い</h3><p>'+esc(unit.nuance)+'</p></div>'+
           '<div class="course-detail"><h3>話し言葉・書き言葉</h3><p>'+esc(unit.register)+'</p></div>'+
-          '<div class="course-actions"><a class="btn" href="course-exercises.html?unit='+unit.id+'">4問まとめて練習（'+window.COURSE_EXERCISES.forUnit(unit.id).length+'問）</a></div>'+
+          '<div class="course-actions"><a class="btn" href="course-exercises.html?unit='+unit.id+'">まとめて練習（'+window.COURSE_EXERCISES.forUnit(unit.id).length+'問）</a></div>'+
           '<div class="course-actions"><button type="button" class="btn btn-secondary" data-action="practice">別の場面で試す</button>'+
           (map.hasQuiz(unit.id)?'<a class="btn btn-secondary" href="nuancequiz.html?unit='+unit.id+'">関連クイズ</a>':'')+'</div>';
       }else{
