@@ -1,12 +1,15 @@
-/* 新規コースのみの記録。既存の保存キー・バックアップ形式は変更しない。 */
+/* 新規コースの記録のみ。旧キー、既存表現ID・slot・復習日付は維持する。 */
 (function(){
 'use strict';
-const d=window.LEARNING_COURSE_DATA,key='learning-english-preview.learning-course.v1';
+const d=window.LEARNING_COURSE_DATA,key='learning-english-preview.learning-course.v1',revision=2;
 const stages={
- expression:[['learn','表現を知る','12表現・自然な組み合わせ'],['recall','声に出して思い出す','12問・日本語から表現を取り出す'],['listen','聞いて分かる','12問・音声から意味を判断'],['build','語順を組み立てる','12問・場面で使う英文']],
- speaking:[['listen','仕事・日常で聞き取る','12問・別場面の音声'],['fast','型の高速反復','24回・同じ表現を2場面で発話'],['nuance','伝え方を使い分ける','12問・似た表現の比較'],['react','聞いて英語で返す','12問・音声への反応'],['transfer','別の場面で応用する','12問・意図と追加の情報'],['check','混合定着チェック','12問・聞く・語順・発話']]
+ expression:[['learn','表現を知る','意味・型・自然な組み合わせ'],['recall','語句を思い出す','英文の空欄を自力で埋める'],['contrast','似た表現を比べる','意図・前置詞・自然な語の選択'],['build','語順を組み立てる','別の英文で文の組み立て']],
+ speaking:[['listen','音声を聞き分ける','似た意味から聞き分ける'],['fast','型の高速反復','ヒントなしで異なる英文を2回発話'],['nuance','伝え方を使い分ける','場面に合わせ自分で英文を作る'],['react','聞いて英語で返す','訳さず会話に反応する'],['transfer','初めての場面で応用','理由・意見・提案などを自分で組み合わせる'],['check','混合定着チェック','未出の英文・既習表現で確認']]
 };
-const labels={recall:'表現の想起',listen:'聞き取り',build:'語順',fast:'瞬間発話',nuance:'ニュアンス',react:'会話反応',transfer:'応用'};
+const oldListen=['listen','聞いて分かる（旧練習）','音声の聞き分け'];
+const validStage=(m,s)=>!!(stages[m]?.some(x=>x[0]===s)||(m==='expression'&&s==='listen'));
+const stageInfo=(m,s)=>stages[m]?.find(x=>x[0]===s)||(m==='expression'&&s==='listen'?oldListen:null);
+const labels={recall:'語句の想起',contrast:'似た表現の選択',listen:'聞き取り',build:'語順',fast:'瞬間発話',nuance:'ニュアンス',react:'会話反応',transfer:'応用'};
 const intervals=[1,3,7,14,30];
 const today=()=>{const x=new Date();return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/86400000;};
 const empty=()=>({records:{},sessions:{},finished:{},seen:{},recent:{},order:{}});
@@ -20,52 +23,91 @@ function load(){
 }
 function save(s){if(!s||blocked)return false;try{localStorage.setItem(key,JSON.stringify(s));failed=false;return true;}catch(e){failed=true;return false;}}
 function shuffle(a,rng=Math.random){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-const sk=(mode,stage)=>mode+':'+stage;
+const sk=(mode,stage,unit='u01')=>mode==='review'||unit==='u01'?mode+':'+stage:mode+':'+stage+':'+unit;
+const unitOf=t=>t?.unit||'u01';
 function example(item){
  if(!item)return null;
  const t=d.byId(item.target);
  if(!t)return null;
  if(item.kind==='nuance')return d.nuances.filter(q=>q.target===item.target)[item.slot];
+ if(item.kind==='contrast')return d.contrasts.filter(q=>q.target===item.target)[item.slot];
  return t.examples[item.slot];
 }
+const learned=(s,id)=>Object.keys(s.records).some(k=>k.startsWith(id+':'))||Object.keys(s.seen).some(k=>k.startsWith(id+':learn:')&&s.seen[k]>0);
 function valid(item){return item&&typeof item.kind==='string'&&['learn',...Object.keys(labels)].includes(item.kind)&&!!example(item);}
-function choose(s,t,kind,rng,exclude=[],isCheck=false){
- const max=kind==='nuance'?2:5;
- const slots=Array.from({length:max},(_,i)=>i);
- const last=s.recent[t.id+':'+kind], global=s.recent[t.id+':example'];
- // 初回テストの5番目の場面だけは、受験前の通常練習に出さない。
- let pool=slots.filter(i=>!exclude.includes(i)&&!(kind!=='nuance'&&!isCheck&&i===4&&!s.finished['speaking:check']));
- if(isCheck&&!s.finished['speaking:check']&&kind!=='nuance'&&!exclude.includes(4))pool=[4];
- const notLast=pool.filter(i=>i!==last&&(kind==='nuance'||i!==global));if(notLast.length)pool=notLast;
- else if(pool.some(i=>i!==last))pool=pool.filter(i=>i!==last);
- const count=i=>s.seen[t.id+':'+kind+':'+i]||0, all=i=>s.seen[t.id+':example:'+i]||0;
- return shuffle(pool,rng).sort((a,b)=>count(a)-count(b)||(kind==='nuance'?0:all(a)-all(b)))[0]??slots[0];
+const bankKind=k=>k==='contrast'||k==='nuance';
+const seenTotal=(s,t,q,k)=>d.answerRefs(q).reduce((n,key)=>n+(s.seen[key]||0),0);
+function poolFor(s,t,kind,opts={}){
+ if(kind==='contrast')return d.contrasts.filter(x=>x.target===t.id);
+ if(kind==='nuance')return d.nuances.filter(x=>x.target===t.id).map((x,slot)=>({...x,slot}));
+ const all=t.examples,unit=unitOf(t),firstCheck=!s.finished[sk('speaking','check',unit)];
+ // チェック専用の新規例文と旧5番目は初回チェック前には見せない。
+ const reserve=q=>q.role==='check'||(!q.role&&q.slot===4);
+ if(opts.check&&firstCheck){const held=all.filter(q=>q.role==='check');if(held.length)return held;}
+ const open=all.filter(q=>!reserve(q)||(!firstCheck&&opts.check));
+ if(kind==='recall')return open.filter(q=>q.role==='recall'&&q.gap);
+ if(kind==='listen')return open.filter(q=>q.role==='listen'&&q.distractors?.length===2);
+ if(kind==='react')return open.filter(q=>q.audio&&q.audioJa);
+ if(kind==='transfer')return open.filter(q=>q.role==='transfer'&&(opts.combined?!!q.related&&learned(s,q.related):!q.related));
+ // 語順・発話で応用課題の長文や比較の答えを先に見せない。
+ return open.filter(q=>!q.goal&&!q.related&&q.en&&(!q.role||['base','fast','recall','listen','react','check'].includes(q.role)));
 }
-function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today()){
+function choose(s,t,kind,rng,exclude=[],opts={}){
+ const all=poolFor(s,t,kind,opts);
+ if(!all.length)return null;
+ const last=s.recent[t.id+':'+kind],global=s.recent[t.id+':example'];
+ let pool=all.filter(q=>!exclude.includes(q.slot));
+ if(!pool.length)pool=all;
+ const notLast=pool.filter(q=>q.slot!==last&&(bankKind(kind)||q.slot!==global));
+ if(notLast.length)pool=notLast;else if(pool.some(q=>q.slot!==last))pool=pool.filter(q=>q.slot!==last);
+ const preferred=q=>kind==='learn'?(!q.role||q.role==='base')&&q.slot<=1:kind==='build'?(!q.role||q.role==='base')&&q.slot>=2:kind==='fast'?q.role==='fast':kind==='react'?q.role==='react':false;
+ const count=q=>s.seen[t.id+':'+kind+':'+q.slot]||0;
+ // 役割別の未出題教材を優先し、その後はコース全体で最も露出が少ない例文を使う。
+ return shuffle(pool,rng).sort((a,b)=>
+  Number(preferred(b)&&!seenTotal(s,t,b,kind))-Number(preferred(a)&&!seenTotal(s,t,a,kind))||
+  seenTotal(s,t,a,kind)-seenTotal(s,t,b,kind)||count(a)-count(b))[0].slot;
+}
+function priorTargets(s,unit,kind,day,rng){
+ const earlier=d.units.slice(0,d.units.findIndex(u=>u.id===unit)).flatMap(u=>u.targets).filter(t=>learned(s,t.id)&&poolFor(s,t,kind).length);
+ const score=t=>{const r=s.records[t.id+':'+kind];return r?(r.due<=day?4:0)+(!r.ok?2:0):1;};
+ return shuffle(earlier,rng).sort((a,b)=>score(b)-score(a));
+}
+function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01'){
+ const make=(t,kind,exclude=[],opts={},source='current')=>{const slot=choose(s,t,kind,rng,exclude,opts);return slot===null?null:{target:t.id,kind,slot,...(source==='current'?{}:{source})};};
  if(mode==='review'){
   const due=dueRows(s,day).slice(0,12);
-  return due.map(r=>({target:r.target,kind:r.kind,slot:choose(s,d.byId(r.target),r.kind,rng,[r.slot])}));
+  return due.map(r=>make(d.byId(r.target),r.kind,[r.slot],{},'review')).filter(Boolean);
  }
- if(!stages[mode]?.some(x=>x[0]===stage))return [];
- const sessionKey=sk(mode,stage);
- let list=shuffle(d.targets,rng);
+ if(!validStage(mode,stage))return [];
+ unit=d.unit(unit).id;
+ const sessionKey=sk(mode,stage,unit);
+ let list=shuffle(d.unit(unit).targets,rng);
  if(list[0]?.id===s.order[sessionKey]&&list.length>1)list.push(list.shift());
- const items=list.map((t,i)=>{
-  let kind=stage==='check'?['listen','build','react'][i%3]:stage;
-  return {target:t.id,kind,slot:choose(s,t,kind,rng,[],stage==='check')};
- });
+ const items=list.map((t,i)=>make(t,stage==='check'?['fast','build'][i%2]:stage,[],{check:stage==='check'})).filter(Boolean);
  if(stage==='fast'){
   const second=shuffle(list,rng);
   if(second[0]?.id===items.at(-1)?.target)second.push(second.shift());
-  items.push(...second.map(t=>({target:t.id,kind:stage,slot:choose(s,t,stage,rng,[items.find(x=>x.target===t.id).slot])})));
+  items.push(...second.map(t=>make(t,stage,[items.find(x=>x.target===t.id)?.slot])).filter(Boolean));
  }
+ // 現ユニットは全表現を維持し、既習だけを追加。復習期限・苦手を優先。
+ // 定着チェックでは既習も自力で取り出す問題にし、未習ユニットは混ぜない。
+ if(stage!=='learn'){
+  const k=stage==='check'?'fast':stage;
+  const prior=priorTargets(s,unit,k,day,rng).slice(0,Math.ceil(items.length*.5));
+  const review=prior.map(t=>make(t,k,[],{},'prior')).filter(Boolean);
+  const combos=['transfer','check'].includes(stage)?shuffle(list.filter(t=>poolFor(s,t,'transfer',{combined:true}).length),rng).sort((a,b)=>Math.min(...poolFor(s,a,'transfer',{combined:true}).map(q=>seenTotal(s,a,q,'transfer')))-Math.min(...poolFor(s,b,'transfer',{combined:true}).map(q=>seenTotal(s,b,q,'transfer')))).slice(0,Math.ceil(items.length*.34)).map(t=>make(t,'transfer',[],{combined:true},'combined')).filter(Boolean):[];
+  // 現在の学習＋既習＋組み合わせを交互に混ぜ、同じ表現が連続しにくくする。
+  const extras=shuffle([...review,...combos],rng);
+  for(let i=0;i<extras.length;i++){const pos=Math.min(items.length,Math.max(1,Math.floor((i+1)*(items.length+1)/(extras.length+1))));items.splice(pos,0,extras[i]);}
+ }
+ if(items[0]?.target===s.order[sessionKey]&&items.length>1)items.push(items.shift());
  return items;
 }
 function seen(s,item){
  const base=item.target+':'+item.kind;
  const count=k=>s.seen[k]=(s.seen[k]||0)+1;
  count(base+':'+item.slot);s.recent[base]=item.slot;
- if(item.kind!=='nuance'){count(item.target+':example:'+item.slot);s.recent[item.target+':example']=item.slot;}
+ if(!bankKind(item.kind)){count(item.target+':example:'+item.slot);s.recent[item.target+':example']=item.slot;}
 }
 function record(s,item,ok,day=today()){
  seen(s,item);
@@ -77,34 +119,44 @@ function record(s,item,ok,day=today()){
   else{level=p.level;due=p.due;slot=p.slot;}
  }
  s.records[id]={target:item.target,kind:item.kind,slot,level,due,ok:!!ok,attempts:(p?.attempts||0)+1};
+ // 合同課題で別表現も練習するが、個別に検証できないため旧表現の習熟度は自動で上げない。
 }
 function dueRows(s=load()||empty(),day=today()){
- return Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&Number.isInteger(r.slot)&&r.due<=day).sort((a,b)=>a.due-b.due||Number(a.ok)-Number(b.ok));
+ return Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&Number.isInteger(r.slot)&&r.due<=day).sort((a,b)=>Number(a.ok)-Number(b.ok)||a.due-b.due);
 }
 function dayLabel(n){if(!Number.isFinite(n))return '—';const x=new Date(n*86400000);return (x.getUTCMonth()+1)+'/'+x.getUTCDate();}
-function session(mode,stage,s=load()||empty(),restart=false,rng=Math.random,day=today()){
- const k=sk(mode,stage),old=s.sessions[k];
- if(!restart&&old&&!old.complete&&Array.isArray(old.items)&&old.items.length&&old.items.every(valid)&&Number.isInteger(old.pos)&&old.pos>=0&&old.pos<old.items.length)return old;
- const items=plan(mode,stage,s,rng,day);
- const out={items,pos:0,results:[],complete:false};
+function session(mode,stage,s=load()||empty(),restart=false,rng=Math.random,day=today(),unit='u01'){
+ const k=sk(mode,stage,unit),old=s.sessions[k];
+ if(!restart&&old?.revision===revision&&!old.complete&&Array.isArray(old.items)&&old.items.length&&old.items.every(valid)&&Number.isInteger(old.pos)&&old.pos>=0&&old.pos<old.items.length)return old;
+ // 旧版の途中セットだけ新形式で出し直す。回答済みの記録・復習日は残る。
+ const items=plan(mode,stage,s,rng,day,unit);
+ const out={revision,items,pos:0,results:[],complete:false};
  s.sessions[k]=out;if(items.length)s.order[k]=items[0].target;
  save(s);return out;
 }
-function retry(s,mode,stage,old,rng=Math.random,all=false){
- const items=shuffle(old.results.filter(r=>all||!r.ok),rng).map(r=>({target:r.target,kind:r.kind,slot:choose(s,d.byId(r.target),r.kind,rng,[r.slot])}));
- const out={items,pos:0,results:[],complete:false,retry:true};s.sessions[sk(mode,stage)]=out;save(s);return out;
+function retry(s,mode,stage,old,rng=Math.random,all=false,unit='u01'){
+ const rows=shuffle(old.results.filter(r=>all||!r.ok),rng),items=[];
+ for(const r of rows){
+  const excluded=[r.slot,...items.filter(x=>x.target===r.target&&x.kind===r.kind).map(x=>x.slot)];
+  const t=d.byId(r.target),opts={combined:r.source==='combined'};
+  let slot=choose(s,t,r.kind,rng,excluded,opts);
+  // 組み合わせ再挑戦でも同じ解答の暗唱にしない。単独応用の別場面を用いる場合もある。
+  if(r.source==='combined'&&(slot===null||slot===r.slot)){slot=choose(s,t,r.kind,rng,excluded);opts.combined=false;}
+  if(slot!==null)items.push({target:r.target,kind:r.kind,slot,source:opts.combined?'combined':r.source==='combined'?'current':r.source});
+ }
+ const out={revision,items,pos:0,results:[],complete:false,retry:true};s.sessions[sk(mode,stage,unit)]=out;save(s);return out;
 }
-function commit(s,mode,stage,session,ok,day=today()){
+function commit(s,mode,stage,session,ok,day=today(),unit='u01'){
  if(session.complete||!session.items[session.pos])return false;
  const item=session.items[session.pos];
- record(s,item,ok,day);session.results.push({target:item.target,kind:item.kind,slot:item.slot,ok:!!ok});
- if(session.pos===session.items.length-1){session.complete=true;if(!session.retry)s.finished[sk(mode,stage)]={day,total:session.results.length,ok:session.results.filter(r=>r.ok).length};}
+ record(s,item,ok,day);session.results.push({...item,ok:!!ok});
+ if(session.pos===session.items.length-1){session.complete=true;if(!session.retry)s.finished[sk(mode,stage,unit)]={day,total:session.results.length,ok:session.results.filter(r=>r.ok).length};}
  else session.pos++;
  return save(s);
 }
-function summary(s=load()||empty()){
- const records=Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind));
- return {due:dueRows(s).length,targets:new Set(records.map(r=>r.target)).size,attempts:records.reduce((n,r)=>n+(r.attempts||0),0),long:new Set(records.filter(r=>r.level>=2&&r.ok&&['fast','react','transfer','nuance'].includes(r.kind)).map(r=>r.target)).size,next:records.filter(r=>r.due>today()).sort((a,b)=>a.due-b.due)[0]?.due};
+function summary(s=load()||empty(),unit=null){
+ const records=Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&(!unit||unitOf(d.byId(r.target))===unit));
+ return {due:dueRows(s).filter(r=>!unit||unitOf(d.byId(r.target))===unit).length,targets:new Set(records.map(r=>r.target)).size,attempts:records.reduce((n,r)=>n+(r.attempts||0),0),long:new Set(records.filter(r=>r.level>=2&&r.ok&&['fast','react','transfer','nuance'].includes(r.kind)).map(r=>r.target)).size,next:records.filter(r=>r.due>today()).sort((a,b)=>a.due-b.due)[0]?.due};
 }
-window.LEARNING_COURSE={key,stages,labels,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel};
+window.LEARNING_COURSE={key,revision,stages,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor};
 })();

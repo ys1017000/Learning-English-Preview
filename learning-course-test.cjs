@@ -1,65 +1,103 @@
-/* node learning-course-test.cjs — stable IDs, curriculum volumes, review scheduling,
-   alternate scenes, resume, existing storage isolation and render event smoke tests. */
+/* p38: role-specific bilingual content, fresh scenarios, two independently resumable units,
+   cumulative practice, preserved legacy records, self-assessment and UI tests. */
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const mem={english_app_store:'existing',english_app_course_steps_v1:'{"u01":{"1":"done"}}','learning-english-preview.speaking.v1':'{}'};
 const storage={getItem:key=>mem[key]??null,setItem:(key,v)=>mem[key]=v};
 const ctx=vm.createContext({window:{},localStorage:storage,Date,Math,console});
-for(const f of ['learning-course-data.js','learning-course-engine.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx,{filename:f});
+for(const f of ['learning-course-data.js','learning-course-expansion.js','learning-course-engine.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx,{filename:f});
 const D=ctx.window.LEARNING_COURSE_DATA,L=ctx.window.LEARNING_COURSE;
-assert.equal(D.targets.length,12);assert.equal(D.nuances.length,24);
+assert.equal(D.targets.length,18);assert.equal(D.units.length,2);assert.equal(D.units[0].targets.length,12);assert.equal(D.units[1].targets.length,6);
+assert.equal(D.nuances.length,36);assert.equal(D.contrasts.length,36);
 const examples=D.targets.flatMap(t=>t.examples);
-assert.equal(examples.length,60);assert.equal(new Set(examples.map(x=>x.id)).size,60);
-assert.equal(new Set(examples.map(x=>x.en)).size,60);
+assert.equal(examples.length,288);assert.equal(new Set(examples.map(x=>x.id)).size,examples.length);
 for(const t of D.targets){
- assert(t.en&&t.ja&&t.note);assert.equal(t.examples.length,5);
- assert.equal(new Set(t.examples.map(q=>q.scene)).size,5);
- assert.equal(D.nuances.filter(x=>x.target===t.id).length,2);
- for(const q of t.examples)assert(q.en&&q.ja&&q.audio&&q.audioJa&&q.more&&q.moreJa);
+ assert(t.en&&t.ja&&t.note);assert.equal(t.examples.filter(q=>q.role==='recall').length,2);
+ assert.equal(t.examples.filter(q=>q.role==='listen').length,2);
+ assert.equal(t.examples.filter(q=>q.role==='react').length,2);
+ assert(t.examples.filter(q=>q.role==='transfer'&&!q.related).length>=2);
+ assert.equal(t.examples.filter(q=>q.role==='check').length,1);
+ assert.equal(D.nuances.filter(x=>x.target===t.id).length,2);assert.equal(D.contrasts.filter(x=>x.target===t.id).length,2);
+ for(const [i,q] of t.examples.entries()){
+  assert(q.en&&q.ja&&q.scene);assert.equal(q.slot,i);
+  if(q.role==='recall')assert(q.en.includes(q.gap)&&q.gap.length>1);
+  if(q.role==='listen')assert(q.tip&&new Set([q.ja,...q.distractors]).size===3);
+  if(q.role==='react')assert(q.audio&&q.audioJa);
+  if(q.role==='transfer')assert(q.goal&&q.tip&&q.goal!==q.ja&&(!q.related||D.byId(q.related).unit==='u01'));
+ }
 }
-for(const x of D.nuances)assert(x.en&&x.ja&&x.alt&&x.altJa&&x.note&&x.goal&&x.scene&&x.en!==x.alt);
+for(const q of D.contrasts){assert(q.scene&&q.goal&&q.options.length===3&&q.options.filter(o=>o.correct).length===1);assert.equal(new Set(q.options.map(o=>o.en)).size,3);for(const o of q.options)assert(o.en&&o.ja&&o.note);}
+for(const q of D.nuances)assert(q.en&&q.ja&&q.alt&&q.altJa&&q.note&&q.goal&&q.scene&&q.en!==q.alt);
 let state=L.empty(),day=L.today(),n=0;const rng=()=>((++n*0.61803398875)%1);
 let learned=0,total=0;
 for(const mode of ['expression','speaking']){
  for(const [stage] of L.stages[mode]){
-  let s=L.session(mode,stage,state,true,rng,day);
+  let s=L.session(mode,stage,state,true,rng,day,'u01');
   const count=stage==='fast'?24:12;
   assert.equal(s.items.length,count);assert.equal(new Set(s.items.map(x=>x.target)).size,12);
-  if(stage==='check'){
-   assert.equal(s.items.filter(x=>x.kind==='listen').length,4);
-   assert.equal(s.items.filter(x=>x.kind==='build').length,4);
-   assert.equal(s.items.filter(x=>x.kind==='react').length,4);
-   assert(s.items.every(x=>x.slot===4),'reserved test example must be a different scene');
-  }else if(stage!=='nuance')assert(s.items.every(x=>x.slot!==4));
-  if(stage==='fast'){
-   for(const t of D.targets){const a=s.items.filter(x=>x.target===t.id);assert.equal(a.length,2);assert.notEqual(a[0].slot,a[1].slot);}
-   assert.notEqual(s.items[11].target,s.items[12].target);
-  }
+  if(stage==='check')assert(s.items.every(x=>L.example(x).role==='check'),'new reserved test bank');
+  else if(!['nuance','contrast'].includes(stage))assert(s.items.every(x=>L.example(x).role!=='check'&&x.slot!==4));
+  if(stage==='fast')for(const t of D.units[0].targets){const a=s.items.filter(x=>x.target===t.id);assert.equal(a.length,2);assert.notEqual(a[0].slot,a[1].slot);}
+  if(stage==='recall')assert(s.items.every(x=>L.example(x).gap));
+  if(stage==='listen')assert(s.items.every(x=>L.example(x).distractors.length===2));
+  if(stage==='transfer')assert(s.items.every(x=>L.example(x).goal&&L.example(x).en.includes(' ')));
   const first=s.items[0].target;
   for(let i=0;i<count;i++){
-   assert(L.commit(state,mode,stage,s,stage==='learn'||i%3!==0,day));
-   if(i===0&&!s.complete){const reloaded=L.load();const resumed=L.session(mode,stage,reloaded,false,rng,day);assert.equal(resumed.pos,1);assert.equal(resumed.items[0].target,first);}
+   assert(L.commit(state,mode,stage,s,stage==='learn'||i%3!==0,day,'u01'));
+   if(i===0&&!s.complete){const reloaded=L.load();const resumed=L.session(mode,stage,reloaded,false,rng,day,'u01');assert.equal(resumed.pos,1);assert.equal(resumed.items[0].target,first);}
   }
-  assert(s.complete);assert.equal(s.results.length,count);assert(!L.commit(state,mode,stage,s,true,day));total+=count;if(stage==='learn')learned+=count;
-  const previous=s.items, fresh=L.plan(mode,stage,state,rng,day);
-  assert.notEqual(previous[0].target,fresh[0].target);
-  if(stage!=='fast'&&stage!=='check')for(const x of fresh)assert.notEqual(x.slot,previous.find(z=>z.target===x.target).slot,mode+':'+stage+' '+x.target);
+  assert(s.complete);assert.equal(s.results.length,count);assert(!L.commit(state,mode,stage,s,true,day,'u01'));total+=count;if(stage==='learn')learned+=count;
+  const fresh=L.plan(mode,stage,state,rng,day,'u01');assert.notEqual(s.items[0].target,fresh[0].target);
+  if(['contrast','recall','listen','react','nuance','transfer'].includes(stage))for(const x of fresh)assert.notEqual(x.slot,s.items.find(z=>z.target===x.target).slot,mode+':'+stage+' '+x.target);
  }
 }
-assert.equal(total,132);assert.equal(learned,12);
-assert.equal(L.summary(state).targets,12);assert.equal(L.summary(state).due,0);
-assert.equal(L.summary(state).attempts,120);
-assert.equal(mem.english_app_store,'existing');assert.equal(mem.english_app_course_steps_v1,'{"u01":{"1":"done"}}');assert.equal(mem['learning-english-preview.speaking.v1'],'{}');
-assert(!JSON.stringify(state).includes('I made'));
+assert.equal(total,132);assert.equal(learned,12);assert.equal(L.summary(state,'u01').targets,12);assert.equal(L.summary(state).due,0);assert.equal(L.summary(state).attempts,120);
+const cold=L.plan('speaking','transfer',L.empty(),rng,day,'u02');assert.equal(cold.length,6);assert(cold.every(x=>!x.source));
+const partial=L.empty();L.record(partial,{target:'pick-up',kind:'fast',slot:0},false,day);
+const partialPlan=L.plan('speaking','transfer',partial,rng,day+1,'u02');
+assert(partialPlan.some(x=>x.source==='prior'&&x.target==='pick-up'));assert(partialPlan.some(x=>x.source==='combined'&&L.example(x).related==='pick-up'));
+assert(partialPlan.filter(x=>x.source==='prior').every(x=>x.target==='pick-up'));
+let crossTotal=0,priorTotal=0,combinedTotal=0,firstCombos=new Set();
+for(const mode of ['expression','speaking']){
+ for(const [stage] of L.stages[mode]){
+  const s=L.session(mode,stage,state,true,rng,day,'u02');
+  const current=s.items.filter(x=>!x.source),prior=s.items.filter(x=>x.source==='prior'),combined=s.items.filter(x=>x.source==='combined');
+  assert.equal(current.length,stage==='fast'?12:6);
+  assert(current.every(x=>D.byId(x.target).unit==='u02'));
+  if(stage!=='learn')assert.equal(prior.length,stage==='fast'?6:3);
+  assert(prior.every(x=>L.learned(state,x.target)&&D.byId(x.target).unit==='u01'));
+  if(['transfer','check'].includes(stage)){assert.equal(combined.length,3);assert(combined.every(x=>L.learned(state,L.example(x).related)));for(const x of combined){const id=L.example(x).id;assert(!firstCombos.has(id));firstCombos.add(id);}}
+  priorTotal+=prior.length;combinedTotal+=combined.length;crossTotal+=s.items.length;
+  for(let i=0;i<s.items.length;i++){
+   assert(L.commit(state,mode,stage,s,true,day,'u02'));
+   if(i===0){const reloaded=L.load();const resumed=L.session(mode,stage,reloaded,false,rng,day,'u02');assert.equal(resumed.pos,1);assert(reloaded.sessions[L.sk(mode,stage,'u01')].complete);}
+  }
+ }
+}
+assert.equal(crossTotal,102);assert.equal(priorTotal,30);assert.equal(combinedTotal,6);
+assert.equal(L.summary(state,'u02').targets,6);
+assert.equal(mem.english_app_store,'existing');assert.equal(mem.english_app_course_steps_v1,'{"u01":{"1":"done"}}');assert.equal(mem['learning-english-preview.speaking.v1'],'{}');assert(!JSON.stringify(state).includes('I made'));
+// Old p37 session regenerates without deleting its marked successes or due dates.
+const old=L.empty();old.sessions['expression:recall']={items:[{target:'make-person',kind:'recall',slot:0}],pos:0,results:[],complete:false};old.finished['expression:learn']={day,total:12,ok:12};L.record(old,{target:'make-person',kind:'fast',slot:0},true,day);
+const preserved=JSON.stringify(old.records),oldPlan=L.session('expression','recall',old,false,rng,day);
+assert.equal(oldPlan.revision,L.revision);assert(oldPlan.items.every(i=>L.example(i).gap));assert.equal(JSON.stringify(old.records),preserved);assert(old.finished['expression:learn']);
 const fresh=L.empty(),item={target:'make-person',kind:'fast',slot:0};
 L.record(fresh,item,true,day);assert.equal(fresh.records['make-person:fast'].due,day+1);
 L.record(fresh,{...item,slot:1},true,day);assert.equal(fresh.records['make-person:fast'].due,day+1);
 L.record(fresh,{...item,slot:1},true,day+1);assert.equal(fresh.records['make-person:fast'].due,day+4);
 L.record(fresh,{...item,slot:2},false,day+2);assert.equal(fresh.records['make-person:fast'].due,day+3);
-const due=L.plan('review','due',fresh,rng,day+3);assert.equal(due.length,1);assert.notEqual(due[0].slot,2);assert.notEqual(due[0].slot,4);
+const due=L.plan('review','due',fresh,rng,day+3);assert.equal(due.length,1);assert.notEqual(due[0].slot,2);assert.notEqual(due[0].slot,4);assert.notEqual(L.example(due[0]).role,'check');
 L.record(fresh,{...item,slot:3},true,day+3);assert.equal(fresh.records['make-person:fast'].due,day+6);
-const missed={results:[{...item,ok:false},{target:'send',kind:'react',slot:1,ok:true}]};
-const ret=L.retry(fresh,'speaking','fast',missed,rng);assert.equal(ret.items.length,1);assert.notEqual(ret.items[0].slot,0);
+const ret=L.retry(fresh,'speaking','fast',{results:[{...item,ok:false},{target:'send',kind:'react',slot:1,ok:true}]},rng);assert.equal(ret.items.length,1);assert.notEqual(ret.items[0].slot,0);
 mem[L.key]='{broken';assert.equal(L.load(),null);assert(!L.save(L.empty()));assert.equal(mem[L.key],'{broken');delete mem[L.key];L.load();
+// Multiple seeds: initial core stage role variation. No held-out English before check.
+for(let seed=0;seed<20;seed++){
+ let z=seed;const rnd=()=>((++z*.61803398875)%1),st=L.empty(),seen=new Set();
+ for(const mode of ['expression','speaking'])for(const [stage] of L.stages[mode]){
+  const items=L.plan(mode,stage,st,rnd,day,'u01');
+  for(const i of items){const q=L.example(i),en=D.normalise(q.en||q.options[0].en);assert(!seen.has(en),'Duplicate first-cycle model: '+en);seen.add(en);L.record(st,i,true,day);}
+  st.finished[L.sk(mode,stage,'u01')]={day};
+ }
+}
 // Minimal UI simulation, no access to the user's browser/session.
 const script=fs.readFileSync(__dirname+'/learning-course.html','utf8').match(/<script>\s*([\s\S]*?)<\/script>/)[1];
 function view(query){
@@ -71,9 +109,16 @@ function view(query){
  const screen=el('lcScreen'),act=(a,other={})=>screen.events.click({target:{closest:()=>({dataset:{act:a,...other}})}});
  return {screen,act,el,spoken:()=>lastSpoken};
 }
-let ui=view('?mode=expression');assert(ui.screen.innerHTML.includes('表現力コース')&&ui.screen.innerHTML.includes('12表現'));
+let ui=view('?mode=expression');
+assert(ui.screen.innerHTML.indexOf('表現力コース')<ui.screen.innerHTML.indexOf('発話力コース'));
+let nav=view('?mode=speaking&unit=u02');assert(nav.screen.innerHTML.indexOf('表現力コース')<nav.screen.innerHTML.indexOf('発話力コース'));assert(nav.screen.innerHTML.includes('mode=speaking&unit=u02" aria-current="page"'));
 ui=view('?mode=expression&stage=learn');for(let i=0;i<12;i++)ui.act('learned');
-assert(ui.screen.innerHTML.includes('練習完了')&&ui.screen.innerHTML.includes('次へ：声に出して思い出す'));
+assert(ui.screen.innerHTML.includes('練習完了')&&ui.screen.innerHTML.includes('次へ：語句を思い出す'));
+let recall=view('?mode=expression&stage=recall');const rq=L.example(L.load().sessions['expression:recall'].items[0]);
+assert(recall.screen.innerHTML.includes('＿＿＿')&&!recall.screen.innerHTML.includes(rq.en));recall.act('reveal');assert(recall.screen.innerHTML.includes('空欄：'));recall.act('ok');recall.act('next');
+let contrast=view('?mode=expression&stage=contrast');
+assert(!contrast.screen.innerHTML.includes('lc-explain'));
+contrast.act('',{choice:'0'});assert(contrast.screen.innerHTML.includes('lc-explain')&&contrast.screen.innerHTML.includes('lc-correct'));contrast.act('next');
 let ui2=view('?mode=speaking&stage=nuance');assert(!ui2.screen.innerHTML.includes('別の意図なら'));
 for(let i=0;i<12;i++){
  ui2.act('reveal');assert(ui2.screen.innerHTML.includes('回答例')&&ui2.screen.innerHTML.includes('別の意図なら'));
@@ -82,13 +127,13 @@ for(let i=0;i<12;i++){
 }
 assert(ui2.screen.innerHTML.includes('練習完了')&&ui2.screen.innerHTML.includes('回答例')&&ui2.screen.innerHTML.includes('苦手だけ別場面で再挑戦（1問）'));
 const before=JSON.stringify(mem);ui2.act('ok');assert.equal(JSON.stringify(mem),before);
-ui2.act('retry');assert(ui2.screen.innerHTML.includes('1 / 1'));
-ui2.act('reveal');ui2.act('ok');assert(ui2.screen.innerHTML.includes('練習完了'));
-let listening=view('?mode=expression&stage=listen');const planned=L.load().sessions['expression:listen'].items[0],q=L.example(planned);
-assert(!listening.screen.innerHTML.includes(q.en));
-listening.act('transcript');assert(listening.screen.innerHTML.includes(q.ja));listening.act('skip');assert(listening.screen.innerHTML.includes('聞き取れなかった'));
+ui2.act('retry');assert(ui2.screen.innerHTML.includes('1 / 1'));ui2.act('reveal');ui2.act('ok');assert(ui2.screen.innerHTML.includes('練習完了'));
+let listening=view('?mode=speaking&stage=listen');const planned=L.load().sessions['speaking:listen'].items[0],q=L.example(planned);
+assert(!listening.screen.innerHTML.includes(q.en));assert.equal((listening.screen.innerHTML.match(/data-choice=/g)||[]).length,3);
+listening.act('transcript');assert(listening.screen.innerHTML.includes('lc-model'));listening.act('skip');assert(listening.screen.innerHTML.includes('聞き取れなかった'));
 let build=view('?mode=expression&stage=build');const bq=L.example(L.load().sessions['expression:build'].items[0]);
 for(let i=0;i<bq.en.split(' ').length;i++)build.act('',{chip:String(i)});
-build.act('check');assert(build.screen.innerHTML.includes('正解'));build.act('next');
-assert(L.load().sessions['expression:build'].pos===1);
-console.log('New course: 12 expressions, 60 bilingual scenes, 24 nuance tasks, 132 planned learning opportunities; first-check reserve, fresh scenes, shared review, resume, duplicate guard, storage corruption, final controls and UI smoke tests OK');
+build.act('check');assert(build.screen.innerHTML.includes('正解'));build.act('next');assert(L.load().sessions['expression:build'].pos===1);
+let transfer=view('?mode=speaking&stage=transfer');const tq=L.example(L.load().sessions['speaking:transfer'].items[0]);
+assert(transfer.screen.innerHTML.includes(tq.goal)&&!transfer.screen.innerHTML.includes(tq.en));transfer.act('reveal');assert(transfer.screen.innerHTML.includes('確認点：'));
+console.log('p38: 18 expressions, 288 examples, 36 contrasts, 36 nuance tasks; unit01 132 learning opportunities, unit02 102 when previously learned (30 prior + 6 combined); role variation, held-out check, mixed practice, storage, resume and UI tests OK');
