@@ -521,6 +521,76 @@
       slots: [["人のアクセントをからかう", "mock people's accents"], ["遅れる", "be late"], ["食事中にスマホを見る", "look at your phone during dinner"], ["年齢を聞く", "ask someone's age"], ["話をさえぎる", "interrupt people"]] }
   ];
 
+  // コースに対応する日常表現。既存の記録IDは変更しない。
+  var courseRows = `01|I got %|受け取った・入手した。get は会話で広く使う。|メッセージを受け取った~a message|メールが来た~an email|チケットを手に入れた~a ticket|電話が来た~a call|プレゼントをもらった~a gift
+02|I feel like %|今の気分・感じ。動名詞なら「〜したい気分」。|散歩したい気分~going for a walk|コーヒーが飲みたい気分~having a coffee|今日は家にいたい気分~staying home today|何か食べたい気分~eating something|少し休みたい気分~taking a break
+03|Could I have some %?|不可算名詞・複数名詞を自然に頼む。|水を少しいただけますか~water|もう少しご飯をいただけますか~more rice|助言をいただけますか~advice|紙を少しいただけますか~paper|情報をいただけますか~information
+04|I'll bring my own %|自分のものを持参すると明確にする。|自分のタオルを持っていく~towel|自分のノートを持っていく~notebook|自分の水を持っていく~water|自分の傘を持っていく~umbrella|自分の昼食を持っていく~lunch
+05|That looks %|見た印象。sounds は聞いた印象。|おいしそう~delicious|難しそう~tricky|楽しそう~fun|快適そう~comfortable|高そう~expensive
+06|Do you happen to know %?|知っていたら教えて、と控えめに尋ねる。|何時に閉まるか知ってたりする？~what time it closes|彼がどこにいるか知ってたりする？~where he is|いくらするか知ってたりする？~how much it costs|駅がどこか知ってたりする？~where the station is|誰が来るか知ってたりする？~who's coming
+07|I tend to %|普段そうする傾向。必ずするとは限らない。|夜更かししがち~stay up late|考えすぎる傾向がある~overthink things|急いで食べがち~eat too quickly|忘れがち~forget things|早めに着く傾向がある~arrive early
+08|I'll be there in %|今からどれくらいで着くか。at は特定時刻。|5分で着くよ~five minutes|10分で着くよ~ten minutes|1時間で着くよ~an hour|30分ほどで着くよ~about half an hour|数分で着くよ~a few minutes
+09|I'm looking for %|探し物・求職・情報探しにも使う。|静かな場所を探してる~a quiet place|鍵を探してる~my keys|新しい仕事を探してる~a new job|近くのカフェを探してる~a café nearby|何か読むものを探してる~something to read
+10|I'm into %|好き・関心があるというくだけた表現。|最近ジャズにハマってる~jazz|料理が好き~cooking|写真に興味がある~photography|映画が好き~movies|ハイキングが好き~hiking
+11|I had to %|過去に必要だったこと。|早く帰らなきゃいけなかった~leave early|電車を待たなきゃいけなかった~wait for the train|残業しなきゃいけなかった~work late|予定を変えなきゃいけなかった~change my plans|タクシーに乗る必要があった~take a taxi
+12|I'm working on %|いま取り組んでいる。完了したとは言わない。|報告書を作成中~a report|新しい曲に取り組んでる~a new song|新しい企画に取り組んでる~a new project|発音を練習してる~my pronunciation|プレゼンを準備してる~a presentation
+13|I'm planning to %|予定・計画。必ず実行するとは限らない。|週末に出かける予定~go out this weekend|来月旅行する予定~travel next month|英語をもっと勉強する予定~study English more|引っ越す予定~move|友達に会う予定~see a friend
+14|You don't have to %|必要がない・しなくていい。mustn't（禁止）とは違う。|急がなくていいよ~rush|謝らなくていいよ~apologize|今日終わらせなくていいよ~finish it today|来なくてもいいよ~come|決めなくていいよ~decide now
+15|I don't mind %|抵抗・不満がない。積極的に好きとは限らない。|待っても構わない~waiting|歩いても構わない~walking|早く起きても構わない~getting up early|一人で行っても構わない~going alone|手伝っても構わない~helping out
+16|It's worth %|手間・時間・費用に見合う価値がある。|試す価値がある~trying|見る価値がある~watching|待つ価値がある~waiting for|訪れる価値がある~visiting|もう一度確認する価値がある~checking again
+17|% matters to me|個人的に重要なこと。for は目的・利益に結びつきやすい。|信頼は私にとって大切~trust|健康は自分にとって大切~my health|音楽は自分にとって大切~music|誠実さは自分にとって大切~honesty|家族との時間は大切~time with my family
+18|What made you %?|行動・気持ちのきっかけを尋ねる。|何が笑わせたの？~laugh|何がそう思わせたの？~think that|何が始めるきっかけだったの？~get started|何が考えを変えさせたの？~change your mind|何が来日するきっかけだったの？~come to Japan
+19|The reason I %|理由の説明を組み立てる。結論までセットで言う。|遅れたのは電車が遅れたから~was late is that my train was delayed|帰ったのは疲れたから~went home is that I was tired|電話したのは相談したかったから~called is that I wanted your advice|待ったのは友人が来るから~waited is that my friend was coming|断ったのは時間がなかったから~said no is that I didn't have time
+20|Could we get the %?|店での丁寧な依頼。|メニューをいただけますか~menu|お会計をお願いします~bill|飲み物のメニューをください~drinks menu|領収書をいただけますか~receipt|窓側の席にできますか~table by the window
+21|I've already %|すでに終えたこと・現在への結果。|もう食べたよ~eaten|もう予約したよ~booked it|もう送ったよ~sent it|もう彼に話したよ~told him|もう決めたよ~decided
+22|I came across %|偶然見つけた・出会った。探して見つけるとは違う。|偶然おもしろい記事を見つけた~an interesting article|偶然古い写真を見つけた~an old photo|偶然この店を見つけた~this shop|偶然その表現を見つけた~that phrase|偶然すてきな曲を見つけた~a great song
+23|Let's make sure %|確実にする・確認する。make sure のコロケーション。|時間通り着くようにしよう~we get there on time|全部持ったか確認しよう~we have everything|店が開いてるか確認しよう~it's open|同じ認識か確認しよう~we're on the same page|鍵をかけたか確認しよう~the door is locked
+24|I'm relieved that %|心配事が解消し、安心した気持ち。|無事だったと知って安心した~you're safe|試験に受かってほっとした~I passed the exam|間に合ってほっとした~we made it|問題が解決して安心した~it's been sorted out|彼が元気で安心した~he's okay
+25|I get what you mean about %|相手の意味を理解した。賛成とは限らない。|仕事について言いたいことは分かる~work|お金について言いたいことは分かる~money|その映画について言いたいことは分かる~the movie|時間について言いたいことは分かる~timing|そのルールについて言いたいことは分かる~the rule
+26|Would you mind %?|相手の都合に配慮した依頼。動名詞を使う。|窓を開けてもらえますか~opening the window|少し待ってもらえますか~waiting a minute|説明してもらえますか~explaining that|もう一度言ってもらえますか~saying that again|少し音を下げてもらえますか~turning it down
+27|I'll get back to you %|後で連絡するという定番表現。get back to you はひとまとまり。|すぐ折り返すよ~soon|明日連絡するよ~tomorrow|昼食後に連絡するよ~after lunch|確認できたら連絡するよ~once I've checked|週の終わりまでに連絡するよ~by the end of the week
+28|I've been meaning to %|前から〜しようと思っていた（まだしていない含み）。|電話しようと思ってた~call you|聞こうと思ってた~ask you something|その店に行こうと思ってた~try that place|お礼を言おうと思ってた~thank you|連絡しようと思ってた~get in touch
+29|Could you walk me through %?|順を追って説明してほしいと頼む。|手順を順に説明してもらえますか~the process|この画面を説明してもらえますか~this screen|何が起きたか順に説明してもらえますか~what happened|その計画を順に説明してもらえますか~the plan|設定方法を順に教えてもらえますか~the setup
+30|What stood out to you about %?|特に印象に残った点を尋ねる。|旅行で何が特に印象に残った？~the trip|映画で何が特に印象に残った？~the movie|会議で何が特に印象に残った？~the meeting|展示で何が特に印象に残った？~the exhibition|その街で何が特に印象に残った？~the city
+31|I'm frustrated with %|進まない状況などへのいら立ち・もどかしさ。|この状況にもどかしさを感じる~the situation|進捗の遅さにもどかしさを感じる~the slow progress|この手続きにいら立っている~the process|何度も起こる遅延にいら立っている~the repeated delays|自分自身にもどかしさを感じる~myself
+32|I'd say %|判断・意見を少し控えめに述べる。|かなり良かったと思う~it was pretty good|待ったほうがいいかな~we should wait|それは妥当だと思う~that's fair|別の方法を試すべきかな~we should try another way|五分くらいかな~it takes about five minutes
+33|I'm not sure if %|不確かさ・判断保留を示す。|行けるか分からない~I can make it|それが正しいか分からない~that's right|準備できてるか分からない~I'm ready|彼が知ってるか分からない~he knows|うまくいくか分からない~it'll work
+34|If only I could %|実現が難しい願いを強く表す。|もっと休めたらなあ~get more rest|もっと自由に話せたらなあ~speak more freely|時間を作れたらなあ~make time|一緒に行けたらなあ~come along|もっと上手に弾けたらなあ~play better
+35|I'm looking for someone who %|人を求める際に特徴・必要な能力を示す。|英語が話せる人を探してる~speaks English|手伝える人を探してる~can help|ギターを弾く人を探してる~plays guitar|近くに住む人を探してる~lives nearby|経験がある人を探してる~has experience
+36|I'm supposed to be %|予定・義務・期待されている状態。|今会議中のはずなんだ~in a meeting now|仕事中のはずなんだ~at work|8時には現地にいることになってる~there by eight|準備できてるはずなんだ~ready|今日は休みのはずなんだ~off today
+37|I find it hard to %|個人的に難しいと感じること。|早起きするのが苦手~get up early|断るのが難しい~say no|集中するのが難しい~focus|英語で説明するのが難しい~explain it in English|決断するのが難しい~make a decision
+38|I'd already %|過去の基準時点より先に済んだこと。|その時点でもう食べていた~eaten|その時点でもう帰宅していた~gone home|その時点ですでに予約していた~booked it|その時点ですでに決めていた~decided|その時点でもう送っていた~sent it
+39|I'm happy to help as long as %|助ける意欲と条件を一緒に伝える。|時間があれば喜んで手伝う~I have time|先に知らせてくれれば喜んで手伝う~you let me know in advance|できる範囲なら手伝う~it's something I can do|無理な締切でなければ手伝う~the deadline is reasonable|家でできるなら手伝う~I can do it from home
+40|Looking back, %|過去を振り返って今の見方を述べる。|振り返ると行ってよかった~I'm glad I went|振り返ると緊張しすぎていた~I was too nervous|振り返ると良い経験だった~it was a good experience|振り返るともっと準備すべきだった~I should've prepared more|振り返ると正しい判断だった~it was the right decision
+41|I value %|価値を置く・重視する。意見や価値観の会話で使える。|誠実さを重視する~honesty|自由を大切にする~freedom|自分の時間を大事にする~my own time|相互尊重を大切にする~mutual respect|多様な意見を大切にする~different perspectives
+42|I don't take % for granted|当たり前とは思わない・感謝している。|あなたの支えを当たり前と思わない~your support|チャンスを当たり前と思わない~this opportunity|友人との関係を当たり前と思わない~my friendships|健康を当たり前と思わない~my health|あなたがしてくれたことを当たり前と思わない~what you've done for me
+43|I'm considering %|まだ決めていないが検討中。動名詞・名詞。|転職を検討中~changing jobs|海外で働くことを検討中~working abroad|引っ越しを検討中~moving|休暇を取ることを検討中~taking some time off|別の選択肢を検討中~another option
+44|% is out of my price range|自分の予算では手が届かない。|そのホテルは予算外~that hotel|そのギターは予算外~that guitar|その車は予算外~that car|その部屋は予算外~that apartment|そのパソコンは予算外~that laptop
+45|It's not unusual to %|珍しいことではない。全員がするとは限らない。|一人で食事するのは珍しくない~eat alone|靴を脱ぐのは珍しくない~take off your shoes|割り勘にするのは珍しくない~split the bill|列に並ぶのは珍しくない~wait in line|予定を前もって決めるのは珍しくない~make plans in advance
+46|I'm in favor of %|提案・方針に賛成する。support に近い。|変更に賛成~the change|平等な機会に賛成~equal opportunities|その提案に賛成~the proposal|公的支援の拡充に賛成~expanding public support|規則を見直すことに賛成~reviewing the rules
+47|I'm not convinced that %|根拠が足りず納得していない。完全否定とは限らない。|うまくいくとはまだ納得していない~it'll work|公正だとはまだ思えない~it's fair|最善の方法とは思えない~it's the best approach|必要だとはまだ納得していない~it's necessary|費用に見合うとはまだ思えない~it's worth the cost
+48|I should've been more %|振り返って自分の態度の改善点を述べる。|もっと率直でいるべきだった~direct|もっと明確に言うべきだった~clear|もっと我慢強くいるべきだった~patient|もっと注意するべきだった~careful|もっと理解を示すべきだった~understanding
+49|From my perspective, %|自分の見方として説明。相手の見方を否定しない。|私の見方では公正だ~it seems fair|私の見方では高すぎる~it's too expensive|私の見方ではまだ早い~it's too early|私の見方では納得できる~it makes sense|私の見方ではもっと時間が必要~we need more time
+50|Has anything changed the way you %?|経験による考え方や行動の変化を深掘りする。|考え方が変わる出来事はあった？~think|お金の見方が変わる出来事はあった？~see money|人との付き合い方が変わる出来事はあった？~relate to people|仕事への取り組み方が変わる出来事はあった？~approach work|将来の見方が変わる出来事はあった？~see the future
+51|The bottom line is %|要するに・最終的に重要なのは。やや断定的。|要するに時間が必要~we need more time|要するに無理はできない~we can't afford it|要するに準備が大切~preparation matters|要するに決断が必要~we need to decide|要するに全員の同意が必要~everyone needs to agree
+52|In other words, %|言い換えて理解を助ける。|つまり延期ってこと~it's been postponed|つまり時間が必要~we need more time|つまり料金は変わらない~the price stays the same|つまり自由に選べる~it's up to you|つまり急がなくていい~there's no rush
+53|That doesn't necessarily mean %|必ずしもそういう意味ではない。断定を避ける。|必ずしも悪いことではない~it's a bad thing|必ずしも同意してるわけじゃない~I agree|必ずしも簡単ではない~it's easy|必ずしも失敗したわけではない~we failed|必ずしも不公平ではない~it's unfair
+54|If I understood correctly, %|自分の理解を確認しながら要約する。|正しく理解したなら明日は休み~tomorrow is a day off|正しく理解したなら値段は同じ~the price is the same|正しく理解したなら待つべき~we should wait|正しく理解したなら中止ではない~it's not canceled|正しく理解したなら彼は参加する~he's joining us
+55|Off the top of my head, %|とっさに思いつく・深く検討していない。|ぱっと思いつくのは3つかな~I can think of three|ぱっと考えると来週がよさそう~next week sounds good|ぱっと思うのはそれは公正かな~I'd say that's fair|ぱっと考えると5分くらい~it takes about five minutes|ぱっと思うのは予算が足りない~we need a bigger budget
+56|What if we %?|別の選択肢を探る提案。過去形で仮定的。|明日にしたらどう？~did it tomorrow|もう少し待ったらどう？~waited a bit longer|別の方法を試したらどう？~tried another way|先に電話したらどう？~called first|予定を変えたらどう？~changed our plans
+57|% could've gone better|もっとよくできた。控えめな不満・振り返り。|会議はもっと良くできたかも~the meeting|面接はもう少しうまくいけばよかった~the interview|旅行はもう少しうまくいけばよかった~the trip|プレゼンはもっと良くできた~the presentation|今日はもう少しうまくいけばよかった~today
+58|I'm afraid I can't %|断りづらい内容を丁寧に伝える。fear の意味が中心ではない。|残念ながら参加できません~make it|残念ながらお手伝いできません~help|残念ながら同意できません~agree|残念ながら今は答えられません~answer that right now|残念ながら締切に間に合いません~meet the deadline
+59|Can we meet halfway on %?|お互い少し譲って折り合う提案。|価格で折り合えないかな~the price|日程で折り合えないかな~the dates|予算で折り合えないかな~the budget|条件で折り合えないかな~the terms|スケジュールで折り合えないかな~the schedule
+60|Let's figure out how to %|解決方法を一緒に考えよう。|どう進めるか一緒に考えよう~move forward|どう解決するか考えよう~solve this|どう時間を作るか考えよう~make time|どう予定を調整するか考えよう~work around our schedules|どう改善するか考えよう~make things better`.split('\n');
+  courseRows.forEach(function(row) {
+    var a=row.split('|'), n=a.shift(), model=a.shift(), note=a.shift();
+    var parts=model.split('%'), pre=parts[0].trimEnd(), post=parts[1];
+    if (!/[.?!]$/.test(post)) post+='.';
+    PATTERNS.push({id:'course-u'+n, courseUnit:'u'+n, chunk:model.replace('%','〜'),
+      group:'コース・日常表現',pre:pre,post:post,head:'',note:note,
+      slots:a.map(function(slot){return slot.split('~');})});
+  });
+
   var PREPS = {
     to:    { icon: '➡️', name: '矢印', image: 'その先へ向かう（〜へ・〜に）' },
     for:   { icon: '🔦', name: 'スポットライト', image: '〜に向けて光を当てる（〜のために・〜にとって）' },
@@ -680,6 +750,7 @@
   };
   function escRe(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   function matcher(p) {
+    if (p.courseUnit) return null; // コース内で明示的に割り当てる
     if (Object.prototype.hasOwnProperty.call(MATCH, p.id)) return MATCH[p.id];
     var core = (p.pre || p.post).replace(/^So /, '').replace(/[.!?,]+\s*$/, '').replace(/^[\s,]+/, '').trim();
     if (core.split(' ').length < 2) return null;

@@ -78,6 +78,8 @@
 <script src="course-progress-data.js"></script>
 <script src="course-test-data.js"></script>
 <script src="course-contrast-data.js"></script>
+<script src="course-context-data.js"></script>
+<script src="pattern-data.js"></script>
 <script src="course-review-data.js"></script>
 <script src="course-production-data.js"></script>
 <script>
@@ -89,8 +91,9 @@ const step=Math.min(7,Math.max(1,Number(params.get('step'))||1))|0;
 const base=window.COURSE_EXERCISES.forUnit(unit.id), extra=window.COURSE_STEP_BANK.forUnit(unit.id);
 const tr=unit.transfer, transfer={id:unit.id+'-transfer',kind:'P',prompt:tr.prompt,models:tr.examples,criteria:tr.criteria,stimulus:tr.listeningText};
 const production=window.COURSE_PRODUCTION.forUnit(unit.id);
+const pattern=window.PT.byId('course-'+unit.id);
 const review=window.COURSE_REVIEW, testSet=review.state(unit.id).nextSet;
-const queue=[[],[],[...base.filter(q=>q.kind==='M'||q.kind==='C'),...window.COURSE_CONTRAST.forUnit(unit.id)],base.filter(q=>q.kind==='L'),extra.filter(q=>q.kind==='B'||q.kind==='F'),[...base.filter(q=>q.kind==='P'),production[0]],[transfer,production[1]],window.COURSE_TEST_BANK.forUnit(unit.id,testSet)][step];
+const queue=[[],[],window.COURSE_CONTEXT.forUnit(unit.id),base.filter(q=>q.kind==='L'),extra.filter(q=>q.kind==='B'||q.kind==='F'),[...base.filter(q=>q.kind==='P'),production[0]],[transfer,production[1]],window.COURSE_TEST_BANK.forUnit(unit.id,testSet)][step];
 const screen=$('ceScreen'), labels={M:'意味・ニュアンス',C:'場面に合う表現',L:'リスニング',P:'自分の言葉で表現',B:'並べ替え',F:'穴埋め',T:'初見の場面'};
 const url=(s,id=unit.id)=>'course-unit.html?unit='+id+'&step='+s;
 const back='course.html?unit='+unit.id, test=step===7;
@@ -120,6 +123,7 @@ function intro(){
  (knowledge?'<ul class="ce-result-list">'+window.COURSE_STEP_BANK.focus(unit.id).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+unit.compare.map((x,i)=>'<div class="ce-example"><p lang="en"><b>'+esc(x.en)+'</b></p><p class="muted">'+esc(x.ja)+'</p>'+button('example'+i,'英文を聞く',true)+'</div>').join(''):
  '<div class="ce-explain"><h3>ニュアンス</h3><p>'+esc(unit.nuance)+'</p><h3>話し言葉・書き言葉</h3><p>'+esc(unit.register)+'</p></div>');
 }
+function patternIntro(){return '<h3>会話で使う型・語句の組み合わせ</h3><div class="ce-example"><p lang="en"><b>'+esc(window.PT.frame(pattern))+'</b></p><p>'+esc(pattern.note)+'</p>'+pattern.slots.slice(0,3).map(sl=>'<p lang="en">'+esc(window.PT.sentence(pattern,sl[1]))+'</p><p class="muted">'+esc(window.PT.jaOf(pattern,sl))+'</p>').join('')+'</div>'; }
 function soundNote(s){
  const notes=[];
  if(/\b(to|for|of|can|and)\b/i.test(s))notes.push('to・for・of・can・and などは、強調しないときに弱く短く聞こえることがあります。');
@@ -130,11 +134,11 @@ function soundNote(s){
 function render(){
  track();
  if(step===1){
-  screen.innerHTML=intro()+'<p class="ce-note">英文・意味を確認し、声に出してみよう。</p><div class="ce-actions">'+button('knowledge','基本表現を確認した')+'</div>';return;
+  screen.innerHTML=intro()+patternIntro()+'<p class="ce-note">英文・意味を確認し、声に出してみよう。</p><div class="ce-actions">'+button('knowledge','基本表現を確認した')+'</div>';return;
  }
  const q=current();if(!q){finish();return;}
  const end=selected!==null;
- let h=(step===2&&pos===0?intro():'')+(step===5&&pos===0?'<div class="ce-actions" style="margin:0 0 1rem">'+link('course-fluency.html?unit='+unit.id,'先に型の反復練習（16回）',true)+'</div>':'')+header()+(test?'<p class="ce-note">セット '+testSet+'・全3問。正解・解説は最後にまとめて表示します。</p>':'')+'<p class="ce-prompt">'+esc(q.prompt)+'</p>';
+ let h=(step===2&&pos===0?'<details class="ce-explain"><summary>学習ポイントを見る</summary>'+intro()+'</details>':'')+(step===5&&pos===0?'<div class="ce-actions" style="margin:0 0 1rem">'+link('course-fluency.html?unit='+unit.id,'先に型の高速反復（30回）',true)+'</div>':'')+header()+(test?'<p class="ce-note">セット '+testSet+'・全3問。正解・解説は最後にまとめて表示します。</p>':'')+(q.scene?'<div class="ce-stimulus"><b>場面・伝えたい意図</b><p>'+esc(q.scene)+'</p></div>':'')+'<p class="ce-prompt">'+esc(q.prompt)+'</p>';
  if(q.kind==='P'){
   if(q.stimulus)h+=button('audio','英文を聞く',true);
   h+='<p class="ce-note">'+(step===5?'まず声に出して英文を作ろう。':'別の場面で、自分の言葉で意図を伝えよう。')+' 回答は一つではありません。</p>';
@@ -164,7 +168,7 @@ function render(){
   }else if(q.stimulus)h+='<div class="ce-stimulus">'+esc(q.stimulus)+'</div>';
   h+='<div class="ce-options">'+order.map(i=>'<button type="button" class="ce-option'+(end&&!test?(i===q.correct?' ce-correct':i===selected?' ce-wrong':''):'')+'" data-option="'+i+'"'+(end||(q.kind==='L'&&!heard&&!assisted)?' disabled':'')+'><span aria-hidden="true">○</span><span>'+esc(q.options[i])+'</span></button>').join('')+'</div>';
   if(!end&&test&&q.kind==='L')h+='<div class="ce-actions">'+button('skip-audio','聞けなかった',true)+'</div>';
-  if(end)h+=(test?'<p class="ce-note">回答を記録しました。</p>':'<div class="ce-explain"><h3>'+(selected===q.correct?'正解！':'正解：'+esc(q.options[q.correct]))+'</h3><p>'+esc(q.explain)+'</p>'+(q.kind==='L'?'<h3>音のつながり・弱形</h3><p>'+esc(soundNote(q.stimulus))+'</p>':'')+'</div>')+'<div class="ce-actions">'+button('next',pos+1===queue.length?'結果を見る':'次の問題')+'</div>';
+  if(end)h+=(test?'<p class="ce-note">回答を記録しました。</p>':'<div class="ce-explain"><h3>'+(selected===q.correct?'正解！':'正解：'+esc(q.options[q.correct]))+'</h3><p>'+esc(q.explain)+'</p>'+(q.meanings?'<h3>表現の違い</h3><ul class="ce-result-list">'+q.options.map((v,i)=>'<li><b lang="en">'+esc(v)+'</b><p>'+esc(q.meanings[i])+'</p></li>').join('')+'</ul>':'')+(q.kind==='L'?'<h3>音のつながり・弱形</h3><p>'+esc(soundNote(q.stimulus))+'</p>':'')+'</div>')+'<div class="ce-actions">'+button('next',pos+1===queue.length?'結果を見る':'次の問題')+'</div>';
  }
  screen.innerHTML=h;
 }

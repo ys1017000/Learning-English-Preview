@@ -47,7 +47,7 @@ console.log(JSON.stringify({count:items.length,bundledRaw:bundled,baseRaw:w.EA.B
 // ブラウザがない環境で、画面のスクリプトを最小DOMスタブで動かす。
 // 見た目・実機音声・service worker の実ブラウザ確認の代用ではない。
 function simulate(file,query,memory={}){
-  const elements=new Map(), docEvents={};let spoken='';
+  const elements=new Map(), docEvents={}, timers=new Map();let spoken='',timerId=0;
   function element(id){
     if(!elements.has(id))elements.set(id,{id,innerHTML:'',value:'',hidden:false,disabled:false,attrs:{},events:{},
       setAttribute(k,v){this.attrs[k]=v;}, addEventListener(k,f){this.events[k]=f;}});
@@ -56,7 +56,7 @@ function simulate(file,query,memory={}){
   const storage={getItem:k=>memory[k]||null,setItem:(k,v)=>memory[k]=v};
   context.localStorage=storage;
   const env=vm.createContext({window:w,document:{getElementById:element,addEventListener:(k,f)=>docEvents[k]=f},location:{search:query},
-    URLSearchParams,console,localStorage:storage,
+    URLSearchParams,console,localStorage:storage,setTimeout:(f,ms)=>{timers.set(++timerId,{f,ms});return timerId;},clearTimeout:id=>timers.delete(id),
     EA:{esc:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'),
       speak:s=>spoken=s,updateStreakBadge(){},dateKey:()=> '2026-12-21',getStore:()=>({history:{}}),saveStore(){},nuanceFor:()=>false}});
   w.scrollTo=()=>{};
@@ -64,7 +64,7 @@ function simulate(file,query,memory={}){
   const inline=[...raw.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]).filter(x=>x.trim());
   inline.forEach(x=>vm.runInContext(x,env,{filename:file,timeout:1000}));
   const event=dataset=>({target:{closest:()=>({dataset,setAttribute(){},hasAttribute:x=>Object.keys(dataset).includes(x.replace('data-',''))})},stopPropagation(){}});
-  return {element,docEvents,event,memory,spoken:()=>spoken};
+  return {element,docEvents,event,memory,spoken:()=>spoken,timers,tick:()=>{const first=timers.entries().next().value;if(first){timers.delete(first[0]);first[1].f();}}};
 }
 const course=simulate('course.html','?unit=u17');
 assert(course.element('courseContent').innerHTML.includes('important to me'));
@@ -141,7 +141,16 @@ function unitStep(n,id=uid){
 }
 let st=unitStep(1);
 assert(st.screen.innerHTML.includes('important to＝'));st.a('knowledge');assert(st.screen.innerHTML.includes('確認完了'));assert.equal(cp.state(uid).status[0],'done');
-st=unitStep(2);assert(st.screen.innerHTML.includes('話し言葉・書き言葉'));st.p(0);st.a('next');st.p(0);st.a('next');st.p(0);st.a('next');assert.equal(cp.state(uid).status[1],'done');
+const contextIds=new Set(),ctx=w.COURSE_CONTEXT;
+for(const u of c.units){
+ const questions=ctx.forUnit(u.id);assert.equal(questions.length,[uid,'u31'].includes(u.id)?8:3);
+ for(const q of questions){assert(q.scene&&q.prompt&&q.explain&&q.correct>=0&&q.correct<3);assert.equal(new Set(q.options).size,3);assert(!contextIds.has(q.id));contextIds.add(q.id);if(q.kind==='C')assert.equal(q.meanings.length,3);else assert(q.stimulus);}
+}
+assert.equal(contextIds.size,190);
+st=unitStep(2);assert(st.screen.innerHTML.includes('場面・伝えたい意図'));assert(st.screen.innerHTML.includes('話し言葉・書き言葉'));
+for(const q of ctx.forUnit(uid)){if(q.kind==='L'){assert(!st.screen.innerHTML.includes(q.stimulus));st.a('audio');assert.equal(st.f.spoken(),q.stimulus);}st.p(q.correct);assert(st.screen.innerHTML.includes('正解！'));if(q.kind==='C')assert(st.screen.innerHTML.includes('表現の違い'));st.a('next');}
+assert.equal(cp.state(uid).status[1],'done');
+const em=unitStep(2,'u31');assert(em.screen.innerHTML.includes('disappointed'));assert(em.screen.innerHTML.includes('frustrated'));assert(em.screen.innerHTML.includes('devastated'));em.p(1);assert(em.screen.innerHTML.includes('表現の違い'));
 st=unitStep(3);assert(!st.screen.innerHTML.includes('I agree with you on the price'));st.a('audio');assert.equal(st.f.spoken(),'I agree with you on the price, but not on the date.');
 st.a('transcript');st.p(0);st.a('next');assert.equal(cp.state(uid).status[2],'review');st=unitStep(3);st.a('audio');st.p(0);assert(st.screen.innerHTML.includes('音のつながり・弱形'));st.a('next');assert.equal(cp.state(uid).status[2],'done');
 st=unitStep(4);assert(st.screen.innerHTML.includes('ここに英文を組み立てる'));
@@ -231,7 +240,7 @@ for(const u of c.units){
 }
 assert.equal(flIds.size,480);
 const flUnit=simulate('course-fluency.html','?unit=u17'), flScreen=flUnit.element('flScreen'), flAct=a=>flScreen.events.click(flUnit.event({act:a}));
-assert(flScreen.innerHTML.includes('16回'));assert(flScreen.innerHTML.includes('pattern.html?auto=1'));assert(!flScreen.innerHTML.includes('Trust is important to me.'));
+assert(flScreen.innerHTML.includes('16回'));assert(flScreen.innerHTML.includes('高速反復30回'));assert(flScreen.innerHTML.includes('pattern.html?auto=1'));assert(!flScreen.innerHTML.includes('Trust is important to me.'));
 flAct('full');assert(flScreen.innerHTML.includes('1周目：型あり'));assert(flScreen.innerHTML.includes('［入れ替え］'));assert(!flScreen.innerHTML.includes('Trust is important to me.'));
 flAct('reveal');assert(flScreen.innerHTML.includes('Trust is important to me.'));flAct('audio');assert.equal(flUnit.spoken(),'Trust is important to me.');flAct('next');
 for(let i=1;i<8;i++){flAct('reveal');flAct('next');}
@@ -249,3 +258,21 @@ const firstFl=simulate('course-fluency.html','?unit=u01');
 assert(!firstFl.element('flScreen').innerHTML.includes('前のユニットと混ぜて'));
 assert(lesson.element('courseContent').innerHTML.includes('course-fluency.html?unit=u17'));
 console.error('480 fluency examples, guided/mixed rounds, retry and related pattern links OK');
+
+// 新しい型は既存の練習と同じID・スロット仕様。コース上で直接対応する。
+const supplements=w.PT.PATTERNS.filter(p=>p.courseUnit);
+assert.equal(supplements.length,60);assert.equal(w.PT.PATTERNS.length,267);
+for(const p of supplements){assert(c.byId(p.courseUnit));assert.equal(p.slots.length,5);assert(p.note);assert(p.slots.every(sl=>sl.length===2&&sl.every(Boolean)&&w.PT.jaOf(p,sl)&&w.PT.sentence(p,sl[1])));assert(items.some(x=>x.source==='pattern'&&x.id===p.id&&x.unit===p.courseUnit&&x.status==='direct'));}
+assert.equal(new Set(w.PT.PATTERNS.map(p=>p.id)).size,267);
+const fast=simulate('course-fluency.html','?unit=u31'), fsc=fast.element('flScreen'),fa=a=>fsc.events.click(fast.event({act:a}));
+fa('speed2');assert(fsc.innerHTML.includes('1 / 30'));assert.equal([...fast.timers.values()][0].ms,2000);
+fa('fast-pause');assert.equal(fast.timers.size,0);fa('fast-pause');fast.tick();assert(fsc.innerHTML.includes('言えた・次へ'));
+fa('fast-weak');assert(fsc.innerHTML.includes('2 / 30'));fa('fast-reveal');fa('fast-ok');assert(fsc.innerHTML.includes('3 / 30'));
+for(let i=2;i<30;i++){fast.tick();fast.tick();}
+assert(fsc.innerHTML.includes('30回の発話機会'));assert(fsc.innerHTML.includes('要復習：2回'));assert(fsc.innerHTML.includes('未評価：28回'));assert.equal(fast.timers.size,0);
+fa('fast-retry');assert(fsc.innerHTML.includes('1 / 2'));fast.tick();fa('fast-ok');fast.tick();fa('fast-ok');assert(fsc.innerHTML.includes('言えた（自己確認）：2回'));
+assert.equal(Object.keys(fast.memory).length,0);
+console.error('190 contextual questions, 60 additional patterns, timed mixed drills and retry OK');
+
+assert.equal(items.filter(x=>x.source==='pattern'&&x.status==='direct').length,267);
+fa('menu');fa('fast-past');assert(fsc.innerHTML.includes('1 / 30'));assert.equal([...fast.timers.values()][0].ms,3000);fa('fast-stop');assert.equal(fast.timers.size,0);

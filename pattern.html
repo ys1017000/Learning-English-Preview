@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="common.css?v=26">
   <style>
     /* 🔁 型練習 */
+    #courseReturn[hidden]{display:none!important}
     .pt-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 0.75rem; }
     .pt-tabs .chip { white-space: nowrap; }
     .pt-label { font-size: 0.8rem; font-weight: bold; color: var(--text-muted); margin: 0.6rem 0 0.3rem; }
@@ -142,6 +143,7 @@
         </div>
         <div class="pt-list" id="patList"></div>
       </div>
+      <a id="courseReturn" class="btn btn-secondary" hidden style="margin-bottom:.75rem">コースの反復練習へ戻る</a>
       <div class="card" id="slotRun" style="display:none;"></div>
     </section>
 
@@ -288,6 +290,8 @@
     /* ---------- 🔁 連続で言う：実行 ---------- */
     function startSlot(ids) {
       const pr = prefs();
+      const query=new URLSearchParams(location.search), tempo=Number(query.get('tempo'));
+      if(query.get('course')&&[2,3,4].includes(tempo)){pr.secs=tempo;pr.count=5;pr.step=false;pr.card=false;}
       const queue = ids.map(PT.byId).filter(Boolean);
       if (!queue.length) return;
       slot = { queue, qi: 0, i: 0, items: [], phase: 'run', paused: false, pr };
@@ -603,6 +607,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden && slot && !slot.pr.card && !slot.paused && slot.phase === 'run') { slot.paused = true; clearTimers(); renderSlot(); } });
 
     const q = new URLSearchParams(location.search);
+    if(/^u(?:0[1-9]|[1-5][0-9]|60)$/.test(q.get('course')||'')){const a=$('courseReturn');a.href='course-fluency.html?unit='+q.get('course');a.hidden=false;}
     // 🌙 ロードマップから：?ids=型,型 … 昼のカードに出てきた型をまとめて練習
     const fromIds = (q.get('ids') || '').split(',').map(x => PT.byId(x)).filter(Boolean);
     const fromKey = ['am', 'noon'].includes(q.get('from')) ? q.get('from') : 'night';

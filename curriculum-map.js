@@ -32,6 +32,18 @@
     u48:'didnt-mean not-that sorry-i',u51:'in-a-row or-so',u52:'i-mean it-means',u55:'let-me-x dont-know-what',
     u58:'appreciate',u59:'works-for works-time okay-with okay-with-you check-with better-not-to figure-out-dates'
   });
+  // 旧教材の仮分類・未分類を、使う文法と会話目的に基づいて明示的に割り当てる。
+  Object.assign(pat,expand({
+    u01:'here-comes',u05:'looks-cute thats-adj you-look youre-so can-look can-sound',u06:'are-you-free',
+    u10:'i-love-your best-ever',u11:'used-to-do didnt-even i-realized how-long-for',u13:'i-hope ill-make-it thinking-of',u14:'lets-not',
+    u15:'i-just-want spent-most',u16:'i-prefer out-of-10',u17:'used-to youre-good-at for-the-sake',u18:'not-sure-how-much',
+    u19:'if-you-get in-the-meantime',u20:'go-see thinking-where pick-up-on-way',u21:'heard-from',u22:'keep-an-eye get-to-know',u23:'i-figured',
+    u24:'variety-of neither-nor',u25:'you-seem cheering i-hope-you sounds dont-worry-if dont-push good-luck-with must-be-nice you-deserve',
+    u26:'do-you-want id-love-but id-like-to ask-person ask-someone-at ask-if if-you-want take-you-out come-see-my',
+    u28:'on-my-plate',u29:'let-me-know',u30:'how-was what-think ask-about out-of-curiosity i-wonder',u32:'dont-you-think',
+    u33:'would-be-nice i-could-offer',u34:'if-i-were-you shouldnt-have shouldve',u39:'if-you-get-chance while-contrast even-if-just',
+    u48:'sorry-for was-that-too-far',u54:'that-means'
+  }));
   const patGroups={'受け入れる・都合':'u59','気持ち＋前置詞':'u17','お礼・効果':'u31','提案・誘う':'u26','気遣う・ほめる':'u25','願い・予定':'u13','経験・過去':'u11','謝る・気持ち':'u48','意見・理由':'u32','聞く・質問':'u30','How ＋形容詞（どれくらい？）':'u18','想像の would / could':'u33','ask の型（頼む・聞く）':'u26','while / during':'u39','mean / means（説明する）':'u52','気持ちを言う':'u31','聞き返す・つなぐ':'u29','out of の型（なくなる・中から）':'u22','政治・社会の話':'u46'};
   const quizUnits=[
     48,48,48,48,48,48,52,48,47,47,49,32,50,29,29,29,50,29,30,48,48,33,26,26,26,26,59,26,31,31,31,31,31,31,25,31,25,47,20,34,28,28,55,
@@ -53,7 +65,7 @@
     const tuples=(source,items,skill,guess)=>arr(items).forEach(x=>add(source,x[0],guess&&guess(x),skill));
     const keys=(source,items,skill,unit)=>Object.keys(items||{}).forEach(x=>add(source,x,unit,skill));
     objects('grammar',w.GR?.TOPICS,grammar,'grammar');
-    objects('pattern',w.PT?.PATTERNS,pat,'instantSpeech',x=>patGroups[x.group]);
+    arr(w.PT?.PATTERNS).forEach(x=>add('pattern',x.id,x.courseUnit||pat[x.id]||patGroups[x.group],'instantSpeech',x.courseUnit||pat[x.id]?'direct':'candidate'));
     arr(w.NUANCE_QUIZ).forEach(x=>{const n=quizUnits[Number(x[0].slice(1))-1];add('nuanceQuiz',x[0],n?'u'+String(n).padStart(2,'0'):null,'nuance','direct');});
     objects('reading',w.READING,reading,'nuance');
     objects('longListening',w.LISTEN_LONG,long,'listening');
