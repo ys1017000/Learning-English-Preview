@@ -22,9 +22,12 @@
     .ce-option{display:flex;gap:.5rem;text-align:left;align-items:flex-start;width:100%;border:2px solid var(--border);border-radius:12px;padding:.85rem;background:var(--card-bg);color:var(--text);font:inherit;line-height:1.55;cursor:pointer;overflow-wrap:anywhere}
     .ce-option span:last-child{min-width:0;flex:1}
     .ce-option:disabled{cursor:default;opacity:1}
+    .ce-option[aria-pressed=true]{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+    .ce-model p{margin:0 0 .5rem}
     .ce-option.ce-correct{border-color:#16a34a}
     .ce-option.ce-wrong{border-color:#dc2626}
     body.dk .ce-option{background:var(--dk-surface2);color:var(--text);border-color:var(--dk-line)}
+    body.dk .ce-option[aria-pressed=true]{border-color:var(--primary)}
     body.dk .ce-option.ce-correct{border-color:#4ade80}
     body.dk .ce-option.ce-wrong{border-color:#fb7185}
     .ce-explain{border-left:3px solid var(--primary);padding:.25rem .75rem;margin:1rem 0;line-height:1.6;overflow-wrap:anywhere}
@@ -76,6 +79,7 @@
 <script src="course-test-data.js"></script>
 <script src="course-contrast-data.js"></script>
 <script src="course-review-data.js"></script>
+<script src="course-production-data.js"></script>
 <script>
 (function(){
 'use strict';
@@ -84,14 +88,15 @@ const params=new URLSearchParams(location.search), unit=c.byId(params.get('unit'
 const step=Math.min(7,Math.max(1,Number(params.get('step'))||1))|0;
 const base=window.COURSE_EXERCISES.forUnit(unit.id), extra=window.COURSE_STEP_BANK.forUnit(unit.id);
 const tr=unit.transfer, transfer={id:unit.id+'-transfer',kind:'P',prompt:tr.prompt,models:tr.examples,criteria:tr.criteria,stimulus:tr.listeningText};
+const production=window.COURSE_PRODUCTION.forUnit(unit.id);
 const review=window.COURSE_REVIEW, testSet=review.state(unit.id).nextSet;
-const queue=[[],[],[...base.filter(q=>q.kind==='M'||q.kind==='C'),...window.COURSE_CONTRAST.forUnit(unit.id)],base.filter(q=>q.kind==='L'),extra.filter(q=>q.kind==='B'||q.kind==='F'),base.filter(q=>q.kind==='P'),[transfer],window.COURSE_TEST_BANK.forUnit(unit.id,testSet)][step];
+const queue=[[],[],[...base.filter(q=>q.kind==='M'||q.kind==='C'),...window.COURSE_CONTRAST.forUnit(unit.id)],base.filter(q=>q.kind==='L'),extra.filter(q=>q.kind==='B'||q.kind==='F'),[...base.filter(q=>q.kind==='P'),production[0]],[transfer,production[1]],window.COURSE_TEST_BANK.forUnit(unit.id,testSet)][step];
 const screen=$('ceScreen'), labels={M:'意味・ニュアンス',C:'場面に合う表現',L:'リスニング',P:'自分の言葉で表現',B:'並べ替え',F:'穴埋め',T:'初見の場面'};
 const url=(s,id=unit.id)=>'course-unit.html?unit='+id+'&step='+s;
 const back='course.html?unit='+unit.id, test=step===7;
 $('ceTitle').textContent=unit.title+' · '+step+'/7 '+cp.steps[step-1][0];
 $('ceBack').href=back;
-let pos=0,results=[],selected=null,assisted=false,shown=false,draft='',order=[],assembled=[],heard=false;
+let pos=0,results=[],selected=null,assisted=false,shown=false,draft='',order=[],assembled=[],heard=false,attempt='',checks=[false,false],notice='';
 const button=(a,t,secondary=false)=>'<button type="button" class="btn'+(secondary?' btn-secondary':'')+'" data-act="'+a+'">'+esc(t)+'</button>';
 const link=(href,t,secondary=false)=>'<a class="btn'+(secondary?' btn-secondary':'')+'" href="'+href+'">'+esc(t)+'</a>';
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -101,7 +106,7 @@ function track(){
  $('stepTrack').innerHTML=cp.steps.map((s,i)=>'<a href="'+url(i+1)+'" class="'+st.status[i]+'" '+(i+1===step?'aria-current="step" ':'')+'aria-label="'+esc((i+1)+' '+s[0]+' '+({done:'確認済み',review:'要復習',new:'未実施'}[st.status[i]]))+'">'+(i+1)+(st.status[i]==='done'?' ✓':st.status[i]==='review'?' !':'')+'</a>').join('');
 }
 function init(){
- const q=current();selected=null;assisted=false;shown=false;draft='';assembled=[];heard=false;
+ const q=current();selected=null;assisted=false;shown=false;draft='';assembled=[];heard=false;attempt='';checks=[false,false];notice='';
  const n=q?.kind==='B'?q.chunks.length:q?.options?.length||0;
  order=shuffle(Array.from({length:n},(_,i)=>i));
  if(q?.kind==='B'&&order.every((v,i)=>v===i)&&n>1)order.push(order.shift());
@@ -132,9 +137,21 @@ function render(){
  let h=(step===2&&pos===0?intro():'')+header()+(test?'<p class="ce-note">セット '+testSet+'・全3問。正解・解説は最後にまとめて表示します。</p>':'')+'<p class="ce-prompt">'+esc(q.prompt)+'</p>';
  if(q.kind==='P'){
   if(q.stimulus)h+=button('audio','英文を聞く',true);
-  h+='<p class="ce-note">'+(step===5?'まず声に出して英文を作ろう。':'初めて見る場面で、自分の言葉で意図を伝えよう。')+' 回答は一つではありません。</p><label for="ceDraft" class="muted">自分の答え（任意）</label><textarea id="ceDraft" class="ce-input" lang="en" placeholder="Your answer...">'+esc(draft)+'</textarea>';
-  if(!shown)h+='<div class="ce-actions">'+button('reveal','回答例と確認点を見る')+'</div>';
-  else h+='<div class="ce-explain"><h3>回答例</h3>'+q.models.map(m=>'<div class="ce-model">'+esc(m)+'</div>').join('')+'<h3>確認点</h3><p>'+esc(q.criteria)+'</p></div><div class="ce-actions">'+button('self-ok','自分の言葉で伝えられた')+button('self-review','もう少し練習したい',true)+'</div>';
+  h+='<p class="ce-note">'+(step===5?'まず声に出して英文を作ろう。':'別の場面で、自分の言葉で意図を伝えよう。')+' 回答は一つではありません。</p>';
+  if(!shown){
+   h+='<label for="ceDraft" class="muted">英文を書いてもOK（任意・端末内のみ）</label><textarea id="ceDraft" class="ce-input" lang="en" placeholder="Your answer...">'+esc(draft)+'</textarea>';
+   if(notice)h+='<p role="alert" class="ce-note">'+esc(notice)+'</p>';
+   h+='<div class="ce-actions">'+button('spoken','声に出した・確認する')+button('written','書いた英文を確認する',true)+button('could-not','まだ言えなかった・例を見る',true)+'</div>';
+  }else{
+   h+='<p class="ce-note">'+esc(attempt==='spoken'?'発話で挑戦':attempt==='written'?'英作文で挑戦':'回答例を見て練習（要復習）')+'</p>';
+   if(draft.trim())h+='<h3>自分の回答</h3><div class="ce-model" lang="en">'+esc(draft)+'</div>';
+   h+='<div class="ce-explain"><h3>回答例</h3>'+q.models.map((m,i)=>'<div class="ce-model"><p lang="en">'+esc(m)+'</p>'+button('model'+i,'英文を聞く',true)+'</div>').join('')+'<p class="ce-note">同じ英文でなくても、意図が合っていれば大丈夫です。</p><h3>この問題で確認すること</h3><p>'+esc(q.criteria)+'</p></div>';
+   if(attempt!=='assisted'){
+    const items=['回答例を見ずに、伝えたい内容を自分で表現できた','場面に合う意味・文法・語調で、この問題の確認点を満たせた'];
+    h+='<div class="ce-actions">'+items.map((t,i)=>'<button class="ce-option" type="button" data-check="'+i+'" aria-pressed="'+checks[i]+'"><span aria-hidden="true">'+(checks[i]?'✓':'○')+'</span><span>'+esc(t)+'</span></button>').join('')+'</div>';
+   }
+   h+='<div class="ce-actions">'+(attempt!=='assisted'?'<button type="button" class="btn" data-act="self-ok"'+(!checks.every(Boolean)?' disabled':'')+'>確認できた・次へ</button>':'')+button('self-review','要復習として次へ',true)+'</div>';
+  }
  }else if(q.kind==='B'){
   h+='<p class="ce-note">指定された語句を順番に選ぼう。選んだ語句を取り消せます。</p><div class="ce-assembled" aria-label="組み立てた英文">'+(assembled.length?esc(assembled.map(i=>q.chunks[i]).join(' ')):'ここに英文を組み立てる')+'</div><div class="ce-chunks">'+order.map(i=>'<button type="button" class="btn btn-secondary" data-chunk="'+i+'"'+(assembled.includes(i)||end?' disabled':'')+'>'+esc(q.chunks[i])+'</button>').join('')+'</div>';
   if(!end)h+='<div class="ce-actions">'+button('undo','一つ戻す',true)+button('reset','最初から並べる',true)+'<button class="btn" data-act="check"'+(assembled.length!==q.chunks.length?' disabled':'')+'>答え合わせ</button></div>';
@@ -158,7 +175,10 @@ function finish(){
  const saved=test&&!check?false:cp.record(unit.id,step,(test?check?.passes===2&&pass:pass)?'done':'review'), state=cp.state(unit.id);
  track();
  let h='<h2>'+esc(cp.steps[step-1][0])+'の結果</h2><p class="ce-summary">'+(pass?(test&&check?.passes!==2?'このセット合格':'確認完了'):'要復習')+'</p>';
- if(step===5||step===6)h+='<p>自己確認による結果です。発話や英文の正確さを自動採点したものではありません。</p>';
+ if(step===5||step===6){
+  h+='<p>自己確認：'+results.filter(r=>r.ok&&!r.assisted).length+' / '+results.length+' 問。発話や英文の正確さを自動採点したものではありません。</p>';
+  h+='<ul class="ce-result-list">'+results.map(r=>'<li><b>'+esc(r.ok?'自己確認済み':'要復習')+'</b><p>'+esc(r.prompt)+'</p>'+(r.answer?'<p>自分の回答：'+esc(r.answer)+'</p>':'')+'<p>'+esc(r.criteria)+'</p></li>').join('')+'</ul>';
+ }
  else if(step!==1)h+='<p>'+results.filter(r=>r.ok&&!r.assisted).length+' / '+results.length+' 問を補助なしで正解</p>';
  if(test){
   if(check)h+='<p>別問題セットの確認：'+check.passes+' / 2'+(check.passes===2?'（両セット確認済み）':'（両セットで正解するとステップ完了）')+'</p>';
@@ -179,11 +199,20 @@ screen.addEventListener('click',e=>{
  const a=b.dataset.act,q=current();
  if(step===1){if(a==='knowledge')finish();else if(a==='example0'||a==='example1')EA.speak(unit.compare[Number(a.slice(-1))].en,'en-US',1);return;}
  if(!q)return;
- if(a==='audio'&&q.stimulus){EA.speak(q.stimulus,'en-US',1);if(q.kind==='L'&&!heard){heard=true;render();}return;}
+ if(a==='audio'&&q.stimulus){EA.speak(q.stimulus,'en-US',1);if(q.kind==='L'&&!heard){heard=true;render();}else if(q.kind==='P'){heard=true;}return;}
  if(q.kind==='P'){
-  const input=$('ceDraft');if(input)draft=input.value;
-  if(a==='reveal'&&!shown){shown=true;render();}
-  if(shown&&(a==='self-ok'||a==='self-review'))advance({ok:a==='self-ok',assisted:false});
+  if(!shown){
+   const input=$('ceDraft');if(input)draft=input.value;
+   if(a==='spoken'||a==='written'||a==='could-not'){
+    if(a==='written'&&!draft.trim()){notice='英文を入力するか、声に出して挑戦してください。';render();return;}
+    if(q.stimulus&&!heard&&a!=='could-not'){notice='先に英文を聞いてから回答してください。';render();return;}
+    attempt=a==='could-not'?'assisted':a;assisted=attempt==='assisted';shown=true;notice='';render();
+   }
+  }else{
+   if(a?.startsWith('model')){const i=Number(a.slice(5));if(q.models[i])EA.speak(q.models[i],'en-US',1);return;}
+   if(b.hasAttribute('data-check')&&attempt!=='assisted'){const i=Number(b.dataset.check);if(i===0||i===1){checks[i]=!checks[i];render();}}
+   if(a==='self-review'||a==='self-ok'&&attempt!=='assisted'&&checks.every(Boolean))advance({ok:a==='self-ok',assisted,answer:draft.trim(),prompt:q.prompt,criteria:q.criteria});
+  }
   return;
  }
  if(q.kind==='B'){

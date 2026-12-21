@@ -78,9 +78,9 @@ assert(course.element('courseContent').innerHTML.includes('nuancequiz.html?unit=
 course.element('courseLevel').value='6';course.element('courseLevel').events.change();
 assert(course.element('courseContent').innerHTML.includes('簡潔な説明'));
 const audio=simulate('course.html','?unit=u27&mode=practice');
-assert(!audio.element('courseContent').innerHTML.includes('Could you send it to me?'));
+assert(!audio.element('courseContent').innerHTML.includes('Could you pick it up for me after lunch?'));
 audio.element('courseContent').events.click(audio.event({action:'listen'}));
-assert.equal(audio.spoken(),'Could you send it to me?');
+assert.equal(audio.spoken(),'Could you pick it up for me after lunch?');
 const quiz=simulate('nuancequiz.html','?unit=u17');
 assert(quiz.element('box').innerHTML.includes('コースの関連問題'));
 quiz.docEvents.click(quiz.event({act:'start'}));
@@ -146,8 +146,31 @@ st=unitStep(3);assert(!st.screen.innerHTML.includes('I agree with you on the pri
 st.a('transcript');st.p(0);st.a('next');assert.equal(cp.state(uid).status[2],'review');st=unitStep(3);st.a('audio');st.p(0);assert(st.screen.innerHTML.includes('音のつながり・弱形'));st.a('next');assert.equal(cp.state(uid).status[2],'done');
 st=unitStep(4);assert(st.screen.innerHTML.includes('ここに英文を組み立てる'));
 st.chunk(1);st.a('undo');st.chunk(0);st.chunk(1);st.chunk(2);st.a('check');assert(st.screen.innerHTML.includes('正解！'));st.a('next');st.p(0);st.a('next');assert.equal(cp.state(uid).status[3],'done');
-st=unitStep(5);st.f.element('ceDraft').value='My answer';st.a('reveal');assert(st.screen.innerHTML.includes('My answer'));st.a('self-ok');assert.equal(cp.state(uid).status[4],'done');
-st=unitStep(6);assert(st.screen.innerHTML.includes('趣味が自分にとって'));st.a('reveal');st.a('self-review');assert.equal(cp.state(uid).status[5],'review');
+const prod=w.COURSE_PRODUCTION, prodIds=new Set();
+for(const u of c.units){
+ const qs=prod.forUnit(u.id);assert.equal(qs.length,2);
+ for(const q of qs){assert(q.kind==='P'&&q.unit===u.id&&q.prompt&&q.criteria&&q.models.length===1&&q.models[0]);assert(!ids.has(q.id)&&!newIds.has(q.id)&&!prodIds.has(q.id));prodIds.add(q.id);assert(!u.compare.some(x=>x.en===q.models[0]));assert(!u.transfer.examples.includes(q.models[0]));assert(!ce.forUnit(u.id).some(x=>x.models?.includes(q.models[0])));}
+ assert.notEqual(qs[0].prompt,qs[1].prompt);
+ const free=prod.free(u.id);assert(free.prompt&&free.criteria&&free.examples.length>=1);assert(![u.transfer.prompt,...qs.map(q=>q.prompt)].includes(free.prompt));assert(!prodIds.has(free.id));prodIds.add(free.id);
+ assert(free.examples.every(m=>m&&!u.transfer.examples.includes(m)&&!qs.some(q=>q.models.includes(m))&&!u.compare.some(x=>x.en===m)));
+ if(free.mode==='audio-first')assert(free.listeningText&&!free.prompt.includes(free.listeningText));
+
+}
+assert.equal(prodIds.size,180);
+function selfConfirm(t){
+ assert(t.screen.innerHTML.includes('data-act="self-ok" disabled'));
+ t.a('self-ok');assert(t.screen.innerHTML.includes('data-act="self-ok" disabled'));
+ for(let i=0;i<2;i++)t.screen.events.click(t.f.event({check:String(i)}));
+ assert(!t.screen.innerHTML.includes('data-act="self-ok" disabled'));t.a('self-ok');
+}
+st=unitStep(5);st.a('written');assert(st.screen.innerHTML.includes('英文を入力するか'));
+st.f.element('ceDraft').value='My <answer>';st.a('written');assert(st.screen.innerHTML.includes('My &lt;answer&gt;'));assert(!st.screen.innerHTML.includes('ceDraft'));st.a('model0');assert.equal(st.f.spoken(),ce.forUnit(uid).find(x=>x.kind==='P').models[0]);selfConfirm(st);
+assert(st.screen.innerHTML.includes(prod.forUnit(uid)[0].prompt));
+st.a('spoken');selfConfirm(st);assert.equal(cp.state(uid).status[4],'done');assert(st.screen.innerHTML.includes('2 / 2 問'));
+assert(!JSON.stringify(mem).includes('My <answer>'));
+st=unitStep(6);assert(st.screen.innerHTML.includes('趣味が自分にとって'));st.a('could-not');assert(!st.screen.innerHTML.includes('data-act="self-ok"'));st.a('self-ok');assert(st.screen.innerHTML.includes('回答例を見て練習'));st.a('self-review');assert(st.screen.innerHTML.includes(prod.forUnit(uid)[1].prompt));st.a('spoken');selfConfirm(st);assert.equal(cp.state(uid).status[5],'review');
+const audioProd=unitStep(6,'u27');audioProd.a('spoken');assert(audioProd.screen.innerHTML.includes('先に英文を聞いて'));audioProd.a('audio');audioProd.a('spoken');selfConfirm(audioProd);audioProd.a('spoken');selfConfirm(audioProd);assert.equal(cp.state('u27').status[5],'done');
+
 // A and B have distinct question IDs and content; one completed set is insufficient.
 const tb=w.COURSE_TEST_BANK, rv=w.COURSE_REVIEW, added=new Set();
 for(const u of c.units){
@@ -175,7 +198,7 @@ function doTest(set,opts={}){
 st=doTest('A',{skip:true});assert.equal(cp.state(uid).status[6],'review');assert(!cp.state(uid).clear);assert(st.screen.innerHTML.includes('復習する：聞く'));
 st=doTest('B');assert.equal(rv.state(uid).passes,1);assert.equal(cp.state(uid).status[6],'review');assert(st.screen.innerHTML.includes('このセット合格'));
 st=doTest('A');assert.equal(rv.state(uid).passes,2);assert.equal(cp.state(uid).status[6],'done');assert(!cp.state(uid).clear);assert(st.screen.innerHTML.includes('全7ステップ'));
-st=unitStep(6);st.a('reveal');st.a('self-ok');assert(cp.state(uid).clear);assert.equal(cp.state(uid).done,7);
+st=unitStep(6);st.a('spoken');selfConfirm(st);st.a('spoken');selfConfirm(st);assert(cp.state(uid).clear);assert.equal(cp.state(uid).done,7);
 st=doTest('B');assert(st.screen.innerHTML.includes('ユニットクリア'));assert(st.screen.innerHTML.includes('u18&step=1'));
 const resume=simulate('course.html','?unit=u17',mem);
 assert(resume.element('courseContent').innerHTML.includes('7 / 7 ステップ確認済み'));

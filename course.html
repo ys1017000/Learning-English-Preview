@@ -81,6 +81,7 @@
   <script src="course-exercises-data.js"></script>
   <script src="course-progress-data.js"></script>
   <script src="course-review-data.js"></script>
+  <script src="course-production-data.js"></script>
   <script>
   (function(){
     'use strict';
@@ -121,8 +122,8 @@
           '<div class="course-actions"><button type="button" class="btn btn-secondary" data-action="practice">別の場面で試す</button>'+
           (map.hasQuiz(unit.id)?'<a class="btn btn-secondary" href="nuancequiz.html?unit='+unit.id+'">関連クイズ</a>':'')+'</div>';
       }else{
-        const tr=unit.transfer;
-        el.innerHTML=heading+'<p class="course-prompt">'+esc(tr.prompt)+'</p>'+
+        const tr=window.COURSE_PRODUCTION.free(unit.id);
+        el.innerHTML=heading+'<div class="course-actions"><a class="btn" href="course-unit.html?unit='+unit.id+'&step=6">応用ステップに進む（2問・結果を保存）</a></div><p class="muted course-hint">コース問題とは別の自由練習（結果を保存しない）</p><p class="course-prompt">'+esc(tr.prompt)+'</p>'+
           (tr.mode==='audio-first'?'<button type="button" class="btn btn-secondary" data-action="listen" style="width:100%;margin-bottom:1rem">🔊 音声を聞く</button>':'')+
           '<p class="muted course-hint">まずは声に出して答えよう。書いて確認してもOK。</p><label for="courseAnswer" class="muted">自分の英語（任意）</label><textarea id="courseAnswer" lang="en" placeholder="Your answer..."></textarea>'+
           '<button type="button" class="btn" data-action="reveal" style="width:100%;margin-top:.65rem" aria-expanded="false">回答例と確認点を見る</button>'+
@@ -141,9 +142,9 @@
     el.addEventListener('click',e=>{
       const b=e.target.closest('button');if(!b)return;
       if(b.hasAttribute('data-say'))EA.speak(unit.compare[Number(b.dataset.say)].en,'en-US',1);
-      if(b.hasAttribute('data-example'))EA.speak(unit.transfer.examples[Number(b.dataset.example)],'en-US',1);
+      if(b.hasAttribute('data-example'))EA.speak(window.COURSE_PRODUCTION.free(unit.id).examples[Number(b.dataset.example)],'en-US',1);
       if(b.dataset.action==='practice'){mode='practice';render();}
-      if(b.dataset.action==='listen')EA.speak(unit.transfer.listeningText,'en-US',1);
+      if(b.dataset.action==='listen')EA.speak(window.COURSE_PRODUCTION.free(unit.id).listeningText,'en-US',1);
       if(b.dataset.action==='reveal'){$('courseCheck').hidden=false;b.setAttribute('aria-expanded','true');b.hidden=true;}
     });
     options();render();EA.updateStreakBadge();
