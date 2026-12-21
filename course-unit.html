@@ -86,6 +86,7 @@
 <script src="pattern-data.js"></script>
 <script src="course-review-data.js"></script>
 <script src="course-production-data.js"></script>
+<script src="course-application-data.js"></script>
 <script src="course-voice.js"></script>
 <script>
 (function(){
@@ -95,10 +96,10 @@ const params=new URLSearchParams(location.search), unit=c.byId(params.get('unit'
 const step=Math.min(7,Math.max(1,Number(params.get('step'))||1))|0;
 const base=window.COURSE_EXERCISES.forUnit(unit.id), extra=window.COURSE_STEP_BANK.forUnit(unit.id);
 const tr=unit.transfer, transfer={id:unit.id+'-transfer',kind:'P',prompt:tr.prompt,models:tr.examples,criteria:tr.criteria,stimulus:tr.listeningText};
-const production=window.COURSE_PRODUCTION.forUnit(unit.id);
+const production=window.COURSE_PRODUCTION.forUnit(unit.id), application=window.COURSE_APPLICATION.forUnit(unit.id);
 const pattern=window.PT.byId('course-'+unit.id);
 const review=window.COURSE_REVIEW, testSet=review.state(unit.id).nextSet;
-const queue=[[],[],window.COURSE_CONTEXT.forUnit(unit.id),base.filter(q=>q.kind==='L'),extra.filter(q=>q.kind==='B'||q.kind==='F'),[...base.filter(q=>q.kind==='P'),production[0]],[transfer,production[1]],window.COURSE_TEST_BANK.forUnit(unit.id,testSet)][step];
+const queue=[[],[],window.COURSE_CONTEXT.forUnit(unit.id),base.filter(q=>q.kind==='L'),extra.filter(q=>q.kind==='B'||q.kind==='F'),[...base.filter(q=>q.kind==='P'),production[0]],[transfer,production[1],...application],window.COURSE_TEST_BANK.forUnit(unit.id,testSet)][step];
 const screen=$('ceScreen'), labels={M:'意味・ニュアンス',C:'場面に合う表現',L:'リスニング',P:'自分の言葉で表現',B:'並べ替え',F:'穴埋め',T:'初見の場面'};
 const url=(s,id=unit.id)=>params.get('flow')==='1'?cp.route(id,s):'course-unit.html?unit='+id+'&step='+s;
 const back='course.html?unit='+unit.id+'#courseContent', test=step===7, flow=params.get('flow')==='1';
@@ -131,6 +132,10 @@ function intro(){
  (knowledge?'<ul class="ce-result-list">'+window.COURSE_STEP_BANK.focus(unit.id).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+unit.compare.map((x,i)=>'<div class="ce-example"><p lang="en"><b>'+esc(x.en)+'</b></p><p class="muted">'+esc(x.ja)+'</p>'+button('example'+i,'英文を聞く',true)+'</div>').join(''):
  '<div class="ce-explain"><h3>ニュアンス</h3><p>'+esc(unit.nuance)+'</p><h3>話し言葉・書き言葉</h3><p>'+esc(unit.register)+'</p></div>');
 }
+function subjectIntro(){
+ if(unit.id!=='u37')return '';
+ return '<div class="ce-explain"><h3>無生物主語：出来事や物を主語にする</h3><p>日本語では「〜のおかげで」「〜のせいで」と表すことを、英語では原因を主語にして述べることも多い。人を主語にする言い方も自然なので、何を話題にしたいかで選ぼう。</p><div class="ce-model"><p lang="en">The news made me happy.</p><p>その知らせを聞いてうれしくなった。</p>'+button('subject0','英文を聞く',true)+'<p lang="en">This map will save you time.</p><p>この地図があれば時間を節約できるよ。</p>'+button('subject1','英文を聞く',true)+'<p lang="en">The traffic kept us from arriving on time.</p><p>渋滞のせいで時間どおりに着けなかった。</p>'+button('subject2','英文を聞く',true)+'</div><p>make 人 形容詞・動詞原形、save 人 時間、keep 人 from doing を使い、原因から人への影響を表せる。</p></div>';
+}
 function patternIntro(){return '<h3>会話で使う型・語句の組み合わせ</h3><div class="ce-example"><p lang="en"><b>'+esc(window.PT.frame(pattern))+'</b></p><p>'+esc(pattern.note)+'</p>'+pattern.slots.slice(0,3).map(sl=>'<p lang="en">'+esc(window.PT.sentence(pattern,sl[1]))+'</p><p class="muted">'+esc(window.PT.jaOf(pattern,sl))+'</p>').join('')+'</div>'; }
 function soundNote(s){
  const notes=[];
@@ -143,14 +148,14 @@ function render(){
  window.COURSE_VOICE.cancel();
  track();
  if(step===1){
-  screen.innerHTML=intro()+patternIntro()+'<p class="ce-note">英文・意味を確認し、声に出してみよう。</p><div class="ce-actions">'+button('knowledge','基本表現を確認した')+'</div>';return;
+  screen.innerHTML=intro()+patternIntro()+subjectIntro()+'<p class="ce-note">英文・意味を確認し、声に出してみよう。</p><div class="ce-actions">'+button('knowledge','基本表現を確認した')+'</div>';return;
  }
  const q=current();if(!q){finish();return;}
  const end=selected!==null;
- let h=(step===2&&pos===0?'<details class="ce-explain"><summary>学習ポイントを見る</summary>'+intro()+'</details>':'')+(!flow&&step===5&&pos===0?'<div class="ce-actions" style="margin:0 0 1rem">'+link('course-fluency.html?unit='+unit.id,'先に型の高速反復（30回）',true)+link('course-dialogue.html?unit='+unit.id+'&mode=transform','型の変形・組み合わせ（3問）',true)+link('course-dialogue.html?unit='+unit.id+'&mode=react','英語を聞いて英語で返答（2問）',true)+'</div>':'')+header()+(test?'<p class="ce-note">セット '+testSet+'・全3問。正解・解説は最後にまとめて表示します。</p>':'')+(q.scene?'<div class="ce-stimulus"><b>場面・伝えたい意図</b><p>'+esc(q.scene)+'</p></div>':'')+'<p class="ce-prompt">'+esc(q.prompt)+'</p>';
+ let h=(step===2&&pos===0?'<details class="ce-explain"><summary>学習ポイントを見る</summary>'+intro()+'</details>':'')+(!flow&&step===5&&pos===0?'<div class="ce-actions" style="margin:0 0 1rem">'+link('course-fluency.html?unit='+unit.id,'先に型の高速反復（30回）',true)+link('course-dialogue.html?unit='+unit.id+'&mode=transform','型の変形・組み合わせ（3問）',true)+link('course-dialogue.html?unit='+unit.id+'&mode=react','英語を聞いて英語で返答（2問）',true)+'</div>':'')+header()+(test?'<p class="ce-note">セット '+testSet+'・全3問。正解・解説は最後にまとめて表示します。</p>':'')+(step===6?'<p class="ce-note"><b>'+(q.basic?'複合応用：複数の情報・表現を組み合わせる':'場面応用：学んだ表現を別の場面で使う')+'</b></p>':'')+(q.scene?'<div class="ce-stimulus"><b>場面・伝えたい意図</b><p>'+esc(q.scene)+'</p></div>':'')+'<p class="ce-prompt">'+esc(q.prompt)+'</p>';
  if(q.kind==='P'){
   if(q.stimulus)h+=button('audio','英文を聞く',true);
-  h+='<p class="ce-note">'+(step===5?'まず声に出して英文を作ろう。':'学んだ型を別の場面で使い、理由・気持ち・具体的な情報も一つ加えてみよう。')+' 回答は一つではありません。</p>';
+  h+='<p class="ce-note">'+(step===5?'まず声に出して英文を作ろう。':q.basic?'場面と伝えたいことを確認し、英文を声に出そう。必要な情報を自然につなげることが目標です。':'学んだ型を別の場面で使って、自分の言葉で答えよう。')+' 回答は一つではありません。</p>';
   if(!shown){
    h+=window.COURSE_VOICE.controls('ceDraft',esc,draft);
    if(notice)h+='<p role="alert" class="ce-note">'+esc(notice)+'</p>';
@@ -159,6 +164,7 @@ function render(){
    h+='<p class="ce-note">'+esc(attempt==='spoken'?'発話で挑戦':attempt==='written'?'認識・入力した英文で挑戦':'回答例を見て練習（要復習）')+'</p>';
    if(draft.trim())h+='<h3>自分の回答</h3><div class="ce-model" lang="en">'+esc(draft)+'</div>';
    h+='<div class="ce-explain"><h3>回答例</h3>'+q.models.map((m,i)=>'<div class="ce-model"><p lang="en">'+esc(m)+'</p>'+button('model'+i,'英文を聞く',true)+'</div>').join('')+'<p class="ce-note">同じ英文でなくても、意図が合っていれば大丈夫です。</p><h3>この問題で確認すること</h3><p>'+esc(q.criteria)+'</p></div>';
+   if(q.basic)h+='<div class="ce-explain"><h3>基本表現と比べる</h3><p class="ce-note">基本の意味は伝わる例（この課題の追加条件は省略する場合があります）。</p><div class="ce-model" lang="en">'+esc(q.basic)+'</div><h3>発展させるポイント</h3><p>'+esc(q.explain)+'</p><p class="ce-note">長い英文や難しい語を使う必要はありません。意図・条件・語調に合うことを優先します。</p></div>';
    if(attempt!=='assisted'){
     h+='<p class="ce-note">自己確認：両方にチェックすると確認済みになります。判断できない場合は要復習へ（自動採点ではありません）。</p>';
     const items=['回答例を見ずに、伝えたい内容を自分で表現できた','場面に合う意味・文法・語調で、この問題の確認点を満たせた'];
@@ -214,7 +220,7 @@ screen.addEventListener('click',e=>{
  const a=b.dataset.act,q=current();
  if(a==='mic'&&q?.kind==='P'&&!shown){if(q.stimulus&&!heard){notice='先に英文を聞いてから回答してください。';render();return;}window.COURSE_VOICE.toggle('ceDraft',b,v=>draft=v);return;}
  window.COURSE_VOICE.cancel();
- if(step===1){if(a==='knowledge')finish();else if(a==='example0'||a==='example1')EA.speak(unit.compare[Number(a.slice(-1))].en,'en-US',1);return;}
+ if(step===1){if(unit.id==='u37'&&/^subject[0-2]$/.test(a||''))EA.speak(['The news made me happy.','This map will save you time.','The traffic kept us from arriving on time.'][Number(a.slice(-1))],'en-US',1);else if(a==='knowledge')finish();else if(a==='example0'||a==='example1')EA.speak(unit.compare[Number(a.slice(-1))].en,'en-US',1);return;}
  if(!q)return;
  if(a==='audio'&&q.stimulus){EA.speak(q.stimulus,'en-US',1);if(q.kind==='L'&&!heard){heard=true;render();}else if(q.kind==='P'){heard=true;}return;}
  if(q.kind==='P'){

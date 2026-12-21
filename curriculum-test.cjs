@@ -179,8 +179,8 @@ st.f.element('ceDraft').value='My <answer>';st.a('written');assert(st.screen.inn
 assert(st.screen.innerHTML.includes(prod.forUnit(uid)[0].prompt));
 st.a('spoken');selfConfirm(st);assert.equal(cp.state(uid).status[4],'done');assert(st.screen.innerHTML.includes('2 / 2 問'));
 assert(!JSON.stringify(mem).includes('My <answer>'));
-st=unitStep(6);assert(st.screen.innerHTML.includes('趣味が自分にとって'));st.a('could-not');assert(!st.screen.innerHTML.includes('data-act="self-ok"'));st.a('self-ok');assert(st.screen.innerHTML.includes('回答例を見て練習'));st.a('self-review');assert(st.screen.innerHTML.includes(prod.forUnit(uid)[1].prompt));st.a('spoken');selfConfirm(st);assert.equal(cp.state(uid).status[5],'review');
-const audioProd=unitStep(6,'u27');audioProd.a('spoken');assert(audioProd.screen.innerHTML.includes('先に英文を聞いて'));audioProd.a('audio');audioProd.a('spoken');selfConfirm(audioProd);audioProd.a('spoken');selfConfirm(audioProd);assert.equal(cp.state('u27').status[5],'done');
+st=unitStep(6);assert(st.screen.innerHTML.includes('趣味が自分にとって'));st.a('could-not');assert(!st.screen.innerHTML.includes('data-act="self-ok"'));st.a('self-ok');assert(st.screen.innerHTML.includes('回答例を見て練習'));st.a('self-review');assert(st.screen.innerHTML.includes(prod.forUnit(uid)[1].prompt));st.a('spoken');selfConfirm(st);assert(st.screen.innerHTML.includes('複合応用'));const aq=w.COURSE_APPLICATION.forUnit(uid)[0];assert(!st.screen.innerHTML.includes(aq.models[0]));assert(!st.screen.innerHTML.includes(aq.basic));st.a('spoken');assert(st.screen.innerHTML.includes('基本表現と比べる'));assert(st.screen.innerHTML.includes(aq.basic));assert(st.screen.innerHTML.includes('発展させるポイント'));selfConfirm(st);assert.equal(cp.state(uid).status[5],'review');
+const audioProd=unitStep(6,'u27');audioProd.a('spoken');assert(audioProd.screen.innerHTML.includes('先に英文を聞いて'));audioProd.a('audio');audioProd.a('spoken');selfConfirm(audioProd);audioProd.a('spoken');selfConfirm(audioProd);audioProd.a('spoken');selfConfirm(audioProd);assert.equal(cp.state('u27').status[5],'done');
 
 // A and B have distinct question IDs and content; one completed set is insufficient.
 const tb=w.COURSE_TEST_BANK, rv=w.COURSE_REVIEW, added=new Set();
@@ -209,7 +209,7 @@ function doTest(set,opts={}){
 st=doTest('A',{skip:true});assert.equal(cp.state(uid).status[6],'review');assert(!cp.state(uid).clear);assert(st.screen.innerHTML.includes('復習する：聞く'));
 st=doTest('B');assert.equal(rv.state(uid).passes,1);assert.equal(cp.state(uid).status[6],'review');assert(st.screen.innerHTML.includes('このセット合格'));
 st=doTest('A');assert.equal(rv.state(uid).passes,2);assert.equal(cp.state(uid).status[6],'done');assert(!cp.state(uid).clear);assert(st.screen.innerHTML.includes('全7ステップ'));
-st=unitStep(6);st.a('spoken');selfConfirm(st);st.a('spoken');selfConfirm(st);assert(cp.state(uid).clear);assert.equal(cp.state(uid).done,7);
+st=unitStep(6);st.a('spoken');selfConfirm(st);st.a('spoken');selfConfirm(st);st.a('spoken');selfConfirm(st);assert(cp.state(uid).clear);assert.equal(cp.state(uid).done,7);
 st=doTest('B');assert(st.screen.innerHTML.includes('ユニットクリア'));assert(st.screen.innerHTML.includes('u18&step=1'));
 const resume=simulate('course.html','?unit=u17',mem);
 assert(resume.element('courseContent').innerHTML.includes('7 / 7 ステップ確認済み'));
@@ -461,3 +461,36 @@ const q34=test34.element('ceScreen');q34.events.click(test34.event({option:'1'})
 assert(q34.innerHTML.includes('ce-selected')&&q34.innerHTML.includes('data-option="1" aria-pressed="true"'));
 assert(!q34.innerHTML.includes('ce-correct'));
 console.error('Guided navigation, separate cursor, transcript feedback and test selection OK');
+
+// Compound application: every unit has a novel scene, two distinct models, a debrief, and a basic-form contrast.
+const app35=w.COURSE_APPLICATION, ids35=new Set(), scenes35=new Set();
+for(const u of c.units){
+ const qs=app35.forUnit(u.id);
+ assert.equal(qs.length,u.id==='u37'?3:1);
+ for(const q of qs){
+  assert.equal(q.unit,u.id);assert.equal(q.kind,'P');
+  assert(q.scene&&q.prompt&&q.criteria&&q.explain&&q.basic);
+  assert(q.models.length===2&&q.models.every(m=>m&&m!==q.basic));
+  assert.notEqual(q.models[0],q.models[1]);assert(!ids35.has(q.id));ids35.add(q.id);
+  assert(!scenes35.has(q.scene));scenes35.add(q.scene);
+  assert(![u.transfer.prompt,...prod.forUnit(u.id).map(x=>x.prompt),prod.free(u.id).prompt].includes(q.prompt));
+ }
+}
+assert.equal(app35.count,62);assert.equal(ids35.size,62);
+const know35=unitStep(1,'u37');
+assert(know35.screen.innerHTML.includes('無生物主語'));
+know35.a('subject0');assert.equal(know35.f.spoken(),'The news made me happy.');
+const subj35=unitStep(6,'u37');
+for(let i=0;i<2;i++){subj35.a('spoken');selfConfirm(subj35);}
+for(const q of app35.forUnit('u37')){
+ assert(subj35.screen.innerHTML.includes(q.scene));
+ assert(!subj35.screen.innerHTML.includes(q.basic));
+ subj35.a('spoken');assert(subj35.screen.innerHTML.includes(q.basic));
+ subj35.a('model1');assert.equal(subj35.f.spoken(),q.models[1]);
+ selfConfirm(subj35);
+}
+assert(subj35.screen.innerHTML.includes('5 / 5 問'));
+assert.equal(cp.state('u37').status[5],'done');
+const free35=simulate('course.html','?unit=u37&mode=practice');
+assert(free35.element('courseContent').innerHTML.includes('5問・結果を保存'));
+console.error('62 compound application tasks, hidden models, inanimate-subject practice and progress OK');
