@@ -43,7 +43,8 @@
     .course-step.done .course-step-num{background:var(--primary);color:var(--on-primary,#fff)}
     [hidden]{display:none!important}
     body.theme-night .course-select select{background:var(--dk-surface);color:var(--dk-muted)}
-  </style>
+  #courseContent{scroll-margin-top:9rem}
+</style>
 </head>
 <body>
   <header>
@@ -103,10 +104,9 @@
       box.innerHTML=due.length?'<h2 style="font-size:1.1rem;margin:0 0 .6rem">今日の復習（'+due.length+'ユニット）</h2><div class="course-steps">'+due.slice(0,6).map(r=>'<a class="course-step" href="course-unit.html?unit='+r.id+'&step='+r.step+'"><span><strong>'+esc(c.byId(r.id).title)+'</strong><small>'+esc(r.reason)+'</small></span><span class="course-step-status">'+esc(cp.steps[r.step-1][0])+' →</span></a>').join('')+'</div>'+(due.length>6?'<p class="muted">優先度順で最初の6件を表示。確認後、次の候補が表示されます。</p>':''):'<p class="muted" style="margin:0">今日の復習：予定・要復習のユニットはありません。</p>';
     }
     function stepList(){
-      const cp=window.COURSE_PROGRESS, st=cp.state(unit.id), rv=window.COURSE_REVIEW, check=rv.state(unit.id), dest=i=>'course-unit.html?unit='+unit.id+'&step='+i;
+      const cp=window.COURSE_PROGRESS, st=cp.state(unit.id), rv=window.COURSE_REVIEW, check=rv.state(unit.id), dest=i=>cp.route(unit.id,i);
       return '<section class="course-detail"><h3>ユニットの学習ステップ</h3><p>'+st.done+' / 7 ステップ確認済み'+(st.clear?' · ユニットクリア':'')+'</p><p>'+esc(check.attempted?'新版テスト：'+check.passes+' / 2セット確認済み'+(check.passes===2&&check.due!==null?'・次回 '+rv.dateLabel(check.due):''):(st.status[6]==='done'?'旧テスト確認済み・新版での再確認を推奨':'新版テスト：未実施'))+'</p></section>'+
-        '<div class="course-actions"><a class="btn" href="'+(st.next===5?'course-fluency.html?unit='+unit.id:dest(st.next))+'">'+(st.clear?'最初から復習':'学習を始める・続ける')+'</a></div>'+
-        '<div class="course-actions"><a class="btn btn-secondary" href="course-fluency.html?unit='+unit.id+'">型の高速反復（30回・既存の型も活用）</a><a class="btn btn-secondary" href="course-dialogue.html?unit='+unit.id+'&mode=react">英語を聞いて英語で返答（2問）</a><a class="btn btn-secondary" href="course-dialogue.html?unit='+unit.id+'&mode=transform">型の変形・組み合わせ（3問）</a><a class="btn btn-secondary" href="course-dialogue.html?unit='+unit.id+'&mode=tone">ニュアンスを言い分ける</a></div>'+'<div class="course-steps">'+cp.steps.map((v,i)=>'<a class="course-step '+st.status[i]+'" href="'+dest(i+1)+'"><span class="course-step-num">'+(i+1)+'</span><span><strong>'+esc(v[0])+'</strong><small>'+esc(v[1])+'</small></span><span class="course-step-status">'+({done:'確認済',review:'要復習',new:'未実施'}[st.status[i]])+'</span></a>').join('')+'</div>';
+        '<div class="course-actions"><a class="btn" href="'+cp.route(unit.id,cp.cursor(unit.id)??(st.clear?1:st.next))+'">'+(cp.cursor(unit.id)||st.done?'続きから':'学習を始める')+'</a><a class="btn btn-secondary" href="'+cp.route(unit.id,1)+'">最初から復習</a></div><p class="muted">理解ではニュアンス発話、聞くでは会話反応、組み立てるの後には30回反復・型の変形も順番に練習します。途中からの再開は練習・ステップ単位です。</p>' +'<div class="course-steps">'+cp.steps.map((v,i)=>'<a class="course-step '+st.status[i]+'" href="'+dest(i+1)+'"><span class="course-step-num">'+(i+1)+'</span><span><strong>'+esc(v[0])+'</strong><small>'+esc(v[1]+({1:'・ニュアンス発話',2:'・英語で返答',3:'・高速反復・型の変形'}[i]||''))+'</small></span><span class="course-step-status">'+({done:'確認済',review:'要復習',new:'未実施'}[st.status[i]])+'</span></a>').join('')+'</div><details class="course-detail"><summary>練習だけ選ぶ</summary><div class="course-actions"><a class="btn btn-secondary" href="course-fluency.html?unit='+unit.id+'">型の高速反復</a><a class="btn btn-secondary" href="course-dialogue.html?unit='+unit.id+'&mode=react">英語を聞いて返答</a><a class="btn btn-secondary" href="course-dialogue.html?unit='+unit.id+'&mode=transform">型の変形</a><a class="btn btn-secondary" href="course-dialogue.html?unit='+unit.id+'&mode=tone">ニュアンスの使い分け</a></div></details>';
     }
     function render(){
       reviewList();
@@ -149,6 +149,7 @@
       if(b.dataset.action==='reveal'){$('courseCheck').hidden=false;b.setAttribute('aria-expanded','true');b.hidden=true;}
     });
     options();render();EA.updateStreakBadge();
+    if(location.hash==='#courseContent')el.scrollIntoView?.({block:'start'});
   })();
   </script>
 </body>

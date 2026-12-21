@@ -19,5 +19,19 @@ function state(id){
  const row=read()[id]||{}, status=steps.map((_,i)=>['done','review'].includes(row[i+1])?row[i+1]:'new');
  return {status,done:status.filter(x=>x==='done').length,clear:status.every(x=>x==='done'),next:Math.max(0,status.findIndex(x=>x!=='done'))+1};
 }
-window.COURSE_PROGRESS={steps,state,record};
+// Separate navigation cursor; never modifies progress or backup records.
+const cursorKey='english_app_course_cursor_v1';
+const stages=[1,2,'tone',3,'react',4,'fast','transform',5,6,7];
+function route(id,stage){
+ const base='?unit='+id+'&flow=1';
+ return stage==='fast'?'course-fluency.html'+base:typeof stage==='string'?'course-dialogue.html'+base+'&mode='+stage:'course-unit.html'+base+'&step='+stage;
+}
+function cursor(id){
+ try{const r=JSON.parse(localStorage.getItem(cursorKey)||'{}');return stages.includes(r?.[id])?r[id]:null;}catch(e){return null;}
+}
+function remember(id,stage){
+ if(!/^u(0[1-9]|[1-5][0-9]|60)$/.test(id)||!stages.includes(stage))return;
+ try{const old=JSON.parse(localStorage.getItem(cursorKey)||'{}');localStorage.setItem(cursorKey,JSON.stringify({...old,[id]:stage}));}catch(e){}
+}
+window.COURSE_PROGRESS={steps,state,record,route,cursor,remember};
 })();
