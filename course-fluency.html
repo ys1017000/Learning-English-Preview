@@ -37,10 +37,13 @@
 </header>
 <main class="container">
 <div class="fl-top"><h1 id="flTitle">型の反復練習</h1><a id="flBack" href="course.html">コースに戻る</a></div>
+<div role="alert" id="speakingWarning"></div>
 <section class="card" id="flScreen" aria-live="polite"><p>読み込み中…</p></section>
-<p class="fl-note">発話の速さ・正確さは自己確認です。音声は端末の読み上げ。結果はこの練習中のみ保持し、ユニットのクリア条件や既存の学習記録を変更しません。</p>
+<div id="speakingPlan"></div>
+<p class="fl-note">発話の速さ・正確さは自己確認です。音声は端末の読み上げ。苦手な型の復習予定だけをこの端末に別保存します（バックアップ対象外）。ユニットのクリア条件や既存の学習記録を変更しません。</p>
 </main>
 <script src="common.js?v=109"></script>
+<script src="pattern-review-data.js"></script>
 <script src="curriculum-data.js"></script>
 <script src="pattern-data.js"></script>
 <script src="course-fluency-data.js"></script>
@@ -55,7 +58,7 @@ $('flTitle').textContent=unit.title+' · 型の反復';$('flBack').href=back;
 const button=(act,label,secondary=false)=>'<button type="button" class="btn'+(secondary?' btn-secondary':'')+'" data-act="'+act+'">'+esc(label)+'</button>';
 const link=(href,label,secondary=false)=>'<a class="btn'+(secondary?' btn-secondary':'')+'" href="'+esc(href)+'">'+esc(label)+'</a>';
 const frameText=f=>f.frame.replace(/%/g,'［入れ替え］');
-const flatten=f=>f.flatMap(frame=>frame.examples.map(x=>({...x,frame:frame.frame,note:frame.note})));
+const flatten=f=>f.flatMap(frame=>frame.examples.map((x,slot)=>({...x,group:frame.id,slot,frame:frame.frame,note:frame.note})));
 const all=flatten(frames);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const mixedOrder=a=>{const copy=shuffle(a);if(copy.length>1&&copy.every((x,i)=>x.id===a[i].id))copy.push(copy.shift());return copy;};
@@ -63,13 +66,14 @@ const PT=window.PT;
 const mapped=window.CURRICULUM_MAP.build(window).filter(x=>x.source==='pattern'&&x.unit===unit.id&&x.status==='direct').map(x=>x.id);
 const oldIds=[...new Set([...frames.map(f=>f.related).filter(id=>id&&PT.byId(id)),...mapped.filter(id=>!PT.byId(id).courseUnit)])];
 const supplement=PT.byId('course-'+unit.id);
-const asQuestions=p=>p.slots.map((sl,i)=>({id:p.id+'-mix-'+i,ja:PT.jaOf(p,sl),en:PT.sentence(p,sl[1]),frame:PT.frame(p),note:p.note}));
+const asQuestions=p=>p.slots.map((sl,i)=>({group:'pt-'+p.id,slot:i,id:p.id+'-mix-'+i,ja:PT.jaOf(p,sl),en:PT.sentence(p,sl[1]),frame:PT.frame(p),note:p.note}));
 const patternIds=[supplement.id,...oldIds];
 const makePool=(withPast=false)=>{const used=new Set(),past=withPast?c.units.slice(Math.max(0,idx-2),idx).flatMap(u=>[...shuffle(flatten(data.forUnit(u.id))).slice(0,4),...shuffle(asQuestions(PT.byId('course-'+u.id))).slice(0,2)]):[];return [...all,...asQuestions(supplement),...shuffle(oldIds).slice(0,3).flatMap(id=>asQuestions(PT.byId(id))),...past].filter(q=>{if(used.has(q.en.toLowerCase()))return false;used.add(q.en.toLowerCase());return true;});};
 let mixPast=false,speed=3,timer=null,paused=false,fastQueue=[],fastPos=0,fastRevealed=false,fastRatings=[],fastSource=0,forcedWeak=false;
 function stopClock(){if(timer!==null)clearTimeout(timer);timer=null;}
 function scheduleFast(){stopClock();if(paused||phase!=='fast')return;timer=setTimeout(()=>{timer=null;if(!fastRevealed){fastRevealed=true;renderFast();}else fastAdvance(false);},fastRevealed?Math.max(1800,fastQueue[fastPos].en.split(' ').length*350):speed*1000);}
 function fastStart(retry){
+ showPlan(false);
  stopClock();phase='fast';paused=false;fastPos=0;fastRevealed=false;forcedWeak=false;
  if(retry){fastQueue=mixedOrder(fastRatings.filter(r=>r.weak).map(r=>r.q));if(!fastQueue.length){menu();return;}fastSource=fastQueue.length;}
  else{const pool=makePool(mixPast);fastSource=pool.length;fastQueue=[];while(fastQueue.length<30){const batch=mixedOrder(pool);if(fastQueue.length&&batch[0].id===fastQueue[fastQueue.length-1].id)batch.push(batch.shift());fastQueue.push(...batch);}fastQueue=fastQueue.slice(0,30);fastSource=new Set(fastQueue.map(q=>q.id)).size;}
@@ -85,9 +89,10 @@ function renderFast(){
  button('fast-pause',paused?'再開':'一時停止',true)+button('fast-stop','練習メニューへ',true)+'</div>';
  scheduleFast();
 }
-function fastAdvance(weak,ok=false){stopClock();const q=fastQueue[fastPos];if(!q)return;fastRatings.push({q,weak:weak||forcedWeak,ok:ok&&!forcedWeak});fastPos++;fastRevealed=false;forcedWeak=false;renderFast();}
+function fastAdvance(weak,ok=false){stopClock();const q=fastQueue[fastPos];if(!q)return;if(weak||forcedWeak||ok)review.record('frame',q.group,q.slot,ok&&!forcedWeak&&!weak);
+ fastRatings.push({q,weak:weak||forcedWeak,ok:ok&&!forcedWeak});fastPos++;fastRevealed=false;forcedWeak=false;renderFast();}
 function fastFinish(){
- stopClock();phase='fast-result';const weak=fastRatings.filter(x=>x.weak), ok=fastRatings.filter(x=>x.ok).length;
+ showPlan(true);stopClock();phase='fast-result';const weak=fastRatings.filter(x=>x.weak), ok=fastRatings.filter(x=>x.ok).length;
  screen.innerHTML='<h2>高速反復の結果</h2><p class="fl-model">'+fastRatings.length+'回の発話機会</p><p>'+fastSource+'種類の問題から出題。言えた（自己確認）：'+ok+'回 ／ 要復習：'+weak.length+'回 ／ 自動進行・未評価：'+(fastRatings.length-ok-weak.length)+'回</p><p class="fl-note">時間切れは発話できたと判定しません。苦手な問題は自分で記録できます。</p>'+
  (weak.length?'<ul class="fl-list">'+weak.map(r=>'<li>'+esc(r.q.ja)+'<p lang="en">'+esc(r.q.en)+'</p></li>').join('')+'</ul>':'')+
  '<div class="fl-actions">'+(weak.length?button('fast-retry','要復習だけ再挑戦（'+weak.length+'回）'):'')+button('fast-again','30回をもう一度',true)+link(next,'話すステップへ',true)+button('menu','練習メニューへ',true)+'</div>';
@@ -97,8 +102,18 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='f
 let phase='menu', queue=[],pos=0,revealed=false,hint=false,results=[],latest=[],first=[],retryCount=0;
 const names={guided:'1周目：型あり',mixed:'ヒントなし',retry:'苦手だけ再挑戦'};
 const resetQuestion=()=>{revealed=false;hint=false;};
+const review=window.SPEAKING_REVIEW, scheduled=p.get('review')==='1';
+function showPlan(show){
+ $('speakingPlan').hidden=!show;
+ if(show)review.mount();
+}
 function menu(){
  stopClock();window.speechSynthesis?.cancel();phase='menu';
+ showPlan(true);
+ if(scheduled){
+  screen.innerHTML='<h2>苦手な表現の復習</h2><p>今日の分を下から選べます。</p>'+link('course.html','コースへ戻る');
+  return;
+ }
  screen.innerHTML='<h2>型を使って口から出す</h2><p>既存の型・新しい日常表現・ユニットの型を組み合わせ、声に出して練習します。高速反復は回答例の表示までの時間を選べます。</p>'+
  '<div class="fl-actions">'+[3,2,4].map(sec=>button('speed'+sec,'高速反復30回・'+sec+'秒',sec!==3)).join('')+(idx>0?button('fast-past','前の2ユニットまで混ぜて30回・3秒',true):'')+
  link('pattern.html?auto=1&tempo=3&course='+unit.id+'&ids='+encodeURIComponent(patternIds.join(',')),'型を固定して連続発話（既存の型練習・'+patternIds.length+'型）',true)+
@@ -106,8 +121,16 @@ function menu(){
  link('course-dialogue.html?unit='+unit.id+'&mode=transform','型の変形・組み合わせ（3問）',true)+link('course-dialogue.html?unit='+unit.id+'&mode=react','英語を聞いて英語で返答（2問）',true)+link(next,'話すステップへ',true)+'</div><details style="margin-top:1rem"><summary>今回の型・ニュアンスを確認</summary>'+frames.map(f=>'<div class="fl-model" lang="en">'+esc(frameText(f))+'</div><p class="fl-note">'+esc(f.note)+'</p>').join('')+'<div class="fl-model" lang="en">'+esc(PT.frame(supplement))+'</div><p class="fl-note">'+esc(supplement.note)+'</p></details>';
 }
 function start(which){
+ showPlan(false);
  first=[];latest=[];results=[];retryCount=0;pos=0;resetQuestion();
- if(which==='full'){phase='guided';queue=all.slice();}
+ if(which==='due'){
+  $('flTitle').textContent='今日の復習 · 型の反復';
+  const groups=new Map(PT.PATTERNS.map(pat=>['pt-'+pat.id,asQuestions(pat)]));
+  for(const u of c.units)for(const f of data.forUnit(u.id))groups.set(f.id,flatten([f]));
+  queue=review.questions('frame',groups);
+  if(!queue.length){menu();return;}
+  phase='mixed';
+ }else if(which==='full'){phase='guided';queue=all.slice();}
  else{
   phase='mixed';
   const previous=which==='prior'?c.units.slice(Math.max(0,idx-2),idx).flatMap(u=>data.forUnit(u.id).flatMap(f=>shuffle(flatten([f])).slice(0,2))):[];
@@ -132,7 +155,11 @@ function render(){
  screen.innerHTML=h;
 }
 function advance(r){
- if(phase!=='guided')results.push({q:queue[pos],rating:r});
+ if(phase!=='guided'){
+  const q=queue[pos];
+  review.record('frame',q.group,q.slot,r==='quick');
+  results.push({q,rating:r});
+ }
  pos++;resetQuestion();render();
 }
 function endRound(){
@@ -142,11 +169,11 @@ function endRound(){
  }else{
   if(phase==='mixed'){first=results.slice();latest=results.slice();}
   else for(const r of results){const i=latest.findIndex(x=>x.q.id===r.q.id);if(i>=0)latest[i]=r;}
-  phase='result';
+  showPlan(true);phase='result';
   const weak=latest.filter(r=>r.rating!=='quick'), quick=latest.length-weak.length;
   screen.innerHTML='<h2>反復練習の結果</h2><p class="fl-model">'+quick+' / '+latest.length+' 問をヒントなしですぐ言えた（自己確認）</p><p class="fl-note">初回 '+first.filter(r=>r.rating==='quick').length+' / '+first.length+' 問。'+(retryCount?'苦手の再挑戦 '+retryCount+' 周。':'')+' 固定問題での練習結果です。初見の会話力や発音の自動評価ではありません。</p>'+
   (weak.length?'<h3>もう一度練習したい表現</h3><ul class="fl-list">'+weak.map(r=>'<li><p class="fl-flag">'+esc(r.rating==='slow'?'考えて言えた':'要復習')+'</p><p>'+esc(r.q.ja)+'</p><p lang="en">'+esc(r.q.en)+'</p></li>').join('')+'</ul>':'<p>次は、話す・応用ステップで別の状況に挑戦しよう。翌日もヒントなしで練習すると定着を確かめられます。</p>')+
-  '<div class="fl-actions">'+(weak.length?button('retry','苦手だけ再挑戦（'+weak.length+'問）'):'')+link(next,'話すステップへ',true)+button('menu','練習方法を選び直す',true)+link(back,'コースに戻る',true)+'</div>';
+  '<div class="fl-actions">'+(weak.length?button('retry','苦手だけ再挑戦（'+weak.length+'問）'):'')+(scheduled?link('course.html','コースに戻る',true):link(next,'話すステップへ',true)+button('menu','練習方法を選び直す',true)+link(back,'コースに戻る',true))+'</div>';
  }
 }
 screen.addEventListener('click',e=>{
@@ -168,7 +195,7 @@ screen.addEventListener('click',e=>{
  if(phase==='bridge'&&a==='second'){phase='mixed';queue=mixedOrder(all);pos=0;results=[];resetQuestion();render();return;}
  if(phase==='result'){
   if(a==='menu')menu();
-  if(a==='retry'){queue=mixedOrder(latest.filter(r=>r.rating!=='quick').map(r=>r.q));if(!queue.length)return;phase='retry';pos=0;results=[];retryCount++;resetQuestion();render();}
+  if(a==='retry'){showPlan(false);queue=mixedOrder(latest.filter(r=>r.rating!=='quick').map(r=>r.q));if(!queue.length)return;phase='retry';pos=0;results=[];retryCount++;resetQuestion();render();}
   return;
  }
  if(!q)return;
@@ -181,7 +208,11 @@ screen.addEventListener('click',e=>{
   if(phase!=='guided'&&['quick','slow','weak'].includes(a)&&(!hint||a==='weak'))advance(a);
  }
 });
-menu();EA.updateStreakBadge();
+if(scheduled){
+ $('flBack').href='course.html';
+ start('due');
+}else menu();
+EA.updateStreakBadge();
 })();
 </script>
 </body>

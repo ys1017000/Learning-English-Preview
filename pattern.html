@@ -111,9 +111,9 @@
     </div>
 
     <!-- 🔁 連続で言う -->
-    <section id="tab-slot">
+    <section id="tab-slot"><div role="alert" id="speakingWarning"></div>
       <div class="card next-step" id="fromBox" style="display:none;"></div>
-      <div class="card" id="slotSetup">
+      <div class="card" id="slotSetup"><div id="speakingPlan" style="margin-bottom:1rem"></div>
         <h2>🔁 型を固定して、後ろだけ入れ替える</h2>
         <p class="muted">型はそのまま、後ろの言葉だけが一定のテンポで切り替わります。日本語は「結論 → ＋ 後ろに足す言葉」の順に出るので、英語の語順のまま声に出し続けましょう。</p>
         <div class="pt-label">間隔（1文あたり）</div>
@@ -158,6 +158,7 @@
     </section>
   </div>
   <script src="common.js?v=109"></script>
+<script src="pattern-review-data.js"></script>
   <script src="roadmap-data.js?v=22"></script>
   <script src="pattern-data.js?v=15"></script>
   <script src="usage-data.js?v=39"></script>
@@ -214,6 +215,7 @@
 
     /* ---------- 🔁 連続で言う：設定 ---------- */
     function renderSetup() {
+      window.SPEAKING_REVIEW.mount();
       const pr = prefs();
       document.querySelectorAll('#secsChips .chip').forEach(b => b.classList.toggle('active', +b.dataset.secs === pr.secs));
       document.querySelectorAll('#countChips .chip').forEach(b => b.classList.toggle('active', +b.dataset.count === pr.count));
@@ -449,6 +451,8 @@
     }
     function cardAnswer(ok) {
       EA.stopRecorder();
+      const pat=slot.queue[slot.qi];
+      if(!ok)window.SPEAKING_REVIEW.record('frame','pt-'+pat.id,pat.slots.indexOf(slot.items[slot.i]),false);
       slot.res[slot.i] = ok;
       slot.i += 1;
       if (slot.i >= slot.items.length) { if (!slot.first) slot.first = { n: slot.items.length, ok: slot.res.filter(Boolean).length }; slot.phase = 'check'; renderSlot(); return; }
@@ -560,6 +564,7 @@
       if (a === 'self') {
         const p = slot.queue[slot.qi];
         EA.recordPattern(p.id, t.dataset.v);
+        if(t.dataset.v!=='ok')window.SPEAKING_REVIEW.record('frame','pt-'+p.id,slot.idx[0],false);
         EA.updateStreakBadge();
         slot.phase = 'done'; renderSlot(); return;
       }

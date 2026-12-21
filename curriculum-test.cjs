@@ -55,6 +55,7 @@ function simulate(file,query,memory={}){
   }
   const storage={getItem:k=>memory[k]||null,setItem:(k,v)=>memory[k]=v};
   context.localStorage=storage;
+  context.document={getElementById:element};
   const env=vm.createContext({window:w,document:{getElementById:element,addEventListener:(k,f)=>docEvents[k]=f},location:{search:query},
     URLSearchParams,console,localStorage:storage,setTimeout:(f,ms)=>{timers.set(++timerId,{f,ms});return timerId;},clearTimeout:id=>timers.delete(id),
     EA:{esc:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'),
@@ -252,7 +253,7 @@ for(let i=2;i<8;i++){flAct('reveal');flAct('quick');}
 assert(flScreen.innerHTML.includes('6 / 8 問'));assert(flScreen.innerHTML.includes('苦手だけ再挑戦（2問）'));
 flAct('retry');assert(flScreen.innerHTML.includes('苦手だけ再挑戦'));flAct('reveal');flAct('quick');flAct('reveal');flAct('quick');
 assert(flScreen.innerHTML.includes('8 / 8 問'));assert(flScreen.innerHTML.includes('初回 6 / 8 問'));assert(flScreen.innerHTML.includes('苦手の再挑戦 1 周'));
-assert.equal(Object.keys(flUnit.memory).length,0);
+assert.deepEqual(Object.keys(flUnit.memory),['learning-english-preview.speaking.v1']);
 flAct('menu');flAct('prior');assert(flScreen.innerHTML.includes('1 / 16'));assert(!flScreen.innerHTML.includes('［入れ替え］'));
 const firstFl=simulate('course-fluency.html','?unit=u01');
 assert(!firstFl.element('flScreen').innerHTML.includes('前のユニットと混ぜて'));
@@ -271,7 +272,7 @@ fa('fast-weak');assert(fsc.innerHTML.includes('2 / 30'));fa('fast-reveal');fa('f
 for(let i=2;i<30;i++){fast.tick();fast.tick();}
 assert(fsc.innerHTML.includes('30回の発話機会'));assert(fsc.innerHTML.includes('要復習：2回'));assert(fsc.innerHTML.includes('未評価：28回'));assert.equal(fast.timers.size,0);
 fa('fast-retry');assert(fsc.innerHTML.includes('1 / 2'));fast.tick();fa('fast-ok');fast.tick();fa('fast-ok');assert(fsc.innerHTML.includes('言えた（自己確認）：2回'));
-assert.equal(Object.keys(fast.memory).length,0);
+assert.deepEqual(Object.keys(fast.memory),['learning-english-preview.speaking.v1']);
 console.error('190 contextual questions, 60 additional patterns, timed mixed drills and retry OK');
 
 assert.equal(items.filter(x=>x.source==='pattern'&&x.status==='direct').length,267);
@@ -298,7 +299,8 @@ da('answered');assert(!ds.innerHTML.includes(html(r1.model)));da('play');assert.
 const stale=spokenUtterance;da('stop-audio');stale.onend();assert(!ds.innerHTML.includes('今、英語で返答しよう'));
 da('play');spokenUtterance.onend();assert(ds.innerHTML.includes('今、英語で返答しよう'));assert(!ds.innerHTML.includes(html(r1.audio)));da('answered');assert(ds.innerHTML.includes(html(r1.audio))&&ds.innerHTML.includes(html(r1.model)));da('quick');
 assert(!ds.innerHTML.includes(html(r2.audio)));da('play');spokenUtterance.onerror();assert(ds.innerHTML.includes('音声を再生できませんでした'));da('transcript');assert(ds.innerHTML.includes(html(r2.audio)));da('answered');da('quick');
-assert(ds.innerHTML.includes('0 / 2'));assert(ds.innerHTML.includes('要復習だけ再挑戦（2問）'));assert.equal(Object.keys(dialogue.memory).length,0);
+assert(ds.innerHTML.includes('0 / 2'));assert(ds.innerHTML.includes('要復習だけ再挑戦（2問）'));assert.deepEqual(Object.keys(dialogue.memory),['learning-english-preview.speaking.v1']);
+assert.equal(Object.keys(JSON.parse(dialogue.memory['learning-english-preview.speaking.v1'])).length,2);
 da('retry');da('play');spokenUtterance.onend();da('answered');da('quick');da('play');spokenUtterance.onend();da('answered');da('quick');
 assert(ds.innerHTML.includes('2 / 2'));assert(ds.innerHTML.includes('初回：0 / 2'));
 da('menu');da('mixed');assert(ds.innerHTML.includes('1 / 6'));da('stuck');da('quick');assert(ds.innerHTML.includes('要復習・次へ'));da('weak');assert(ds.innerHTML.includes('2 / 6'));
@@ -309,5 +311,59 @@ const variation=simulate('course-dialogue.html','?unit=u17&mode=transform'), vs=
 va('start');assert(vs.innerHTML.includes('Music is important to me.'));assert(!vs.innerHTML.includes('回答例</h3>'));
 va('answered');assert(vs.innerHTML.includes('確認する点'));va('quick');va('stuck');va('weak');va('answered');va('slow');
 assert(vs.innerHTML.includes('1 / 3'));assert(vs.innerHTML.includes('要復習だけ再挑戦（2問）'));va('retry');va('answered');va('quick');va('answered');va('quick');assert(vs.innerHTML.includes('3 / 3'));
-assert.equal(Object.keys(variation.memory).length,0);
+assert.deepEqual(Object.keys(variation.memory),['learning-english-preview.speaking.v1']);
 console.error('120 audio response questions, 180 transformation questions, audio gating and retry OK');
+
+// 発話復習はユニットテストの復習や既存の型記録と別管理。
+const sr=w.SPEAKING_REVIEW, srKey='learning-english-preview.speaking.v1';
+const oldMemory={english_app_course_review_v1:'{}',english_app_store:'unchanged'};
+const memory32={...oldMemory};
+simulate('course.html','',memory32);
+const frame32=w.COURSE_FLUENCY.forUnit('u17')[0];
+const mark32=(day,quick)=>sr.record('frame',frame32.id,0,quick,day);
+mark32(100,true);assert.deepEqual(memory32,oldMemory);
+mark32(100,false);mark32(100,true);
+assert.equal(sr.schedule(100).next.due,101);
+let testDay=101;
+for(const gap of [3,7,14,30]){
+ assert.equal(sr.schedule(testDay).due.length,1);
+ mark32(testDay,true);mark32(testDay,true);
+ assert.equal(sr.schedule(testDay).next.due,testDay+gap);
+ assert.equal(sr.schedule(testDay+gap-1).due.length,0);
+ testDay+=gap;
+}
+mark32(testDay,true);assert.equal(sr.schedule(testDay).next,undefined);
+assert.equal(sr.schedule(testDay+100).due.length,0);
+mark32(202,false);mark32(205,true);mark32(206,false);
+assert.equal(sr.schedule(206).next.due,207);
+const dueCourse=simulate('course.html','',memory32);
+assert(dueCourse.element('speakingPlan').innerHTML.includes('型の反復（1件）'));
+const dueFl=simulate('course-fluency.html','?review=1',memory32);
+assert(dueFl.element('flScreen').innerHTML.includes(frame32.examples[1].ja));
+for(const act of ['reveal','quick'])dueFl.element('flScreen').events.click(dueFl.event({act}));
+assert.equal(sr.schedule().next.stage,1);
+assert.equal(sr.schedule().due.length,0);
+const legacy32=w.PT.PATTERNS[0];
+sr.record('frame','pt-'+legacy32.id,0,false,1);
+const dueLegacy=simulate('course-fluency.html','?review=1',memory32);
+assert(dueLegacy.element('flScreen').innerHTML.includes(w.PT.jaOf(legacy32,legacy32.slots[1])));
+for(const mode of ['react','transform']){
+ const qs=(mode==='react'?react:transform).forUnit('u31');
+ sr.record(mode,qs[1].id,0,false,10);
+ const sim=simulate('course-dialogue.html','?review=1&mode='+mode,memory32), scr=sim.element('drScreen');
+ assert(scr.innerHTML.includes('1 / 1'));assert(!scr.innerHTML.includes(html(qs[1].model)));
+ for(const act of ['stuck','weak'])scr.events.click(sim.event({act}));
+ assert(!sr.schedule().due.some(x=>x.mode===mode));
+ assert(sim.element('speakingPlan').innerHTML.includes('次回の予定'));
+}
+assert.equal(memory32.english_app_store,'unchanged');
+assert.equal(memory32.english_app_course_review_v1,'{}');
+assert.equal(Object.keys(memory32).length,3);
+assert(Object.keys(JSON.parse(dialogue.memory[srKey])).includes('react:'+r2.id));
+assert([1,2].includes(Object.keys(JSON.parse(fast.memory[srKey])).length));
+for(const u of c.units.slice(0,12))sr.record('transform',transform.forUnit(u.id)[0].id,0,false,1);
+assert(simulate('course-dialogue.html','?review=1&mode=transform',memory32).element('drScreen').innerHTML.includes('1 / 10'));
+const broken32={[srKey]:'{'};
+assert(simulate('course.html','',broken32).element('speakingPlan').innerHTML.includes('読み書きできません'));
+mark32(100,false);assert.equal(broken32[srKey],'{');
+console.error('Independent speaking review: retirement, lapse, rotations, legacy patterns, audio, limits and storage failure OK');

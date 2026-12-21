@@ -55,7 +55,7 @@
       <h1>英語コース</h1>
       <p class="muted">6レベル・60ユニット。使い分けを学び、問題で理解と表現を確かめよう。</p>
     </section>
-    <div class="card" id="courseReview"></div>
+    <div class="card"><div id="courseReview"></div><div id="speakingPlan"></div></div>
     <div class="card">
       <div class="course-select">
         <div><label for="courseLevel">レベル</label><select id="courseLevel" aria-label="レベル"></select></div>
@@ -76,6 +76,7 @@
     <a href="index.html" class="btn btn-secondary" style="width:100%;text-align:center">ホームへ</a>
   </main>
   <script src="common.js?v=109"></script>
+<script src="pattern-review-data.js"></script>
   <script src="curriculum-data.js"></script>
   <script src="curriculum-map.js"></script>
   <script src="course-exercises-data.js"></script>
@@ -98,7 +99,7 @@
     }
     function reviewList(){
       const cp=window.COURSE_PROGRESS, rv=window.COURSE_REVIEW, due=rv.dueUnits(c.units,cp);
-      const box=$('courseReview');
+      window.SPEAKING_REVIEW.mount();const box=$('courseReview');
       box.innerHTML=due.length?'<h2 style="font-size:1.1rem;margin:0 0 .6rem">今日の復習（'+due.length+'ユニット）</h2><div class="course-steps">'+due.slice(0,6).map(r=>'<a class="course-step" href="course-unit.html?unit='+r.id+'&step='+r.step+'"><span><strong>'+esc(c.byId(r.id).title)+'</strong><small>'+esc(r.reason)+'</small></span><span class="course-step-status">'+esc(cp.steps[r.step-1][0])+' →</span></a>').join('')+'</div>'+(due.length>6?'<p class="muted">優先度順で最初の6件を表示。確認後、次の候補が表示されます。</p>':''):'<p class="muted" style="margin:0">今日の復習：予定・要復習のユニットはありません。</p>';
     }
     function stepList(){

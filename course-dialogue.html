@@ -37,10 +37,13 @@
 </header>
 <main class="container">
 <div class="dr-top"><h1 id="drTitle">会話反応・型の変形</h1><a id="drBack" href="course.html">コースに戻る</a></div>
+<div role="alert" id="speakingWarning"></div>
 <section class="card" id="drScreen" aria-live="polite"><p>読み込み中…</p></section>
-<p class="dr-note">この練習の結果は画面を離れると消えます。ユニットのクリア条件・従来の記録は変わりません。音声認識や自動採点は使用しません。</p>
+<div id="speakingPlan"></div>
+<p class="dr-note">苦手な問題の復習予定だけをこの端末に別保存します（バックアップ対象外）。ユニットのクリア条件・従来の記録は変わりません。音声認識や自動採点は使用しません。</p>
 </main>
 <script src="common.js?v=109"></script>
+<script src="pattern-review-data.js"></script>
 <script src="curriculum-data.js"></script>
 <script src="course-response-data.js"></script>
 <script src="course-transform-data.js"></script>
@@ -70,8 +73,18 @@ function voiceText(text,done,failed,rate=1){
   engine.resume?.();engine.speak(u);
  }catch(e){finish(false);}
 }
+const review=window.SPEAKING_REVIEW, scheduled=p.get('review')==='1';
+function showPlan(show){
+ $('speakingPlan').hidden=!show;
+ if(show)review.mount();
+}
 function menu(){
  silence();phase='menu';
+ showPlan(true);
+ if(scheduled){
+  screen.innerHTML='<h2>苦手な表現の復習</h2><p>今日の分を下から選べます。</p>'+link('course.html','コースへ戻る');
+  return;
+ }
  screen.innerHTML='<h2>'+ (isReact?'英語を聞いて英語で答える':'覚えた型を自由に変える')+'</h2><p>'+ (isReact?'質問文は最初は表示しません。内容を聞いて、自分の考えを英語で返してください。2問目は用意された追加質問です。自分の返答とつながらない場合は別の会話として答えてください（AIによる返答ではありません）。':'英文を見て、指示に合わせて別の英文に変えてみよう。主語、時制、否定、疑問、語調や複数の型の組み合わせを練習します。')+'</p>'+
  '<p class="dr-note">発話開始の目安は '+pace+'秒。時間切れによる強制終了はありません。速さよりも伝えたい意図を優先します。</p><div class="dr-actions">'+button('start','このユニット（'+data.forUnit(unit.id).length+'問）')+
  (index>0?button('mixed','前の'+Math.min(index,2)+'ユニットも混ぜる（'+data.forUnit(unit.id).length*(1+Math.min(index,2))+'問）',true):'')+
@@ -79,7 +92,15 @@ function menu(){
 }
 function reset(){silence();status='unplayed';assisted=false;played=0;forced=false;phase='question';}
 function start(which){
+ showPlan(false);
  first=[];latest=[];entries=[];pos=0;round='normal';
+ if(which==='due'){
+  $('drTitle').textContent='今日の復習 · '+(isReact?'会話反応':'型の変形');
+  const groups=new Map(c.units.flatMap(u=>data.forUnit(u.id).map(q=>[q.id,[q]])));
+  queue=review.questions(mode,groups);
+  if(!queue.length){menu();return;}
+  reset();render();return;
+ }
  const units=which==='mixed'?c.units.slice(Math.max(0,index-2),index+1):[unit];
  // 会話の2問は文脈を保つため同じ単位内の順序を維持。変形は指示をシャッフル。
  queue=isReact?shuffle(units).flatMap(u=>data.forUnit(u.id)):shuffle(units.flatMap(u=>data.forUnit(u.id)));
@@ -123,11 +144,12 @@ function listen(){
 function show(stuck){silence();forced=stuck;phase='feedback';render();}
 function advance(rating){
  const q=queue[pos];silence();
+ review.record(mode,q.id,0,!forced&&rating==='quick'&&!assisted&&(!isReact||played===1));
  entries.push({q,rating:forced?'weak':rating,assisted,played});
  pos++;reset();render();
 }
 function finish(){
- silence();phase='result';
+ showPlan(true);silence();phase='result';
  if(round==='normal'){first=entries.slice();latest=entries.slice();}
  else for(const entry of entries){const i=latest.findIndex(x=>x.q.id===entry.q.id);if(i>=0)latest[i]=entry;}
  const passes=latest.filter(x=>x.rating==='quick'&&!x.assisted&&(!isReact||x.played===1)).length;
@@ -135,13 +157,13 @@ function finish(){
  const weak=latest.filter(x=>x.rating!=='quick'||x.assisted||(isReact&&x.played!==1));
  screen.innerHTML='<h2>今回の結果</h2><p class="dr-model">自力で素早く答えられた（自己確認）：'+passes+' / '+latest.length+'</p><p>初回：'+firstPasses+' / '+first.length+'</p><p class="dr-note">'+(isReact?'音声1回・文字補助なしを自力の目安にします。':'型の変形を自分で確認した結果です。')+' 発話時間や文法の正確さを自動測定したものではありません。</p>'+
  (weak.length?'<h3>次に練習する表現</h3><ul class="dr-list">'+weak.map(x=>'<li><b>'+esc(x.q.scene||x.q.prompt)+'</b><p lang="en">'+esc(x.q.model)+'</p><p class="dr-note">'+esc(x.assisted?'文字補助あり':x.played>1?'聞き直しあり':x.rating==='slow'?'考えてから言えた':'要復習')+'</p></li>').join('')+'</ul>':'<p>次は別の場面や自分の単語で同じ型を使ってみよう。</p>')+
- '<div class="dr-actions">'+(weak.length?button('retry','要復習だけ再挑戦（'+weak.length+'問）'):'')+link(next,isReact?'応用ステップへ':'話すステップへ')+link('course-dialogue.html?unit='+unit.id+'&mode='+(isReact?'transform':'react'),isReact?'型の変形へ':'会話反応へ')+button('menu','練習メニューへ',true)+'</div>';
+ '<div class="dr-actions">'+(weak.length?button('retry','要復習だけ再挑戦（'+weak.length+'問）'):'')+(scheduled?link('course.html','コースへ戻る'):link(next,isReact?'応用ステップへ':'話すステップへ')+link('course-dialogue.html?unit='+unit.id+'&mode='+(isReact?'transform':'react'),isReact?'型の変形へ':'会話反応へ')+button('menu','練習メニューへ',true))+'</div>';
 }
 screen.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.act;
  if(a==='menu'){menu();return;}
  if(phase==='menu'){if(a==='start'||a==='mixed')start(a);if(a==='pace'){pace=pace===3?5:3;menu();}return;}
- if(phase==='result'){if(a==='retry'){queue=latest.filter(x=>x.rating!=='quick'||x.assisted||(isReact&&x.played!==1)).map(x=>x.q);if(!queue.length)return;round='retry';pos=0;entries=[];reset();render();}return;}
+ if(phase==='result'){if(a==='retry'){queue=latest.filter(x=>x.rating!=='quick'||x.assisted||(isReact&&x.played!==1)).map(x=>x.q);if(!queue.length)return;showPlan(false);round='retry';pos=0;entries=[];reset();render();}return;}
  const q=queue[pos];if(!q)return;
  if(phase==='question'){
   if(isReact&&a==='play'&&status!=='playing')listen();
@@ -156,7 +178,11 @@ screen.addEventListener('click',e=>{
 });
 window.addEventListener?.('pagehide',silence);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){silence();if(phase==='question'&&status==='playing'){status='unplayed';render();}}});
-menu();EA.updateStreakBadge();
+if(scheduled){
+ $('drBack').href='course.html';
+ start('due');
+}else menu();
+EA.updateStreakBadge();
 })();
 </script>
 </body>
