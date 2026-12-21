@@ -2,6 +2,7 @@
 
 - 対象: ys1017000/Learning-English-Preview のみ。
 - 作業ブランチ: course-unit01-foundation。p39公開時点のmainは7c11d16e8f2a9773d6d6b743eb49e7283bc6e638。利用者の承認を得てp41（85c21ef18645ad0256e8bfc8b1eb97ea394b45ac）をmainへ反映済み。Pages build and deployment成功（run 50831759207）。文書の更新のみが後続してもアプリのバージョンはp41。
+- 要件管理表: docs/COURSE-REQUIREMENTS.md（過去14項目と追加合意、ID別進捗・検証条件）。
 - 確定計画: docs/COURSE-REDESIGN.md。03以降は利用者の01/02確認まで展開しない。
 - 保全: docs/course-drafts/u03-u08-unfinished.patch は以前の未コミット原稿（learning-course-expansion.jsへの小修正・learning-course-units.js新規514行）。後者は途中で構文未完成、現在のアプリには読み込ませない。将来専用ブランチで差分を確認しながら手動で統合する。パッチをそのまま適用して公開しない。
 - 現在: p39の既存テスト2本は2026-12-21実行・成功。01/02の18表現、288例文、36比較、36ニュアンス課題。01の132回は学習機会数。02は既習に応じ最大102回。旧教材は利用可能。
