@@ -4,7 +4,7 @@
 const d=window.LEARNING_COURSE_DATA,key='learning-english-preview.learning-course.v1',revision=2;
 const stages={
  expression:[['learn','表現を知る','意味・型・自然な組み合わせ'],['recall','語句を思い出す','英文の空欄を自力で埋める'],['contrast','似た表現を比べる','意図・前置詞・自然な語の選択'],['build','語順を組み立てる','別の英文で文の組み立て']],
- speaking:[['listen','音声を聞き分ける','似た意味から聞き分ける'],['fast','型の高速反復','ヒントなしで異なる英文を2回発話'],['nuance','伝え方を使い分ける','場面に合わせ自分で英文を作る'],['react','聞いて英語で返す','訳さず会話に反応する'],['transfer','初めての場面で応用','理由・意見・提案などを自分で組み合わせる'],['check','混合定着チェック','未出の英文・既習表現で確認']]
+ speaking:[['fast','型の高速反復','型指定→語句ヒントで異なる英文を発話'],['nuance','伝え方を使い分ける','場面に合わせ自分で英文を作る'],['listen','聞き取り（意味理解）','似た意味から聞き分ける'],['react','聞いて英語で返す','訳さず会話に反応する'],['transfer','初めての場面で応用','理由・意見・提案などを自分で組み合わせる'],['check','混合定着チェック','未出の英文・既習表現で確認']]
 };
 const oldListen=['listen','聞いて分かる（旧練習）','音声の聞き分け'];
 const relatedSpec=s=>{
@@ -13,6 +13,22 @@ const relatedSpec=s=>{
 };
 const validStage=(m,s)=>!!((m==='related'&&relatedSpec(s))||stages[m]?.some(x=>x[0]===s)||(m==='expression'&&s==='listen'));
 const stageInfo=(m,s)=>m==='related'&&relatedSpec(s)?[s,'関連表現の発話','短文を自力で思い出す']:stages[m]?.find(x=>x[0]===s)||(m==='expression'&&s==='listen'?oldListen:null);
+// 学習する型の許容範囲を示す。例文によって人を置かない形・派生形も使う。
+const fullHints={
+ 'make-food':'make + 食べ物・飲み物','make-person':'make 人 物 / make 物 for 人','buy-for':'buy 人 物 / buy 物 for 人',
+ 'give-hand':'give 人 a hand','send':'send 人 物 / send 物 to 人','tell':'tell 人 内容 / about 内容 / to do / wh節',
+ 'say':'say + 内容（人は to 人）','ask':'ask 人 about / for / to do / if・wh節','show':'show 人 物 / show 物 to 人 / show 人 wh語 + to do',
+ 'bring':'bring 物 / bring 人 物 / bring 物 to 場所','pick-up':'pick 人 up / pick up 人','care':'take care of 人・物',
+ 'be-ready':'be / get ready（for / to）','be-late':'be late / run late / 動詞 + late','be-worried':'be worried about / worry about',
+ 'work-on':'work on / work in','feel-like':'feel like + 名詞 / -ing または feel + 形容詞','have-time':'have time / make time（for / to）/ have a minute'
+};
+const wordHints={'make-food':'make','make-person':'make','buy-for':'buy','give-hand':'give','send':'send','tell':'tell','say':'say','ask':'ask','show':'show','bring':'bring','pick-up':'pick','care':'care','be-ready':'ready','be-late':'late','be-worried':'worry','work-on':'work','feel-like':'feel','have-time':'have / time'};
+function speechHint(mode,stage,session,item){
+ if(item?.kind!=='fast'||mode!=='speaking'||stage!=='fast')return {level:'none',text:''};
+ const earlier=session.items.slice(0,session.pos).some(x=>x.target===item.target&&x.kind==='fast');
+ const level=earlier?'word':'pattern';
+ return {level,text:(earlier?wordHints:fullHints)[item.target]||d.byId(item.target).en};
+}
 const labels={recall:'語句の想起',contrast:'似た表現の選択',listen:'聞き取り',build:'語順',fast:'瞬間発話',nuance:'ニュアンス',react:'会話反応',transfer:'応用',related:'関連表現の発話'};
 const intervals=[1,3,7,14,30];
 const today=()=>{const x=new Date();return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/86400000;};
@@ -172,13 +188,14 @@ function record(s,item,ok,day=today(),assessment=null){
  if(item.kind==='learn')return;
  const id=item.target+':'+item.kind,p=s.records[id];
  let level=0,due=day+1,slot=item.slot;
+ const guided=assessment?.hintLevel==='pattern'||assessment?.hintLevel==='word';
  if(ok&&p){
-  if(p.due<=day&&item.slot!==p.slot){level=Math.min(p.level+1,intervals.length-1);due=day+intervals[level];}
+  if(!guided&&p.due<=day&&item.slot!==p.slot){level=Math.min(p.level+1,intervals.length-1);due=day+intervals[level];}
   else{level=p.level;due=p.due;slot=p.slot;}
  }
  // 同じ日の関連練習で一度苦手とした型は、別の語句が言えたことだけでは消さない。
- const retainedWeak=item.kind==='related'&&ok&&p&&!p.ok&&p.due>day;
- s.records[id]={...p,target:item.target,kind:item.kind,slot,level,due,ok:!!ok&&!retainedWeak,attempts:(p?.attempts||0)+1,...(!retainedWeak&&assessment?{assessment}:{} )};
+ const retainedWeak=ok&&p&&!p.ok&&(guided||(item.kind==='related'&&p.due>day));
+ s.records[id]={...p,target:item.target,kind:item.kind,slot,level,due,ok:!!ok&&!retainedWeak,attempts:(p?.attempts||0)+1,...(!retainedWeak&&assessment&&!(guided&&ok&&p?.ok&&p.assessment&&!['pattern','word'].includes(p.assessment.hintLevel))?{assessment}:{} )};
  // 合同課題で別表現も練習するが、個別に検証できないため旧表現の習熟度は自動で上げない。
 }
 function dueRows(s=load()||empty(),day=today()){
@@ -219,7 +236,12 @@ function assessmentFor(input){
  if(!input||typeof input!=='object')return null;
  const kinds={self:['quick','considered','alternative','unable','assisted','recalled'],objective:['correct','incorrect','skipped'],learn:['confirmed']};
  if(!Object.hasOwn(kinds,input.method)||!kinds[input.method].includes(input.outcome))return null;
- return {method:input.method,outcome:input.outcome,assisted:input.assisted===true,replays:Number.isInteger(input.replays)?Math.max(0,input.replays):0};
+ const a={method:input.method,outcome:input.outcome,assisted:input.assisted===true,replays:Number.isInteger(input.replays)?Math.max(0,input.replays):0};
+ if(Number.isInteger(input.audioPlays)&&input.audioPlays>=0&&input.audioPlays<=3)a.audioPlays=input.audioPlays;
+ if(Number.isInteger(input.slowPlays)&&input.slowPlays>=0&&input.slowPlays<=(a.audioPlays??0))a.slowPlays=input.slowPlays;
+ if(['pattern','word','none'].includes(input.hintLevel))a.hintLevel=input.hintLevel;
+ if(Number.isFinite(input.speechStartMs)&&input.speechStartMs>=0)a.speechStartMs=Math.round(input.speechStartMs);
+ return a;
 }
 function choiceAssessment(options,index){
  const x=options[index],accepted=x?.correct===true,hasBest=options.some(o=>o.correct===true&&o.best===true);
@@ -240,7 +262,7 @@ function commit(s,mode,stage,session,ok,day=today(),unit='u01',assessment=null){
 }
 function summary(s=load()||empty(),unit=null){
  const records=Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&(!unit||unitOf(d.byId(r.target))===unit));
- return {due:dueRows(s).filter(r=>!unit||unitOf(d.byId(r.target))===unit).length,targets:new Set(records.map(r=>r.target)).size,attempts:records.reduce((n,r)=>n+(r.attempts||0),0),long:new Set(records.filter(r=>r.level>=2&&r.ok&&['fast','react','transfer','nuance'].includes(r.kind)).map(r=>r.target)).size,next:records.filter(r=>r.due>today()).sort((a,b)=>a.due-b.due)[0]?.due};
+ return {due:dueRows(s).filter(r=>!unit||unitOf(d.byId(r.target))===unit).length,targets:new Set(records.map(r=>r.target)).size,attempts:records.reduce((n,r)=>n+(r.attempts||0),0),long:new Set(records.filter(r=>r.level>=2&&r.ok&&!['pattern','word'].includes(r.assessment?.hintLevel)&&['fast','react','transfer','nuance'].includes(r.kind)).map(r=>r.target)).size,next:records.filter(r=>r.due>today()).sort((a,b)=>a.due-b.due)[0]?.due};
 }
-window.LEARNING_COURSE={key,revision,stages,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,wordTiles,wordSequence,wordOrderCorrect,moveWord,shuffledWords};
+window.LEARNING_COURSE={key,revision,stages,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,wordTiles,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint};
 })();

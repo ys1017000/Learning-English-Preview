@@ -3599,11 +3599,12 @@
     const rec = new SpeechRecognitionCtor();
     rec.lang = opts.lang || 'en-US';
     rec.interimResults = true;
-    rec.continuous = false;
+    rec.continuous = opts.continuous === true;
     rec.maxAlternatives = 3;
     let listening = false, segments = [], errorCode = null;
 
     rec.onstart = () => { listening = true; opts.onState && opts.onState(true); };
+    if (opts.onSpeechStart) rec.onspeechstart = () => opts.onSpeechStart();
     rec.onresult = (e) => {
       let interim = '';
       segments = [];
@@ -5088,7 +5089,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v194-p42';
+  const APP_VERSION = 'v194-p43';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }

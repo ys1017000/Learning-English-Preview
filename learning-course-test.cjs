@@ -124,15 +124,15 @@ for(const q of examples){
 }
 // Minimal UI simulation, no access to the user's browser/session.
 const script=fs.readFileSync(__dirname+'/learning-course.html','utf8').match(/<script>\s*([\s\S]*?)<\/script>/)[1];
-function view(query){
- const elements=new Map();let lastSpoken='',pointerTarget=null;
+function view(query,opts={}){
+ const elements=new Map(),tts=[],timers=new Map();let lastSpoken='',pointerTarget=null,timerId=0;
  const el=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',hidden:false,events:{},value:'',addEventListener(k,f){this.events[k]=f;}});return elements.get(id);};
- const w=ctx.window;w.COURSE_VOICE={controls:(id)=>'<button data-act="mic">マイク</button><textarea id="'+id+'"></textarea>',cancel(){},toggle(){}};w.SPEAKING_REVIEW={mount(){}};w.scrollTo=()=>{};w.addEventListener=()=>{};
- const env=vm.createContext({window:w,document:{getElementById:el,elementFromPoint:()=>pointerTarget},EA:{esc:x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'),speak:t=>lastSpoken=t,updateStreakBadge(){}},location:{search:query},URLSearchParams,Date,Math,setInterval:()=>1,clearInterval:()=>{}});
+ const w=ctx.window;w.COURSE_VOICE={controls:(id)=>'<button data-act="mic">マイク</button><textarea id="'+id+'"></textarea>',cancel(){},toggle(){}};if(opts.voice)w.COURSE_VOICE=opts.voice;delete w.speechSynthesis;if(opts.audio)w.speechSynthesis={getVoices:()=>[],resume(){},cancel(){},speak(u){tts.push(u);}};w.SPEAKING_REVIEW={mount(){}};w.scrollTo=()=>{};w.addEventListener=()=>{};
+ const env=vm.createContext({window:w,document:{getElementById:el,elementFromPoint:()=>pointerTarget},EA:{esc:x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'),speak:t=>lastSpoken=t,updateStreakBadge(){}},location:{search:query},URLSearchParams,Date:opts.Date||Date,Math,SpeechSynthesisUtterance:class {constructor(text){this.text=text;}},setTimeout:(fn)=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id),setInterval:(fn)=>{timers.set(++timerId,fn);return timerId;},clearInterval:id=>timers.delete(id)});
  vm.runInContext(script,env);
  const screen=el('lcScreen'),act=(a,other={})=>screen.events.click({target:{closest:()=>({dataset:{act:a,...other}})}});
- screen.setPointerCapture=()=>{};screen.hasPointerCapture=()=>false;screen.contains=()=>true;
- return {screen,act,el,spoken:()=>lastSpoken,point:x=>{pointerTarget=x;}};
+ screen.querySelector=()=>({dataset:{act:'mic'},focus(){}});screen.setPointerCapture=()=>{};screen.hasPointerCapture=()=>false;screen.contains=()=>true;
+ return {screen,act,el,tts,tick:()=>[...timers.values()].forEach(f=>f()),spoken:()=>lastSpoken,point:x=>{pointerTarget=x;}};
 }
 let ui=view('?mode=expression');
 assert(ui.screen.innerHTML.indexOf('表現力コース')<ui.screen.innerHTML.indexOf('発話力コース'));
@@ -256,8 +256,82 @@ assert(!L.plan('speaking','fast',rs,rng,day,'u01').some(x=>L.example(x).role==='
 const overviewRelated=view('?mode=expression&unit=u01');assert(overviewRelated.screen.innerHTML.includes('関連表現トレーニング'));
 const relatedMenu=view('?mode=related&unit=u01');assert(relatedMenu.screen.innerHTML.includes('ランダム練習（100例）')&&relatedMenu.screen.innerHTML.includes('続きから：20問'));
 const relatedUI=view('?mode=related&unit=u01&stage=send-10');
-assert(relatedUI.screen.innerHTML.includes('発話開始までの目安')&&relatedUI.screen.innerHTML.includes('マイク'));
+assert(relatedUI.screen.innerHTML.includes('マイクが準備できてから3秒')&&relatedUI.screen.innerHTML.includes('マイク'));
 for(let i=0;i<10;i++){relatedUI.act('reveal');assert(relatedUI.screen.innerHTML.includes('今回の練習対象：'));relatedUI.act(i===0?'alternative':'ok');}
 assert(relatedUI.screen.innerHTML.includes('練習完了')&&relatedUI.screen.innerHTML.includes('関連練習を選ぶ'));
 relatedUI.act('retry');assert(relatedUI.screen.innerHTML.includes('1 / 1'));
 console.log('p42: 100 associated examples, 8 reused pattern sentences, related oral practice/resume/weak priority/due and retry; p41: normalized word tiles, duplicate words, tap, keyboard and pointer ordering; alteration-safe assessment, multiple accepted choices, transactional save, auto-advance; 18 expressions, 388 examples, 36 contrasts, 36 nuance tasks; unit01 132 learning opportunities, unit02 102 when previously learned (30 prior + 6 combined); role variation, held-out check, mixed practice, storage, resume and UI tests OK');
+
+// p43: guided repetition remains separate from independent delayed retrieval.
+const guidedState=L.empty(),guidedSession=L.session('speaking','fast',guidedState,true,rng,day);
+const guidedItem=guidedSession.items[0],guidedKey=guidedItem.target+':fast';
+assert.equal(L.stages.speaking[0][0],'fast');
+assert.equal(L.speechHint('speaking','fast',guidedSession,guidedItem).level,'pattern');
+guidedSession.pos=guidedSession.items.findIndex((x,i)=>i>0&&x.target===guidedItem.target);
+const secondGuided=guidedSession.items[guidedSession.pos];
+assert.equal(L.speechHint('speaking','fast',guidedSession,secondGuided).level,'word');
+assert.equal(L.speechHint('speaking','check',guidedSession,secondGuided).level,'none');
+L.record(guidedState,guidedItem,false,day,{method:'self',outcome:'unable'});
+L.record(guidedState,secondGuided,true,day+1,{method:'self',outcome:'quick',hintLevel:'word'});
+assert.equal(guidedState.records[guidedKey].ok,false);
+assert.equal(guidedState.records[guidedKey].due,day+1);
+L.record(guidedState,secondGuided,true,day+1,{method:'self',outcome:'quick',hintLevel:'none'});
+assert.equal(guidedState.records[guidedKey].ok,true);
+assert.equal(guidedState.records[guidedKey].due,day+4);
+
+// TTS: first auto-play; failed start does not use a play; three successful starts max.
+L.save(L.empty());
+let audioView=view('?mode=speaking&stage=listen',{audio:true});
+assert.equal(audioView.tts.length,1);
+assert.equal(audioView.tts[0].rate,1);
+audioView.tts[0].onerror();
+assert(audioView.screen.innerHTML.includes('自動再生できませんでした'));
+assert(audioView.screen.innerHTML.includes('再生 0 / 3回'));
+audioView.act('play-slow');
+assert.equal(audioView.tts[1].rate,.75);
+audioView.tts[1].onstart();audioView.tts[1].onend();
+assert(audioView.screen.innerHTML.includes('再生 1 / 3回'));
+audioView.act('play');audioView.tts[2].onstart();audioView.tts[2].onend();
+audioView.act('play');audioView.tts[3].onstart();audioView.tts[3].onend();
+assert(audioView.screen.innerHTML.includes('再生 3 / 3回'));
+audioView.act('play');audioView.act('play-slow');assert.equal(audioView.tts.length,4);
+audioView.act('',{choice:'0'});
+const audioAssessment=L.load().sessions['speaking:listen'].results[0].assessment;
+assert.equal(audioAssessment.audioPlays,3);assert.equal(audioAssessment.slowPlays,1);
+assert.equal(audioAssessment.replays,2);assert(audioAssessment.assisted);
+audioView.act('next');assert.equal(audioView.tts.length,5);
+
+// Timer starts on microphone readiness, not on display, and does not stop recognition.
+L.save(L.empty());
+let micOpts,micStops=0,micStarts=0,now=1000;
+const fakeMic={controls:()=>'<button data-act="mic">マイク</button>',cancel(){},toggle(id,b,cb,o){micOpts=o;micStarts++;},start(id,b,cb,o){micOpts=o;micStarts++;},finish(){micStops++;return false;},isActive:()=>false};
+let fastView=view('?mode=speaking&stage=fast',{voice:fakeMic,Date:class extends Date {static now(){return now;}}});
+assert(fastView.screen.innerHTML.includes('今回使う型'));
+assert.equal(micStarts,0);
+fastView.act('mic');assert.equal(micStarts,1);assert(micOpts.continuous);
+now=9000;micOpts.onReady();assert(fastView.el('lcTimer').textContent.includes('3秒'));
+now=13000;fastView.tick();assert(fastView.el('lcTimer').textContent.includes('時間経過後も'));
+assert.equal(micStops,0);
+micOpts.onSpeechStart();assert(fastView.el('lcTimer').textContent.includes('話し始めました'));
+fastView.act('reveal');assert.equal(micStops,1);fastView.act('ok');
+const fastAssessment=L.load().sessions['speaking:fast'].results[0].assessment;
+assert.equal(fastAssessment.speechStartMs,4000);assert.equal(fastAssessment.hintLevel,'pattern');
+assert.equal(micStarts,1);
+fastView.screen.events.change({target:{matches:()=>true,checked:true}});
+assert.equal(micStarts,2);fastView.act('reveal');fastView.act('ok');assert.equal(micStarts,3);
+
+// Actual shared mic controller: wait for final transcript; cancellation ignores stale results.
+let recognition,abortCount=0,stopCount=0,readyCount=0,speechCount=0,revealed=0,transcript='';
+const micElements={draft:{value:''},draftStatus:{textContent:''}},micButton={};
+const micWindow={confirm:()=>true,addEventListener(){}};
+const micCtx=vm.createContext({window:micWindow,document:{getElementById:id=>micElements[id]},EA:{recognitionSupported:true,createRecognizer(o){recognition=o;return {start(){},stop(){stopCount++;},abort(){abortCount++;}};}},sessionStorage:{getItem:()=>null,setItem(){}},setTimeout:()=>1,clearTimeout(){}});
+vm.runInContext(fs.readFileSync(__dirname+'/course-voice.js','utf8'),micCtx);
+const voice=micWindow.COURSE_VOICE;
+assert(voice.start('draft',micButton,v=>transcript=v,{continuous:true,onReady:()=>readyCount++,onSpeechStart:()=>speechCount++}));
+assert(recognition.continuous);assert.equal(readyCount,0);
+recognition.onState(true);recognition.onSpeechStart();recognition.onInterim('I made');
+assert.equal(readyCount,1);assert.equal(speechCount,1);
+assert(voice.finish(()=>revealed++));assert.equal(stopCount,1);assert.equal(revealed,0);
+recognition.onFinal(['I made you dinner.']);assert.equal(transcript,'I made you dinner.');assert.equal(revealed,1);assert(!voice.isActive());
+voice.start('draft',micButton,v=>transcript=v);const oldRecognition=recognition;voice.cancel();oldRecognition.onFinal(['stale']);assert.equal(transcript,'I made you dinner.');assert.equal(abortCount,1);
+console.log('p43: guided hints, separate weak/due tracking, autoplay fallback, slow/3-play cap & assessment, timer after mic readiness, late speech and final recognition/cancel tests OK');
