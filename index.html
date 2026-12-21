@@ -93,6 +93,7 @@
     .theme-seg button.active { background:var(--primary); border-color:var(--primary); color:var(--on-primary); font-weight:800; }
     @media (prefers-reduced-motion:reduce) { .hub-tab span, .hub-tic { transition:none; } }
 
+    .course-home-link{display:flex;align-items:center;gap:.65rem;min-width:0;padding:.72rem;border:1px solid var(--border);border-radius:12px;text-decoration:none;color:var(--text);background:var(--card-bg)}.course-home-link>span:first-child{font-size:1.35rem;flex:0 0 1.65rem}.course-home-link>span:nth-child(2){flex:1;min-width:0}.course-home-link>span:last-child{font-size:1.45rem;color:var(--primary)}.course-home-link strong,.course-home-link small{display:block;line-height:1.45}.course-home-link small{font-size:.77rem;color:var(--text-muted);margin:.15rem 0 0}
   </style>
 </head>
 <body>
@@ -103,6 +104,14 @@
   </header>
   <div class="container">
     <div id="homeView">
+    <section class="card" id="courseHub" style="padding:1rem;margin-bottom:.8rem">
+      <h2 style="font-size:1.15rem;margin:0 0 .7rem">学習コース</h2>
+      <div style="display:grid;gap:.55rem">
+        <a href="learning-course.html?mode=expression" class="course-home-link"><span>📚</span><span><strong>表現力コース</strong><small>単語・熟語・コロケーション・型を覚える</small></span><span>›</span></a>
+        <a href="learning-course.html?mode=speaking" class="course-home-link"><span>🗣️</span><span><strong>発話力コース</strong><small>同じ表現を聞く・話す・応用する</small></span><span>›</span></a>
+        <a href="learning-course.html?mode=review" class="course-home-link"><span>🔁</span><span><strong>復習・定着</strong><small id="courseHomeDue">苦手・忘れかけた表現を別場面で</small></span><span>›</span></a>
+      </div>
+    </section>
     <div class="card quote-card" id="quoteCard">
       <div class="muted quote-label">💬 今日の名言</div>
       <div id="quoteEn" class="en-text quote-en"></div>
@@ -118,6 +127,7 @@
       <div id="quoteList" style="display:none; margin-top:0.6rem;"></div>
     </div>
 
+    <h2 style="font-size:1rem;margin:.8rem 0 .45rem">個別練習・教材</h2>
     <div class="hub" id="hub">
       <div class="hub-main">
         <div class="fuu-hello" id="fuuHello"></div>
@@ -146,6 +156,7 @@
 
   <script src="common.js?v=109"></script>
   <script src="roadmap-data.js?v=22"></script>
+  <script src="learning-course-data.js"></script><script src="learning-course-engine.js"></script>
   <script>
     let viewDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1); // 月初固定（31日からの月送りで飛ぶのを防ぐ）
 
@@ -197,7 +208,7 @@
         '<div class="card next-step" id="nextCard"><h3>📅 次に会う日</h3><div id="nextBody"></div></div>';
       const panels = {
         learn: { title: '📚 学ぶ', desc: '表現・単語・文法を見ながら、クイズで使い方を身につけよう。', href: 'quiz.html', cta: '▶ クイズを始める', tiles: [
-          ['course.html','🎓','英語コース'], ['phrases.html','📚','表現集'], ['grammar.html','📖','文法ノート'], ['search.html','🔍','表現を検索'],
+          ['course.html','🎓','従来のユニット教材'], ['phrases.html','📚','表現集'], ['grammar.html','📖','文法ノート'], ['search.html','🔍','表現を検索'],
           ['addword.html','➕','単語を追加'], ['nuancequiz.html','🎨','ニュアンスクイズ'], ['pattern.html','🔁','型練習']
         ]},
         speak: { title: '🗣️ 話す', desc: '声に出す練習や、会話で使える表現を練習しよう。', href: 'speaking.html', cta: '▶ 発音チェックを始める', heading: '会話・声に出す練習', tiles: [
@@ -238,6 +249,7 @@
     function renderDashboard() {
       const store = EA.getStore();
       renderHub();
+      const course=window.LEARNING_COURSE?.summary();if(course)document.getElementById("courseHomeDue").textContent=course.due?"今日の復習 "+course.due+"件・別場面で練習":"苦手・忘れかけた表現を別場面で";
       renderCalendar(store.history);
       renderWeaknesses();
       renderDue();

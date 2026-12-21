@@ -47,7 +47,7 @@
 <div role="alert" id="speakingWarning"></div>
 <section class="card" id="drScreen" aria-live="polite"><p>読み込み中…</p></section>
 <div id="speakingPlan"></div>
-<p class="dr-note">苦手な問題の復習予定だけをこの端末に別保存します（バックアップ対象外）。ユニットのクリア条件・従来の記録は変わりません。音声認識は英文の文字起こしのみで、自動採点はしません。</p>
+
 </main>
 <script src="common.js?v=109"></script>
 <script src="pattern-review-data.js"></script>
@@ -62,6 +62,22 @@
 'use strict';
 const c=window.CURRICULUM, esc=EA.esc, $=id=>document.getElementById(id), p=new URLSearchParams(location.search);
 const unit=c.byId(p.get('unit'))||c.units[0], index=c.units.indexOf(unit), mode=['tone','transform'].includes(p.get('mode'))?p.get('mode'):'react', isReact=mode==='react', tone=mode==='tone';
+// 基本の語順の従来教材にも和訳を補う。新コースの教材はすべて日英対応。
+const legacyJa={
+ "Who cooked dinner at your place last night?":"昨夜、君の家では誰が夕食を作ったの？",
+ "My sister cooked dinner for us.":"姉（妹）が私たちのために夕食を作った。",
+ "What did you do after dinner?":"夕食の後は何をしたの？",
+ "I washed the dishes.":"皿を洗った。",
+ "I sent my friend a message.":"友達にメッセージを送った。",
+ "My friend sent me a message.":"友達が私にメッセージを送った。",
+ "I didn't send my friend a message. I called her instead.":"友達にメッセージは送らなかった。代わりに電話した。",
+ "Did your friend send you a photo?":"友達が君に写真を送った？",
+ "I made pancakes.":"パンケーキを作った。",
+ "I made you pancakes.":"君にパンケーキを作った。",
+ "I made coffee.":"コーヒーを淹れた。",
+ "I made you some coffee.":"君にコーヒーを淹れた。"
+};
+function jaLine(en){return legacyJa[en]?'<p class="dr-note">'+esc(legacyJa[en])+'</p>':'';}
 const label=tone?'ニュアンスの使い分け':isReact?'会話反応':'型の変形';
 const nearby=c.units.slice(Math.max(0,index-2),index+1);
 const data=tone?window.COURSE_TONE:isReact?window.COURSE_RESPONSE:window.COURSE_TRANSFORM, screen=$('drScreen'), back='course.html?unit='+unit.id+'#courseContent', next='course-unit.html?unit='+unit.id+'&step='+ (isReact?6:5);
@@ -154,7 +170,7 @@ function render(){
  let h=progress();
  if(tone){
   h+=scene(q)+'<span class="dr-prompt-label">伝えたいこと</span><p class="dr-prompt">'+esc(q.prompt)+'</p>';
-  if(phase==='question')h+='<p class="dr-note">自分の言葉で英語にしよう。</p>'+window.COURSE_VOICE.controls('drDraft',esc,draft)+'<div class="dr-actions">'+button('answered','回答例と比べる')+button('stuck','言えなかった・例を見る',true)+'</div>';
+  if(phase==='question')h+=''+window.COURSE_VOICE.controls('drDraft',esc,draft)+'<div class="dr-actions">'+button('answered','回答例と比べる')+button('stuck','言えなかった・例を見る',true)+'</div>';
  }else if(isReact){
   h+=scene(q);
   if(phase==='question'){
@@ -162,7 +178,7 @@ function render(){
    if(status==='playing')h+='<p class="dr-state">相手が話しています…</p>';
    if(status==='ready')h+='<p class="dr-state">今、英語で返答しよう</p><p class="dr-note">話し始める目安：'+pace+'秒。長く話しても大丈夫です。</p>';
    if(status==='error')h+='<p role="alert" class="dr-state">音声を再生できませんでした。再試行するか文字補助を使えます。</p>';
-   if(assisted)h+='<p class="dr-note">文字補助あり（音声だけでの理解とは区別します）</p><div class="dr-model" lang="en">'+esc(q.audio)+'</div>';
+   if(assisted)h+='<p class="dr-note">文字補助あり（音声だけでの理解とは区別します）</p><div class="dr-model" lang="en">'+esc(q.audio)+'</div>'+jaLine(q.audio);
    if(status==='ready'||assisted)h+=window.COURSE_VOICE.controls('drDraft',esc,draft);
    h+='<div class="dr-actions">'+button('play',played?'もう一度音声を聞く':'相手の音声を聞く',status==='ready',status==='playing')+
     (status==='playing'?button('stop-audio','再生を中止',true):'')+
@@ -171,21 +187,21 @@ function render(){
     button('stuck','返答できなかった・例を見る',true)+'</div>';
   }
  }else{
-  h+='<p class="dr-note">元の英文</p><div class="dr-model" lang="en">'+esc(q.seed)+'</div><span class="dr-prompt-label">問題</span><p class="dr-prompt">'+esc(q.prompt)+'</p>';
-  if(phase==='question')h+='<p class="dr-note">答えを考えて声に出してから、回答例で確認しよう。</p>'+window.COURSE_VOICE.controls('drDraft',esc,draft)+'<div class="dr-actions">'+button('answered','回答例と比べる')+button('stuck','言えなかった・例を見る',true)+'</div>';
+  h+='<p class="dr-note">元の英文</p><div class="dr-model" lang="en">'+esc(q.seed)+'</div>'+jaLine(q.seed)+'<span class="dr-prompt-label">問題</span><p class="dr-prompt">'+esc(q.prompt)+'</p>';
+  if(phase==='question')h+=''+window.COURSE_VOICE.controls('drDraft',esc,draft)+'<div class="dr-actions">'+button('answered','回答例と比べる')+button('stuck','言えなかった・例を見る',true)+'</div>';
  }
 
  if(phase==='feedback'||phase==='complete'){
   if(draft.trim())h+='<h3>自分の回答</h3><div class="dr-model" lang="en">'+esc(draft)+'</div>';
   h+='<p class="dr-note">自己評価で復習日が変わります。すぐ言えたら間隔を延ばし、迷った・言えなかった場合は早めに再出題します。</p>';
-  if(isReact)h+='<p class="dr-note">相手の発言</p><div class="dr-model" lang="en">'+esc(q.audio)+'</div>';
+  if(isReact)h+='<p class="dr-note">相手の発言</p><div class="dr-model" lang="en">'+esc(q.audio)+'</div>'+jaLine(q.audio);
   if(tone){
-   h+='<h3>回答例</h3><div class="dr-model" lang="en">'+esc(q.model)+'</div>'+button('model-audio','回答例を聞く',true)+
+   h+='<h3>回答例</h3><div class="dr-model" lang="en">'+esc(q.model)+'</div>'+jaLine(q.model)+button('model-audio','回答例を聞く',true)+
     '<p class="dr-note">同じ意図が伝われば、別の自然な言い方でもOKです。</p>'+
-    '<details class="dr-check"><summary>「'+esc(q.otherGoal)+'」なら？</summary><div lang="en" class="dr-model">'+esc(q.other)+'</div>'+button('other-audio','別の表現を聞く',true)+'</details>'+
+    '<details class="dr-check"><summary>「'+esc(q.otherGoal)+'」なら？</summary><div lang="en" class="dr-model">'+esc(q.other)+'</div>'+jaLine(q.other)+button('other-audio','別の表現を聞く',true)+'</details>'+
     '<p>'+esc(q.criteria)+'</p>'+writtenNote(q);
   }else{
-   h+='<h3>回答例</h3><div class="dr-model" lang="en">'+esc(q.model)+'</div><p class="dr-note">自然で意味が合う別の答えもOKです。自分の発言を次のポイントで確認してください。</p><div class="dr-check"><b>確認する点</b><p>'+esc(q.criteria)+'</p></div><div class="dr-actions">'+button('model-audio','回答例を聞く',true)+(isReact?button('question-audio','相手の発言を聞き直す',true):'')+'</div>';
+   h+='<h3>回答例</h3><div class="dr-model" lang="en">'+esc(q.model)+'</div>'+jaLine(q.model)+'<p class="dr-note">自然で意味が合う別の答えもOKです。自分の発言を次のポイントで確認してください。</p><div class="dr-check"><b>確認する点</b><p>'+esc(q.criteria)+'</p></div><div class="dr-actions">'+button('model-audio','回答例を聞く',true)+(isReact?button('question-audio','相手の発言を聞き直す',true):'')+'</div>';
   }
   if(assisted)h+='<p class="dr-note">文字補助ありの結果は、自力の音声理解・瞬発力には数えません。</p>';
   h+='<div id="drAfter">'+(phase==='complete'?completion():ratings())+'</div>';
