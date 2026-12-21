@@ -9,7 +9,7 @@ const D=ctx.window.LEARNING_COURSE_DATA,L=ctx.window.LEARNING_COURSE;
 assert.equal(D.targets.length,18);assert.equal(D.units.length,2);assert.equal(D.units[0].targets.length,12);assert.equal(D.units[1].targets.length,6);
 assert.equal(D.nuances.length,36);assert.equal(D.contrasts.length,36);
 const examples=D.targets.flatMap(t=>t.examples);
-assert.equal(examples.length,388);assert.equal(new Set(examples.map(x=>x.id)).size,examples.length);
+assert.equal(examples.length,425);assert.equal(new Set(examples.map(x=>x.id)).size,examples.length);
 for(const t of D.targets){
  assert(t.en&&t.ja&&t.note);assert.equal(t.examples.filter(q=>q.role==='recall').length,2);
  assert.equal(t.examples.filter(q=>q.role==='listen').length,2);
@@ -224,8 +224,8 @@ assert(multiView.screen.innerHTML.includes('あなたの回答'));
 assert.equal(L.load().sessions['expression:contrast'].results[0].ok,true);
 // Optional associated short sentences: preserve the 132 core training opportunities.
 const relatedRows=D.units[0].targets.flatMap(t=>t.examples.filter(q=>q.role==='related'));
-assert.equal(relatedRows.length,100);
-assert.equal(new Set(D.units[0].targets.flatMap(t=>t.examples.map(q=>D.normalise(q.en)))).size,292);
+assert.equal(relatedRows.length,137);
+assert.equal(new Set(D.units[0].targets.flatMap(t=>t.examples.map(q=>D.normalise(q.en)) )).size,329);
 assert(relatedRows.every(q=>q.slot>=16&&q.focus));
 vm.runInContext(fs.readFileSync(__dirname+'/pattern-data.js','utf8'),ctx);
 const PT=ctx.window.PT;
@@ -245,22 +245,22 @@ const firstRelated=rel.items[0];
 assert(L.commit(rs,'related','all-20',rel,false,day,'u01',{method:'self',outcome:'unable'}));
 assert.equal(L.session('related','all-20',L.load(),false,rng,day,'u01').pos,1);
 assert(L.plan('related','learned-20',rs,rng,day,'u01').every(x=>x.target===firstRelated.target));
-const dueRel=L.plan('review','due',rs,rng,day+1).find(x=>x.target===firstRelated.target&&x.kind==='related');
-assert(dueRel&&dueRel.slot!==firstRelated.slot&&L.example(dueRel).role==='related');
+const dueRel=L.plan('review','due',rs,rng,day+1).find(x=>x.target===firstRelated.target&&x.kind===(firstRelated.group?'fast':'related')&&x.group===firstRelated.group);
+assert(dueRel&&dueRel.slot!==firstRelated.slot&&(firstRelated.group?L.example(dueRel).coreId===firstRelated.group:L.example(dueRel).role==='related'));
 L.record(rs,{...firstRelated,slot:dueRel.slot},true,day,{method:'self',outcome:'quick'});
-assert.equal(rs.records[firstRelated.target+':related'].ok,false);
-assert.equal(rs.records[firstRelated.target+':related'].assessment.outcome,'unable');
+assert.equal(rs.records[L.recordKey(firstRelated)].ok,false);
+assert.equal(rs.records[L.recordKey(firstRelated)].assessment.outcome,'unable');
 const newRel=L.plan('related','all-20',rs,rng,day+1,'u01');
 assert.equal(newRel[0].target,firstRelated.target);assert.notEqual(newRel[0].slot,firstRelated.slot);
 assert(!L.plan('speaking','fast',rs,rng,day,'u01').some(x=>L.example(x).role==='related'));
 const overviewRelated=view('?mode=expression&unit=u01');assert(overviewRelated.screen.innerHTML.includes('関連表現トレーニング'));
-const relatedMenu=view('?mode=related&unit=u01');assert(relatedMenu.screen.innerHTML.includes('ランダム練習（100例）')&&relatedMenu.screen.innerHTML.includes('続きから：20問'));
+const relatedMenu=view('?mode=related&unit=u01');assert(relatedMenu.screen.innerHTML.includes('ランダム練習（137例）')&&relatedMenu.screen.innerHTML.includes('続きから：20問'));
 const relatedUI=view('?mode=related&unit=u01&stage=send-10');
 assert(relatedUI.screen.innerHTML.includes('マイクが準備できてから3秒')&&relatedUI.screen.innerHTML.includes('マイク'));
 for(let i=0;i<10;i++){relatedUI.act('reveal');assert(relatedUI.screen.innerHTML.includes('今回の練習対象：'));relatedUI.act(i===0?'alternative':'ok');}
 assert(relatedUI.screen.innerHTML.includes('練習完了')&&relatedUI.screen.innerHTML.includes('関連練習を選ぶ'));
 relatedUI.act('retry');assert(relatedUI.screen.innerHTML.includes('1 / 1'));
-console.log('p42: 100 associated examples, 8 reused pattern sentences, related oral practice/resume/weak priority/due and retry; p41: normalized word tiles, duplicate words, tap, keyboard and pointer ordering; alteration-safe assessment, multiple accepted choices, transactional save, auto-advance; 18 expressions, 388 examples, 36 contrasts, 36 nuance tasks; unit01 132 learning opportunities, unit02 102 when previously learned (30 prior + 6 combined); role variation, held-out check, mixed practice, storage, resume and UI tests OK');
+console.log('p44: 137 associated examples, 8 reused pattern sentences, related oral practice/resume/weak priority/due and retry; p41: normalized word tiles, duplicate words, tap, keyboard and pointer ordering; alteration-safe assessment, multiple accepted choices, transactional save, auto-advance; 18 expressions, 425 examples, 36 contrasts, 36 nuance tasks; unit01 132 learning opportunities, unit02 102 when previously learned (30 prior + 6 combined); role variation, held-out check, mixed practice, storage, resume and UI tests OK');
 
 // p43: guided repetition remains separate from independent delayed retrieval.
 const guidedState=L.empty(),guidedSession=L.session('speaking','fast',guidedState,true,rng,day);
@@ -335,3 +335,79 @@ assert(voice.finish(()=>revealed++));assert.equal(stopCount,1);assert.equal(reve
 recognition.onFinal(['I made you dinner.']);assert.equal(transcript,'I made you dinner.');assert.equal(revealed,1);assert(!voice.isActive());
 voice.start('draft',micButton,v=>transcript=v);const oldRecognition=recognition;voice.cancel();oldRecognition.onFinal(['stale']);assert.equal(transcript,'I made you dinner.');assert.equal(abortCount,1);
 console.log('p43: guided hints, separate weak/due tracking, autoplay fallback, slow/3-play cap & assessment, timer after mic readiness, late speech and final recognition/cancel tests OK');
+
+// p44: 30 core groups × 3 distinct sentences. Only additive fields; old IDs and records stay valid.
+assert.equal(D.coreGroups.length,30);
+assert.equal(new Set(D.coreGroups.map(g=>g.id)).size,30);
+assert.equal(D.units[0].targets.flatMap(t=>t.examples).filter(q=>q.coreId).length,90);
+for(const g of D.coreGroups){
+ assert.equal(g.slots.length,3);
+ const qs=g.slots.map(slot=>D.byId(g.target).examples[slot]);
+ assert.equal(new Set(qs.map(q=>D.normalise(q.en))).size,3);
+ for(const q of qs){assert(q.en.includes(q.coreGap)&&q.coreId===g.id);assert(q.scene&&q.ja);assert(q.slot!==4&&q.role!=='check');}
+}
+assert.deepEqual(Array.from(L.stagesFor('expression','u01'),x=>x[0]),['learn','recall','core-recall','contrast','build','core-build']);
+assert.deepEqual(Array.from(L.stagesFor('speaking','u01'),x=>x[0]),['fast','core-speak','nuance','listen','react','transfer','check']);
+assert.equal(L.stagesFor('expression','u02').length,4);assert.equal(L.stagesFor('speaking','u02').length,6);
+assert.equal(L.plan('expression','core-recall',L.empty(),rng,day,'u02').length,0);
+const cs=L.empty(),usedCore=new Map(),corePairs=[['expression','core-recall'],['expression','core-build'],['speaking','core-speak']];
+L.record(cs,{target:'send',kind:'fast',slot:0},true,day);
+const legacyRecord=JSON.stringify(cs.records['send:fast']);
+for(const [mode,stage] of corePairs){
+ const s=L.session(mode,stage,cs,true,rng,day,'u01');
+ assert.equal(s.items.length,30);assert.equal(new Set(s.items.map(i=>i.group)).size,30);
+ for(const item of s.items){
+  assert(item.group&&item.source==='core');const q=L.example(item),g=D.coreById(item.group);
+  assert(q.gap&&q.en.includes(q.gap)&&q.focus===g.en);
+  const used=usedCore.get(g.id)||new Set();assert(!used.has(item.slot),'Core uses different examples across stages');used.add(item.slot);usedCore.set(g.id,used);
+  assert.equal(L.speechHint(mode,stage,s,item).level,'none');
+  assert(L.commit(cs,mode,stage,s,true,day,'u01',{method:item.kind==='build'?'objective':'self',outcome:item.kind==='build'?'correct':item.kind==='recall'?'recalled':'quick',hintLevel:'none'}));
+ }
+ assert(s.complete);
+}
+assert.equal(Object.keys(cs.records).length,91);assert.equal(JSON.stringify(cs.records['send:fast']),legacyRecord);
+assert.equal(L.dueRows(cs,day+1).length,91);
+const cr=L.plan('review','due',cs,rng,day+1);
+assert(cr.length===12&&new Set(cr.filter(i=>i.group).map(i=>i.group)).size===cr.filter(i=>i.group).length);
+for(const i of cr.filter(i=>i.group)){assert.notEqual(i.slot,cs.records[L.recordKey(i)].slot);assert(D.coreById(i.group).slots.includes(i.slot));}
+
+const msg=D.coreById('send-message'),file=D.coreById('send-file'),weakCore=L.empty();
+const msgItem={target:'send',kind:'fast',slot:msg.slots[0],group:msg.id};
+const fileItem={target:'send',kind:'fast',slot:file.slots[0],group:file.id};
+L.record(weakCore,msgItem,false,day,{method:'self',outcome:'unable'});
+L.record(weakCore,fileItem,true,day,{method:'self',outcome:'quick'});
+assert(L.coreStatus(weakCore,msg).weak&&!L.coreStatus(weakCore,file).weak);
+assert(L.coreStatus(weakCore,file).spoken&&!L.coreStatus(weakCore,msg).spoken);
+L.record(weakCore,{...msgItem,kind:'related',slot:msg.slots[1]},true,day,{method:'self',outcome:'quick'});
+assert(!weakCore.records[L.recordKey(msgItem)].ok,'same-day success does not erase a weak group');
+L.record(weakCore,{...msgItem,kind:'related',slot:msg.slots[1]},true,day+1,{method:'self',outcome:'quick'});
+assert(weakCore.records[L.recordKey(msgItem)].ok);
+assert.equal(weakCore.records[L.recordKey(msgItem)].due,day+4);
+assert.equal(weakCore.records[L.recordKey(fileItem)].due,day+1);
+assert.equal(Object.keys(weakCore.records).length,2);
+const focused=L.plan('related','send-message-10',weakCore,rng,day+1,'u01');
+assert.equal(focused.length,3);assert(focused.every(i=>i.group===msg.id&&i.kind==='related'));
+assert.equal(L.plan('related','send-message-10',weakCore,rng,day+1,'u02').length,0);
+const retryCore=L.retry(weakCore,'speaking','core-speak',{items:[msgItem],results:[{...msgItem,ok:false}]},rng,false,'u01');
+assert.equal(retryCore.items.length,1);assert.equal(retryCore.items[0].group,msg.id);assert.notEqual(retryCore.items[0].slot,msgItem.slot);
+
+// UI: main pathway, count, no leaked answer, optional hint and exact group-linked feedback.
+L.save(L.empty());
+const coreMenu=view('?mode=expression&unit=u01');
+assert(coreMenu.screen.innerHTML.includes('中核語句を思い出す')&&coreMenu.screen.innerHTML.includes('中核語句で文を組み立てる')&&coreMenu.screen.innerHTML.includes('30問'));
+const coreRecall=view('?mode=expression&unit=u01&stage=core-recall');
+const recallItem=L.load().sessions['expression:core-recall'].items[0],recallModel=L.example(recallItem);
+assert(coreRecall.screen.innerHTML.includes('＿＿＿'));assert(!coreRecall.screen.innerHTML.includes(recallModel.en));
+coreRecall.act('core-hint');assert(coreRecall.screen.innerHTML.includes('語句のヒント'));
+coreRecall.act('reveal');assert(coreRecall.screen.innerHTML.includes('中核語句：'));assert(!coreRecall.screen.innerHTML.includes('自力で思い出せた'));
+coreRecall.act('weak');assert.equal(L.load().sessions['expression:core-recall'].pos,1);
+assert(L.load().records[L.recordKey(recallItem)].assessment.assisted);
+const coreSpeak=view('?mode=speaking&unit=u01&stage=core-speak');
+const speakItem=L.load().sessions['speaking:core-speak'].items[0];
+assert(coreSpeak.screen.innerHTML.includes('ヒントなしで、自然な英文を声に出そう。')&&!coreSpeak.screen.innerHTML.includes(L.example(speakItem).en));
+coreSpeak.act('reveal');assert(coreSpeak.screen.innerHTML.includes('今回の練習対象：'));coreSpeak.act('ok');
+assert.equal(L.load().sessions['speaking:core-speak'].pos,1);
+assert(L.load().records[L.recordKey(speakItem)].ok);
+const focusMenu=view('?mode=related&unit=u01');assert(focusMenu.screen.innerHTML.includes('中核語句ごとの集中練習（30語句）'));
+assert(focusMenu.screen.innerHTML.includes('stage=send-message-10'));
+console.log('p44: 30 core groups, 90 different role opportunities, 53 reused / 37 added exemplars; existing records preserved, same-group alternate/due/retry, independent word and speech skills, focused practice & UI OK');

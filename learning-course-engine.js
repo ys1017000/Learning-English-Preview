@@ -6,13 +6,27 @@ const stages={
  expression:[['learn','表現を知る','意味・型・自然な組み合わせ'],['recall','語句を思い出す','英文の空欄を自力で埋める'],['contrast','似た表現を比べる','意図・前置詞・自然な語の選択'],['build','語順を組み立てる','別の英文で文の組み立て']],
  speaking:[['fast','型の高速反復','型指定→語句ヒントで異なる英文を発話'],['nuance','伝え方を使い分ける','場面に合わせ自分で英文を作る'],['listen','聞き取り（意味理解）','似た意味から聞き分ける'],['react','聞いて英語で返す','訳さず会話に反応する'],['transfer','初めての場面で応用','理由・意見・提案などを自分で組み合わせる'],['check','混合定着チェック','未出の英文・既習表現で確認']]
 };
+// 既存のステップ・保存キーをそのままに、中核練習だけ差し込む。
+const coreStages={
+ 'core-recall':['core-recall','中核語句を思い出す','日常頻出の組み合わせを空欄で想起'],
+ 'core-build':['core-build','中核語句で文を組み立てる','別の英文で語順を練習'],
+ 'core-speak':['core-speak','中核語句を声に出す','別の場面でヒントなしの短文発話']
+};
+const coreKinds={'core-recall':'recall','core-build':'build','core-speak':'fast'};
+const groupsFor=unit=>(d.coreGroups||[]).filter(g=>unitOf(d.byId(g.target))===unit);
+function stagesFor(mode,unit='u01'){
+ const list=stages[mode]||[];
+ if(!groupsFor(unit).length)return list;
+ return list.flatMap(x=>x[0]==='recall'?[x,coreStages['core-recall']]:x[0]==='build'?[x,coreStages['core-build']]:x[0]==='fast'?[x,coreStages['core-speak']]:[x]);
+}
+const coreStageValid=(m,s)=>Object.hasOwn(coreKinds,s)&&(m==='expression'?s!=='core-speak':m==='speaking'&&s==='core-speak');
 const oldListen=['listen','聞いて分かる（旧練習）','音声の聞き分け'];
 const relatedSpec=s=>{
  const match=typeof s==='string'&&s.match(/^(all|learned|[a-z-]+)-(10|20|30)$/);
- return match&&(match[1]==='all'||match[1]==='learned'||d.byId(match[1]))?{target:match[1],count:Number(match[2])}:null;
+ return match&&(match[1]==='all'||match[1]==='learned'||d.byId(match[1])||d.coreById?.(match[1]))?{target:match[1],count:Number(match[2])}:null;
 };
-const validStage=(m,s)=>!!((m==='related'&&relatedSpec(s))||stages[m]?.some(x=>x[0]===s)||(m==='expression'&&s==='listen'));
-const stageInfo=(m,s)=>m==='related'&&relatedSpec(s)?[s,'関連表現の発話','短文を自力で思い出す']:stages[m]?.find(x=>x[0]===s)||(m==='expression'&&s==='listen'?oldListen:null);
+const validStage=(m,s)=>!!((m==='related'&&relatedSpec(s))||coreStageValid(m,s)||stages[m]?.some(x=>x[0]===s)||(m==='expression'&&s==='listen'));
+const stageInfo=(m,s)=>m==='related'&&relatedSpec(s)?[s,'関連表現の発話','短文を自力で思い出す']:(coreStageValid(m,s)?coreStages[s]:stages[m]?.find(x=>x[0]===s))||(m==='expression'&&s==='listen'?oldListen:null);
 // 学習する型の許容範囲を示す。例文によって人を置かない形・派生形も使う。
 const fullHints={
  'make-food':'make + 食べ物・飲み物','make-person':'make 人 物 / make 物 for 人','buy-for':'buy 人 物 / buy 物 for 人',
@@ -82,19 +96,27 @@ function shuffledWords(tiles,rng=Math.random){
 }
 const sk=(mode,stage,unit='u01')=>mode==='review'||unit==='u01'?mode+':'+stage:mode+':'+stage+':'+unit;
 const unitOf=t=>t?.unit||'u01';
+// 同じ中核語句の任意発話とコース発話は同じスキルを更新する。
+// 旧形式の target:kind レコード・キー・復習日は維持する。
+const groupKind=k=>k==='related'?'fast':k;
+const recordKey=item=>item.target+':'+(item.group?groupKind(item.kind)+':'+item.group:item.kind);
+const validGroup=item=>{const g=d.coreById?.(item.group);return !!g&&g.target===item.target&&g.slots.includes(item.slot)&&['recall','build','fast','related'].includes(item.kind);};
 function example(item){
  if(!item)return null;
  const t=d.byId(item.target);
  if(!t)return null;
  if(item.kind==='nuance')return d.nuances.filter(q=>q.target===item.target)[item.slot];
  if(item.kind==='contrast')return d.contrasts.filter(q=>q.target===item.target)[item.slot];
- return t.examples[item.slot];
+ const q=t.examples[item.slot];
+ if(item.group){const g=d.coreById?.(item.group);if(!validGroup(item)||!q)return null;return {...q,gap:q.coreGap,focus:g.en,focusJa:g.ja};}
+ return q;
 }
 const learned=(s,id)=>Object.keys(s.records).some(k=>k.startsWith(id+':'))||Object.keys(s.seen).some(k=>k.startsWith(id+':learn:')&&s.seen[k]>0);
 function valid(item){return item&&typeof item.kind==='string'&&['learn',...Object.keys(labels)].includes(item.kind)&&!!example(item);}
 const bankKind=k=>k==='contrast'||k==='nuance';
 const seenTotal=(s,t,q,k)=>d.answerRefs(q).reduce((n,key)=>n+(s.seen[key]||0),0);
 function poolFor(s,t,kind,opts={}){
+ if(opts.group){const g=d.coreById?.(opts.group);return g?.target===t.id&&['recall','build','fast','related'].includes(kind)?g.slots.map(slot=>t.examples[slot]):[];}
  if(kind==='contrast')return d.contrasts.filter(x=>x.target===t.id);
  if(kind==='nuance')return d.nuances.filter(x=>x.target===t.id).map((x,slot)=>({...x,slot}));
  const all=t.examples,unit=unitOf(t),firstCheck=!s.finished[sk('speaking','check',unit)];
@@ -113,12 +135,12 @@ function poolFor(s,t,kind,opts={}){
 function choose(s,t,kind,rng,exclude=[],opts={}){
  const all=poolFor(s,t,kind,opts);
  if(!all.length)return null;
- const last=s.recent[t.id+':'+kind],global=s.recent[t.id+':example'];
+ const last=s.recent[recordKey({target:t.id,kind,group:opts.group})],global=s.recent[t.id+':example'];
  let pool=all.filter(q=>!exclude.includes(q.slot));
  if(!pool.length)pool=all;
  const notLast=pool.filter(q=>q.slot!==last&&(bankKind(kind)||q.slot!==global));
  if(notLast.length)pool=notLast;else if(pool.some(q=>q.slot!==last))pool=pool.filter(q=>q.slot!==last);
- const preferred=q=>kind==='learn'?(!q.role||q.role==='base')&&q.slot<=1:kind==='build'?(!q.role||q.role==='base')&&q.slot>=2:kind==='fast'?q.role==='fast':kind==='react'?q.role==='react':false;
+ const preferred=q=>opts.group?false:kind==='learn'?(!q.role||q.role==='base')&&q.slot<=1:kind==='build'?(!q.role||q.role==='base')&&q.slot>=2:kind==='fast'?q.role==='fast':kind==='react'?q.role==='react':false;
  const count=q=>s.seen[t.id+':'+kind+':'+q.slot]||0;
  // 役割別の未出題教材を優先し、その後はコース全体で最も露出が少ない例文を使う。
  return shuffle(pool,rng).sort((a,b)=>
@@ -131,21 +153,51 @@ function priorTargets(s,unit,kind,day,rng){
  return shuffle(earlier,rng).sort((a,b)=>score(b)-score(a));
 }
 function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01'){
- const make=(t,kind,exclude=[],opts={},source='current')=>{const slot=choose(s,t,kind,rng,exclude,opts);return slot===null?null:{target:t.id,kind,slot,...(source==='current'?{}:{source})};};
+ const make=(t,kind,exclude=[],opts={},source='current')=>{const slot=choose(s,t,kind,rng,exclude,opts);return slot===null?null:{target:t.id,kind,slot,...(opts.group?{group:opts.group}:{}),...(source==='current'?{}:{source})};};
  if(mode==='review'){
-  const due=dueRows(s,day).slice(0,12);
-  return due.map(r=>make(d.byId(r.target),r.kind,[r.slot],{},'review')).filter(Boolean);
+  const due=dueRows(s,day),used=new Set(),items=[];
+  // 1セット内では同じ中核語句が3技能分重ならないようにする。他の期限は残す。
+  for(const r of due){
+   if(r.group&&used.has(r.group))continue;
+   const item=make(d.byId(r.target),r.kind,[r.slot],r.group?{group:r.group}:{},'review');
+   if(item){items.push(item);if(r.group)used.add(r.group);}
+   if(items.length===12)break;
+  }
+  return items;
  }
  if(!validStage(mode,stage))return [];
  unit=d.unit(unit).id;
+ if(coreStageValid(mode,stage)){
+  const kind=coreKinds[stage],groups=shuffle(groupsFor(unit),rng),items=[];
+  for(const g of groups){
+   // 通常の想起、語順、発話では直近の他技能の例文を避ける。
+   const excluded=['recall','build','fast'].filter(k=>k!==kind).map(k=>s.recent[recordKey({target:g.target,kind:k,group:g.id})]).filter(Number.isInteger);
+   const item=make(d.byId(g.target),kind,excluded,{group:g.id},'core');
+   if(item)items.push(item);
+  }
+  // 同じ動詞が連続しにくい順に並べ、問題の丸暗記を減らす。
+  for(let i=1;i<items.length;i++)if(items[i].target===items[i-1].target){
+   const j=items.findIndex((x,p)=>p>i&&x.target!==items[i-1].target);
+   if(j>i)[items[i],items[j]]=[items[j],items[i]];
+  }
+  return items;
+ }
  if(mode==='related'){
-  const spec=relatedSpec(stage);
+  const spec=relatedSpec(stage),group=d.coreById?.(spec.target);
+  if(group){
+   if(unitOf(d.byId(group.target))!==unit)return [];
+   const t=d.byId(group.target),last=s.recent[recordKey({target:t.id,kind:'related',group:group.id})];
+   return shuffle(poolFor(s,t,'related',{group:group.id}),rng).sort((a,b)=>Number(a.slot===last)-Number(b.slot===last)||seenTotal(s,t,a,'related')-seenTotal(s,t,b,'related')).map(q=>({target:t.id,kind:'related',slot:q.slot,group:group.id}));
+  }
   const targets=spec.target==='learned'?d.targets.filter(t=>learned(s,t.id)):d.unit(unit).targets.filter(t=>spec.target==='all'||t.id===spec.target);
-  const priority=t=>{const r=s.records[t.id+':related'];return r?(r.due<=day?4:0)+(!r.ok?2:0):1;};
+  const score=r=>r?(r.due<=day?4:0)+(!r.ok?2:0):1;
+  const priority=t=>Math.max(score(s.records[t.id+':related']),...(d.coreGroups||[]).filter(g=>g.target===t.id).map(g=>score(s.records[recordKey({target:t.id,kind:'related',group:g.id})])));
   const batches=shuffle(targets,rng).sort((a,b)=>priority(b)-priority(a)).map(t=>{
    const last=s.recent[t.id+':related'];
-   const rows=shuffle(poolFor(s,t,'related'),rng).sort((a,b)=>Number(a.slot===last)-Number(b.slot===last)||seenTotal(s,t,a,'related')-seenTotal(s,t,b,'related'));
-   return rows.map(q=>({target:t.id,kind:'related',slot:q.slot}));
+   const priorityFor=q=>{const r=q.coreId&&s.records[recordKey({target:t.id,kind:'related',group:q.coreId})];return r?(r.due<=day?4:0)+(!r.ok?2:0):1;};
+   const repeated=q=>Number(q.slot===(q.coreId?s.recent[recordKey({target:t.id,kind:'related',group:q.coreId})]:last));
+   const rows=shuffle(poolFor(s,t,'related'),rng).sort((a,b)=>priorityFor(b)-priorityFor(a)||repeated(a)-repeated(b)||seenTotal(s,t,a,'related')-seenTotal(s,t,b,'related'));
+   return rows.map(q=>({target:t.id,kind:'related',slot:q.slot,...(q.coreId?{group:q.coreId}:{})}));
   }).filter(a=>a.length);
   const items=[];
   // 一巡ごとに異なる表現を混ぜ、同じ例文はセット内に一度だけ。
@@ -182,11 +234,12 @@ function seen(s,item){
  const count=k=>s.seen[k]=(s.seen[k]||0)+1;
  count(base+':'+item.slot);s.recent[base]=item.slot;
  if(!bankKind(item.kind)){count(item.target+':example:'+item.slot);s.recent[item.target+':example']=item.slot;}
+ if(item.group){const groupKey=recordKey(item);count(groupKey+':'+item.slot);s.recent[groupKey]=item.slot;}
 }
 function record(s,item,ok,day=today(),assessment=null){
  seen(s,item);
  if(item.kind==='learn')return;
- const id=item.target+':'+item.kind,p=s.records[id];
+ const id=recordKey(item),p=s.records[id];
  let level=0,due=day+1,slot=item.slot;
  const guided=assessment?.hintLevel==='pattern'||assessment?.hintLevel==='word';
  if(ok&&p){
@@ -194,12 +247,12 @@ function record(s,item,ok,day=today(),assessment=null){
   else{level=p.level;due=p.due;slot=p.slot;}
  }
  // 同じ日の関連練習で一度苦手とした型は、別の語句が言えたことだけでは消さない。
- const retainedWeak=ok&&p&&!p.ok&&(guided||(item.kind==='related'&&p.due>day));
- s.records[id]={...p,target:item.target,kind:item.kind,slot,level,due,ok:!!ok&&!retainedWeak,attempts:(p?.attempts||0)+1,...(!retainedWeak&&assessment&&!(guided&&ok&&p?.ok&&p.assessment&&!['pattern','word'].includes(p.assessment.hintLevel))?{assessment}:{} )};
+ const retainedWeak=ok&&p&&!p.ok&&(guided||((item.kind==='related'||item.group)&&p.due>day));
+ s.records[id]={...p,target:item.target,kind:item.group?groupKind(item.kind):item.kind,...(item.group?{group:item.group}:{}),slot,level,due,ok:!!ok&&!retainedWeak,attempts:(p?.attempts||0)+1,...(!retainedWeak&&assessment&&!(guided&&ok&&p?.ok&&p.assessment&&!['pattern','word'].includes(p.assessment.hintLevel))?{assessment}:{} )};
  // 合同課題で別表現も練習するが、個別に検証できないため旧表現の習熟度は自動で上げない。
 }
 function dueRows(s=load()||empty(),day=today()){
- return Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&Number.isInteger(r.slot)&&r.due<=day).sort((a,b)=>Number(a.ok)-Number(b.ok)||a.due-b.due);
+ return Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&Number.isInteger(r.slot)&&(!r.group||validGroup(r))&&r.due<=day).sort((a,b)=>Number(a.ok)-Number(b.ok)||a.due-b.due);
 }
 function dayLabel(n){if(!Number.isFinite(n))return '—';const x=new Date(n*86400000);return (x.getUTCMonth()+1)+'/'+x.getUTCDate();}
 function session(mode,stage,s=load()||empty(),restart=false,rng=Math.random,day=today(),unit='u01'){
@@ -215,19 +268,23 @@ function retry(s,mode,stage,old,rng=Math.random,all=false,unit='u01'){
  const rows=shuffle(old.results.filter(r=>all||!r.ok),rng),items=[];
  for(const r of rows){
   const excluded=[r.slot,...items.filter(x=>x.target===r.target&&x.kind===r.kind).map(x=>x.slot)];
-  const t=d.byId(r.target),opts={combined:r.source==='combined'};
+  const t=d.byId(r.target),opts={combined:r.source==='combined',...(r.group?{group:r.group}:{})};
   let slot=choose(s,t,r.kind,rng,excluded,opts);
-  if(r.kind==='related'){
-   const candidates=poolFor(s,t,r.kind).filter(q=>!excluded.includes(q.slot));
-   if(!candidates.length)continue;
+  if(r.kind==='related'||r.group){
+   const candidates=poolFor(s,t,r.kind,opts).filter(q=>!excluded.includes(q.slot));
+   if(!candidates.length){
+    if(r.group){const fallback=poolFor(s,t,r.kind,opts).filter(q=>q.slot!==r.slot);if(fallback.length)slot=shuffle(fallback,rng)[0].slot;else continue;}
+    else continue;
+   }else{
    // 同じセットの他の問題も可能な限り避ける。
    const unused=candidates.filter(q=>!old.items.some(x=>x.target===r.target&&x.kind===r.kind&&x.slot===q.slot));
    const pool=unused.length?unused:candidates;
    slot=shuffle(pool,rng).sort((a,b)=>seenTotal(s,t,a,r.kind)-seenTotal(s,t,b,r.kind))[0].slot;
+   }
   }
   // 組み合わせ再挑戦でも同じ解答の暗唱にしない。単独応用の別場面を用いる場合もある。
   if(r.source==='combined'&&(slot===null||slot===r.slot)){slot=choose(s,t,r.kind,rng,excluded);opts.combined=false;}
-  if(slot!==null)items.push({target:r.target,kind:r.kind,slot,source:opts.combined?'combined':r.source==='combined'?'current':r.source});
+  if(slot!==null)items.push({target:r.target,kind:r.kind,slot,...(r.group?{group:r.group}:{}),source:opts.combined?'combined':r.source==='combined'?'current':r.source});
  }
  const out={revision,items,pos:0,results:[],complete:false,retry:true};s.sessions[sk(mode,stage,unit)]=out;save(s);return out;
 }
@@ -260,9 +317,14 @@ function commit(s,mode,stage,session,ok,day=today(),unit='u01',assessment=null){
  Object.assign(session,pending);next.sessions[k]=session;Object.assign(s,next);
  return true;
 }
+function coreStatus(s,g,day=today()){
+ const rows=['recall','build','fast'].map(kind=>s.records[recordKey({target:g.target,kind,group:g.id})]).filter(Boolean);
+ const spoken=rows.find(r=>r.kind==='fast');
+ return {attempted:rows.length>0,spoken:!!(spoken?.ok&&!spoken.assessment?.assisted&&!['pattern','word'].includes(spoken.assessment?.hintLevel)),weak:rows.some(r=>!r.ok),due:rows.some(r=>r.due<=day)};
+}
 function summary(s=load()||empty(),unit=null){
  const records=Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&(!unit||unitOf(d.byId(r.target))===unit));
- return {due:dueRows(s).filter(r=>!unit||unitOf(d.byId(r.target))===unit).length,targets:new Set(records.map(r=>r.target)).size,attempts:records.reduce((n,r)=>n+(r.attempts||0),0),long:new Set(records.filter(r=>r.level>=2&&r.ok&&!['pattern','word'].includes(r.assessment?.hintLevel)&&['fast','react','transfer','nuance'].includes(r.kind)).map(r=>r.target)).size,next:records.filter(r=>r.due>today()).sort((a,b)=>a.due-b.due)[0]?.due};
+ return {due:dueRows(s).filter(r=>!unit||unitOf(d.byId(r.target))===unit).length,targets:new Set(records.map(r=>r.target)).size,attempts:records.reduce((n,r)=>n+(r.attempts||0),0),long:new Set(records.filter(r=>!r.group&&r.level>=2&&r.ok&&!['pattern','word'].includes(r.assessment?.hintLevel)&&['fast','react','transfer','nuance'].includes(r.kind)).map(r=>r.target)).size,next:records.filter(r=>r.due>today()).sort((a,b)=>a.due-b.due)[0]?.due};
 }
-window.LEARNING_COURSE={key,revision,stages,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,wordTiles,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint};
+window.LEARNING_COURSE={key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,wordTiles,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint};
 })();

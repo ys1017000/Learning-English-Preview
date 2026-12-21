@@ -512,6 +512,73 @@ for(const t of units[0].targets){
  }
 }
 
+// p44：中核語句。既存slotを再利用し、足りない別場面だけ末尾に追加する。
+// [安定ID, 表示する語句, 和訳の目安, [既存slot, 空欄] または [場面, 和訳, 英文, 空欄] ×3]
+const coreBank={
+ 'make-food':[
+ ['coffee','make coffee','コーヒーを淹れる',[[16,'make some coffee'],[2,'make some coffee'],[5,'make coffee']]],
+ ['dinner','make dinner','夕食を作る',[[17,'made dinner'],[7,'made dinner'],['夕食の相談','今夜、夕食を作ってくれる？','Can you make dinner tonight?','make dinner']]]],
+ 'make-person':[
+ ['drink','make 人 a drink','人に飲み物を作る',[[18,'make her a hot drink'],[1,'made you some tea'],['来客','彼に飲み物を作ってあげようか？','Shall I make him a drink?','make him a drink']]],
+ ['for','make 物 for 人','人のために物を作る',[[19,'made this for you'],[23,'make pasta for everyone'],['家族','彼女は子どもたちのために昼食を作った。','She made lunch for her kids.','made lunch for her kids']]]],
+ 'buy-for':[
+ ['ticket','buy 人 a ticket / buy a ticket for 人','人の切符・チケットを買う',[[21,'bought him a ticket'],[2,'buy a ticket for you'],[10,'buy a ticket for me']]],
+ ['drink','buy 人 a drink / buy a drink for 人','人に飲み物を買う',[[20,'buy everyone a drink'],['休憩','彼が私に飲み物を買ってくれた。','He bought me a drink.','bought me a drink'],['カフェ','私の分も飲み物を買ってくれる？','Could you buy a drink for me too?','buy a drink for me']]]],
+ 'give-hand':[
+ ['hand','give 人 a hand','手を貸す',[[23,'gives me a hand'],[0,'give you a hand'],[5,'give me a hand']]],
+ ['help-with','help 人 with 物事','人の〜を手伝う',[[17,'help you with dinner'],['仕事','彼女が報告書の作成を手伝ってくれた。','She helped me with the report.','helped me with the report'],['学校','宿題を手伝ってくれる？','Can you help me with my homework?','help me with my homework']]]],
+ 'send':[
+ ['message','send a message','メッセージを送る',[[16,'Send me a message'],['待合せ','駅に着く前に彼女にメッセージを送った。','I sent her a message before I got to the station.','sent her a message'],['連絡','明日メッセージを送ってくれる？','Could you send me a message tomorrow?','send me a message']]],
+ ['email','send an email','メールを送る',[[17,'sent an email'],['仕事','午後、彼にメールを送るね。',"I'll send him an email this afternoon.",'send him an email'],['確認','もう彼女にメールを送った？','Have you sent her an email yet?','sent her an email']]],
+ ['photo','send a photo','写真を送る',[[18,'send me a photo'],[9,'send you the photo'],[2,'sent my family some photos']]],
+ ['link','send a link','リンクを送る',[[19,'Send him the link'],[0,'sent you the link'],['相談','後で彼女にリンクを送ってくれる？','Can you send her the link later?','send her the link']]],
+ ['file','send a file','ファイルを送る',[[20,'sent the file'],[1,'sent her the file'],['仕事','このファイルを彼にも送ってください。','Please send this file to him too.','send this file to him']]]],
+ 'tell':[
+ ['what','tell 人 what 主語＋動詞','何があったか、何をしたかを教える',[[16,'Tell me what happened'],['会話','彼が何を言ったか教えてくれる？','Can you tell me what he said?','tell me what he said'],['旅行','彼女が旅行で何を見たか教えてくれた。','She told me what she saw on her trip.','told me what she saw']]],
+ ['how','tell 人 how 主語＋動詞','どう感じるか、どうするかを教える',[[17,'tell me how you feel'],['相談','彼にどう感じているか伝えた。','I told him how I felt.','told him how I felt'],['仕事','どうやって時間を作っているか教えてくれる？','Could you tell me how you make time for it?','tell me how you make time for it']]],
+ ['let-know','let 人 know if','もし〜なら知らせる',[[19,'Let me know if'],['予定','遅れそうなら彼女に知らせるよ。',"I'll let her know if I'm running late.",'let her know if'],['友人','何か必要なら教えてね。','Let me know if you need anything.','Let me know if']]]],
+ 'say':[
+ ['again','say ... again','もう一度言う',[[17,'say that again'],['聞き返し','最後の部分をもう一度言ってくれる？','Can you say the last part again?','say the last part again'],['確認','彼はもっとゆっくり言い直してくれた。','He said it again more slowly.','said it again']]],
+ ['clause','say (that) 主語＋動詞','〜と言う',[[21,'said she would be late'],['友人','彼は明日は休みだと言っていた。','He said he had the day off tomorrow.','said he had the day off'],['予定','彼女は来られないと言った。',"She said she couldn't come.",'said she couldn\'t come']]]],
+ 'ask':[
+ ['for','ask 人 for 物・情報','もの・情報・助けを求める',[[16,'ask you for a favor'],[8,'asked me for advice'],['仕事','必要なら彼に助けを求めよう。',"Let's ask him for help if we need it.",'ask him for help']]],
+ ['about','ask 人 about 物事','〜について尋ねる',[[18,'ask you about your research'],[0,'asked him about his trip'],[5,'asked her about her new job']]],
+ ['to','ask 人 to do','人に〜するよう頼む',[[17,'ask you to speak a little slower'],['仕事','彼にファイルを送ってくれるよう頼んだ。','I asked him to send me the file.','asked him to send me the file'],['家','彼女にここで待つようお願いしてくれる？','Can you ask her to wait here?','ask her to wait here']]]],
+ 'show':[
+ ['how-to','show 人 how to do','やり方を見せる',[[16,'show me how to cut it'],[6,'showed him how to get to the station'],[9,'show you how to play the guitar']]],
+ ['what-to','show 人 what to do','何をすればよいか見せる',[[19,'Show me what to do'],['仕事','最初に何をすればいいか見せてくれる？','Can you show me what to do first?','show me what to do'],['料理','彼女は何を入れればいいか見せてくれた。','She showed me what to add.','showed me what to add']]],
+ ['where-to','show 人 where to do','どこで〜すればよいか見せる',[[17,'show you where to press'],['駅','どこで切符を買えばいいか見せてくれる？','Could you show me where to buy a ticket?','show me where to buy a ticket'],['仕事','彼がどこをクリックすればいいか見せてくれた。','He showed me where to click.','showed me where to click']]]],
+ 'bring':[
+ ['document','bring a document','書類を持参する',[[21,'bring the document'],['会議','彼女は会議にその書類を持ってきた。','She brought the document to the meeting.','brought the document'],['出勤','明日は書類を持ってくるね。',"I'll bring the documents tomorrow.",'bring the documents']]],
+ ['umbrella','take an umbrella','傘を持っていく',[[17,'Take an umbrella'],['外出','今朝、傘を持っていかなかった。',"I didn't take an umbrella this morning.",'take an umbrella'],['天気','念のため傘を持っていこう。',"Let's take an umbrella just in case.",'take an umbrella']]]],
+ 'pick-up':[
+ ['person','pick 人 up','人を迎えに行く',[[17,'pick you up'],[1,'picked her up'],[9,'pick me up']]],
+ ['drop-off','drop 人 off','人を車で送って降ろす',[[18,'drop me off'],['帰宅','駅で君を降ろすね。',"I'll drop you off at the station.",'drop you off'],['朝','彼は子どもたちを学校まで送った。','He dropped the kids off at school.','dropped the kids off']]]],
+ 'care':[
+ ['person','take care of 人・動物','人・動物の世話をする',[[21,'taking care of my grandpa'],[0,'take care of your cat'],[8,'took care of the kids']]],
+ ['deal-with','deal with 物事','問題・状況に対応する',[[17,'deal with the problem'],[22,'deal with everything'],['仕事','彼女がその苦情に対応した。','She dealt with the complaint.','dealt with the complaint']]]]
+};
+D.coreGroups=[];
+for(const [target,groups] of Object.entries(coreBank)){
+ const t=D.byId(target);
+ for(const [slug,en,ja,rows] of groups){
+  const id=target+'-'+slug,slots=[];
+  for(const row of rows){
+   let q,gap;
+   if(Number.isInteger(row[0])){q=t.examples[row[0]];gap=row[1];}
+   else{
+    const [scene,translation,sentence,chunk]=row;gap=chunk;
+    q=t.examples.find(x=>norm(x.en)===norm(sentence));
+    if(!q){const slot=t.examples.length;q={id:t.id+'-'+slot,target:t.id,slot,role:'related',scene,ja:translation,en:sentence,focus:en};t.examples.push(q);}
+   }
+   if(!q||!q.en.includes(gap)||q.coreId)throw Error('invalid core bank: '+id);
+   q.coreId=id;q.coreGap=gap;slots.push(q.slot);
+  }
+  D.coreGroups.push({id,target,en,ja,slots});
+ }
+}
+D.coreById=id=>D.coreGroups.find(g=>g.id===id);
+
 const answerRefs=new Map(),ref=(en,key)=>{if(!en)return;const k=norm(en);if(!answerRefs.has(k))answerRefs.set(k,[]);answerRefs.get(k).push(key);};
 for(const t of D.targets){for(const q of t.examples)ref(q.en,t.id+':example:'+q.slot);
  D.nuances.filter(q=>q.target===t.id).forEach((q,i)=>ref(q.en,t.id+':nuance:'+i));
