@@ -284,6 +284,234 @@ Object.assign(giveNuances[1],{scene:'夕食の片付け中。自分が少し助�
 D.nuances.push(...secondNuance.map(([target,scene,goal,en,ja,alt,altJa,note])=>({target,scene,goal,en,ja,alt,altJa,note})));
 D.units=units;D.unit=id=>units.find(u=>u.id===id)||units[0];
 D.contrasts=contrasts;D.normalise=norm;
+// p42: 01の比較は同じ語彙・近い意図で判断できるように修正。
+// 既存の比較slotと例文slotは維持。複数の自然な表現には無理に優劣を付けない。
+const compare=(target,slot,scene,goal,options)=>{
+ const q=contrasts.find(x=>x.target===target&&x.slot===slot);
+ Object.assign(q,{scene,goal,options:options.map(([en,ja,note,correct],id)=>({id,en,ja,note,correct}))});
+};
+compare('make-food',0,'友人と夕食の話。自分で材料を加熱して料理した。','夕食を自分で作ったことを伝える。',[
+ ['I made dinner.','夕食を作った。','make は準備・作成全般。料理した場合にも自然。',true],
+ ['I cooked dinner.','夕食を料理した。','cook は加熱して料理すること。この場面ではどちらも自然。',true],
+ ['I got dinner.','夕食を手に入れた。','get は買う・調達することも含み、調理したとは限らない。',false]]);
+compare('make-food',1,'休憩中。茶葉とお湯があり、自分で紅茶を淹れる。','紅茶を淹れると伝える。',[
+ ["I'll make some tea.",'紅茶を淹れるね。','make tea は日常的な言い方。',true],
+ ["I'll brew some tea.",'紅茶を淹れるね。','brew は抽出する行為を具体的に表す。',true],
+ ["I'll get some tea.",'紅茶を用意してくるね。','get は調達する意味で、淹れることは明示しない。',false]]);
+compare('make-person',1,'自宅に来た友人に、自分が飲み物を作る。','君のためにスムージーを作るね、と伝える。',[
+ ["I'll make you a smoothie.",'君にスムージーを作るね。','人＋物。受益者を先に言う。',true],
+ ["I'll make a smoothie for you.",'君のためにスムージーを作るね。','for で受益者を示す。大きな意味の差はない。',true],
+ ["I'll make a smoothie with you.",'君とスムージーを作るね。','with は一緒に作る人。',false]]);
+compare('buy-for',0,'友達に贈るため、自分でスカーフを買った。','彼女への贈り物として買ったことを伝える。',[
+ ['I bought a scarf for her.','彼女にスカーフを買った。','for は誰のためか。',true],
+ ['I bought her a scarf.','彼女にスカーフを買った。','人＋物も自然。この場面ではほぼ同じ。',true],
+ ['I bought a scarf with her.','彼女とスカーフを買った。','with は同行者であり、贈り先とは限らない。',false]]);
+compare('buy-for',1,'友人はお金を後で払うと言っている。あなたが友人の分も購入する。','相手の分を買う、と伝える。',[
+ ["I'll buy one for you.",'君の分も一つ買うね。','one のように物が短い場合も自然。',true],
+ ["I'll get one for you.",'君の分も一つ用意するね。','買い物の場面なら get も購入の意味で自然。',true],
+ ["I'll buy one with you.",'君と一緒に一つ買うね。','相手と共同で買う意図。',false]]);
+compare('give-hand',0,'棚を動かしたいが、一人では重い。友人に頼む。','自分を手伝ってもらえるよう頼む。',[
+ ['Could you give me a hand with this shelf?','この棚のことで手を貸してくれる？','give me a hand は口語的な依頼。',true],
+ ['Could you help me move this shelf?','この棚を動かすのを手伝ってくれる？','help 人 (to) 動詞。具体的な行動を示せる。',true],
+ ['Could I give you a hand with this shelf?','この棚のことで君を手伝ってもいい？','I が手伝う側。申し出になり、意図が逆。',false]]);
+compare('give-hand',1,'友人が重い荷物を運んでいる。自分はすぐ手伝える。','今、自分から手助けを申し出る。',[
+ ['Let me give you a hand.','手を貸すよ。','give a hand は日常的な申し出。',true],
+ ['Let me help you with those bags.','その荷物を運ぶのを手伝うよ。','help 人 with 物事も自然。',true],
+ ['Let me know if you need a hand.','手が必要だったら教えてね。','支援の意思はあるが、今すぐ手伝うと言ってはいない。',false]]);
+compare('send',0,'同僚に、メールはもう送信したと報告する。','彼女にそのメールを送ったと伝える。',[
+ ['I sent her the email.','彼女にメールを送った。','人＋物。受信者を先に言う。',true],
+ ['I sent the email to her.','彼女にメールを送った。','to は到達先。ほぼ同じ意味で自然。',true],
+ ['I forwarded her email.','彼女のメールを転送した。','forward は受け取ったものを転送する。her email は彼女のメール。',false]]);
+compare('send',1,'電話で住所を聞いたが、文字で受け取りたい。','相手に住所を送ってもらう。',[
+ ['Could you send me your address?','住所を送ってくれる？','you が送る人、me が受信者。',true],
+ ['Could you send your address to me?','住所を私に送ってくれる？','to me も受信者で、意図は同じ。',true],
+ ['Could you tell me your address?','住所を教えてくれる？','tell は情報を得る依頼だが、文字で送るとは限らない。',false]]);
+compare('tell',0,'締切が変わったので、同僚に忘れず新日時を知らせた。','新しい締切を知らせたことを明確に伝える。',[
+ ['I told her about the new deadline.','新しい締切のことを彼女に伝えた。','tell は情報を伝達する。',true],
+ ['I let her know about the new deadline.','新しい締切のことを彼女に知らせた。','let 人 know は相手に知ってもらう、自然な通知表現。',true],
+ ['I mentioned the new deadline to her.','彼女に新しい締切のことを話題に出した。','mention は言及。十分に伝えたかは明示しない。',false]]);
+compare('tell',1,'友人が遅れて到着した。責めずに理由を聞きたい。','遅れた理由を教えてほしいと尋ねる。',[
+ ['Can you tell me why you were late?','遅れた理由を教えてくれる？','why 以下は間接疑問文で主語＋動詞。',true],
+ ['Can you explain why you were late?','遅れた理由を説明してくれる？','explain は理由の説明を求める。口調によっては説明責任を求める感じにもなる。',true],
+ ['Can you tell me when you left?','いつ出発したか教えてくれる？','when は時刻を聞く。遅れた理由とは別。',false]]);
+compare('ask',0,'最近ある店に行った友人。料理や雰囲気を聞いた。予約は頼んでいない。','その店について情報を尋ねたと伝える。',[
+ ['I asked her about the restaurant.','彼女にその店について聞いた。','about は質問の話題。',true],
+ ['I asked her for a restaurant recommendation.','彼女におすすめの店を教えてもらうよう頼んだ。','for は求める情報・物。特定の店の感想とは異なる。',false],
+ ['I asked her to book a table.','彼女に席の予約を頼んだ。','ask 人 to は行動の依頼。',false]]);
+compare('show',0,'使ったことのない機械がある。相手に実際に操作して見せてほしい。','言葉だけでなく実演を頼む。',[
+ ['Could you show me how it works?','動く仕組みを見せてくれる？','show は実演・視覚的提示を含みやすい。',true],
+ ['Could you tell me how it works?','仕組みを教えてくれる？','tell は情報を言葉で伝えても成立し、実演までは明示しない。',false],
+ ['Could you explain how it works?','仕組みを説明してくれる？','explain は理解できるよう説明する。実演は必須でない。',false]]);
+compare('show',1,'道を聞かれ、スマホの地図を開いて指で道順を示す。','言葉だけでなく、画面上で道順を示したい。',[
+ ['Let me show you how to get there.','そこへの行き方を見せるね。','show は見せて示す。画面を見せる場面に合う。',true],
+ ['Let me tell you how to get there.','そこへの行き方を教えるね。','tell は言葉による案内だけでも成立する。',false],
+ ['Let me explain how to get there.','そこへの行き方を説明するね。','explain は理解できる説明。画面の提示は特に明示しない。',false]]);
+compare('bring',0,'自分はパーティーの主催者。会場に来る友人にジュースを持ってきてほしい。','会場を到着点として、持参を頼む。',[
+ ['Can you bring some juice to the party?','パーティーにジュースを持ってきてくれる？','bring は話し手・聞き手や話題の到着点への移動。',true],
+ ['Can you take some juice to the party?','パーティーにジュースを持っていってくれる？','take は出発点から別の場所へ運ぶ視点。文法は正しいが主催者の迎える視点では bring が合う。',false],
+ ['Can you get some juice for the party?','パーティー用にジュースを用意してくれる？','get は入手・調達。会場への持参は明示しない。',false]]);
+compare('bring',1,'自宅で留守番するあなた。外出する友人に、玄関の荷物を車へ運ぶよう頼む。','自宅から車に持っていく視点で頼む。',[
+ ['Could you take this bag to the car?','この荷物を車に持っていってくれる？','今いる場所を出発点として運ぶ。',true],
+ ['Could you bring this bag to the car?','この荷物を車に持ってきてくれる？','車を到着点として捉えるなら成立するが、ここでは自宅から運び出す視点。',false],
+ ['Could you get this bag from the car?','車からこの荷物を取ってきてくれる？','from は起点。移動方向が逆。',false]]);
+compare('pick-up',0,'ホテルに到着した友人。車で迎えて一緒に移動する。','待ち合わせ場所へ車で迎えに行くと伝える。',[
+ ['I can pick you up outside the hotel.','ホテルの外まで迎えに行けるよ。','pick up は迎えて車などで移動する。',true],
+ ['I can collect you from the hotel.','ホテルまで迎えに行けるよ。','collect は特にイギリス英語で人を迎える意味でも自然。',true],
+ ['I can meet you outside the hotel.','ホテルの外で会えるよ。','meet は会うこと。車で迎えるとは限らない。',false]]);
+compare('care',0,'会場の予約がまだ済んでいない。自分が予約手続きを引き受ける。','予約を任せて、と伝える。',[
+ ["I'll take care of the reservation.",'予約は任せて。','take care of は必要な対応を引き受ける。',true],
+ ["I'll handle the reservation.",'予約は私が対応するよ。','handle は処理・対応する。これも自然。',true],
+ ["I'll look into the reservation.",'予約について調べるよ。','look into は調査。手続き完了まで引き受けるとは限らない。',false]]);
+compare('care',1,'疲れている友人と別れ際に話す。相手自身の健康を気遣う。','自分のことを大切にしてね、と伝える。',[
+ ['Take care of yourself.','自分を大切にしてね。','take care of は世話・健康に気を配る。',true],
+ ['Look after yourself.','体に気をつけてね。','look after も世話をする意味で自然。',true],
+ ['I care about you.','君を大切に思っているよ。','care about は気持ち・関心。相手に自分を大切にするよう促す意味ではない。',false]]);
+const relatedTips={
+ 'wait by':'wait by は目印のすぐそば。wait at は待ち合わせ地点、wait for は待つ相手・物、wait outside は外で待つ。',
+ 'pick 人 up ＋ wait by':'pick 人 up は迎える。wait by は目印のすぐそば、wait at は地点、wait for は待つ相手、wait outside は外で待つ。',
+ 'collect 人':'collect 人 は特にイギリス英語で迎えに行くこと。pick 人 up も自然。',
+ 'give 人 a ride':'車などに乗せて移動する。pick 人 up は迎えに行くことまで表す。',
+ 'help 人 do':'help 人 (to) do は to の有無どちらも可能。help 人 with 物事も使える。',
+ 'assist 人 with':'assist は help より改まった案内・業務などでよく使う。',
+ 'let 人 know if':'let 人 know は知らせる。if 以下は知らせる条件。if 以下が間接疑問なら「～かどうか」の意味にもなる。'
+};
+const qualityNotes={
+ 'make-food':'make は調理・準備全般（make coffee / make a sandwich）。cook は火を通す調理、brew はお茶やコーヒーの抽出。get は入手、have は食べる・飲むこと。make dinner と cook dinner は料理した場合どちらも自然。',
+ 'make-person':'make 人 物 / make 物 for 人 はどちらも自然。for は誰のためか。物が it の場合は make it for you が一般的。with は一緒に作る相手。受け手を示さない make breakfast も使える。',
+ 'buy-for':'buy 人 物 / buy 物 for 人 はほぼ同義。for は受益者、from は購入先、with は同行者。get 人 物 も買い物の文脈で自然だが、get は購入以外の入手も含む。',
+ 'give-hand':'give 人 a hand / lend 人 a hand は口語の手助け。help 人 (to) do / help 人 with 物事は汎用的。assist は業務・案内などでやや改まる。Can I help you? は申し出、Can you help me? は依頼。',
+ 'send':'send 人 物 / send 物 to 人 はどちらも自然。to は届く先、for は誰のためか。物が it なら send it to me が一般的。send a message / link / reminder / package。forward は届いたものの転送。',
+ 'tell':'tell 人 内容 / tell 人 about ＋話題 / tell 人 to do（指示）/ tell 人 wh節（情報）。let 人 know は知らせる、mention は少し言及する、explain は理解できるよう説明する。間接疑問は why you were late の語順。',
+ 'say':'say は発した言葉に焦点（say hello to 人 / say that ...）。tell は聞き手への情報伝達。explain は理解できるよう説明する。explain it to me が一般的で explain me it とはしない。',
+ 'ask':'ask 人 about 話題、ask 人 for 欲しいもの、ask 人 to do 頼む行動、ask 人 if/wh節 知りたい内容。Can I ask you...? は自分が尋ねる許可、Can you ask her...? は相手への依頼。間接疑問は where she lives の語順。',
+ 'show':'show 人 物 / show 物 to 人 は自然。show 人 how/what/where/which ... to do はやり方等を示す。show 人 how/where/what 主語＋動詞も使える。tell は言葉による伝達、explain は理解できる説明。必ずしも排他的でない。',
+ 'bring':'bring は話し手・聞き手や話題の到着点へ運ぶ視点、take は出発点から別の場所へ。行き先が同じでも視点で変わる。get は入手、bring back は持ち帰る、take back は戻す。',
+ 'pick-up':'pick 人 up は迎える・拾う・受け取る。人が代名詞なら pick me up。collect 人 は特に英で迎える意味。give 人 a ride は車に乗せる（迎えに行く意味は必須でない）。drop 人 off は降ろす。',
+ 'care':'take care of は世話・対処、look after は人や動物の世話、handle は処理・対応、deal with は問題や状況への対処。care about は大切に思う、care for は世話をする意味でも使う。'
+};
+for(const t of units[0].targets)t.note=qualityNotes[t.id];
+// 短文の関連練習。mainの初回チェック等には混ぜず、追加slotとして保存IDを維持。
+// [場面, 和訳, 英文, 今回の語句, 旧型ID(任意)]
+const relatedBank={
+ 'make-food':[
+ ['朝','コーヒーを淹れてくれる？','Could you make some coffee?','make coffee'],
+ ['帰宅','夕食はまだ作っていない。',"I haven't made dinner yet.",'make dinner'],
+ ['昼食','何か簡単なものを作ろう。',"Let's make something simple.",'make something simple'],
+ ['料理','今日はスープを作るよ。',"I'm making soup today.",'make soup'],
+ ['休日','彼はよく自分でパンを焼く。','He often makes his own bread.','make bread'],
+ ['休憩','緑茶を淹れようか？','Shall I brew some green tea?','brew tea'],
+ ['夕食','今日は誰が料理するの？',"Who's cooking dinner tonight?",'cook dinner'],
+ ['朝食','朝はたいてい卵料理を作る。','I usually make eggs for breakfast.','make eggs']],
+ 'make-person':[
+ ['家族','父にコーヒーを淹れた。','I made Dad some coffee.','make 人 coffee'],
+ ['友人','君に何を作ろうか？','What shall I make you?','make 人 what'],
+ ['体調','彼女に温かい飲み物を作ろう。',"Let's make her a hot drink.",'make 人 a drink'],
+ ['昼食','君のためにこれを作ったよ。','I made this for you.','make 物 for 人'],
+ ['訪問','子どもたちに何か作ってあげられる？','Can you make the kids something?','make 人 something'],
+ ['朝','今朝は彼に朝食を作らなかった。',"I didn't make him breakfast this morning.",'make 人 breakfast'],
+ ['来客','友人にレモネードを作っている。',"I'm making my friend some lemonade.",'make 人 lemonade'],
+ ['夕食','みんなの分のパスタを作るね。',"I'll make pasta for everyone.",'make 物 for 人']],
+ 'buy-for':[
+ ['買い物','牛乳を買ってきてくれる？','Could you get me some milk?','get 人 物'],
+ ['誕生日','彼女に何を買ったの？','What did you buy her?','buy 人 what'],
+ ['旅','自分用にお土産を買った。','I bought myself a souvenir.','buy oneself 物'],
+ ['店','君のために買ったんだ。','I bought it for you.','buy it for 人'],
+ ['仕事','みんなに飲み物を買おう。',"Let's buy everyone a drink.",'buy 人 a drink'],
+ ['駅','まだ彼の切符は買っていない。',"I haven't bought him a ticket yet.",'buy 人 a ticket'],
+ ['休日','弟に新しい靴を買うつもり。',"I'm going to buy my brother some new shoes.",'buy 人 shoes'],
+ ['買い物','何か欲しいものを買ってあげようか？','Can I buy you something?','buy 人 something']],
+ 'give-hand':[
+ ['引っ越し','この箱を運ぶのを手伝ってくれる？','Could you help me carry this box?','help 人 do'],
+ ['料理','夕食の準備を手伝うよ。',"I'll help you with dinner.",'help 人 with'],
+ ['準備','ちょっと手を貸してくれない？','Could you lend me a hand?','lend 人 a hand'],
+ ['職場','彼女が設営を手伝ってくれた。','She helped me set things up.','help 人 do'],
+ ['案内所','荷物についてお手伝いしましょうか？','May I assist you with your luggage?','assist 人 with'],
+ ['片付け','手伝いが必要なら教えてね。','Let me know if I can help with anything.','let 人 know if','let-me-know'],
+ ['会議','他に何か手伝えることはある？','Is there anything else I can help with?','help with'],
+ ['家事','彼はいつも私に手を貸してくれる。','He always gives me a hand.','give 人 a hand']],
+ 'send':[
+ ['連絡','着いたらメッセージを送ってね。','Send me a message when you arrive.','send a message'],
+ ['仕事','今朝、メールを送った。','I sent an email this morning.','send an email'],
+ ['旅行','写真を一枚送ってくれる？','Could you send me a photo?','send a photo'],
+ ['予定','そのリンクを彼にも送って。','Send him the link too.','send a link'],
+ ['仕事','まだファイルを送っていない。',"I haven't sent the file yet.",'send a file'],
+ ['約束','明日リマインダーを送るね。',"I'll send you a reminder tomorrow.",'send a reminder'],
+ ['会食','全員に招待状を送った？','Did you send everyone an invitation?','send an invitation'],
+ ['宅配','昨日、荷物を送った。','I sent a package yesterday.','send a package'],
+ ['打合せ','後で詳細を送ります。',"I'll send the details later.",'send the details'],
+ ['待合せ','現在地を送るね。',"I'll send you my location.",'send my location'],
+ ['メール','そのメールを転送してくれる？','Could you forward the email to me?','forward an email'],
+ ['再連絡','もう一度私に送ってくれる？','Can you send it to me again?','send it to 人']],
+ 'tell':[
+ ['相談','何があったのか教えて。','Tell me what happened.','tell 人 what'],
+ ['会話','どう感じているか教えてくれる？','Can you tell me how you feel?','tell 人 how'],
+ ['約束','いつ出発するか教えて。','Tell me when you leave.','tell 人 when'],
+ ['知らせ','予定が変わったら教えてね。','Let me know if your plans change.','let 人 know if','let-me-know'],
+ ['仕事','どこに保存したか教えてくれる？','Could you tell me where you saved it?','tell 人 where'],
+ ['友人','彼に待つよう伝えた。','I told him to wait.','tell 人 to'],
+ ['友人','昨日そのことを彼女に少し話した。','I mentioned it to her yesterday.','mention 物 to 人'],
+ ['相談','なぜそう思うのか教えて。','Tell me why you think that.','tell 人 why']],
+ 'say':[
+ ['挨拶','お母さんによろしく言ってね。','Say hello to your mom for me.','say hello to 人'],
+ ['会話','もう一度言ってくれる？','Could you say that again?','say that again'],
+ ['会話','別の言い方をさせて。','Let me say it another way.','say it another way','let-me-x'],
+ ['友人','彼女は私について何て言っていた？','What did she say about me?','say about'],
+ ['相談','そんなつもりで言ったんじゃない。',"I didn't mean to say that.",'mean to say'],
+ ['報告','彼女は遅れると言っていた。','She said she would be late.','say that 節'],
+ ['会話','どういう意味か説明させて。','Let me explain what I mean.','explain what'],
+ ['話し合い','君に何を言えばいいか分からない。',"I don't know what to say to you.",'what to say']],
+ 'ask':[
+ ['相談','一つお願いしてもいい？','Can I ask you for a favor?','ask 人 for','ask-for'],
+ ['友人','少しゆっくり話してもらっていい？','Can I ask you to speak a little slower?','ask 人 to','ask-to'],
+ ['初対面','研究について聞いてもいい？','Can I ask you about your research?','ask 人 about','ask-about'],
+ ['店','カードが使えるか店員に聞くよ。',"I'll ask the staff if we can pay by card.",'ask 人 if','ask-if'],
+ ['会話','何を心配しているのか彼女に聞いた。','I asked her what she was worried about.','ask 人 what'],
+ ['駅','どこで乗り換えるか聞いてみよう。',"Let's ask where to change trains.",'ask where to'],
+ ['相談','どう思うか彼に聞かなかった。',"I didn't ask him what he thought.",'ask 人 what'],
+ ['仕事','彼女にいつ来られるか聞いてくれる？','Can you ask her when she can come?','ask 人 when']],
+ 'show':[
+ ['料理','どう切るか見せてくれる？','Can you show me how to cut it?','show 人 how to'],
+ ['作業','どこを押せばいいか見せるね。',"I'll show you where to press.",'show 人 where to'],
+ ['店','どれを選べばいいか教えてくれる？','Can you show me which one to choose?','show 人 which one to'],
+ ['作業','次に何をすればいいか見せて。','Show me what to do next.','show 人 what to'],
+ ['家','鍵をどこに置いているか見せるね。',"I'll show you where I keep my keys.",'show 人 where 主語＋動詞'],
+ ['同僚','昨日何をしたのか見せてくれる？','Can you show me what you did yesterday?','show 人 what 主語＋動詞'],
+ ['趣味','彼女はどうやってチューニングするか見せてくれた。','She showed me how she tunes her guitar.','show 人 how 主語＋動詞'],
+ ['説明','それを私に見せて。','Show it to me.','show it to 人']],
+ 'bring':[
+ ['会場','明日はノートを持ってきてね。','Bring a notebook tomorrow.','bring a notebook'],
+ ['家','出かけるなら傘を持っていってね。','Take an umbrella when you go out.','take an umbrella'],
+ ['共有','旅行のお土産を持って帰るね。',"I'll bring back a souvenir from the trip.",'bring back'],
+ ['買い物','これを店に返品するつもり。',"I'm going to take this back to the store.",'take back'],
+ ['電話','何か持っていこうか？','Shall I bring anything?','bring anything'],
+ ['会社','明日、その書類を持ってきてもらえる？','Could you bring the document tomorrow?','bring a document'],
+ ['外出','水を持っていくのを忘れた。','I forgot to take some water with me.','take 物 with 人'],
+ ['台所','水を一杯持ってきてくれる？','Could you get me a glass of water?','get 人 a glass of water']],
+ 'pick-up':[
+ ['買い物','帰りに牛乳を買ってきてくれる？','Can you pick up some milk on your way?','pick up on your way','pick-up-on-way'],
+ ['駅','6時に迎えに行くね。',"I'll pick you up at six.",'pick 人 up'],
+ ['送迎','空港で降ろしてくれる？','Could you drop me off at the airport?','drop 人 off'],
+ ['友人','車に乗せてあげられるよ。','I can give you a ride.','give 人 a ride'],
+ ['待合せ','友人を迎えに行かないと。','I need to collect my friend.','collect 人'],
+ ['店','帰りに荷物を受け取った。','I picked up the package on my way home.','pick up a package'],
+ ['連絡','正面入口のそばで待ってて。','Wait by the main entrance.','wait by'],
+ ['迎え','図書館の外まで迎えに行くよ。入口のそばで待ってて。',"I'll pick you up outside the library. Wait by the entrance.",'pick 人 up ＋ wait by']],
+ 'care':[
+ ['家族','今日は犬の世話をするよ。',"I'll look after the dog today.",'look after'],
+ ['職場','その問題は私が対応するよ。',"I'll deal with the problem.",'deal with'],
+ ['予定','その手続きは対応できる？','Can you handle the paperwork?','handle paperwork'],
+ ['家','洗濯はもう済ませたよ。',"I've taken care of the laundry.",'take care of'],
+ ['友人','君がどう感じているかを大切に思ってる。','I care about how you feel.','care about how'],
+ ['家族','母は祖父の世話をしている。','My mom is taking care of my grandpa.','take care of 人'],
+ ['仕事','一人で全部対応する必要はないよ。',"You don't have to deal with everything on your own.",'deal with'],
+ ['別れ際','体に気をつけて。また話そう。','Take care of yourself. Talk to you soon.','take care of yourself']]
+};
+for(const t of units[0].targets){
+ for(const [scene,ja,en,focus,source] of relatedBank[t.id]){
+  const slot=t.examples.length;t.examples.push({id:t.id+'-'+slot,target:t.id,slot,role:'related',scene,ja,en,focus,...(relatedTips[focus]?{tip:relatedTips[focus]}:{}),...(source?{patternSource:source}:{})});
+ }
+}
+
 const answerRefs=new Map(),ref=(en,key)=>{if(!en)return;const k=norm(en);if(!answerRefs.has(k))answerRefs.set(k,[]);answerRefs.get(k).push(key);};
 for(const t of D.targets){for(const q of t.examples)ref(q.en,t.id+':example:'+q.slot);
  D.nuances.filter(q=>q.target===t.id).forEach((q,i)=>ref(q.en,t.id+':nuance:'+i));

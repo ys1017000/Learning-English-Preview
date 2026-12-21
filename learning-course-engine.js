@@ -7,9 +7,13 @@ const stages={
  speaking:[['listen','音声を聞き分ける','似た意味から聞き分ける'],['fast','型の高速反復','ヒントなしで異なる英文を2回発話'],['nuance','伝え方を使い分ける','場面に合わせ自分で英文を作る'],['react','聞いて英語で返す','訳さず会話に反応する'],['transfer','初めての場面で応用','理由・意見・提案などを自分で組み合わせる'],['check','混合定着チェック','未出の英文・既習表現で確認']]
 };
 const oldListen=['listen','聞いて分かる（旧練習）','音声の聞き分け'];
-const validStage=(m,s)=>!!(stages[m]?.some(x=>x[0]===s)||(m==='expression'&&s==='listen'));
-const stageInfo=(m,s)=>stages[m]?.find(x=>x[0]===s)||(m==='expression'&&s==='listen'?oldListen:null);
-const labels={recall:'語句の想起',contrast:'似た表現の選択',listen:'聞き取り',build:'語順',fast:'瞬間発話',nuance:'ニュアンス',react:'会話反応',transfer:'応用'};
+const relatedSpec=s=>{
+ const match=typeof s==='string'&&s.match(/^(all|learned|[a-z-]+)-(10|20|30)$/);
+ return match&&(match[1]==='all'||match[1]==='learned'||d.byId(match[1]))?{target:match[1],count:Number(match[2])}:null;
+};
+const validStage=(m,s)=>!!((m==='related'&&relatedSpec(s))||stages[m]?.some(x=>x[0]===s)||(m==='expression'&&s==='listen'));
+const stageInfo=(m,s)=>m==='related'&&relatedSpec(s)?[s,'関連表現の発話','短文を自力で思い出す']:stages[m]?.find(x=>x[0]===s)||(m==='expression'&&s==='listen'?oldListen:null);
+const labels={recall:'語句の想起',contrast:'似た表現の選択',listen:'聞き取り',build:'語順',fast:'瞬間発話',nuance:'ニュアンス',react:'会話反応',transfer:'応用',related:'関連表現の発話'};
 const intervals=[1,3,7,14,30];
 const today=()=>{const x=new Date();return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/86400000;};
 const empty=()=>({records:{},sessions:{},finished:{},seen:{},recent:{},order:{}});
@@ -82,6 +86,7 @@ function poolFor(s,t,kind,opts={}){
  const reserve=q=>q.role==='check'||(!q.role&&q.slot===4);
  if(opts.check&&firstCheck){const held=all.filter(q=>q.role==='check');if(held.length)return held;}
  const open=all.filter(q=>!reserve(q)||(!firstCheck&&opts.check));
+ if(kind==='related')return open.filter(q=>q.role==='related');
  if(kind==='recall')return open.filter(q=>q.role==='recall'&&q.gap);
  if(kind==='listen')return open.filter(q=>q.role==='listen'&&q.distractors?.length===2);
  if(kind==='react')return open.filter(q=>q.audio&&q.audioJa);
@@ -117,6 +122,22 @@ function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01
  }
  if(!validStage(mode,stage))return [];
  unit=d.unit(unit).id;
+ if(mode==='related'){
+  const spec=relatedSpec(stage);
+  const targets=spec.target==='learned'?d.targets.filter(t=>learned(s,t.id)):d.unit(unit).targets.filter(t=>spec.target==='all'||t.id===spec.target);
+  const priority=t=>{const r=s.records[t.id+':related'];return r?(r.due<=day?4:0)+(!r.ok?2:0):1;};
+  const batches=shuffle(targets,rng).sort((a,b)=>priority(b)-priority(a)).map(t=>{
+   const last=s.recent[t.id+':related'];
+   const rows=shuffle(poolFor(s,t,'related'),rng).sort((a,b)=>Number(a.slot===last)-Number(b.slot===last)||seenTotal(s,t,a,'related')-seenTotal(s,t,b,'related'));
+   return rows.map(q=>({target:t.id,kind:'related',slot:q.slot}));
+  }).filter(a=>a.length);
+  const items=[];
+  // 一巡ごとに異なる表現を混ぜ、同じ例文はセット内に一度だけ。
+  while(items.length<spec.count&&batches.some(a=>a.length)){
+   for(const batch of batches){if(batch.length&&items.length<spec.count)items.push(batch.shift());}
+  }
+  return items;
+ }
  const sessionKey=sk(mode,stage,unit);
  let list=shuffle(d.unit(unit).targets,rng);
  if(list[0]?.id===s.order[sessionKey]&&list.length>1)list.push(list.shift());
@@ -155,7 +176,9 @@ function record(s,item,ok,day=today(),assessment=null){
   if(p.due<=day&&item.slot!==p.slot){level=Math.min(p.level+1,intervals.length-1);due=day+intervals[level];}
   else{level=p.level;due=p.due;slot=p.slot;}
  }
- s.records[id]={...p,target:item.target,kind:item.kind,slot,level,due,ok:!!ok,attempts:(p?.attempts||0)+1,...(assessment?{assessment}:{} )};
+ // 同じ日の関連練習で一度苦手とした型は、別の語句が言えたことだけでは消さない。
+ const retainedWeak=item.kind==='related'&&ok&&p&&!p.ok&&p.due>day;
+ s.records[id]={...p,target:item.target,kind:item.kind,slot,level,due,ok:!!ok&&!retainedWeak,attempts:(p?.attempts||0)+1,...(!retainedWeak&&assessment?{assessment}:{} )};
  // 合同課題で別表現も練習するが、個別に検証できないため旧表現の習熟度は自動で上げない。
 }
 function dueRows(s=load()||empty(),day=today()){
@@ -177,6 +200,14 @@ function retry(s,mode,stage,old,rng=Math.random,all=false,unit='u01'){
   const excluded=[r.slot,...items.filter(x=>x.target===r.target&&x.kind===r.kind).map(x=>x.slot)];
   const t=d.byId(r.target),opts={combined:r.source==='combined'};
   let slot=choose(s,t,r.kind,rng,excluded,opts);
+  if(r.kind==='related'){
+   const candidates=poolFor(s,t,r.kind).filter(q=>!excluded.includes(q.slot));
+   if(!candidates.length)continue;
+   // 同じセットの他の問題も可能な限り避ける。
+   const unused=candidates.filter(q=>!old.items.some(x=>x.target===r.target&&x.kind===r.kind&&x.slot===q.slot));
+   const pool=unused.length?unused:candidates;
+   slot=shuffle(pool,rng).sort((a,b)=>seenTotal(s,t,a,r.kind)-seenTotal(s,t,b,r.kind))[0].slot;
+  }
   // 組み合わせ再挑戦でも同じ解答の暗唱にしない。単独応用の別場面を用いる場合もある。
   if(r.source==='combined'&&(slot===null||slot===r.slot)){slot=choose(s,t,r.kind,rng,excluded);opts.combined=false;}
   if(slot!==null)items.push({target:r.target,kind:r.kind,slot,source:opts.combined?'combined':r.source==='combined'?'current':r.source});

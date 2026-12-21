@@ -9,7 +9,7 @@ const D=ctx.window.LEARNING_COURSE_DATA,L=ctx.window.LEARNING_COURSE;
 assert.equal(D.targets.length,18);assert.equal(D.units.length,2);assert.equal(D.units[0].targets.length,12);assert.equal(D.units[1].targets.length,6);
 assert.equal(D.nuances.length,36);assert.equal(D.contrasts.length,36);
 const examples=D.targets.flatMap(t=>t.examples);
-assert.equal(examples.length,288);assert.equal(new Set(examples.map(x=>x.id)).size,examples.length);
+assert.equal(examples.length,388);assert.equal(new Set(examples.map(x=>x.id)).size,examples.length);
 for(const t of D.targets){
  assert(t.en&&t.ja&&t.note);assert.equal(t.examples.filter(q=>q.role==='recall').length,2);
  assert.equal(t.examples.filter(q=>q.role==='listen').length,2);
@@ -222,4 +222,42 @@ multiView.act('',{choice:correctIndex});
 assert.equal((multiView.screen.innerHTML.match(/lc-correct/g)||[]).length,2);
 assert(multiView.screen.innerHTML.includes('あなたの回答'));
 assert.equal(L.load().sessions['expression:contrast'].results[0].ok,true);
-console.log('p41: normalized word tiles, duplicate words, tap, keyboard and pointer ordering; alteration-safe assessment, multiple accepted choices, transactional save, auto-advance; 18 expressions, 288 examples, 36 contrasts, 36 nuance tasks; unit01 132 learning opportunities, unit02 102 when previously learned (30 prior + 6 combined); role variation, held-out check, mixed practice, storage, resume and UI tests OK');
+// Optional associated short sentences: preserve the 132 core training opportunities.
+const relatedRows=D.units[0].targets.flatMap(t=>t.examples.filter(q=>q.role==='related'));
+assert.equal(relatedRows.length,100);
+assert.equal(new Set(D.units[0].targets.flatMap(t=>t.examples.map(q=>D.normalise(q.en)))).size,292);
+assert(relatedRows.every(q=>q.slot>=16&&q.focus));
+vm.runInContext(fs.readFileSync(__dirname+'/pattern-data.js','utf8'),ctx);
+const PT=ctx.window.PT;
+for(const q of relatedRows.filter(q=>q.patternSource)){
+ const p=PT.byId(q.patternSource);
+ assert(p&&p.slots.some(sl=>D.normalise(PT.sentence(p,sl[1]))===D.normalise(q.en)),q.en);
+}
+vm.runInContext(fs.readFileSync(__dirname+'/kana-data.js','utf8'),ctx);
+for(const w of ['mug','sauce','entrance','clerk','son'])assert(/^[ァ-ヿー]+$/.test(ctx.window.KANA_DICT[w]));
+const rs=L.empty(),rel=L.session('related','all-20',rs,true,rng,day,'u01');
+assert.equal(rel.items.length,20);assert.equal(new Set(rel.items.map(x=>x.target+':'+x.slot)).size,20);
+assert(rel.items.every(x=>L.example(x).role==='related'));
+assert.equal(L.plan('related','send-10',rs,rng,day,'u01').length,10);
+assert.equal(L.plan('related','all-30',rs,rng,day,'u02').length,0);
+assert.equal(L.plan('related','learned-20',L.empty(),rng,day,'u01').length,0);
+const firstRelated=rel.items[0];
+assert(L.commit(rs,'related','all-20',rel,false,day,'u01',{method:'self',outcome:'unable'}));
+assert.equal(L.session('related','all-20',L.load(),false,rng,day,'u01').pos,1);
+assert(L.plan('related','learned-20',rs,rng,day,'u01').every(x=>x.target===firstRelated.target));
+const dueRel=L.plan('review','due',rs,rng,day+1).find(x=>x.target===firstRelated.target&&x.kind==='related');
+assert(dueRel&&dueRel.slot!==firstRelated.slot&&L.example(dueRel).role==='related');
+L.record(rs,{...firstRelated,slot:dueRel.slot},true,day,{method:'self',outcome:'quick'});
+assert.equal(rs.records[firstRelated.target+':related'].ok,false);
+assert.equal(rs.records[firstRelated.target+':related'].assessment.outcome,'unable');
+const newRel=L.plan('related','all-20',rs,rng,day+1,'u01');
+assert.equal(newRel[0].target,firstRelated.target);assert.notEqual(newRel[0].slot,firstRelated.slot);
+assert(!L.plan('speaking','fast',rs,rng,day,'u01').some(x=>L.example(x).role==='related'));
+const overviewRelated=view('?mode=expression&unit=u01');assert(overviewRelated.screen.innerHTML.includes('関連表現トレーニング'));
+const relatedMenu=view('?mode=related&unit=u01');assert(relatedMenu.screen.innerHTML.includes('ランダム練習（100例）')&&relatedMenu.screen.innerHTML.includes('続きから：20問'));
+const relatedUI=view('?mode=related&unit=u01&stage=send-10');
+assert(relatedUI.screen.innerHTML.includes('発話開始までの目安')&&relatedUI.screen.innerHTML.includes('マイク'));
+for(let i=0;i<10;i++){relatedUI.act('reveal');assert(relatedUI.screen.innerHTML.includes('今回の練習対象：'));relatedUI.act(i===0?'alternative':'ok');}
+assert(relatedUI.screen.innerHTML.includes('練習完了')&&relatedUI.screen.innerHTML.includes('関連練習を選ぶ'));
+relatedUI.act('retry');assert(relatedUI.screen.innerHTML.includes('1 / 1'));
+console.log('p42: 100 associated examples, 8 reused pattern sentences, related oral practice/resume/weak priority/due and retry; p41: normalized word tiles, duplicate words, tap, keyboard and pointer ordering; alteration-safe assessment, multiple accepted choices, transactional save, auto-advance; 18 expressions, 388 examples, 36 contrasts, 36 nuance tasks; unit01 132 learning opportunities, unit02 102 when previously learned (30 prior + 6 combined); role variation, held-out check, mixed practice, storage, resume and UI tests OK');
