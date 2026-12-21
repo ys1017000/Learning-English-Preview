@@ -23,6 +23,43 @@ function load(){
 }
 function save(s){if(!s||blocked)return false;try{localStorage.setItem(key,JSON.stringify(s));failed=false;return true;}catch(e){failed=true;return false;}}
 function shuffle(a,rng=Math.random){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// 語順タイルは教材の原文を変更せず、文頭由来の大文字・文末記号だけを隠す。
+const wordIntrinsicCase=new Set(['I','Dad','Mom','Mum','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday','January','February','March','April','June','July','August','September','October','November','December','English','Japanese']);
+function wordTiles(en,keepCase=[]){
+ const proper=new Set([...wordIntrinsicCase,...keepCase]);let start=true;
+ return en.trim().split(/\s+/).filter(Boolean).map((raw,i)=>{
+  // 文中のコンマ・ハイフン・短縮形・引用符は残す。文末記号だけ取り除く。
+  const abbreviation=/^(?:Mr|Mrs|Ms|Dr|Prof|St)\.$|^(?:[A-Z]\.){2,}$/.test(raw);
+  const end=!abbreviation&&/[.!?]+(?=["”’')\]]*$)/.test(raw);
+  let word=end?raw.replace(/[.!?]+(?=["”’')\]]*$)/,''):raw;
+  const bare=word.replace(/^["“'‘([{]+/,'').replace(/[,;:"”')\]]+$/,'');
+  const intrinsic=abbreviation||proper.has(bare)||/^I(?:['’][a-z]+)?$/.test(bare)||/[A-Z].*[A-Z]/.test(bare);
+  if(start&&!intrinsic)word=word.replace(/^(["“'‘([{]*)([A-Z])/,(_,prefix,c)=>prefix+c.toLowerCase());
+  start=end;
+  return {i,word};
+ });
+}
+function wordSequence(tiles,ids){
+ const byId=new Map(tiles.map(t=>[t.i,t.word]));
+ return ids.map(i=>byId.get(i));
+}
+function wordOrderCorrect(tiles,ids){
+ if(ids.length!==tiles.length||new Set(ids).size!==ids.length)return false;
+ const canonical=tiles.slice().sort((a,b)=>a.i-b.i).map(t=>t.word);
+ return wordSequence(tiles,ids).every((word,i)=>word===canonical[i]);
+}
+function moveWord(ids,id,index){
+ if(!ids.includes(id)||!Number.isInteger(index)||index<0||index>=ids.length)return ids.slice();
+ const result=ids.filter(x=>x!==id);result.splice(index,0,id);return result;
+}
+function shuffledWords(tiles,rng=Math.random){
+ const out=shuffle(tiles,rng);
+ if(out.length>1&&wordOrderCorrect(tiles,out.map(t=>t.i))){
+  const other=out.findIndex(t=>t.word!==out[0].word);
+  if(other>0)[out[0],out[other]]=[out[other],out[0]];
+ }
+ return out;
+}
 const sk=(mode,stage,unit='u01')=>mode==='review'||unit==='u01'?mode+':'+stage:mode+':'+stage+':'+unit;
 const unitOf=t=>t?.unit||'u01';
 function example(item){
@@ -174,5 +211,5 @@ function summary(s=load()||empty(),unit=null){
  const records=Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&(!unit||unitOf(d.byId(r.target))===unit));
  return {due:dueRows(s).filter(r=>!unit||unitOf(d.byId(r.target))===unit).length,targets:new Set(records.map(r=>r.target)).size,attempts:records.reduce((n,r)=>n+(r.attempts||0),0),long:new Set(records.filter(r=>r.level>=2&&r.ok&&['fast','react','transfer','nuance'].includes(r.kind)).map(r=>r.target)).size,next:records.filter(r=>r.due>today()).sort((a,b)=>a.due-b.due)[0]?.due};
 }
-window.LEARNING_COURSE={key,revision,stages,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment};
+window.LEARNING_COURSE={key,revision,stages,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,wordTiles,wordSequence,wordOrderCorrect,moveWord,shuffledWords};
 })();

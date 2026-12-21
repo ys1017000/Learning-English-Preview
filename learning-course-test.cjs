@@ -98,16 +98,41 @@ for(let seed=0;seed<20;seed++){
   st.finished[L.sk(mode,stage,'u01')]={day};
  }
 }
+// Word-order display is independent of the original English and correct answers are value-based.
+const words=(en,keepCase)=>Array.from(L.wordTiles(en,keepCase),t=>t.word);
+assert.deepEqual(words("Could you help me?"),["could","you","help","me"]);
+assert.deepEqual(words("I'll ask Dad. I'm ready!"),["I'll","ask","Dad","I'm","ready"]);
+assert.deepEqual(words("I’ll ask Mom."),["I’ll","ask","Mom"]);
+assert.deepEqual(words("London is lovely.",["London"]),["London","is","lovely"]);
+assert.deepEqual(words("Dad can help. Can you?"),["Dad","can","help","can","you"]);
+assert.deepEqual(words("Sorry, I can't go."),["sorry,","I","can't","go"]);
+assert.deepEqual(words("Dr. Smith is here."),["Dr.","Smith","is","here"]);
+assert.deepEqual(words("Wait by the main entrance!"),["wait","by","the","main","entrance"]);
+const duplicate=L.wordTiles("We can do what we can.",[]);
+assert(L.wordOrderCorrect(duplicate,[0,5,2,3,4,1]),'equal words swapped by identity are still correct');
+assert(!L.wordOrderCorrect(duplicate,[0,1,2,3,4,1]),'a real tile cannot be reused');
+assert(!L.wordOrderCorrect(duplicate,[0,2,1,3,4,5]),'incorrect sequence');
+assert.deepEqual(Array.from(L.moveWord([7,3,5],7,2)),[3,5,7]);
+assert.deepEqual(Array.from(L.moveWord([7,3,5],5,0)),[5,7,3]);
+assert.deepEqual(Array.from(L.moveWord([7,3,5],5,-1)),[7,3,5]);
+for(const q of examples){
+ const tokens=L.wordTiles(q.en,q.keepCase||[]);assert(tokens.length&&tokens.every(t=>t.word.length));
+ assert.equal(new Set(tokens.map(t=>t.i)).size,tokens.length);
+ assert(L.wordOrderCorrect(tokens,tokens.map(t=>t.i)));
+ const random=L.shuffledWords(tokens,()=>.999);
+ if(new Set(tokens.map(t=>t.word)).size>1)assert(!L.wordOrderCorrect(tokens,random.map(t=>t.i)));
+}
 // Minimal UI simulation, no access to the user's browser/session.
 const script=fs.readFileSync(__dirname+'/learning-course.html','utf8').match(/<script>\s*([\s\S]*?)<\/script>/)[1];
 function view(query){
- const elements=new Map();let lastSpoken='';
+ const elements=new Map();let lastSpoken='',pointerTarget=null;
  const el=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',hidden:false,events:{},value:'',addEventListener(k,f){this.events[k]=f;}});return elements.get(id);};
  const w=ctx.window;w.COURSE_VOICE={controls:(id)=>'<button data-act="mic">マイク</button><textarea id="'+id+'"></textarea>',cancel(){},toggle(){}};w.SPEAKING_REVIEW={mount(){}};w.scrollTo=()=>{};w.addEventListener=()=>{};
- const env=vm.createContext({window:w,document:{getElementById:el},EA:{esc:x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'),speak:t=>lastSpoken=t,updateStreakBadge(){}},location:{search:query},URLSearchParams,Date,Math,setInterval:()=>1,clearInterval:()=>{}});
+ const env=vm.createContext({window:w,document:{getElementById:el,elementFromPoint:()=>pointerTarget},EA:{esc:x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'),speak:t=>lastSpoken=t,updateStreakBadge(){}},location:{search:query},URLSearchParams,Date,Math,setInterval:()=>1,clearInterval:()=>{}});
  vm.runInContext(script,env);
  const screen=el('lcScreen'),act=(a,other={})=>screen.events.click({target:{closest:()=>({dataset:{act:a,...other}})}});
- return {screen,act,el,spoken:()=>lastSpoken};
+ screen.setPointerCapture=()=>{};screen.hasPointerCapture=()=>false;screen.contains=()=>true;
+ return {screen,act,el,spoken:()=>lastSpoken,point:x=>{pointerTarget=x;}};
 }
 let ui=view('?mode=expression');
 assert(ui.screen.innerHTML.indexOf('表現力コース')<ui.screen.innerHTML.indexOf('発話力コース'));
@@ -157,8 +182,28 @@ let listening=view('?mode=speaking&stage=listen');const planned=L.load().session
 assert(!listening.screen.innerHTML.includes(q.en));assert.equal((listening.screen.innerHTML.match(/data-choice=/g)||[]).length,3);
 listening.act('transcript');assert(listening.screen.innerHTML.includes('lc-model'));listening.act('skip');assert(listening.screen.innerHTML.includes('聞き取れなかった'));
 let build=view('?mode=expression&stage=build');const bq=L.example(L.load().sessions['expression:build'].items[0]);
-for(let i=0;i<bq.en.split(' ').length;i++)build.act('',{chip:String(i)});
-build.act('check');assert(build.screen.innerHTML.includes('正解'));build.act('next');assert(L.load().sessions['expression:build'].pos===1);
+const tokenCount=L.wordTiles(bq.en,bq.keepCase||[]).length;
+const placedIds=()=>Array.from(build.screen.innerHTML.matchAll(/data-placed="(\d+)"/g),m=>Number(m[1]));
+assert(tokenCount>1);
+build.act('',{chip:'1'});build.act('',{chip:'0'});
+assert.deepEqual(placedIds(),[1,0]);assert(!build.screen.innerHTML.includes('data-chip="1"'));
+build.screen.events.keydown({target:{closest:()=>({dataset:{remove:'1'}})},key:'ArrowRight',preventDefault(){}});
+assert.deepEqual(placedIds(),[0,1]);
+build.act('',{remove:'0'});assert.deepEqual(placedIds(),[1]);assert(build.screen.innerHTML.includes('data-chip="0"'));
+build.act('',{chip:'0'});assert.deepEqual(placedIds(),[1,0]);
+const tile=id=>({dataset:{placed:String(id)},classList:{add(){},remove(){}},closest(){return this;}});
+const sourceTile=tile(1),targetTile=tile(0),grip={dataset:{drag:'1'},closest(sel){return sel==='[data-drag]'?this:sourceTile;}};
+const pointer=(target,x,y)=>({target,button:0,pointerId:7,clientX:x,clientY:y,preventDefault(){}});
+build.screen.events.pointerdown(pointer(grip,0,0));build.point(targetTile);
+build.screen.events.pointermove(pointer(grip,25,10));build.screen.events.pointercancel(pointer(grip,25,10));
+assert.deepEqual(placedIds(),[1,0],'canceled drag does not reorder');
+build.screen.events.pointerdown(pointer(grip,0,0));build.screen.events.pointermove(pointer(grip,25,10));
+build.screen.events.pointerup(pointer(grip,25,10));assert.deepEqual(placedIds(),[0,1]);
+for(let i=2;i<tokenCount;i++)build.act('',{chip:String(i)});
+assert.equal(placedIds().length,tokenCount);
+build.act('check');assert(build.screen.innerHTML.includes('正解')&&build.screen.innerHTML.includes('あなたの回答'));
+assert(build.screen.innerHTML.includes(bq.en.replace(/'/g,'&#39;').replace(/"/g,'&quot;')));
+build.act('next');assert(L.load().sessions['expression:build'].pos===1);
 let transfer=view('?mode=speaking&stage=transfer');const tq=L.example(L.load().sessions['speaking:transfer'].items[0]);
 assert(transfer.screen.innerHTML.includes(tq.goal)&&!transfer.screen.innerHTML.includes(tq.en));transfer.act('reveal');assert(transfer.screen.innerHTML.includes('確認点：'));
 // Saving from feedback should retry the same problem without losing an earlier result.
@@ -177,4 +222,4 @@ multiView.act('',{choice:correctIndex});
 assert.equal((multiView.screen.innerHTML.match(/lc-correct/g)||[]).length,2);
 assert(multiView.screen.innerHTML.includes('あなたの回答'));
 assert.equal(L.load().sessions['expression:contrast'].results[0].ok,true);
-console.log('p40: alteration-safe assessment, multiple accepted choices, transactional save, auto-advance; 18 expressions, 288 examples, 36 contrasts, 36 nuance tasks; unit01 132 learning opportunities, unit02 102 when previously learned (30 prior + 6 combined); role variation, held-out check, mixed practice, storage, resume and UI tests OK');
+console.log('p41: normalized word tiles, duplicate words, tap, keyboard and pointer ordering; alteration-safe assessment, multiple accepted choices, transactional save, auto-advance; 18 expressions, 288 examples, 36 contrasts, 36 nuance tasks; unit01 132 learning opportunities, unit02 102 when previously learned (30 prior + 6 combined); role variation, held-out check, mixed practice, storage, resume and UI tests OK');

@@ -9,6 +9,14 @@
 .lc-overview{display:grid;gap:.75rem}.lc-titlebar{display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin-bottom:.8rem}.lc-titlebar h1{font-size:1.25rem;line-height:1.35;margin:0}.lc-titlebar a{font-size:.82rem;flex-shrink:0;color:var(--primary)}
 .lc-card-title{font-size:1.1rem;margin:0 0 .35rem}.lc-small{font-size:.84rem;color:var(--text-muted);line-height:1.55}.lc-stages{display:grid;gap:.55rem;margin:.8rem 0}.lc-stage{display:flex;gap:.6rem;align-items:center;padding:.75rem;border:1px solid var(--border);border-radius:12px;text-decoration:none;color:var(--text);min-width:0}.lc-stage span:first-child{flex:0 0 1.8rem;display:grid;place-items:center;height:1.8rem;border:1px solid var(--border);border-radius:50%;font-weight:700;color:var(--primary)}.lc-stage strong,.lc-stage small{display:block;line-height:1.45}.lc-stage small{color:var(--text-muted);font-size:.77rem}.lc-stage em{font-style:normal;color:var(--primary);font-size:.75rem;margin-left:auto;flex-shrink:0}
 .lc-actions{display:grid;gap:.55rem;margin:.9rem 0 0}.lc-actions>*{white-space:normal;min-width:0}.lc-scene{font-size:.83rem;padding:.55rem .7rem;border:1px solid var(--border);border-radius:9px;color:var(--text-muted);margin:.5rem 0 .8rem;line-height:1.45}.lc-scene b{display:block;font-size:.72rem;margin-bottom:.15rem}.lc-question{font-size:1.06rem;font-weight:650;line-height:1.6;margin:.65rem 0}.lc-progress{background:var(--border);height:6px;border-radius:8px;overflow:hidden;margin:.5rem 0 1rem}.lc-progress>span{display:block;height:100%;background:var(--primary)}.lc-count{display:flex;justify-content:space-between;gap:.5rem;font-size:.83rem;color:var(--text-muted)}.lc-model{border:1px solid var(--border);border-radius:12px;padding:.75rem;margin:.65rem 0;overflow-wrap:anywhere}.lc-model strong{color:var(--primary);font-size:1.1rem;line-height:1.5}.lc-model p{margin:.35rem 0 0;font-size:.88rem;line-height:1.5}.lc-model button{margin-top:.55rem}.lc-choice{display:block;width:100%;padding:.8rem;border-radius:12px;background:var(--card-bg);color:var(--text);border:2px solid var(--border);font:inherit;line-height:1.5;text-align:left;overflow-wrap:anywhere}.lc-choice:disabled{opacity:1;cursor:default}.lc-correct{background:#174b36!important;border-color:#72e5a5!important;color:#e6ffef!important}.lc-wrong{background:#692c3d!important;border-color:#ff94a7!important;color:#fff1f3!important}.lc-feedback{margin-top:.8rem;border-top:1px solid var(--border);padding-top:.7rem}.lc-feedback h3{font-size:1rem;margin:.25rem 0}.lc-chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0}.lc-chips button{width:auto;max-width:100%;padding:.48rem .7rem;white-space:normal;overflow-wrap:anywhere}.lc-assembled{padding:.65rem;border:1px dashed var(--border);border-radius:10px;min-height:54px;line-height:1.6}.lc-completion{padding:.75rem 0 0;border-top:1px solid var(--border);margin-top:1rem}.lc-completion h3{margin:0 0 .4rem}.lc-empty{text-align:center;padding:1rem}.lc-meta{display:flex;gap:.5rem;flex-wrap:wrap}.lc-meta>span{flex:1;min-width:86px;border:1px solid var(--border);border-radius:10px;padding:.65rem;font-size:.75rem;color:var(--text-muted)}.lc-meta b{display:block;font-size:1.22rem;color:var(--text);margin:.13rem 0}.lc-guide{margin-top:1rem}.lc-guide summary{font-size:.84rem;color:var(--primary);cursor:pointer}.lc-guide p{margin:.45rem 0}.lc-warning{color:var(--text);border:1px solid var(--warn,#d99b28);padding:.55rem;border-radius:8px;font-size:.8rem}.lc-nav{display:flex;gap:.5rem;margin-bottom:1rem}.lc-nav a{flex:1;min-width:0;text-align:center;font-size:.85rem;padding:.65rem .3rem}.lc-note{margin:.35rem 0;color:var(--text-muted);font-size:.84rem}.lc-colloc{font-weight:700;font-size:1.05rem;color:var(--primary);margin:.45rem 0}.lc-model [lang=en]{white-space:normal}.lc-course-tabs a[aria-current=page]{background:var(--primary);color:var(--bg,#101726);border:1px solid var(--primary);font-weight:700}.lc-course-tabs a:not([aria-current]){background:var(--card-bg);color:var(--text);border:1px solid var(--border)}.lc-unit-list{display:grid;gap:.4rem;margin:0 0 .85rem}.lc-unit-list a{padding:.6rem .7rem;border:1px solid var(--border);border-radius:10px;text-decoration:none;color:var(--text);font-size:.85rem;line-height:1.4}.lc-unit-list a[aria-current=page]{border-color:var(--primary);color:var(--primary);font-weight:700}.lc-explain{font-size:.85rem;padding:.55rem .65rem;border-left:3px solid var(--border);line-height:1.55;margin:0 0 .2rem}.lc-explain b{display:block}.lc-gap{font-size:1.13rem;font-weight:650;line-height:1.65;overflow-wrap:anywhere}.lc-source{font-size:.77rem;color:var(--primary);margin:.1rem 0 .6rem}.lc-choice:focus-visible,.lc-stage:focus-visible,.lc-nav a:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+/* 選択語は折り返し、つかむ部分だけタッチ移動を有効化（周囲はスクロール可能）。 */
+.lc-word-area{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;min-width:0}
+.lc-placed{display:inline-flex;align-items:stretch;max-width:100%;min-width:0;border:1px solid var(--border);border-radius:10px;background:var(--card-bg);overflow:hidden}
+.lc-word-remove{font:inherit;min-height:44px;padding:.48rem .6rem;max-width:100%;min-width:0;overflow-wrap:anywhere;background:transparent;color:var(--text);border:0;cursor:pointer}
+.lc-word-remove:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.lc-grip{display:flex;align-items:center;justify-content:center;min-width:44px;padding:0 .25rem;border-left:1px solid var(--border);color:var(--text-muted);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.lc-grip:active{cursor:grabbing}.lc-placed.lc-dragging{opacity:.55}.lc-placed.lc-drop-target{outline:2px solid var(--primary);outline-offset:1px}
+.lc-chips [data-chip]{min-height:44px}
 @media(max-width:420px){.container{padding:1rem .75rem}.card{padding:1rem}.lc-titlebar h1{font-size:1.1rem}.lc-stage{padding:.65rem .55rem}}
 </style>
 </head>
@@ -26,7 +34,7 @@
 const $=id=>document.getElementById(id),e=EA.esc,D=window.LEARNING_COURSE_DATA,L=window.LEARNING_COURSE,params=new URLSearchParams(location.search),screen=$('lcScreen');
 if(!D?.units||!L?.validStage){screen.innerHTML='<div class="card">教材の更新がまだ揃っていません。アプリを開き直してください。</div>';return;}
 const mode=['expression','speaking','review'].includes(params.get('mode'))?params.get('mode'):'expression',stage=mode==='review'?'due':params.get('stage'),unit=D.unit(params.get('unit')),unitId=unit.id,active=mode==='review'?params.get('practice')==='1':L.validStage(mode,stage);
-let state=L.load()||L.empty(),session=null,item=null,q=null,phase='question',draft='',selection=null,assembled=[],order=[],choices=[],heard=false,assisted=false,plays=0,stuck=false,playing=false,playEpoch=0,notice='',lastResult=null,clock=null,fastStart=0;
+let state=L.load()||L.empty(),session=null,item=null,q=null,phase='question',draft='',selection=null,assembled=[],order=[],choices=[],heard=false,assisted=false,plays=0,stuck=false,playing=false,playEpoch=0,notice='',lastResult=null,clock=null,fastStart=0,wordDrag=null;
 const title=mode==='expression'?'表現力コース':mode==='speaking'?'発話力コース':'復習・定着';
 $('lcTitle').textContent=active&&mode!=='review'?title+' · ユニット'+unitId.slice(1):title;
 $('lcBack').href=active?'learning-course.html?mode='+mode+(mode==='review'?'':'&unit='+unitId):'index.html';$('lcBack').textContent=active?'練習一覧へ':'ホームへ';
@@ -74,10 +82,10 @@ function completion(){
  return '<div class="lc-completion" aria-label="練習終了"><h3>練習完了</h3>'+(item.kind==='learn'&&stage==='learn'?'<p>'+rows.length+'表現を確認</p>':details+'<p>復習が必要な問題：'+weak+'問（自然な別解・時間のかかった想起も対象表現の復習へ）</p>')+'<div class="lc-actions">'+(next?link(url(mode,next[0]),'次へ：'+next[1]):mode==='expression'?link(url('speaking'),'発話力コースへ'):mode==='speaking'?link(url('review'),'復習・定着へ')+(D.units[D.units.indexOf(unit)+1]?link(url('expression',null,D.units[D.units.indexOf(unit)+1].id),'次のユニットへ',true):''):link(url('review'),'復習一覧に戻る'))+(weak?btn('retry','苦手だけ別場面で再挑戦（'+weak+'問）',true):'')+btn('repeat','もう一度（別の場面）',true)+link(url(mode),'練習一覧へ',true)+'</div></div>';
 }
 function loadItem(){
- speechStop();item=session.items[session.pos];q=L.example(item);phase='question';draft='';selection=null;assembled=[];heard=false;assisted=false;plays=0;stuck=false;notice='';lastResult=null;
+ clearWordDrag();speechStop();item=session.items[session.pos];q=L.example(item);phase='question';draft='';selection=null;assembled=[];heard=false;assisted=false;plays=0;stuck=false;notice='';lastResult=null;
  if(!q){overview();return;}
  if(item.kind==='build'){
-  order=L.shuffle(q.en.split(' ').map((word,i)=>({word,i})));if(order.every((x,i)=>x.i===i))order.push(order.shift());
+  order=L.shuffledWords(L.wordTiles(q.en,q.keepCase||[]));
  }
  if(item.kind==='listen'){
   choices=L.shuffle([{id:0,ja:q.ja},...(q.distractors||[]).map((ja,i)=>({id:i+1,ja}))]);
@@ -113,7 +121,16 @@ function render(){
   if(feedback)h+='<div class="lc-feedback"><h3>'+(selection===-1?'聞き取れなかった':choices[selection]?.id===0?'正解':'もう一度確認しよう')+'</h3><p class="lc-note">'+e(q.tip||t.note)+'</p><p class="lc-note">'+(plays>1||assisted?'聞き直し・文字補助あり：定着復習に登録します。':'英語の細かな違いを確認し、音声を聞き直そう。')+'</p></div>';
   else if(heard||assisted)h+='<div class="lc-actions">'+btn('skip','分からない・解答を見る',true)+'</div>';
  }else if(k==='build'){
-  h+='<p class="lc-question">'+e(q.ja)+'</p>'+scene(q.scene)+'<div class="lc-assembled" aria-label="組み立てた英文">'+(assembled.length?e(assembled.map(i=>order.find(x=>x.i===i).word).join(' ')):'ここに英文を組み立てる')+'</div><div class="lc-chips">'+order.map(x=>'<button type="button" class="btn btn-secondary" data-chip="'+x.i+'"'+(feedback||assembled.includes(x.i)?' disabled':'')+'>'+e(x.word)+'</button>').join('')+'</div>';
+  h+='<p class="lc-question">'+e(q.ja)+'</p>'+scene(q.scene);
+  if(feedback){
+   const answer=assembled.length?(lastResult?q.en:L.wordSequence(order,assembled).join(' ')):'未回答';
+   h+='<div class="lc-assembled"><b class="lc-small">あなたの回答</b><div lang="en">'+e(answer)+'</div></div>';
+  }else{
+   h+='<p class="lc-small" id="lcWordHelp">単語をタップして並べよう。選んだ単語はタップで戻し、⋮⋮ をつかんで移動できます。キーボードは左右矢印で移動。</p><div class="lc-assembled lc-word-area" role="group" aria-label="組み立てた英文" aria-describedby="lcWordHelp">'+(assembled.length?assembled.map(i=>{
+    const word=order.find(x=>x.i===i).word;
+    return '<span class="lc-placed" data-placed="'+i+'"><button type="button" class="lc-word-remove" lang="en" data-remove="'+i+'" aria-label="'+e(word+' を選択肢に戻す')+'">'+e(word)+'</button><span class="lc-grip" data-drag="'+i+'" aria-hidden="true" title="つかんで移動">⋮⋮</span></span>';
+   }).join(''):'<span class="lc-small">ここに英文を組み立てる</span>')+'</div><div class="lc-chips" role="group" aria-label="単語の選択肢">'+order.filter(x=>!assembled.includes(x.i)).map(x=>'<button type="button" class="btn btn-secondary" lang="en" data-chip="'+x.i+'">'+e(x.word)+'</button>').join('')+'</div>';
+  }
   if(feedback)h+='<div class="lc-feedback"><h3>'+(lastResult?'正解':'語順を確認しよう')+'</h3>'+model(q.en,q.ja)+'<p class="lc-note">'+e(t.note)+'</p></div>';
   else h+='<div class="lc-actions">'+btn('check','答え合わせ',false,assembled.length!==order.length)+btn('undo','一つ戻す',true,!assembled.length)+btn('skip','分からない・解答を見る',true)+'</div>';
  }else{
@@ -165,6 +182,58 @@ function start(restart=false){
  if(!session.items.length){screen.innerHTML='<div class="card lc-empty"><h2 class="lc-card-title">今日の復習はありません</h2><div class="lc-actions">'+link(url('review'),'復習一覧へ')+'</div></div>';warn();return;}
  loadItem();
 }
+function isWordQuestion(){return item?.kind==='build'&&phase==='question'&&lastResult===null;}
+function renderWords(focus){
+ render();
+ if(focus)screen.querySelector?.(focus)?.focus({preventScroll:true});
+}
+function clearWordDrag(){
+ if(!wordDrag)return;
+ const old=wordDrag;wordDrag=null;
+ old.source?.classList.remove('lc-dragging');old.over?.classList.remove('lc-drop-target');
+ if(screen.hasPointerCapture?.(old.pointer))screen.releasePointerCapture(old.pointer);
+}
+function wordDropAt(ev){
+ const target=document.elementFromPoint?.(ev.clientX,ev.clientY)?.closest('[data-placed]');
+ return target&&screen.contains(target)&&assembled.includes(Number(target.dataset.placed))?target:null;
+}
+screen.addEventListener('pointerdown',ev=>{
+ const grip=ev.target.closest('[data-drag]');
+ if(!isWordQuestion()||!grip||ev.button!==0||wordDrag)return;
+ const id=Number(grip.dataset.drag);if(!assembled.includes(id))return;
+ ev.preventDefault();
+ wordDrag={id,pointer:ev.pointerId,x:ev.clientX,y:ev.clientY,source:grip.closest('[data-placed]'),over:null,moved:false};
+ try{screen.setPointerCapture(ev.pointerId);}catch(_){clearWordDrag();}
+});
+screen.addEventListener('pointermove',ev=>{
+ if(!wordDrag||ev.pointerId!==wordDrag.pointer)return;
+ if(!wordDrag.moved&&Math.hypot(ev.clientX-wordDrag.x,ev.clientY-wordDrag.y)<6)return;
+ wordDrag.moved=true;wordDrag.source?.classList.add('lc-dragging');
+ const target=wordDropAt(ev);
+ if(target===wordDrag.over)return;
+ wordDrag.over?.classList.remove('lc-drop-target');wordDrag.over=target;
+ target?.classList.add('lc-drop-target');
+});
+screen.addEventListener('pointerup',ev=>{
+ if(!wordDrag||ev.pointerId!==wordDrag.pointer)return;
+ const {id,moved}=wordDrag,drop=moved?wordDropAt(ev):null;
+ clearWordDrag();
+ if(drop&&isWordQuestion()){
+  assembled=L.moveWord(assembled,id,assembled.indexOf(Number(drop.dataset.placed)));
+  renderWords('[data-remove="'+id+'"]');
+ }
+});
+screen.addEventListener('pointercancel',ev=>{if(wordDrag?.pointer===ev.pointerId)clearWordDrag();});
+screen.addEventListener('lostpointercapture',ev=>{if(wordDrag?.pointer===ev.pointerId)clearWordDrag();});
+screen.addEventListener('keydown',ev=>{
+ const button=ev.target.closest('[data-remove]');
+ if(!isWordQuestion()||!button||!['ArrowLeft','ArrowRight','Home','End'].includes(ev.key))return;
+ const id=Number(button.dataset.remove),i=assembled.indexOf(id);
+ if(i<0)return;
+ ev.preventDefault();
+ const to=ev.key==='Home'?0:ev.key==='End'?assembled.length-1:i+(ev.key==='ArrowLeft'?-1:1);
+ assembled=L.moveWord(assembled,id,to);renderWords('[data-remove="'+id+'"]');
+});
 screen.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b||b.disabled||!item)return;
  const a=b.dataset.act,k=item.kind;
@@ -188,9 +257,10 @@ screen.addEventListener('click',ev=>{
   return;
  }
  if(k==='build'&&phase==='question'){
-  if(b.dataset.chip!==undefined){const i=Number(b.dataset.chip);if(order.some(x=>x.i===i)&&!assembled.includes(i)){assembled.push(i);render();}}
+  if(b.dataset.chip!==undefined){const i=Number(b.dataset.chip);if(order.some(x=>x.i===i)&&!assembled.includes(i)){assembled.push(i);const next=order.find(x=>!assembled.includes(x.i));renderWords(ev.detail===0?(next?'[data-chip="'+next.i+'"]':'[data-act="check"]'):null);}}
+  else if(b.dataset.remove!==undefined){const i=Number(b.dataset.remove);if(assembled.includes(i)){assembled=assembled.filter(x=>x!==i);renderWords(ev.detail===0?'[data-chip="'+i+'"]':null);}}
   else if(a==='undo'){assembled.pop();render();}
-  else if(a==='check'&&assembled.length===order.length){const correct=assembled.map(i=>order.find(x=>x.i===i).word).join(' ')===q.en;rate(correct,'objective',correct?'correct':'incorrect');}
+  else if(a==='check'&&assembled.length===order.length){const correct=L.wordOrderCorrect(order,assembled);rate(correct,'objective',correct?'correct':'incorrect');}
   else if(a==='skip')rate(false,'objective','skipped');return;
  }
  if(phase==='question'&&(a==='reveal'||a==='stuck')){
