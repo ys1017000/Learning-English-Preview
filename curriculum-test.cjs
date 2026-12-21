@@ -149,7 +149,7 @@ for(const u of c.units){
  for(const q of questions){assert(q.scene&&q.prompt&&q.explain&&q.correct>=0&&q.correct<3);assert.equal(new Set(q.options).size,3);assert(!contextIds.has(q.id));contextIds.add(q.id);if(q.kind==='C')assert.equal(q.meanings.length,3);else assert(q.stimulus);}
 }
 assert.equal(contextIds.size,190);
-st=unitStep(2);assert(st.screen.innerHTML.includes('場面・伝えたい意図'));assert(st.screen.innerHTML.includes('話し言葉・書き言葉'));
+st=unitStep(2);assert(st.screen.innerHTML.includes('class="ce-scene-label">場面'));assert(st.screen.innerHTML.includes('話し言葉・書き言葉'));
 for(const q of ctx.forUnit(uid)){if(q.kind==='L'){assert(!st.screen.innerHTML.includes(q.stimulus));st.a('audio');assert.equal(st.f.spoken(),q.stimulus);}st.p(q.correct);assert(st.screen.innerHTML.includes('正解！'));if(q.kind==='C')assert(st.screen.innerHTML.includes('表現の違い'));st.a('next');}
 assert.equal(cp.state(uid).status[1],'done');
 const em=unitStep(2,'u31');assert(em.screen.innerHTML.includes('disappointed'));assert(em.screen.innerHTML.includes('frustrated'));assert(em.screen.innerHTML.includes('devastated'));em.p(1);assert(em.screen.innerHTML.includes('表現の違い'));
@@ -450,6 +450,13 @@ d34.events.click(flow34.event({act:'answered'}));
 d34.events.click(flow34.event({act:'quick'}));
 assert.equal(cp.cursor('u01'),3);
 assert(d34.innerHTML.includes('step=3'));
+assert(d34.innerHTML.includes('全問完了')&&d34.innerHTML.includes('回答例')&&d34.innerHTML.includes('もう一度練習する'));
+assert(d34.innerHTML.includes('aria-valuenow="2"')&&!d34.innerHTML.includes('今回の結果'));
+assert(d34.innerHTML.includes('class="dr-scene-label">場面')&&d34.innerHTML.includes('class="dr-prompt-label">伝えたいこと'));
+const saved36=JSON.stringify(nav34);
+d34.events.click(flow34.event({act:'weak'}));assert.equal(JSON.stringify(nav34),saved36);
+d34.events.click(flow34.event({act:'repeat'}));assert.equal(cp.cursor('u01'),'tone');assert(d34.innerHTML.includes('1 / 2')&&!d34.innerHTML.includes('全問完了'));
+
 const f34=simulate('course-fluency.html','?unit=u01&flow=1',nav34);
 assert(f34.element('flScreen').innerHTML.includes('1 / 30'));
 assert.equal(cp.cursor('u01'),'fast');

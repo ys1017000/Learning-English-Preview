@@ -16,7 +16,10 @@
     .ce-progress{height:7px;background:var(--border);border-radius:8px;overflow:hidden;margin:.4rem 0 1rem}
     .ce-progress span{display:block;height:100%;background:var(--primary);border-radius:8px}
     .ce-step{display:flex;justify-content:space-between;gap:.5rem;color:var(--text-muted);font-size:.85rem;margin-bottom:0.8rem}
-    .ce-prompt{font-size:1.12rem;line-height:1.6;font-weight:700;margin:.5rem 0 .9rem;overflow-wrap:anywhere}
+    .ce-prompt{font-size:1.02rem;line-height:1.6;font-weight:650;margin:.45rem 0 .8rem;overflow-wrap:anywhere}
+    .ce-scene{background:var(--dk-panel,var(--bg));color:var(--text);border:1px solid var(--border);border-radius:10px;padding:.65rem .75rem;margin:.5rem 0 .8rem;font-size:.87rem;line-height:1.6;font-weight:400;overflow-wrap:anywhere}
+    .ce-scene-label,.ce-question-label{display:block;font-size:.76rem;line-height:1.4;font-weight:650;color:var(--text-muted);margin:0 0 .25rem}
+    .ce-question-label{margin-top:.75rem}
     .ce-stimulus{padding:.85rem;border:1px solid var(--border);border-radius:12px;font-size:1.1rem;font-weight:650;line-height:1.55;margin-bottom:1rem;overflow-wrap:anywhere}
     .ce-options{display:grid;gap:.65rem}
     .ce-option{display:flex;gap:.5rem;text-align:left;align-items:flex-start;width:100%;border:2px solid var(--border);border-radius:12px;padding:.85rem;background:var(--card-bg);color:var(--text);font:inherit;line-height:1.55;cursor:pointer;overflow-wrap:anywhere}
@@ -152,7 +155,7 @@ function render(){
  }
  const q=current();if(!q){finish();return;}
  const end=selected!==null;
- let h=(step===2&&pos===0?'<details class="ce-explain"><summary>学習ポイントを見る</summary>'+intro()+'</details>':'')+(!flow&&step===5&&pos===0?'<div class="ce-actions" style="margin:0 0 1rem">'+link('course-fluency.html?unit='+unit.id,'先に型の高速反復（30回）',true)+link('course-dialogue.html?unit='+unit.id+'&mode=transform','型の変形・組み合わせ（3問）',true)+link('course-dialogue.html?unit='+unit.id+'&mode=react','英語を聞いて英語で返答（2問）',true)+'</div>':'')+header()+(test?'<p class="ce-note">セット '+testSet+'・全3問。正解・解説は最後にまとめて表示します。</p>':'')+(step===6?'<p class="ce-note"><b>'+(q.basic?'複合応用：複数の情報・表現を組み合わせる':'場面応用：学んだ表現を別の場面で使う')+'</b></p>':'')+(q.scene?'<div class="ce-stimulus"><b>場面・伝えたい意図</b><p>'+esc(q.scene)+'</p></div>':'')+'<p class="ce-prompt">'+esc(q.prompt)+'</p>';
+ let h=(step===2&&pos===0?'<details class="ce-explain"><summary>学習ポイントを見る</summary>'+intro()+'</details>':'')+(!flow&&step===5&&pos===0?'<div class="ce-actions" style="margin:0 0 1rem">'+link('course-fluency.html?unit='+unit.id,'先に型の高速反復（30回）',true)+link('course-dialogue.html?unit='+unit.id+'&mode=transform','型の変形・組み合わせ（3問）',true)+link('course-dialogue.html?unit='+unit.id+'&mode=react','英語を聞いて英語で返答（2問）',true)+'</div>':'')+header()+(test?'<p class="ce-note">セット '+testSet+'・全3問。正解・解説は最後にまとめて表示します。</p>':'')+(step===6?'<p class="ce-note"><b>'+(q.basic?'複合応用：複数の情報・表現を組み合わせる':'場面応用：学んだ表現を別の場面で使う')+'</b></p>':'')+(q.scene?'<div class="ce-scene"><span class="ce-scene-label">場面</span><p>'+esc(q.scene)+'</p></div><span class="ce-question-label">'+(q.kind==='P'?'伝えたいこと':'問題')+'</span>':'')+'<p class="ce-prompt">'+esc(q.prompt)+'</p>';
  if(q.kind==='P'){
   if(q.stimulus)h+=button('audio','英文を聞く',true);
   h+='<p class="ce-note">'+(step===5?'まず声に出して英文を作ろう。':q.basic?'場面と伝えたいことを確認し、英文を声に出そう。必要な情報を自然につなげることが目標です。':'学んだ型を別の場面で使って、自分の言葉で答えよう。')+' 回答は一つではありません。</p>';

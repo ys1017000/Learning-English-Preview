@@ -150,7 +150,11 @@
       if(b.dataset.action==='reveal'){$('courseCheck').hidden=false;b.setAttribute('aria-expanded','true');b.hidden=true;}
     });
     options();render();EA.updateStreakBadge();
-    if(location.hash==='#courseContent')el.scrollIntoView?.({block:'start'});
+    if(location.hash==='#courseContent'){
+      const head=document.querySelector?.('header');
+      if(head&&el.style)el.style.scrollMarginTop=(head.offsetHeight+10)+'px';
+      el.scrollIntoView?.({block:'start'});
+    }
   })();
   </script>
 </body>
