@@ -68,7 +68,7 @@ function beginMic(button){
  window.COURSE_VOICE.start('lcDraft',button,v=>draft=v,micOptions());
 }
 function maybeAutoMic(){
- if(!autoMic||phase!=='question'||playing||!['fast','related','nuance','react','transfer'].includes(item?.kind)||(item.kind==='react'&&!heard&&!assisted))return;
+ if(!autoMic||phase!=='question'||playing||!['fast','related','nuance','react','transfer','combine','extend'].includes(item?.kind)||(item.kind==='react'&&!heard&&!assisted))return;
  const button=screen.querySelector?.('[data-act="mic"]');if(button)beginMic(button);
 }
 function voiceControls(){
@@ -116,7 +116,7 @@ function model(en,ja,a='model'){
 }
 const guidedHint=()=>hint.level!=='none';
 const hintBox=()=>guidedHint()?'<div class="lc-hint">'+(hint.level==='pattern'?'今回使う型・語句':'今回使う語句のヒント')+'<strong>'+e(hint.text)+'</strong></div>':'';
-const canRevealHint=()=>!guidedHint()&&(item.kind==='recall'||item.kind==='fast'||(item.kind==='related'&&item.group));
+const canRevealHint=()=>L.compoundKind(item.kind)?hint.level!=='pattern':!guidedHint()&&(item.kind==='recall'||item.kind==='fast'||(item.kind==='related'&&item.group));
 function coreDetail(){return item.group?'<p class="lc-note">中核語句：'+e(q.focus)+'（'+e(q.focusJa)+'）</p>':'';}
 function scene(t){return '<div class="lc-scene"><b>場面</b>'+e(t)+'</div>';}
 function progress(){
@@ -191,7 +191,10 @@ function render(){
    else if(assisted)h+='<div class="lc-model"><strong lang="en">'+e(q.audio)+'</strong><p>'+e(q.audioJa)+'</p></div>';
    else h+='<div class="lc-actions">'+btn('transcript','音声が使えない・文字で確認',true)+'</div>';
   }else{
-   h+='<p class="lc-question">'+e(k==='nuance'||k==='transfer'?q.goal||q.ja:q.ja)+'</p>'+scene(q.scene);
+   if(L.compoundKind(k)){
+    h+='<ol class="lc-question" style="padding-left:1.5em">'+q.parts.map(p=>'<li>'+e(p.ja)+'</li>').join('')+'</ol>'+scene(q.scene);
+    if(!feedback)h+='<p class="lc-small">'+(k==='combine'?'二つの内容を短い英文で続けて話そう。':'二つの内容を、理由・条件などのつながりが伝わる英文にしよう。')+'</p>';
+   }else h+='<p class="lc-question">'+e(k==='nuance'||k==='transfer'?q.goal||q.ja:q.ja)+'</p>'+scene(q.scene);
    if(item.group&&!feedback)h+='<p class="lc-small">'+(guidedHint()?'指定の型・語句で英文を作ろう。':'ヒントなしで、自然な英文を声に出そう。')+'</p>';
    if(k==='transfer')h+='<p class="lc-small">表現の指定はありません。場面に合う英文を自分で組み立てよう。</p>';
    if(!feedback)h+=hintBox();
@@ -202,10 +205,14 @@ function render(){
    h+='<div class="lc-actions">'+btn('stuck','言えなかった・回答例',true)+'</div>';
   }else{
    if(draft.trim())h+='<p class="lc-small">認識された英文</p><div class="lc-model" lang="en">'+e(draft)+'</div>';
-   h+='<div class="lc-feedback"><h3>回答例</h3>'+model(q.en,q.ja)+(k==='nuance'?'<h3>別の意図なら</h3>'+model(q.alt,q.altJa,'alt')+'<p>'+e(q.note)+'</p>':'<p>'+e(t.note)+'</p>')+(k==='transfer'?'<p class="lc-note">確認点：'+e(q.tip||'場面に合う意図が伝わるか。')+'</p>':(k==='related'||item.group)&&q.tip?'<p class="lc-note">'+e(q.tip)+'</p>':'')+'<p class="lc-note">今回の練習対象：'+e(q.focus||t.en)+(item.group?'（'+e(q.focusJa)+'）':'')+(q.related?' ＋ '+e(D.byId(q.related).en):'')+'。自然な別解も会話ではOK。対象の表現を使えなかった場合は復習へ。自動採点はしていません。</p></div>';
+   if(L.compoundKind(k)){
+    h+='<div class="lc-feedback"><h3>回答例</h3>'+model(q.en,q.ja)+(k==='extend'?'<h3>短文に分けると</h3>'+q.parts.map(p=>'<p class="lc-note"><b lang="en">'+e(p.en)+'</b> — '+e(p.ja)+'</p>').join(''):'')+'<p>'+e(q.tip)+'</p><p class="lc-note">確認：二つの内容が伝わり、'+(k==='extend'?'内容同士の関係も伝わったか。':'学んだ表現を組み合わせられたか。')+'模範解答と違っても、対象表現で二つの意図が伝われば成功です。</p></div>';
+   }else h+='<div class="lc-feedback"><h3>回答例</h3>'+model(q.en,q.ja)+(k==='nuance'?'<h3>別の意図なら</h3>'+model(q.alt,q.altJa,'alt')+'<p>'+e(q.note)+'</p>':'<p>'+e(t.note)+'</p>')+(k==='transfer'?'<p class="lc-note">確認点：'+e(q.tip||'場面に合う意図が伝わるか。')+'</p>':(k==='related'||item.group)&&q.tip?'<p class="lc-note">'+e(q.tip)+'</p>':'')+'<p class="lc-note">今回の練習対象：'+e(q.focus||t.en)+(item.group?'（'+e(q.focusJa)+'）':'')+(q.related?' ＋ '+e(D.byId(q.related).en):'')+'。自然な別解も会話ではOK。対象の表現を使えなかった場合は復習へ。自動採点はしていません。</p></div>';
    if(lastResult===null&&!session.complete){
     const open=k==='transfer'||k==='react';
-    h+='<p class="lc-note">自分の回答を評価すると次に進みます。別の自然な表現も会話では正解です。迷った表現・対象表現は後日練習します。</p><div class="lc-actions">'+(stuck?btn('weak', '要復習として次へ'):(guidedHint()?btn('guided-ok','ヒントありで言えた・次へ'):btn('ok',open?'対象の表現も使ってすぐに言えた':'対象の表現ですぐに言えた（話し始めの目安3秒）'))+btn('considered',open?'対象の表現も使って、少し考えたら言えた':'練習対象の表現で、少し考えたら言えた',true)+btn('alternative','別の自然な表現で言えた',true)+btn('weak','言えなかった・要復習',true))+'</div>';
+    if(L.compoundKind(k)){
+     h+='<div class="lc-actions">'+(stuck?btn('weak','要復習として次へ'):(guidedHint()?btn('guided-ok','ヒントありで言えた・次へ'):btn('ok','対象表現でスムーズに言えた・次へ'))+(!guidedHint()?btn('considered','少し考えて言えた・次へ',true):'')+btn('alternative','対象表現とは別の言い方で伝えられた・次へ',true)+btn('weak','一部しか言えなかった・要復習',true))+'</div>';
+    }else h+='<p class="lc-note">自分の回答を評価すると次に進みます。別の自然な表現も会話では正解です。迷った表現・対象表現は後日練習します。</p><div class="lc-actions">'+(stuck?btn('weak', '要復習として次へ'):(guidedHint()?btn('guided-ok','ヒントありで言えた・次へ'):btn('ok',open?'対象の表現も使ってすぐに言えた':'対象の表現ですぐに言えた（話し始めの目安3秒）'))+btn('considered',open?'対象の表現も使って、少し考えたら言えた':'練習対象の表現で、少し考えたら言えた',true)+btn('alternative','別の自然な表現で言えた',true)+btn('weak','言えなかった・要復習',true))+'</div>';
    }
   }
  }
@@ -215,7 +222,7 @@ function render(){
 }
 function rate(ok,method,outcome,advance=false){
  if(lastResult!==null||session.complete)return;
- if(!L.commit(state,mode,stage,session,ok,L.today(),unitId,{method,outcome,assisted:assisted||guidedHint()||plays>1||slowPlays>0,replays:Math.max(0,plays-1),...(audioQuestion()?{audioPlays:plays,slowPlays}:{}),...(['recall','fast','related'].includes(item.kind)?{hintLevel:hint.level}:{}),...(speechStartMs!==null?{speechStartMs}:{})})){
+ if(!L.commit(state,mode,stage,session,ok,L.today(),unitId,{method,outcome,assisted:assisted||guidedHint()||plays>1||slowPlays>0,replays:Math.max(0,plays-1),...(audioQuestion()?{audioPlays:plays,slowPlays}:{}),...((['recall','fast','related'].includes(item.kind)||L.compoundKind(item.kind))?{hintLevel:hint.level}:{}),...(speechStartMs!==null?{speechStartMs}:{})})){
   notice='記録を保存できませんでした。学習記録は進めていません。もう一度評価してください。';render();return;
  }
  notice='';lastResult=!!ok;phase='rated';

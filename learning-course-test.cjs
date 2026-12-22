@@ -9,7 +9,7 @@ const D=ctx.window.LEARNING_COURSE_DATA,L=ctx.window.LEARNING_COURSE;
 assert.equal(D.targets.length,18);assert.equal(D.units.length,2);assert.equal(D.units[0].targets.length,12);assert.equal(D.units[1].targets.length,6);
 assert.equal(D.nuances.length,36);assert.equal(D.contrasts.length,36);
 const examples=D.targets.flatMap(t=>t.examples);
-assert.equal(examples.length,425);assert.equal(new Set(examples.map(x=>x.id)).size,examples.length);
+assert.equal(examples.length,473);assert.equal(new Set(examples.map(x=>x.id)).size,examples.length);
 for(const t of D.targets){
  assert(t.en&&t.ja&&t.note);assert.equal(t.examples.filter(q=>q.role==='recall').length,2);
  assert.equal(t.examples.filter(q=>q.role==='listen').length,2);
@@ -225,7 +225,7 @@ assert.equal(L.load().sessions['expression:contrast'].results[0].ok,true);
 // Optional associated short sentences: preserve the 132 core training opportunities.
 const relatedRows=D.units[0].targets.flatMap(t=>t.examples.filter(q=>q.role==='related'));
 assert.equal(relatedRows.length,137);
-assert.equal(new Set(D.units[0].targets.flatMap(t=>t.examples.map(q=>D.normalise(q.en)) )).size,329);
+assert.equal(new Set(D.units[0].targets.flatMap(t=>t.examples.map(q=>D.normalise(q.en)) )).size,377);
 assert(relatedRows.every(q=>q.slot>=16&&q.focus));
 vm.runInContext(fs.readFileSync(__dirname+'/pattern-data.js','utf8'),ctx);
 const PT=ctx.window.PT;
@@ -260,7 +260,7 @@ assert(relatedUI.screen.innerHTML.includes('マイクが準備できてから3�
 for(let i=0;i<10;i++){relatedUI.act('reveal');assert(relatedUI.screen.innerHTML.includes('今回の練習対象：'));relatedUI.act(i===0?'alternative':'ok');}
 assert(relatedUI.screen.innerHTML.includes('練習完了')&&relatedUI.screen.innerHTML.includes('関連練習を選ぶ'));
 relatedUI.act('retry');assert(relatedUI.screen.innerHTML.includes('1 / 1'));
-console.log('p44: 137 associated examples, 8 reused pattern sentences, related oral practice/resume/weak priority/due and retry; p41: normalized word tiles, duplicate words, tap, keyboard and pointer ordering; alteration-safe assessment, multiple accepted choices, transactional save, auto-advance; 18 expressions, 425 examples, 36 contrasts, 36 nuance tasks; unit01 132 learning opportunities, unit02 102 when previously learned (30 prior + 6 combined); role variation, held-out check, mixed practice, storage, resume and UI tests OK');
+console.log('p44: 137 associated examples, 8 reused pattern sentences, related oral practice/resume/weak priority/due and retry; p41: normalized word tiles, duplicate words, tap, keyboard and pointer ordering; alteration-safe assessment, multiple accepted choices, transactional save, auto-advance; 18 expressions, 473 examples, 36 contrasts, 36 nuance tasks; unit01 132 learning opportunities, unit02 102 when previously learned (30 prior + 6 combined); role variation, held-out check, mixed practice, storage, resume and UI tests OK');
 
 // p43: guided repetition remains separate from independent delayed retrieval.
 const guidedState=L.empty(),guidedSession=L.session('speaking','fast',guidedState,true,rng,day);
@@ -347,7 +347,7 @@ for(const g of D.coreGroups){
  for(const q of qs){assert(q.en.includes(q.coreGap)&&q.coreId===g.id);assert(q.scene&&q.ja);assert(q.slot!==4&&q.role!=='check');}
 }
 assert.deepEqual(Array.from(L.stagesFor('expression','u01'),x=>x[0]),['learn','recall','core-recall','contrast','build','core-build']);
-assert.deepEqual(Array.from(L.stagesFor('speaking','u01'),x=>x[0]),['fast','core-speak','nuance','listen','react','transfer','check']);
+assert.deepEqual(Array.from(L.stagesFor('speaking','u01'),x=>x[0]),['fast','core-speak','nuance','listen','react','combine','extend','transfer','check']);
 assert.equal(L.stagesFor('expression','u02').length,4);assert.equal(L.stagesFor('speaking','u02').length,6);
 assert.equal(L.plan('expression','core-recall',L.empty(),rng,day,'u02').length,0);
 const cs=L.empty(),usedCore=new Map(),corePairs=[['expression','core-recall'],['expression','core-build'],['speaking','core-speak']];
@@ -470,3 +470,69 @@ assert.equal(L.session('review','due',backlog,false,rng,day,'u01',24),shortRevie
 const resumeView=view('?mode=review');
 assert(resumeView.screen.innerHTML.includes('続きから（残り6問）'));
 console.log('p45: initial pattern → word → independent; explicit guided/alternative/weak advance, no guided mastery; 60–180 day intervals, aged due priority, 6/12/24 sets and resume OK');
+
+// p46: build from two short sentences to connected speech without changing old slots or skills.
+const compounds=L.empty(),compoundExamples=examples.filter(q=>L.compoundKind(q.role));
+assert.equal(compoundExamples.length,48);
+assert.equal(new Set(compoundExamples.map(q=>D.normalise(q.en))).size,48);
+const allNewAnswers=new Set(compoundExamples.map(q=>D.normalise(q.en)));
+for(const q of examples.filter(q=>!L.compoundKind(q.role)))assert(!allNewAnswers.has(D.normalise(q.en)));
+for(const t of D.units[0].targets)for(const kind of ['combine','extend']){
+ const pool=L.poolFor(compounds,t,kind);
+ assert.equal(pool.length,2);
+ for(const q of pool){assert(q.focus&&q.wordHint&&q.tip&&q.parts.length===2);assert(q.parts.every(p=>p.ja&&p.en));}
+}
+for(const kind of ['combine','extend']){
+ assert.equal(L.plan('speaking',kind,compounds,rng,day,'u02').length,0);
+ assert.equal(L.plan('expression',kind,compounds,rng,day,'u01').length,0);
+ const s=L.session('speaking',kind,compounds,true,rng,day);
+ assert.equal(s.items.length,12);
+ assert.equal(new Set(s.items.map(i=>i.target)).size,12);
+ for(const i of s.items){
+  const q=L.example(i);
+  assert.equal(q.role,kind);
+  assert.equal(L.speechHint('speaking',kind,s,i,compounds).text,q.focus);
+  assert(L.commit(compounds,'speaking',kind,s,true,day,'u01',{method:'self',outcome:'assisted',assisted:true,hintLevel:'pattern'}));
+  assert.equal(L.speechHint('speaking',kind,s,i,compounds).level,'word');
+  assert.equal(L.speechHint('review','due',s,i,compounds).level,'none');
+  const row=compounds.records[L.recordKey(i)];
+  assert.equal(row.due,day+1);assert.equal(row.level,0);
+ }
+ assert(s.complete);
+ const retry=L.retry(compounds,'speaking',kind,s,rng,true);
+ assert.equal(retry.items.length,12);
+ for(const i of retry.items)assert.notEqual(i.slot,s.items.find(x=>x.target===i.target).slot);
+}
+assert.equal(Object.keys(compounds.records).length,24);
+assert.equal(L.dueRows(compounds,day+1).length,24);
+const compoundReview=L.plan('review','due',compounds,rng,day+1,'u01',24);
+assert.equal(compoundReview.length,24);
+for(const i of compoundReview){assert.notEqual(i.slot,compounds.records[L.recordKey(i)].slot);assert(L.compoundKind(i.kind));}
+const delayed=compoundReview[0];
+L.record(compounds,delayed,true,day+1,{method:'self',outcome:'quick',hintLevel:'none'});
+assert.equal(compounds.records[L.recordKey(delayed)].level,1);
+assert.equal(L.speechHint('speaking',delayed.kind,{items:[delayed],pos:0},delayed,compounds).level,'none');
+assert.equal(L.summary(compounds).long,0);
+for(const [mode,stage] of [...L.stages.expression.map(x=>['expression',x[0]]),...L.stages.speaking.map(x=>['speaking',x[0]])])
+ assert(L.plan(mode,stage,compounds,rng,day,'u01').every(i=>!L.compoundKind(L.example(i).role)));
+
+// UI: explicit initial cue, hidden English before reveal, two details, no forced 3-second timer.
+for(const kind of ['combine','extend']){
+ L.save(L.empty());
+ const ui=view('?mode=speaking&unit=u01&stage='+kind);
+ let current=L.load().sessions['speaking:'+kind],item=current.items[0],q=L.example(item);
+ assert(ui.screen.innerHTML.includes('今回使う型・語句')&&ui.screen.innerHTML.includes(q.parts[0].ja)&&ui.screen.innerHTML.includes(q.parts[1].ja));
+ assert(!ui.screen.innerHTML.includes(q.en)&&!ui.screen.innerHTML.includes('id="lcTimer"'));
+ ui.act('reveal');
+ assert(ui.screen.innerHTML.includes('回答例')&&ui.screen.innerHTML.includes('ヒントありで言えた・次へ'));
+ if(kind==='extend')assert(ui.screen.innerHTML.includes('短文に分けると'));
+ ui.act('guided-ok');assert.equal(L.load().sessions['speaking:'+kind].pos,1);
+ assert.equal(L.load().records[L.recordKey(item)].assessment.hintLevel,'pattern');
+ assert.equal(L.load().records[L.recordKey(item)].assessment.assisted,true);
+ const resumed=view('?mode=speaking&unit=u01&stage='+kind);
+ assert.equal(L.load().sessions['speaking:'+kind].pos,1);
+ assert(resumed.screen.innerHTML.includes('2 / 12'));
+ resumed.act('stuck');assert(resumed.screen.innerHTML.includes('要復習として次へ'));
+ resumed.act('weak');assert.equal(L.load().sessions['speaking:'+kind].pos,2);
+}
+console.log('p46: 48 unique compound scenarios / 24 normal opportunities; old skill isolation, per-stage initial cues and alternate variants, delayed review, self-assessment, UI reveal/resume/advance OK');

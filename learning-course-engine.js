@@ -12,12 +12,17 @@ const coreStages={
  'core-build':['core-build','中核語句で文を組み立てる','別の英文で語順を練習'],
  'core-speak':['core-speak','中核語句を声に出す','別の場面で型を使い、ヒントを減らして発話']
 };
+const compoundStages={
+ combine:['combine','短文をつなげて話す','二つの短文で、学んだ表現を組み合わせる'],
+ extend:['extend','理由・条件まで話す','理由・条件・対比・結果を一つの発話につなげる']
+};
+const compoundKind=k=>Object.hasOwn(compoundStages,k);
 const coreKinds={'core-recall':'recall','core-build':'build','core-speak':'fast'};
 const groupsFor=unit=>(d.coreGroups||[]).filter(g=>unitOf(d.byId(g.target))===unit);
 function stagesFor(mode,unit='u01'){
  const list=stages[mode]||[];
  if(!groupsFor(unit).length)return list;
- return list.flatMap(x=>x[0]==='recall'?[x,coreStages['core-recall']]:x[0]==='build'?[x,coreStages['core-build']]:x[0]==='fast'?[x,coreStages['core-speak']]:[x]);
+ return list.flatMap(x=>x[0]==='recall'?[x,coreStages['core-recall']]:x[0]==='build'?[x,coreStages['core-build']]:x[0]==='fast'?[x,coreStages['core-speak']]:x[0]==='react'&&mode==='speaking'&&unit==='u01'?[x,...Object.values(compoundStages)]:[x]);
 }
 const coreStageValid=(m,s)=>Object.hasOwn(coreKinds,s)&&(m==='expression'?s!=='core-speak':m==='speaking'&&s==='core-speak');
 const oldListen=['listen','聞いて分かる（旧練習）','音声の聞き分け'];
@@ -25,8 +30,8 @@ const relatedSpec=s=>{
  const match=typeof s==='string'&&s.match(/^(all|learned|[a-z-]+)-(10|20|30)$/);
  return match&&(match[1]==='all'||match[1]==='learned'||d.byId(match[1])||d.coreById?.(match[1]))?{target:match[1],count:Number(match[2])}:null;
 };
-const validStage=(m,s)=>!!((m==='related'&&relatedSpec(s))||coreStageValid(m,s)||stages[m]?.some(x=>x[0]===s)||(m==='expression'&&s==='listen'));
-const stageInfo=(m,s)=>m==='related'&&relatedSpec(s)?[s,'関連表現の発話','短文を自力で思い出す']:(coreStageValid(m,s)?coreStages[s]:stages[m]?.find(x=>x[0]===s))||(m==='expression'&&s==='listen'?oldListen:null);
+const validStage=(m,s)=>!!((m==='related'&&relatedSpec(s))||coreStageValid(m,s)||(m==='speaking'&&compoundKind(s))||stages[m]?.some(x=>x[0]===s)||(m==='expression'&&s==='listen'));
+const stageInfo=(m,s)=>m==='related'&&relatedSpec(s)?[s,'関連表現の発話','短文を自力で思い出す']:(coreStageValid(m,s)?coreStages[s]:m==='speaking'&&compoundKind(s)?compoundStages[s]:stages[m]?.find(x=>x[0]===s))||(m==='expression'&&s==='listen'?oldListen:null);
 // 学習する型の許容範囲を示す。例文によって人を置かない形・派生形も使う。
 const fullHints={
  'make-food':'make + 食べ物・飲み物','make-person':'make 人 物 / make 物 for 人','buy-for':'buy 人 物 / buy 物 for 人',
@@ -41,13 +46,15 @@ const wordHints={'make-food':'make','make-person':'make','buy-for':'buy','give-h
 // 復習・定着チェックは初めから自力で取り出す。ヒントを求めたときだけ補助する。
 function patternHint(item,level='pattern'){
  const g=item.group&&d.coreById?.(item.group);
- const pattern=g?g.en:fullHints[item.target]||d.byId(item.target).en;
- const word=g?g.en.split(/\s+/)[0]:wordHints[item.target]||pattern.split(/\s+/)[0];
+ const q=compoundKind(item.kind)?example(item):null;
+ const pattern=q?q.focus:g?g.en:fullHints[item.target]||d.byId(item.target).en;
+ const word=q?q.wordHint:g?g.en.split(/\s+/)[0]:wordHints[item.target]||pattern.split(/\s+/)[0];
  return {level,text:level==='word'?word:pattern};
 }
 function speechHint(mode,stage,session,item,s=empty()){
  const guidedStage=mode==='expression'&&['recall','core-recall'].includes(stage)&&item?.kind==='recall'
   ||mode==='speaking'&&['fast','core-speak'].includes(stage)&&item?.kind==='fast'
+  ||mode==='speaking'&&compoundKind(stage)&&item?.kind===stage
   ||mode==='related'&&item?.kind==='related'&&!!item.group;
  if(!guidedStage)return {level:'none',text:''};
  const key=recordKey(item);
@@ -56,7 +63,7 @@ function speechHint(mode,stage,session,item,s=empty()){
  if(attempts>=2)return {level:'none',text:''};
  return patternHint(item,attempts?'word':'pattern');
 }
-const labels={recall:'語句の想起',contrast:'似た表現の選択',listen:'聞き取り',build:'語順',fast:'瞬間発話',nuance:'ニュアンス',react:'会話反応',transfer:'応用',related:'関連表現の発話'};
+const labels={recall:'語句の想起',contrast:'似た表現の選択',listen:'聞き取り',build:'語順',fast:'瞬間発話',nuance:'ニュアンス',react:'会話反応',transfer:'応用',combine:'短文の組み合わせ',extend:'理由・条件の発話',related:'関連表現の発話'};
 const intervals=[1,3,7,14,30,60,90,120,180];
 const reviewSizes=[6,12,24];
 const reviewSize=(n,day=today())=>reviewSizes.includes(n)?n:[0,6].includes(new Date(day*86400000).getUTCDay())?24:12;
@@ -139,6 +146,7 @@ function poolFor(s,t,kind,opts={}){
  const reserve=q=>q.role==='check'||(!q.role&&q.slot===4);
  if(opts.check&&firstCheck){const held=all.filter(q=>q.role==='check');if(held.length)return held;}
  const open=all.filter(q=>!reserve(q)||(!firstCheck&&opts.check));
+ if(compoundKind(kind))return open.filter(q=>q.role===kind);
  if(kind==='related')return open.filter(q=>q.role==='related');
  if(kind==='recall')return open.filter(q=>q.role==='recall'&&q.gap);
  if(kind==='listen')return open.filter(q=>q.role==='listen'&&q.distractors?.length===2);
@@ -182,6 +190,7 @@ function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01
  }
  if(!validStage(mode,stage))return [];
  unit=d.unit(unit).id;
+ if(compoundKind(stage)&&unit!=='u01')return [];
  if(coreStageValid(mode,stage)){
   const kind=coreKinds[stage],groups=shuffle(groupsFor(unit),rng),items=[];
   for(const g of groups){
@@ -342,5 +351,5 @@ function summary(s=load()||empty(),unit=null){
  const records=Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&(!unit||unitOf(d.byId(r.target))===unit));
  return {due:dueRows(s).filter(r=>!unit||unitOf(d.byId(r.target))===unit).length,targets:new Set(records.map(r=>r.target)).size,attempts:records.reduce((n,r)=>n+(r.attempts||0),0),long:new Set(records.filter(r=>!r.group&&r.level>=2&&r.ok&&!['pattern','word'].includes(r.assessment?.hintLevel)&&['fast','react','transfer','nuance'].includes(r.kind)).map(r=>r.target)).size,next:records.filter(r=>r.due>today()).sort((a,b)=>a.due-b.due)[0]?.due};
 }
-window.LEARNING_COURSE={key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,wordTiles,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint,patternHint,reviewSize,reviewSizes};
+window.LEARNING_COURSE={key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,compoundKind,wordTiles,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint,patternHint,reviewSize,reviewSizes};
 })();
