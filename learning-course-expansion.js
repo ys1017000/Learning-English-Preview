@@ -58,7 +58,7 @@ const bank={
 'send':{
  recall:[['予約','確認書をこちらに送ってくれる？','Can you send me the confirmation?','send me the confirmation'],['仕事','彼に新しい予定を送ったよ。','I sent him the new schedule.','sent him the new schedule']],
  listen:[['会議後','She sent us the notes yesterday.','昨日、彼女が私たちにメモを送った。','昨日、私たちが彼女にメモを送った。','彼女が今日メモを送る。','She が送り手、us が受け手、yesterday。'],['待ち合わせ','Could you send the address to me?','私に住所を送ってくれる？','私が君に住所を送ろうか？','住所を教えてあげようか？','Could you と to me。']],
- fast:[['明日の計画','後で君の写真を送るね。','I’ll send you the photo later.'],['情報共有','もう彼らに招待状を送った？','Have you sent them the invitations yet?']],
+ fast:[['明日の計画','後でその写真を送るね。','I’ll send you the photo later.'],['情報共有','もう彼らに招待状を送った？','Have you sent them the invitations yet?']],
  react:[['旅行を予約した友人','I can’t find the booking details. Do you have them?','予約の詳細が見つからない。持ってる？','Yes, I’ll send you the confirmation now.','うん、今確認書を送るね。']],
  transfer:[['仕事の資料を求められた','ファイルを送る約束と、確認してほしい内容を伝える。','I’ll send you the spreadsheet this afternoon. Could you check the last column?','午後に表を送るね。最後の列を確認してくれる？','送付の約束と依頼。'],['友人に写真をシェア','送付済みと伝え、届いていなければ連絡してほしいと付け足す。','I sent you the pictures last night. Let me know if you didn’t get them.','昨晩写真を送ったよ。届かなかったら教えて。','いつ、誰に、届かない場合の対応。']],
  check:[['お店への問い合わせ','店員が私に案内メールを送った。','The clerk sent me an email with the details.']],
