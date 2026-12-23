@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>瞬発トレーニング【Preview】</title>
+<title>瞬発カード【Preview】</title>
 <meta name="theme-color" content="#4f46e5"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="英語表現 Preview">
 <link rel="stylesheet" href="common.css?v=26">
 <style>
@@ -67,9 +67,8 @@ body.fl-practicing>header{display:none}
 'use strict';
 (function(){
 const F=window.LEARNING_FLASH,T=window.LEARNING_FLASH_DATA,e=EA.esc,screen=document.getElementById('flScreen');
-const list=F.cards(T),byId=id=>list.find(c=>c.id===id),deepOf=id=>T.DEEPS.find(d=>d.id===id);
+const every=F.cards(T),list=every.filter(c=>F.SHOW.includes(c.kind)),byId=id=>every.find(c=>c.id===id),deepOf=id=>T.DEEPS.find(d=>d.id===id);
 const today=()=>{const x=new Date();return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/86400000;};
-const DAILY=F.KINDS.filter(k=>!k.weekly),FEELS={good:'しっくりきた',fix:'直したい',no:'いらない'};
 let state=F.load(),run=null,timer=0,token=0,saveFailed=false,recog=null;
 const btn=(act,label,sec,extra)=>'<button type="button" class="btn'+(sec?' btn-secondary':'')+'" data-act="'+act+'"'+(extra||'')+'>'+label+'</button>';
 const back='<a class="btn btn-secondary" href="learning-course.html">学習コースに戻る</a>';
@@ -81,30 +80,12 @@ const say=(t,rate,who)=>EA.speak(t,'en-US',rate||1,who);
 const secs=n=>n+(state.slow?3:0);
 
 /* ---------- 最初の画面 ---------- */
-function doneToday(){return state.day&&state.day.d===today()?state.day.kinds:{};}
-function nextKind(){const done=doneToday();return DAILY.find(k=>!done[k.id]&&F.fresh(list,state,k.id).length);}
-function row(k){
- const left=F.fresh(list,state,k.id).length,done=doneToday()[k.id],feel=state.feel[k.id];
- const status=done?'✓ 今日は済':left?'約'+k.min+'分<br>残り'+left+'個':'全部見た<br>もう一度';
- return '<button type="button" class="fl-row" data-act="new" data-kind="'+k.id+'"><span><b>'+e(k.name)+'</b><small>'+e(k.desc)+(feel?'<br>感想：'+FEELS[feel]:'')+'</small></span><em>'+status+'</em></button>';
-}
 function home(){
  stop();hush();run=null;practicing(false);state=F.load();
- const t=today(),s=F.summary(list,state,t),weekend=F.isWeekend(t),next=nextKind(),done=DAILY.filter(k=>doneToday()[k.id]).length;
- const n=Math.min(s.now.length,F.reviewSize(t));
- const newBtn=next?btn('new','新しく覚える<br><small>'+e(next.name)+'・約'+next.min+'分</small>',weekend&&n>0,' data-kind="'+next.id+'"'):'';
- const reviewBtn=n?btn('review','復習する<br><small>'+n+'問・約'+F.minutes(F.planReview(list,state,t))+'分</small>',!weekend&&!!next):'';
- const notes=[
-  weekend?'土日は復習の日。新しいものは、やりたいときだけ。':'',
-  next?'新しい分：今日は '+done+' / '+DAILY.length+' 種類おわり。上から順に進みます。':done?'今日の新しい分は、おわりです。':'新しいものは、全部見ました。',
-  n?(s.now.length>n?'復習は全部で '+s.now.length+'問。残りは続けてできます。':''):'今日の復習はありません。'+(s.tomorrow?'明日は '+s.tomorrow+'問です。':s.started?'':'新しく覚えたものが、翌日から出ます。'),
-  s.later.length?'1週間以上あけた復習 '+s.later.length+'問は、土日に出ます。':'',
-  s.started?'始めたもの '+s.started+'個、身についたもの '+s.mastered+'個（30日あけても言えたもの）':''
- ].filter(Boolean).map(x=>'<p class="fl-note" style="margin:.35rem 0">'+x+'</p>').join('');
- const feels=Object.keys(state.feel).length;
- screen.innerHTML='<h1 style="font-size:1.25rem;margin:.2rem 0 .6rem">⚡ 瞬発トレーニング（お試し）</h1><section class="card"><p class="fl-note">答えが出る前に、声に出す。出たら、まねしてもう1回。</p>'+(newBtn||reviewBtn?'<div class="fl-actions" style="margin-bottom:.8rem">'+(weekend?reviewBtn+newBtn:newBtn+reviewBtn)+'</div>':'')+notes+(s.later.length?'<button type="button" class="fl-link" data-act="review-all">土日の分も今日やる</button>':'')+'</section>'+
-  '<section class="card"><h2>練習を選ぶ</h2><div class="fl-rows" style="margin-top:.6rem">'+DAILY.map(row).join('')+'</div><p class="fl-note" style="margin-top:1rem">週に1回</p><div class="fl-rows" style="margin-top:.4rem">'+row(F.kindOf('deep'))+'</div></section>'+
-  '<section class="card"><h2>そのほか</h2><div class="fl-actions"><a class="btn btn-secondary" href="learning-course.html?mode=related&unit=u01">表現を選んで集中練習</a>'+btn('order-mode','並び替えだけ（5問）',true)+(feels?btn('copy-feel','感想をコピー（'+feels+'件）',true):'')+back+'</div><label class="fl-toggle"><input type="checkbox" data-slow'+(state.slow?' checked':'')+'>考える時間を3秒長くする</label></section>';
+ const t=today(),s=F.summary(list,state,t),weekend=F.isWeekend(t),left=F.fresh(list,state,'colloc').length,n=Math.min(s.now.length,F.reviewSize(t));
+ const newBtn=left?btn('new','新しく覚える<br><small>'+Math.min(6,left)+'個・1〜2分</small>',weekend&&n>0,' data-kind="colloc"'):btn('new','もう一度練習する<br><small>6個・1〜2分</small>',n>0,' data-kind="colloc"');
+ const reviewBtn=n?btn('review','復習する<br><small>'+n+'問'+(s.now.length>n?'（全部で '+s.now.length+'問）':'')+'</small>',!weekend&&left>0):'';
+ screen.innerHTML='<section class="card"><h2>⚡ 瞬発カード</h2><p class="fl-note">コロケーションを、答えが出る前に声に出す。</p><div class="fl-actions">'+(weekend||!left?reviewBtn+newBtn:newBtn+reviewBtn)+'</div><p class="fl-note" style="margin-top:.9rem">覚えはじめた '+s.started+' / '+list.length+(s.later.length?'　土日の復習 '+s.later.length+'問':'')+'</p><label class="fl-toggle"><input type="checkbox" data-slow'+(state.slow?' checked':'')+'>考える時間を3秒長くする</label></section><div class="fl-actions">'+back+'</div>';
 }
 
 /* ---------- 進行 ---------- */
@@ -125,8 +106,9 @@ function startOrder(){
 }
 const step=()=>run.steps[run.pos];
 function top(){
- const s=step(),name=run.mode==='review'?'復習・'+F.kindOf(s.kind).name:run.mode==='order'?'並び替え':F.kindOf(run.kind).name;
- return '<div class="fl-top"><span>'+(run.pos+1)+' / '+run.steps.length+'　'+e(name)+(s.lap?'　'+s.lap+'周目':'')+(s.again?'　🔁 もう一度':'')+'</span>'+btn('quit','やめる',true)+'</div>';
+ const s=step(),q=run.steps.filter(x=>x.score&&!x.again),at=q.indexOf(s)+1;
+ const label=s.again?'🔁 もう一度':at?at+' / '+q.length:s.view==='see'?'はじめてのカード':'';
+ return '<div class="fl-top"><span>'+(run.mode==='review'?'復習　':'')+label+'</span>'+btn('quit','やめる',true)+'</div>';
 }
 function bar(sec){return '<div class="fl-bar"><span style="animation-duration:'+sec+'s"></span></div>';}
 function show(){stop();window.scrollTo(0,0);run.hint=false;run.open=false;const s=step();({see,ask,choice,order:orderStart,listen,reply,think,speak,check})[s.view](s);}
@@ -285,20 +267,15 @@ function check(s){
 }
 
 /* ---------- 結果 ---------- */
-function feelHtml(kind){return '<section class="card"><h2>この練習、どうだった？</h2><div class="fl-feel">'+Object.keys(FEELS).map(k=>btn('feel',FEELS[k],true,' data-k="'+k+'" data-kind="'+kind+'" aria-pressed="'+(state.feel[kind]===k)+'"')).join('')+'</div></section>';}
 function result(){
  stop();practicing(false);const r=run;run=null;
- if(r.mode==='new'){const t=today();if(!state.day||state.day.d!==t)state.day={d:t,kinds:{}};state.day.kinds[r.kind]=1;if(r.deep)state.deep[r.deep.id]=t;store();}
- const weak=Object.keys(r.weak).map(byId).filter(Boolean),nk=r.mode==='new'?nextKind():null,rest=r.mode==='review'?F.dueSplit(list,state,today()):null,more=rest?(r.all?rest.now.length+rest.later.length:rest.now.length):0;
- screen.innerHTML='<section class="card"><h2>おつかれさま！</h2><p class="fl-note">1回目でできた</p><p class="fl-big">'+r.ok+' / '+r.total+'</p>'+
-  (weak.length?'<p class="fl-note">もう少しのもの</p>'+weak.map(c=>'<p style="margin:.25rem 0"><b>'+e(c.chunk?c.chunk[0]:c.label)+'</b></p>').join(''):'')+
-  (r.mode==='new'?'<p class="fl-note">'+(r.free?'前に見たものの練習なので、復習の予定は変わりません。':'覚えたかどうかは、明日の復習で決まります。')+'</p>':'')+(saveFailed?'<p class="fl-note">記録を保存できませんでした。ブラウザの保存領域を確認してください。</p>':'')+
-  '<div class="fl-actions">'+(nk?btn('new','次へ：'+e(nk.name)+'（約'+nk.min+'分）',false,' data-kind="'+nk.id+'"'):'')+(more?btn(r.all?'review-all':'review','続けて復習する（残り'+more+'問）'):'')+(r.mode==='order'?btn('order-mode','もう5問'):'')+btn('home','最初の画面へ',!!(nk||more||r.mode==='order'))+'</div></section>'+(r.mode==='new'?feelHtml(r.kind):'');
-}
-async function copyFeel(){
- const text='瞬発トレーニングの感想（'+EA.APP_VERSION+'）\n'+F.KINDS.filter(k=>state.feel[k.id]).map(k=>'・'+k.name+'：'+FEELS[state.feel[k.id]]).join('\n');
- let ok=false;try{await navigator.clipboard.writeText(text);ok=true;}catch(x){const a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy');}catch(y){}a.remove();}
- EA.toast(ok?'コピーしました':'コピーできませんでした');
+ if(r.deep){state.deep[r.deep.id]=today();store();}
+ const weak=Object.keys(r.weak).map(byId).filter(Boolean),left=F.fresh(list,state,'colloc').length,rest=F.dueSplit(list,state,today()).now.length;
+ const nextBtn=r.mode==='review'?(rest?btn('review','続けて復習する（残り'+rest+'問）'):''):left?btn('new','つぎの'+Math.min(6,left)+'個',false,' data-kind="colloc"'):'';
+ screen.innerHTML='<section class="card"><h2>おつかれさま！</h2><p class="fl-note">1回目で言えた</p><p class="fl-big">'+r.ok+' / '+r.total+'</p>'+
+  (weak.length?'<p class="fl-note">もう一度ねらうもの</p>'+weak.map(c=>'<p style="margin:.35rem 0"><b lang="en">'+e(c.label)+'</b>'+(c.chunk?'<br><span class="fl-note">'+e(c.chunk[1])+'</span>':'')+'</p>').join(''):'')+
+  (saveFailed?'<p class="fl-note">記録を保存できませんでした。ブラウザの保存領域を確認してください。</p>':'')+
+  '<div class="fl-actions">'+nextBtn+btn('home','最初の画面へ',!!nextBtn)+'</div></section>';
 }
 
 screen.addEventListener('click',ev=>{
@@ -307,8 +284,6 @@ screen.addEventListener('click',ev=>{
  else if(a==='review')startReview(false);
  else if(a==='review-all')startReview(true);
  else if(a==='order-mode')startOrder();
- else if(a==='copy-feel')copyFeel();
- else if(a==='feel'){state.feel[b.dataset.kind]=b.dataset.k;store();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));}
  else if(a==='quit'||a==='home')home();
  else if(!run)return;
  else if(a==='next')next();

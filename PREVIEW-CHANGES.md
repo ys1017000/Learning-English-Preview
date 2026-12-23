@@ -1,5 +1,13 @@
 # プレビューでの変更メモ
 
+## v195-p8（2026-12-24・Claude）
+- なに：瞬発トレーニングを「瞬発カード」に戻した。画面はコロケーションだけ、1回6問（1〜2分）。3周はやめ、初めてのカードだけ先に答えを1回見せる（3枚見る→3枚言う、を2回）。復習も1回6問。感想ボタン・練習の一覧・並び替えの入口は外した
+- なぜ：練習を8つに増やし、1回を長くしたことで、しっくりきた形から離れた（ユーザーの指摘）
+- ファイル：learning-flash.html、learning-flash.js、learning-flash-test.cjs、learning-course.html（入口の文言）、common.js・sw.js（版）
+- 記録：ほかの7つの練習の問題と記録は消さず、隠しただけ（learning-flash.js の SHOW）
+- 確認：自動テスト、ブラウザ390×844（新規・まだ・復習・全部覚えたあと・時間切れ。エラー・横はみ出しなし）。実機の音声は未確認
+- 本番へ：まだ（お試し）
+
 ## v195-p7（2026-12-24・Claude）
 - なに：瞬発トレーニングのコロケーションを作り直した。文型だった13個（say (that) 〜、tell 人 what/how 〜、show 人 how/what/where to 〜 など）を「動詞の文型・前置詞」へ移し、bring the document / take an umbrella を外し、弱点リストの11個（keep my promise / change my mind / make a decision など）を足して26個に。I'll send you the photo later. の訳の誤り（君の写真）も、この練習の中では直した
 - なぜ：ユニット01の「よく使う組み合わせ」30個を、中身を確かめずにコロケーションとして入れていた（ユーザーの指摘）

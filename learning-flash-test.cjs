@@ -30,8 +30,10 @@ const s = F.empty(), wed = 20811; // 2026-12-24 は木曜
 assert.strictEqual(new Date(wed * 86400000).toISOString().slice(0, 10), '2026-12-24');
 assert(!F.isWeekend(wed) && !F.isWeekend(wed + 1) && F.isWeekend(wed + 2) && F.isWeekend(wed + 3) && !F.isWeekend(wed + 4));
 const col = F.planNew('colloc', list, s);
-assert.strictEqual(col.steps.length, 18); assert.deepStrictEqual([1, 2, 3].map(n => col.steps.filter(x => x.lap === n).length), [6, 6, 6]);
-assert(col.steps.slice(0, 6).every(x => x.view === 'see' && !x.sec), '1周目は時間制限なし');
+assert.deepStrictEqual(F.SHOW, ['colloc'], '画面に出すのはコロケーションだけ');
+assert.strictEqual(col.steps.map(x => x.view[0]).join(''), 'sssaaasssaaa', '3枚見る→3枚言う、を2回');
+assert.strictEqual(col.steps.filter(x => x.score).length, 6, '言うのは6問');
+for (const id of col.ids) assert(col.steps.findIndex(x => x.id === id && x.view === 'see') < col.steps.findIndex(x => x.id === id && x.view === 'ask'), '先に答えを見る');
 for (const k of ['pattern', 'nuance', 'form', 'long', 'talk', 'listen']) { const p = F.planNew(k, list, s); assert.strictEqual(p.steps[0].view, 'see', k + '：先に見る'); assert(!p.again); }
 assert.strictEqual(F.planNew('form', list, s).steps[1].view, 'order');
 
@@ -51,8 +53,8 @@ assert.deepStrictEqual(F.dueSplit(list, w, wed).now.map(c => c.id).sort(), [ids[
 assert.deepStrictEqual(F.dueSplit(list, w, wed).later.map(c => c.id), [ids[1]]);
 assert.strictEqual(F.dueSplit(list, w, wed + 2).now.length, 4);
 const full = F.empty(); list.forEach(c => F.learn(full, c.id, false, wed - 1));
-assert.strictEqual(F.planReview(list, full, wed).length, 12); assert.strictEqual(F.planReview(list, full, wed + 2).length, 24);
-assert(new Set(F.planReview(list, full, wed).slice(0, 8).map(x => x.kind)).size === 8, '復習は種類を混ぜる');
+assert.strictEqual(F.planReview(of('colloc'), full, wed).length, 6); assert.strictEqual(F.planReview(of('colloc'), full, wed + 2).length, 6);
+assert.strictEqual(new Set(F.planReview(list, full, wed).map(x => x.kind)).size, 6, '種類が増えたら混ぜて出す');
 // どの段階・回数でも問題が作れる
 list.forEach(c => [1, 2, 3].forEach(lv => [0, 1, 2, 5].forEach(n => { const q = F.reviewStep(c, { lv, n }); assert(q.view === 'listen' ? q.item && q.item !== c.items[0] : q.en && (q.ja || q.scene) && q.sec, c.id + lv); })));
 

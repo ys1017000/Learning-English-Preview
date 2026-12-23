@@ -1,4 +1,4 @@
-/* 瞬発トレーニング（お試し）：8つの練習を、短く何度も口に出す。画面は learning-flash.html、問題は learning-flash-data.js。
+/* 瞬発カード（お試し）：短く何度も口に出す。いま画面に出すのは SHOW の練習だけ（ほかは残してあるが隠している）。画面は learning-flash.html、問題は learning-flash-data.js。
    ・「新しく覚える」と「復習する」は分ける。平日は新規＋短い間隔の復習、土日は復習が中心（7日以上あけた復習は土日に出す）。
    ・段階 lv：1＝かたまり / 2＝短い文（ヒントあり） / 3＝場面だけ。コロケーションの例文と場面は学習コースの教材を使う。
    ・その日に何度言えても、段階と間隔は進めない。別の日の1回目の答えだけで決める。 */
@@ -9,7 +9,7 @@
   const WEEKEND_FROM = 2; // STEPS のこの番号（7日）からは、平日に出さず土日にまとめる
   // 練習の種類。size＝1回の新しい数、min＝新しい分の目安（分）、sec＝復習1問の目安（秒）
   const KINDS = [
-    { id: 'colloc', name: 'コロケーション', desc: '決まった組み合わせを、すぐ言う', size: 6, min: 3, sec: 12 },
+    { id: 'colloc', name: 'コロケーション', desc: '決まった組み合わせを、すぐ言う', size: 6, min: 2, sec: 12 },
     { id: 'pattern', name: '動詞の文型・前置詞', desc: '型の中身を入れ替えて言う', size: 2, min: 2, sec: 12 },
     { id: 'nuance', name: '似た表現のニュアンス', desc: '場面に合うほうを選んで、言う', size: 2, min: 2, sec: 14 },
     { id: 'form', name: '副詞・比較・語順', desc: '並び替えてから、言葉を足して言う', size: 2, min: 2, sec: 12 },
@@ -18,6 +18,7 @@
     { id: 'listen', name: '聞き取り', desc: '音だけ聞いて、返事をする', size: 3, min: 3, sec: 25 },
     { id: 'deep', name: '深い話題', desc: '短い言い方3つ → 考える → 1分話す', size: 1, min: 6, sec: 12, weekly: true }
   ];
+  const SHOW = ['colloc']; // 画面に出す練習。増やすのは、ユーザーが「次はこれ」と言ったときに1つずつ
   const kindOf = id => KINDS.find(k => k.id === id);
 
   // すべてのカード。複数の練習で同じ形（id・kind・label）にそろえる
@@ -74,7 +75,7 @@
     const by = (a, b) => Number(state.cards[b.id].weak) - Number(state.cards[a.id].weak) || state.cards[a.id].due - state.cards[b.id].due;
     return { now: now.sort(by), later: later.sort(by) };
   }
-  const reviewSize = today => isWeekend(today) ? 24 : 12;
+  const reviewSize = () => 6; // 1回は短く。残りは「続けて復習する」で
   // 種類が続かないように、順番に1つずつ取る
   function interleave(rows) {
     const groups = {}, out = [];
@@ -115,10 +116,12 @@
     const see = c => steps.push(Object.assign(base(c), { view: 'see' }));
     const ask = (c, o) => steps.push(Object.assign(base(c), { view: 'ask', score: true }, o));
     if (kind === 'colloc') {
-      rows.forEach(see);
-      rows.forEach(c => ask(c, { lap: 2, ja: c.chunk[1], en: c.chunk[0], sec: 5 }));
-      shuffle(rows, rng).forEach(c => ask(c, { lap: 3, ja: c.chunk[1], en: c.chunk[0], sec: 3 }));
-      steps.slice(0, rows.length).forEach(s => { s.lap = 1; });
+      // 初めてのカードは先に答えを1回見せる。3枚見る → その3枚を言う、を2回（言うのは6問）
+      for (let i = 0; i < rows.length; i += 3) {
+        const part = rows.slice(i, i + 3);
+        if (!again) part.forEach(see);
+        shuffle(part, rng).forEach(c => ask(c, { ja: c.chunk[1], en: c.chunk[0], sec: 3 }));
+      }
     } else rows.forEach(c => {
       see(c);
       if (kind === 'pattern') c.qs.forEach(q => ask(c, { ja: q[0], en: q[1], sec: 5, chip: '型：' + c.label }));
@@ -151,5 +154,5 @@
       mastered: rows.filter(c => state.cards[c.id].lv === 3 && state.cards[c.id].s >= 5).length
     };
   }
-  w.LEARNING_FLASH = { KEY, STEPS, KINDS, kindOf, cards, empty, normalize, load, save, isWeekend, learn, answer, dueSplit, reviewSize, reviewStep, planReview, planNew, planDeep, pickDeep, fresh, minutes, shuffle, summary };
+  w.LEARNING_FLASH = { KEY, STEPS, KINDS, SHOW, kindOf, cards, empty, normalize, load, save, isWeekend, learn, answer, dueSplit, reviewSize, reviewStep, planReview, planNew, planDeep, pickDeep, fresh, minutes, shuffle, summary };
 })(typeof window !== 'undefined' ? window : globalThis);
