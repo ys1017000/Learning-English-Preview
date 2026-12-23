@@ -8,20 +8,28 @@ const stages={
 };
 // 既存のステップ・保存キーをそのままに、中核練習だけ差し込む。
 const coreStages={
- 'core-recall':['core-recall','中核語句を思い出す','語句のヒントから始め、空欄で想起'],
- 'core-build':['core-build','中核語句で文を組み立てる','別の英文で語順を練習'],
- 'core-speak':['core-speak','中核語句を声に出す','別の場面で型を使い、ヒントを減らして発話']
+ 'core-recall':['core-recall','よく使う組み合わせを思い出す（旧）','語句のヒントから始め、空欄で想起'],
+ 'core-build':['core-build','よく使う組み合わせで組み立てる（旧）','別の英文で語順を練習'],
+ 'core-speak':['core-speak','よく使う組み合わせを声に出す','別の場面で型を使い、ヒントを減らして発話']
 };
 const compoundStages={
  combine:['combine','短文をつなげて話す','二つの短文で、学んだ表現を組み合わせる'],
  extend:['extend','理由・条件まで話す','理由・条件・対比・結果を一つの発話につなげる']
 };
 const compoundKind=k=>Object.hasOwn(compoundStages,k);
+// v195-p2：表現力コースは「思い出す」2つ・「組み立てる」2つを1つずつにまとめる（よく使う組み合わせのあるユニットだけ）。
+// 保存キー（expression:recall / expression:build）と記録の形はそのまま。旧 core-recall / core-build のURL・記録も残す。
+const mergedStages={
+ recall:['recall','表現を身につける（反復練習）','1つの表現を3回、ちがう英文で。空欄を少しずつ広げる（前半・後半）'],
+ build:['build','語順を組み立てる','別の英文・よく使う組み合わせで文を組み立てる']
+};
+const merged=(m,s,unit)=>m==='expression'&&Object.hasOwn(mergedStages,s)&&(d.coreGroups||[]).some(g=>unitOf(d.byId(g.target))===(unit||'u01'));
 const coreKinds={'core-recall':'recall','core-build':'build','core-speak':'fast'};
 const groupsFor=unit=>(d.coreGroups||[]).filter(g=>unitOf(d.byId(g.target))===unit);
 function stagesFor(mode,unit='u01'){
  const list=stages[mode]||[];
  if(!groupsFor(unit).length)return list;
+ if(mode==='expression')return list.map(x=>mergedStages[x[0]]||x);
  return list.flatMap(x=>x[0]==='recall'?[x,coreStages['core-recall']]:x[0]==='build'?[x,coreStages['core-build']]:x[0]==='fast'?[x,coreStages['core-speak']]:x[0]==='react'&&mode==='speaking'&&unit==='u01'?[x,...Object.values(compoundStages)]:[x]);
 }
 const coreStageValid=(m,s)=>Object.hasOwn(coreKinds,s)&&(m==='expression'?s!=='core-speak':m==='speaking'&&s==='core-speak');
@@ -31,7 +39,7 @@ const relatedSpec=s=>{
  return match&&(match[1]==='all'||match[1]==='learned'||d.byId(match[1])||d.coreById?.(match[1]))?{target:match[1],count:Number(match[2])}:null;
 };
 const validStage=(m,s)=>!!((m==='related'&&relatedSpec(s))||coreStageValid(m,s)||(m==='speaking'&&compoundKind(s))||stages[m]?.some(x=>x[0]===s)||(m==='expression'&&s==='listen'));
-const stageInfo=(m,s)=>m==='related'&&relatedSpec(s)?[s,'関連表現の発話','短文を自力で思い出す']:(coreStageValid(m,s)?coreStages[s]:m==='speaking'&&compoundKind(s)?compoundStages[s]:stages[m]?.find(x=>x[0]===s))||(m==='expression'&&s==='listen'?oldListen:null);
+const stageInfo=(m,s,unit)=>merged(m,s,unit)?mergedStages[s]:m==='related'&&relatedSpec(s)?[s,'関連表現の発話','短文を自力で思い出す']:(coreStageValid(m,s)?coreStages[s]:m==='speaking'&&compoundKind(s)?compoundStages[s]:stages[m]?.find(x=>x[0]===s))||(m==='expression'&&s==='listen'?oldListen:null);
 // 学習する型の許容範囲を示す。例文によって人を置かない形・派生形も使う。
 const fullHints={
  'make-food':'make + 食べ物・飲み物','make-person':'make 人 物 / make 物 for 人','buy-for':'buy 人 物 / buy 物 for 人',
@@ -52,6 +60,8 @@ function patternHint(item,level='pattern'){
  return {level,text:level==='word'?word:pattern};
 }
 function speechHint(mode,stage,session,item,s=empty()){
+ // 反復練習：1回目は型、2回目は使う語、3回目はヒントなし（ボタンで型を見られる）
+ if(item?.kind==='recall'&&[1,2,3].includes(item.round))return item.round===3?{level:'none',text:''}:patternHint(item,item.round===1?'pattern':'word');
  const guidedStage=mode==='expression'&&['recall','core-recall'].includes(stage)&&item?.kind==='recall'
   ||mode==='speaking'&&['fast','core-speak'].includes(stage)&&item?.kind==='fast'
   ||mode==='speaking'&&compoundKind(stage)&&item?.kind===stage
@@ -175,6 +185,57 @@ function priorTargets(s,unit,kind,day,rng){
  const score=t=>{const r=s.records[t.id+':'+kind];return r?(r.due<=day?4:0)+(!r.ok?2:0):1;};
  return shuffle(earlier,rng).sort((a,b)=>score(b)-score(a));
 }
+// 反復練習の空欄：1回目＝大事な1語、2回目＝かたまり、3回目＝英文全体（空欄なし）
+const verbForms={make:['make','makes','made','making'],buy:['buy','buys','bought','buying'],give:['give','gives','gave','given','giving'],send:['send','sends','sent','sending'],tell:['tell','tells','told','telling'],say:['say','says','said','saying'],ask:['ask','asks','asked','asking'],show:['show','shows','showed','shown','showing'],bring:['bring','brings','brought','bringing'],pick:['pick','picks','picked','picking'],care:['care','cares','cared','caring'],let:['let','lets','letting'],help:['help','helps','helped','helping'],take:['take','takes','took','taken','taking'],drop:['drop','drops','dropped','dropping'],deal:['deal','deals','dealt','dealing']};
+function drillGap(item,q){
+ const gap=q?.gap||'',en=q?.en||'',blank='　＿＿＿　';
+ if(!item?.round||item.round===3||!gap||!en.includes(gap))return item?.round===3?{level:3,shown:'',answer:en}:{level:2,shown:en.replace(gap,blank),answer:gap};
+ if(item.round===1){
+  const g=item.group&&d.coreById?.(item.group),stem=(g?g.en.split(/\s+/)[0]:wordHints[item.target]||'').toLowerCase(),forms=verbForms[stem]||[stem,stem+'s',stem+'ed',stem+'ing'];
+  const words=gap.split(/\s+/),i=words.findIndex(w=>forms.includes(w.toLowerCase().replace(/[^a-z']/g,'')));
+  if(stem&&i>=0){const done=words.slice();done[i]=blank.trim();return {level:1,shown:en.replace(gap,done.join(' ')),answer:words[i].replace(/[^A-Za-z']/g,'')};}
+ }
+ return {level:2,shown:en.replace(gap,blank),answer:gap};
+}
+// 1つの表現につき、ちがう英文を3つ。よく使う組み合わせ（各3文）を1つ選び、3回とも同じ組み合わせで空欄を広げる。
+// 組み合わせは出た回数の少ないものから（同じなら、その表現の代表の語で始まるもの）。回を重ねると別の組み合わせになる。
+function drillChoices(s,t,rng){
+ const seenN=slot=>s.seen[t.id+':example:'+slot]||0,main=(wordHints[t.id]||'').split(/\s+/)[0];
+ const gs=shuffle(groupsFor(unitOf(t)).filter(g=>g.target===t.id&&g.slots.length>=3&&g.slots.every(slot=>{const q=t.examples[slot];return q?.coreGap&&q.en.includes(q.coreGap);})),rng)
+  .sort((a,b)=>a.slots.reduce((n,x)=>n+seenN(x),0)-b.slots.reduce((n,x)=>n+seenN(x),0)||Number(b.en.split(/\s+/)[0]===main)-Number(a.en.split(/\s+/)[0]===main));
+ if(gs.length)return shuffle(gs[0].slots,rng).slice(0,3).map(slot=>({slot,group:gs[0].id}));
+ const rows=shuffle(poolFor(s,t,'recall'),rng).sort((a,b)=>seenN(a.slot)-seenN(b.slot)).slice(0,3).map(q=>({slot:q.slot}));
+ while(rows.length&&rows.length<3)rows.push(rows[rows.length%Math.max(1,rows.length)]);
+ return rows;
+}
+function drillPlan(s,unit,rng){
+ const list=shuffle(d.unit(unit).targets,rng),half=Math.ceil(list.length/2),items=[];
+ [list.slice(0,half),list.slice(half)].forEach((part,h)=>{
+  const picks=new Map(part.map(t=>[t.id,drillChoices(s,t,rng)]));
+  [1,2,3].forEach(round=>{
+   let order=shuffle(part,rng);
+   // ラウンドの境目で同じ表現が続かないようにする
+   if(order.length>1&&order[0].id===items.at(-1)?.target)order.push(order.shift());
+   order.forEach(t=>{const c=picks.get(t.id)[round-1];if(c)items.push({target:t.id,kind:'recall',slot:c.slot,...(c.group?{group:c.group}:{}),round,half:h+1});});
+  });
+ });
+ return items;
+}
+// 語順：表現ごとに通常の英文1つ＋よく使う組み合わせの英文1つ
+function buildPlan(s,unit,rng){
+ const list=shuffle(d.unit(unit).targets,rng),first=[],second=[];
+ list.forEach(t=>{
+  const slot=choose(s,t,'build',rng);if(slot!==null)first.push({target:t.id,kind:'build',slot});
+  const gs=shuffle(groupsFor(unit).filter(g=>g.target===t.id),rng).sort((a,b)=>(s.seen[recordKey({target:t.id,kind:'build',group:a.id})+':'+a.slots[0]]||0)-(s.seen[recordKey({target:t.id,kind:'build',group:b.id})+':'+b.slots[0]]||0));
+  // 反復練習などで一度見た英文は避ける（全部見ていたら、出た回数の少ないもの）
+  const used=t.examples.filter(q=>(s.seen[t.id+':example:'+q.slot]||0)>0).map(q=>q.slot);
+  for(const g of gs){const gslot=choose(s,t,'build',rng,[...(slot===null?[]:[slot]),...used],{group:g.id});if(gslot!==null&&gslot!==slot&&!used.includes(gslot)){second.push({target:t.id,kind:'build',slot:gslot,group:g.id});break;}}
+  if(!second.some(x=>x.target===t.id))for(const g of gs){const gslot=choose(s,t,'build',rng,slot===null?[]:[slot],{group:g.id});if(gslot!==null&&gslot!==slot){second.push({target:t.id,kind:'build',slot:gslot,group:g.id});break;}}
+ });
+ const items=[...first,...shuffle(second,rng)];
+ for(let i=1;i<items.length;i++)if(items[i].target===items[i-1].target){const j=items.findIndex((x,p)=>p>i&&x.target!==items[i-1].target);if(j>i)[items[i],items[j]]=[items[j],items[i]];}
+ return items;
+}
 function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01',limit=12){
  const make=(t,kind,exclude=[],opts={},source='current')=>{const slot=choose(s,t,kind,rng,exclude,opts);return slot===null?null:{target:t.id,kind,slot,...(opts.group?{group:opts.group}:{}),...(source==='current'?{}:{source})};};
  if(mode==='review'){
@@ -183,6 +244,8 @@ function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01
   for(const r of due){
    if(r.group&&used.has(r.group))continue;
    const item=make(d.byId(r.target),r.kind,[r.slot],r.group?{group:r.group}:{},'review');
+   // 反復練習の復習は空欄なし（3回目の形）から。前回言えなかったものは、かたまりの空欄（2回目の形）
+   if(item&&item.kind==='recall'&&(d.coreGroups||[]).some(g=>g.target===item.target))item.round=r.ok?3:2;
    if(item){items.push(item);if(r.group)used.add(r.group);}
    if(items.length===reviewSize(limit,day))break;
   }
@@ -190,6 +253,7 @@ function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01
  }
  if(!validStage(mode,stage))return [];
  unit=d.unit(unit).id;
+ if(merged(mode,stage,unit))return stage==='recall'?drillPlan(s,unit,rng):buildPlan(s,unit,rng);
  if(compoundKind(stage)&&unit!=='u01')return [];
  if(coreStageValid(mode,stage)){
   const kind=coreKinds[stage],groups=shuffle(groupsFor(unit),rng),items=[];
@@ -351,5 +415,5 @@ function summary(s=load()||empty(),unit=null){
  const records=Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&(!unit||unitOf(d.byId(r.target))===unit));
  return {due:dueRows(s).filter(r=>!unit||unitOf(d.byId(r.target))===unit).length,targets:new Set(records.map(r=>r.target)).size,attempts:records.reduce((n,r)=>n+(r.attempts||0),0),long:new Set(records.filter(r=>!r.group&&r.level>=2&&r.ok&&!['pattern','word'].includes(r.assessment?.hintLevel)&&['fast','react','transfer','nuance'].includes(r.kind)).map(r=>r.target)).size,next:records.filter(r=>r.due>today()).sort((a,b)=>a.due-b.due)[0]?.due};
 }
-window.LEARNING_COURSE={key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,compoundKind,wordTiles,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint,patternHint,reviewSize,reviewSizes};
+window.LEARNING_COURSE={key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,compoundKind,wordTiles,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint,patternHint,reviewSize,reviewSizes,drillGap,mergedStages};
 })();

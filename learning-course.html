@@ -35,7 +35,7 @@
 const $=id=>document.getElementById(id),e=EA.esc,D=window.LEARNING_COURSE_DATA,L=window.LEARNING_COURSE,params=new URLSearchParams(location.search),screen=$('lcScreen');
 if(!D?.units||!L?.validStage){screen.innerHTML='<div class="card">教材の更新がまだ揃っていません。アプリを開き直してください。</div>';return;}
 const mode=['expression','speaking','review','related'].includes(params.get('mode'))?params.get('mode'):'expression',stage=mode==='review'?'due':params.get('stage'),unit=D.unit(params.get('unit')),unitId=unit.id,reviewLimit=L.reviewSize(Number(params.get('limit'))),active=mode==='review'?params.get('practice')==='1':L.validStage(mode,stage);
-let state=L.load()||L.empty(),session=null,item=null,q=null,phase='question',draft='',selection=null,assembled=[],order=[],choices=[],heard=false,assisted=false,plays=0,slowPlays=0,stuck=false,playing=false,playEpoch=0,playGuard=null,notice='',lastResult=null,clock=null,fastStart=null,speechStartMs=null,hint={level:'none',text:''},autoMic=false,wordDrag=null;
+let state=L.load()||L.empty(),session=null,item=null,q=null,phase='question',draft='',selection=null,assembled=[],order=[],choices=[],heard=false,assisted=false,plays=0,slowPlays=0,stuck=false,playing=false,playEpoch=0,playGuard=null,notice='',lastResult=null,clock=null,fastStart=null,speechStartMs=null,hint={level:'none',text:''},autoMic=false,wordDrag=null,gate=null;
 const title=mode==='expression'?'表現力コース':mode==='speaking'?'発話力コース':mode==='related'?'関連表現トレーニング':'復習・定着';
 $('lcTitle').textContent=active&&mode!=='review'?title+' · ユニット'+unitId.slice(1):title;
 $('lcBack').href=active?'learning-course.html?mode='+mode+(mode==='review'?'':'&unit='+unitId):'index.html';$('lcBack').textContent=active?'練習一覧へ':mode==='related'?'ユニットへ':'ホームへ';
@@ -77,7 +77,7 @@ function voiceControls(){
 }
 function stats(){
  const x=L.summary(state,mode==='review'?null:unitId),count=mode==='review'?D.targets.length:unit.targets.length,groups=mode==='review'?(D.coreGroups||[]):L.groupsFor(unitId);
- return '<div class="lc-meta"><span>練習した表現<b>'+x.targets+' / '+count+'</b></span><span>回答した回数<b>'+x.attempts+'</b></span><span>今日の復習<b>'+x.due+'件</b></span></div>'+(groups.length?'<p class="lc-note">中核語句：自力発話確認 '+groups.filter(g=>L.coreStatus(state,g).spoken).length+' / '+groups.length+'（自己評価）</p>':'');
+ return '<div class="lc-meta"><span>練習した表現<b>'+x.targets+' / '+count+'</b></span><span>回答した回数<b>'+x.attempts+'</b></span><span>今日の復習<b>'+x.due+'件</b></span></div>'+(groups.length?'<p class="lc-note">よく使う組み合わせ：自力で言えた '+groups.filter(g=>L.coreStatus(state,g).spoken).length+' / '+groups.length+'（自己評価）</p>':'');
 }
 function overview(){
  const isReview=mode==='review';
@@ -85,7 +85,7 @@ function overview(){
   const summary=L.summary(state),ongoing=state.sessions[L.sk('review','due')],resume=ongoing?.revision===L.revision&&!ongoing.complete&&ongoing.items?.length>ongoing.pos;
   const defaultSize=L.reviewSize();
   const reviewActions=resume?'<div class="lc-actions">'+link(reviewUrl(defaultSize),'続きから（残り'+(ongoing.items.length-ongoing.pos)+'問）')+'</div>':summary.due?'<p class="lc-note">期限に達した復習 '+summary.due+'件。1セットの問題数を選ぼう。'+(defaultSize===24?'今日は週末。多めの復習がおすすめ。':'')+'</p><div class="lc-actions">'+L.reviewSizes.map(n=>link(reviewUrl(n),'最大'+n+'問'+(n===defaultSize?'（おすすめ）':''),n!==defaultSize)).join('')+'</div>':'<p class="lc-note">今日の予定はありません。'+(summary.next?'次回 '+L.dayLabel(summary.next):'まずはコースで練習しましょう。')+'</p>';
-  screen.innerHTML='<section class="card"><h2 class="lc-card-title">ユニット共通復習</h2>'+stats()+reviewActions+'<p class="lc-small">聞けなかった、迷った、言えなかった表現を別の場面で再出題します。自力で答えられた表現も後日出題します。苦手と期限超過を優先し、残りの予定は保持します。同じ中核語句は1セットにつき1技能まで。週末は24問セットがおすすめです。</p></section><section class="card"><h2 class="lc-card-title">従来の教材の復習</h2><div id="speakingPlan"></div><div class="lc-actions">'+link('course.html','従来のユニット復習',true)+link('quiz.html?mode=due','従来の表現カードの復習',true)+'</div></section><div class="lc-actions">'+link(url('expression'),'表現力コース',true)+link(url('speaking'),'発話力コース',true)+'</div>';
+  screen.innerHTML='<section class="card"><h2 class="lc-card-title">ユニット共通復習</h2>'+stats()+reviewActions+'<p class="lc-small">聞けなかった、迷った、言えなかった表現を別の場面で再出題します。自力で答えられた表現も後日出題します。苦手と期限超過を優先し、残りの予定は保持します。同じ組み合わせは1セットにつき1回まで。週末は24問セットがおすすめです。</p></section><section class="card"><h2 class="lc-card-title">従来の教材の復習</h2><div id="speakingPlan"></div><div class="lc-actions">'+link('course.html','従来のユニット復習',true)+link('quiz.html?mode=due','従来の表現カードの復習',true)+'</div></section><div class="lc-actions">'+link(url('expression'),'表現力コース',true)+link(url('speaking'),'発話力コース',true)+'</div>';
   window.SPEAKING_REVIEW.mount();warn();return;
  }
  if(mode==='related'){
@@ -96,9 +96,9 @@ function overview(){
    const ongoing=state.sessions[L.sk(mode,st,unitId)];
    return link(url(mode,st),ongoing&&!ongoing.complete&&ongoing.items.length?'続きから：'+label:label,secondary);
   };
-  screen.innerHTML='<section class="card"><h2 class="lc-card-title">ユニット'+unitId.slice(1)+'：'+e(unit.title)+'</h2><p class="lc-small">通常コースで学ぶ中核語句と追加表現を、自分のペースで反復。日本語から英語を声に出し、苦手・未出の例文を優先します。</p>'+stats()+
+  screen.innerHTML='<section class="card"><h2 class="lc-card-title">ユニット'+unitId.slice(1)+'：'+e(unit.title)+'</h2><p class="lc-small">コースで学ぶよく使う組み合わせと追加表現を、自分のペースで反復。日本語から英語を声に出し、苦手・未出の例文を優先します。</p>'+stats()+
   (total?'<h3>ユニット内のランダム練習（'+total+'例）</h3><div class="lc-actions">'+[10,20,30].map(n=>button('all-'+n,n+'問',n!==10)).join('')+'</div><h3>表現ごとの集中練習</h3><div class="lc-actions">'+available.map(t=>button(t.id+'-10',t.en+'（'+Math.min(10,t.examples.filter(q=>q.role==='related').length)+'問）',true)).join('')+'</div>':'<p>このユニットの関連教材は準備中です。</p>')+
-  (L.groupsFor(unitId).length?'<details class="lc-guide"><summary>中核語句ごとの集中練習（'+L.groupsFor(unitId).length+'語句）</summary><div class="lc-actions">'+L.groupsFor(unitId).map(g=>{const x=L.coreStatus(state,g),status=x.weak?'要復習':x.due?'復習予定あり':x.spoken?'発話確認済':x.attempted?'発話未確認':'未練習';return button(g.id+'-10',g.en+'（'+g.slots.length+'問・'+status+'）',true);}).join('')+'</div></details>':'')+
+  (L.groupsFor(unitId).length?'<details class="lc-guide"><summary>よく使う組み合わせごとの集中練習（'+L.groupsFor(unitId).length+'語句）</summary><div class="lc-actions">'+L.groupsFor(unitId).map(g=>{const x=L.coreStatus(state,g),status=x.weak?'要復習':x.due?'復習予定あり':x.spoken?'発話確認済':x.attempted?'発話未確認':'未練習';return button(g.id+'-10',g.en+'（'+g.slots.length+'問・'+status+'）',true);}).join('')+'</div></details>':'')+
   (learnedCount?'<h3>学習済み表現を混ぜる</h3><div class="lc-actions">'+button('learned-20','ランダム '+Math.min(20,learnedCount)+'問',true)+'</div>':'')+
   '<div class="lc-actions">'+link(url('expression'),'表現力コースへ',true)+link(url('speaking'),'発話力コースへ',true)+link(url('review'),'今日の復習へ',true)+'</div></section>';
   warn();return;
@@ -108,22 +108,22 @@ function overview(){
  const roles=mode==='expression'?'語句・コロケーション・文法を覚える。短い穴埋め、似た表現の比較、英文の組み立て。':'型の指定から始め、ヒントを減らして瞬時に話す。聞き取りと英語での返答を区別し、条件のある場面で自分の言葉を作る。';
  const tabs='<div role="navigation" class="lc-nav lc-course-tabs" aria-label="学習コース">'+['expression','speaking'].map(m=>'<a class="btn'+(m===mode?'':' btn-secondary')+'" href="'+url(m)+'"'+(m===mode?' aria-current="page"':'')+'>'+(m==='expression'?'表現力コース':'発話力コース')+'</a>').join('')+'</div>';
  const unitList='<div role="navigation" class="lc-unit-list" aria-label="ユニット選択">'+D.units.map(u=>'<a href="'+url(mode,null,u.id)+'"'+(u.id===unitId?' aria-current="page"':'')+'>ユニット'+u.id.slice(1)+'：'+e(u.title)+'</a>').join('')+'</div>';
- screen.innerHTML=tabs+unitList+'<section class="card lc-overview"><div><h2 class="lc-card-title">'+e(unit.title)+'</h2><p class="lc-small">'+e(unit.goal)+'</p><p>'+e(roles)+'</p>'+(L.groupsFor(unitId).length?'<p class="lc-small">中核'+L.groupsFor(unitId).length+'語句を別の英文で練習。すべてを1日で終える必要はありません。途中から再開できます。</p>':'')+'</div>'+stats()+'<div class="lc-actions">'+link(url(mode,continuation[0]),unfinished(continuation[0])?'続きから：'+continuation[1]:finished(continuation[0])?'もう一度：'+continuation[1]:'学習を始める：'+continuation[1])+link(url('review'),'今日の復習',true)+'</div>'+ (unit.targets.some(t=>t.examples.some(q=>q.role==='related'))?'<div class="lc-actions">'+link(url('related'),'関連表現トレーニング（追加反復・任意）',true)+'</div>':'')+'<div class="lc-stages">'+list.map(([id,name,desc],i)=>{const base=id.startsWith('core-')?L.groupsFor(unitId).length:unit.targets.length*(id==='fast'?2:1),total=unfinished(id)?state.sessions[L.sk(mode,id,unitId)].items.length:L.plan(mode,id,state,Math.random,L.today(),unitId).length;return '<a class="lc-stage" href="'+url(mode,id)+'"><span>'+(i+1)+'</span><span><strong>'+e(name)+'</strong><small>'+base+(id==='learn'?'表現':'問')+(total>base?'＋既習・組み合わせ '+(total-base)+'問':'')+'・'+e(desc)+'</small></span><em>'+ (unfinished(id)?'途中':finished(id)?'受講済':'未受講')+'</em></a>';}).join('')+'</div><details class="lc-guide"><summary>学ぶ表現（'+unit.targets.length+'）</summary>'+unit.targets.map(t=>'<p><b lang="en">'+e(t.en)+'</b>：'+e(t.ja)+'</p>').join('')+'</details>'+(L.groupsFor(unitId).length?'<details class="lc-guide"><summary>中核語句（'+L.groupsFor(unitId).length+'語句）</summary>'+L.groupsFor(unitId).map(g=>'<p><b lang="en">'+e(g.en)+'</b>：'+e(g.ja)+'</p>').join('')+'</details>':'')+(unitId!=='u01'?'<p class="lc-small">学習済みの過去ユニットの表現も通常練習に追加。発話の応用・定着確認では、複数の表現を使う問題も出題します。</p>':'')+'</section><section class="card"><h2 class="lc-card-title">ほかのユニット</h2><p class="lc-small">新方式はユニット01と、横断復習の検証用ユニット02。残りは順次拡充します。従来の60ユニットも利用できます。</p><div class="lc-actions">'+link('course.html','従来の60ユニット・練習',true)+'</div></section>';
+ screen.innerHTML=tabs+unitList+'<section class="card lc-overview"><div><h2 class="lc-card-title">'+e(unit.title)+'</h2><p class="lc-small">'+e(unit.goal)+'</p><p>'+e(roles)+'</p>'+(L.groupsFor(unitId).length?'<p class="lc-small">よく使う組み合わせ'+L.groupsFor(unitId).length+'個も、ちがう英文で練習します。すべてを1日で終える必要はありません。途中から再開できます。</p>':'')+'</div>'+stats()+'<div class="lc-actions">'+link(url(mode,continuation[0]),unfinished(continuation[0])?'続きから：'+continuation[1]:finished(continuation[0])?'もう一度：'+continuation[1]:'学習を始める：'+continuation[1])+link(url('review'),'今日の復習',true)+'</div>'+ (unit.targets.some(t=>t.examples.some(q=>q.role==='related'))?'<div class="lc-actions">'+link(url('related'),'関連表現トレーニング（追加反復・任意）',true)+'</div>':'')+'<div class="lc-stages">'+list.map(([id,name,desc],i)=>{const base=id.startsWith('core-')?L.groupsFor(unitId).length:L.groupsFor(unitId).length&&mode==='expression'&&(id==='recall'||id==='build')?L.plan(mode,id,state,Math.random,L.today(),unitId).length:unit.targets.length*(id==='fast'?2:1),total=unfinished(id)?state.sessions[L.sk(mode,id,unitId)].items.length:L.plan(mode,id,state,Math.random,L.today(),unitId).length;return '<a class="lc-stage" href="'+url(mode,id)+'"><span>'+(i+1)+'</span><span><strong>'+e(name)+'</strong><small>'+base+(id==='learn'?'表現':'問')+(total>base?'＋既習・組み合わせ '+(total-base)+'問':'')+'・'+e(desc)+'</small></span><em>'+ (unfinished(id)?'途中':finished(id)?'受講済':'未受講')+'</em></a>';}).join('')+'</div><details class="lc-guide"><summary>学ぶ表現（'+unit.targets.length+'）</summary>'+unit.targets.map(t=>'<p><b lang="en">'+e(t.en)+'</b>：'+e(t.ja)+'</p>').join('')+'</details>'+(L.groupsFor(unitId).length?'<details class="lc-guide"><summary>よく使う組み合わせ（'+L.groupsFor(unitId).length+'語句）</summary>'+L.groupsFor(unitId).map(g=>'<p><b lang="en">'+e(g.en)+'</b>：'+e(g.ja)+'</p>').join('')+'</details>':'')+(unitId!=='u01'?'<p class="lc-small">学習済みの過去ユニットの表現も通常練習に追加。発話の応用・定着確認では、複数の表現を使う問題も出題します。</p>':'')+'</section><section class="card"><h2 class="lc-card-title">ほかのユニット</h2><p class="lc-small">新方式はユニット01と、横断復習の検証用ユニット02。残りは順次拡充します。従来の60ユニットも利用できます。</p><div class="lc-actions">'+link('course.html','従来の60ユニット・練習',true)+'</div></section>';
  warn();
 }
 function model(en,ja,a='model'){
  return '<div class="lc-model"><strong lang="en">'+e(en)+'</strong><p>'+e(ja)+'</p>'+btn(a,'🔊 英文を聞く',true)+(phase!=='question'&&audioQuestion()?btn(a+'-slow','🐢 ゆっくり聞く',true):'')+'</div>';
 }
 const guidedHint=()=>hint.level!=='none';
-const hintBox=()=>guidedHint()?'<div class="lc-hint">'+(hint.level==='pattern'?'今回使う型・語句':'今回使う語句のヒント')+'<strong>'+e(hint.text)+'</strong></div>':'';
+const hintBox=()=>guidedHint()?'<div class="lc-hint">'+(hint.level==='pattern'?'今回使う型・語句':item?.round?'使う語':'今回使う語句のヒント')+'<strong>'+e(hint.text)+'</strong></div>':'';
 const canRevealHint=()=>L.compoundKind(item.kind)?hint.level!=='pattern':!guidedHint()&&(item.kind==='recall'||item.kind==='fast'||(item.kind==='related'&&item.group));
-function coreDetail(){return item.group?'<p class="lc-note">中核語句：'+e(q.focus)+'（'+e(q.focusJa)+'）</p>':'';}
+function coreDetail(){return item.group?'<p class="lc-note">よく一緒に使う組み合わせ：'+e(q.focus)+'（'+e(q.focusJa)+'）</p>':'';}
 function scene(t){return '<div class="lc-scene"><b>場面</b>'+e(t)+'</div>';}
 function progress(){
  const position=session.complete?session.items.length:session.results.length;
  const idx=phase==='feedback'||phase==='rated'?session.results.length+(phase==='feedback'&&!lastResult?1:0):session.pos+1;
- const source=item.source==='prior'?'既習ユニット'+L.unitOf(D.byId(item.target)).slice(1)+'の復習':item.source==='combined'?'既習表現と組み合わせる':item.source==='core'?'中核コロケーション':item.source==='review'?'ユニット'+L.unitOf(D.byId(item.target)).slice(1)+'の定着復習':'';
- return '<div class="lc-count"><b>'+e(session.retry?'苦手だけ再挑戦':mode==='review'?'定着復習':L.stageInfo(mode,stage)[1])+'</b><span>'+Math.min(session.items.length,idx)+' / '+session.items.length+'</span></div><div class="lc-progress" role="progressbar" aria-label="練習の進行" aria-valuemin="0" aria-valuemax="'+session.items.length+'" aria-valuenow="'+position+'"><span style="width:'+(position/session.items.length*100)+'%"></span></div>'+(source?'<p class="lc-source">'+e(source)+'</p>':'');
+ const source=item.source==='prior'?'既習ユニット'+L.unitOf(D.byId(item.target)).slice(1)+'の復習':item.source==='combined'?'既習表現と組み合わせる':item.source==='core'?'':item.source==='review'?'ユニット'+L.unitOf(D.byId(item.target)).slice(1)+'の定着復習':'';
+ return '<div class="lc-count"><b>'+e(session.retry?'苦手だけ再挑戦':mode==='review'?'定着復習':L.stageInfo(mode,stage,unitId)[1])+'</b><span>'+Math.min(session.items.length,idx)+' / '+session.items.length+'</span></div><div class="lc-progress" role="progressbar" aria-label="練習の進行" aria-valuemin="0" aria-valuemax="'+session.items.length+'" aria-valuenow="'+position+'"><span style="width:'+(position/session.items.length*100)+'%"></span></div>'+(source?'<p class="lc-source">'+e(source)+'</p>':'');
 }
 function completion(){
  const rows=session.results,ok=rows.filter(r=>r.ok).length,stageList=L.stagesFor(mode,unitId),i=stageList.findIndex(s=>s[0]===stage),next=stageList[i+1],weak=rows.filter(r=>!r.ok).length,guided=rows.filter(r=>r.ok&&['pattern','word'].includes(r.assessment?.hintLevel)).length;
@@ -135,6 +135,8 @@ function completion(){
 function loadItem(){
  clearWordDrag();speechStop();item=session.items[session.pos];q=L.example(item);phase='question';draft='';selection=null;assembled=[];heard=false;assisted=false;plays=0;slowPlays=0;stuck=false;notice='';lastResult=null;fastStart=null;speechStartMs=null;hint=L.speechHint(mode,stage,session,item,state);
  if(!q){overview();return;}
+ // 反復練習：最初に1回だけ説明、前半のあとに区切り
+ gate=item.round&&mode==='expression'&&!session.retry&&session.pos===0&&!session.results.length?'intro':item.half===2&&session.items[session.pos-1]?.half===1?'half':null;
  if(item.kind==='build'){
   order=L.shuffledWords(L.wordTiles(q.en,q.keepCase||[]));
  }
@@ -145,18 +147,25 @@ function loadItem(){
  render();goTop();
  if(audioQuestion())play(item.kind==='listen'?q.en:q.audio,1,true);else maybeAutoMic();
 }
+function gateHtml(){
+ const n=session.items.length,h1=session.items.filter(x=>x.half===1).length;
+ if(gate==='intro')return '<section class="card"><h2 class="lc-card-title">表現を身につける（反復練習）</h2><p>日本語の文を見て、英語で言ってみよう（声に出す・マイク・書く、どれでもOK）。1つの表現が、ちがう英文で3回出ます。</p><ul class="lc-small"><li><b>1回目</b>：大事な1語だけが空欄。使う型が出ます</li><li><b>2回目</b>：かたまりが空欄。使う語だけが出ます</li><li><b>3回目</b>：空欄なし。英文全体を言います（ヒントはボタンで見られます）</li></ul><p class="lc-small">全部で'+n+'問。前半（'+h1+'問）と後半に分かれていて、途中でやめても続きから再開できます。空欄のところだけでも、英文全体で答えてもかまいません。</p><div class="lc-actions">'+btn('gate-go','はじめる')+link(url(mode),'練習一覧へ',true)+'</div></section>';
+ return '<section class="card"><h2 class="lc-card-title">前半おわり</h2><p>前半の'+h1+'問が終わりました。ここで休んでも、次は後半から始まります。</p><div class="lc-actions">'+btn('gate-go','後半へ（'+(n-h1)+'問）')+link(url(mode),'練習一覧へ（あとで続きから）',true)+'</div></section>';
+}
 function render(){
+ if(gate){screen.innerHTML=gateHtml();warn();return;}
  const t=D.byId(item.target),k=item.kind,feedback=phase!=='question';
  let h='<section class="card">'+progress();
  if(k==='learn'){
   h+='<p class="lc-colloc">'+e(t.en)+'</p><p>'+e(t.ja)+'</p><p class="lc-small">'+e(t.note)+'</p>'+model(q.en,q.ja);
   if(!lastResult)h+='<div class="lc-actions">'+btn('learned','確認して次へ')+'</div>';
  }else if(k==='recall'){
-  h+='<p class="lc-question">'+e(q.ja)+'</p>'+scene(q.scene)+'<p class="lc-small">空欄の語句を思い出そう。英文全体で答えてもOK。</p><p class="lc-gap" lang="en">'+e(q.en.replace(q.gap,'　＿＿＿　'))+'</p>';
-  if(!feedback)h+=hintBox()+voiceControls()+'<div class="lc-actions">'+btn('reveal','語句を確認する')+(canRevealHint()?btn('core-hint','型のヒントを見る',true):'')+btn('stuck','思い出せなかった',true)+'</div>';
+  const dg=item.round?L.drillGap(item,q):null;
+  h+='<p class="lc-question">'+e(q.ja)+'</p>'+scene(q.scene)+(dg?(dg.level===3?'<p class="lc-small">英文全体を言ってみよう。</p>':'<p class="lc-gap" lang="en">'+e(dg.shown)+'</p>'):'<p class="lc-small">空欄の語句を思い出そう。英文全体で答えてもOK。</p><p class="lc-gap" lang="en">'+e(q.en.replace(q.gap,'　＿＿＿　'))+'</p>');
+  if(!feedback)h+=hintBox()+voiceControls()+'<div class="lc-actions">'+btn('reveal',item.round===3?'答えを確認する':'語句を確認する')+(canRevealHint()?btn('core-hint','型のヒントを見る',true):'')+btn('stuck','思い出せなかった',true)+'</div>';
   else{
    if(draft.trim())h+='<p class="lc-small">あなたの回答：'+e(draft)+'</p>';
-   h+='<div class="lc-feedback"><h3>空欄：'+e(q.gap)+'</h3>'+model(q.en,q.ja)+coreDetail()+'<p>'+e(t.note)+'</p></div>';
+   h+='<div class="lc-feedback"><h3>'+(dg?(dg.level===3?'答え':'空欄：'+e(dg.answer)):'空欄：'+e(q.gap))+'</h3>'+model(q.en,q.ja)+coreDetail()+'<p>'+e(t.note)+'</p></div>';
    if(lastResult===null)h+='<div class="lc-actions">'+(stuck?'':guidedHint()||assisted?btn('guided-ok','ヒントありで言えた・次へ')+btn('alternative','別の自然な表現で言えた・次へ',true):btn('ok','自力で思い出せた・次へ')+btn('considered','少し考えて言えた・次へ',true)+btn('alternative','別の自然な表現で言えた・次へ',true))+btn('weak','要復習として次へ',stuck?false:true)+'</div>';
   }
  }else if(k==='contrast'){
@@ -312,6 +321,7 @@ screen.addEventListener('change',ev=>{
 screen.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b||b.disabled||!item)return;
  const a=b.dataset.act,k=item.kind;
+ if(gate){if(a==='gate-go'){gate=null;render();goTop();maybeAutoMic();}return;}
  if(a==='repeat'){if(mode==='review'&&session.complete){session=L.retry(state,mode,stage,session,Math.random,true,unitId);if(session.items.length)loadItem();}else start(true);return;}
  if(a==='retry'&&session.complete){session=L.retry(state,mode,stage,session,Math.random,false,unitId);if(session.items.length)loadItem();return;}
  if(a==='next'&&lastResult!==null&&!session.complete){loadItem();return;}

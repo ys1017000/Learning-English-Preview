@@ -32,7 +32,8 @@ let learned=0,total=0;
 for(const mode of ['expression','speaking']){
  for(const [stage] of L.stages[mode]){
   let s=L.session(mode,stage,state,true,rng,day,'u01');
-  const count=stage==='fast'?24:12;
+  // v195-p2：表現力の想起は3回×12表現（36問）、語順は通常＋よく使う組み合わせ（24問）にまとめた
+  const count=stage==='fast'?24:mode==='expression'&&stage==='recall'?36:mode==='expression'&&stage==='build'?24:12;
   assert.equal(s.items.length,count);assert.equal(new Set(s.items.map(x=>x.target)).size,12);
   if(stage==='check')assert(s.items.every(x=>L.example(x).role==='check'),'new reserved test bank');
   else if(!['nuance','contrast'].includes(stage))assert(s.items.every(x=>L.example(x).role!=='check'&&x.slot!==4));
@@ -47,10 +48,10 @@ for(const mode of ['expression','speaking']){
   }
   assert(s.complete);assert.equal(s.results.length,count);assert(!L.commit(state,mode,stage,s,true,day,'u01'));total+=count;if(stage==='learn')learned+=count;
   const fresh=L.plan(mode,stage,state,rng,day,'u01');assert.notEqual(s.items[0].target,fresh[0].target);
-  if(['contrast','recall','listen','react','nuance','transfer'].includes(stage))for(const x of fresh)assert.notEqual(x.slot,s.items.find(z=>z.target===x.target).slot,mode+':'+stage+' '+x.target);
+  if(['contrast','recall','listen','react','nuance','transfer'].includes(stage)&&!(mode==='expression'&&stage==='recall'))for(const x of fresh)assert.notEqual(x.slot,s.items.find(z=>z.target===x.target).slot,mode+':'+stage+' '+x.target);
  }
 }
-assert.equal(total,132);assert.equal(learned,12);assert.equal(L.summary(state,'u01').targets,12);assert.equal(L.summary(state).due,0);assert.equal(L.summary(state).attempts,120);
+assert.equal(total,168);assert.equal(learned,12);assert.equal(L.summary(state,'u01').targets,12);assert.equal(L.summary(state).due,0);assert.equal(L.summary(state).attempts,156);
 const cold=L.plan('speaking','transfer',L.empty(),rng,day,'u02');assert.equal(cold.length,6);assert(cold.every(x=>!x.source));
 const partial=L.empty();L.record(partial,{target:'pick-up',kind:'fast',slot:0},false,day);
 const partialPlan=L.plan('speaking','transfer',partial,rng,day+1,'u02');
@@ -139,7 +140,7 @@ assert(ui.screen.innerHTML.indexOf('表現力コース')<ui.screen.innerHTML.ind
 assert(!ui.screen.innerHTML.includes('<nav class="lc-'),'global nav CSS must not apply to course navigation');
 let nav=view('?mode=speaking&unit=u02');assert(nav.screen.innerHTML.indexOf('表現力コース')<nav.screen.innerHTML.indexOf('発話力コース'));assert(nav.screen.innerHTML.includes('mode=speaking&unit=u02" aria-current="page"'));
 ui=view('?mode=expression&stage=learn');for(let i=0;i<12;i++)ui.act('learned');
-assert(ui.screen.innerHTML.includes('練習完了')&&ui.screen.innerHTML.includes('次へ：語句を思い出す'));
+assert(ui.screen.innerHTML.includes('練習完了')&&ui.screen.innerHTML.includes('次へ：表現を身につける（反復練習）'));
 // Multiple allowed responses, optionally a distinct best example. No artificial best for equivalent wording.
 const multi=D.contrasts.find(q=>q.target==='make-person'&&q.slot===0);
 assert.equal(multi.options.filter(o=>o.correct).length,2);
@@ -164,7 +165,16 @@ assert.equal(Object.values(failure.records)[0].due,day+1);
 // Keep UI's test state clean.
 delete mem[L.key];
 let recall=view('?mode=expression&stage=recall');const rq=L.example(L.load().sessions['expression:recall'].items[0]);
+// 反復練習：最初に1回だけ説明（毎問の案内文は出さない）→ はじめる
+assert(recall.screen.innerHTML.includes('1回目')&&recall.screen.innerHTML.includes('はじめる')&&!recall.screen.innerHTML.includes('＿＿＿'));recall.act('gate-go');assert(!recall.screen.innerHTML.includes('空欄の語句を思い出そう'));
 assert(recall.screen.innerHTML.includes('＿＿＿')&&!recall.screen.innerHTML.includes(rq.en)&&recall.screen.innerHTML.includes('今回使う型・語句'));recall.act('reveal');assert(recall.screen.innerHTML.includes('空欄：')&&recall.screen.innerHTML.includes('ヒントありで言えた・次へ'));recall.act('guided-ok');assert.equal(L.load().sessions['expression:recall'].pos,1);assert(!recall.screen.innerHTML.includes('data-act="next"'));
+{const its=L.load().sessions['expression:recall'].items;
+ for(let i=1;i<18;i++){recall.act('reveal');recall.act(['pattern','word'].includes(L.speechHint('expression','recall',{items:its,pos:i},its[i],L.load()).level)?'guided-ok':'ok');}
+ assert.equal(L.load().sessions['expression:recall'].pos,18);assert(recall.screen.innerHTML.includes('前半おわり')&&recall.screen.innerHTML.includes('後半へ（18問）'));
+ recall.act('gate-go');assert(recall.screen.innerHTML.includes('＿＿＿'));
+ const r3=its.findIndex((x,i)=>i>18&&x.round===3);for(let i=18;i<r3;i++){recall.act('reveal');recall.act(L.speechHint('expression','recall',{items:its,pos:i},its[i],L.load()).level==='none'?'ok':'guided-ok');}
+ assert(recall.screen.innerHTML.includes('英文全体を言ってみよう')&&!recall.screen.innerHTML.includes('＿＿＿')&&recall.screen.innerHTML.includes('型のヒントを見る')&&recall.screen.innerHTML.includes('答えを確認する'));
+ recall.act('reveal');assert(recall.screen.innerHTML.includes('自力で思い出せた・次へ'));}
 let contrast=view('?mode=expression&stage=contrast');
 assert(!contrast.screen.innerHTML.includes('lc-explain'));assert(contrast.screen.innerHTML.indexOf('lc-question')<contrast.screen.innerHTML.indexOf('lc-scene'));
 contrast.act('',{choice:'0'});assert(contrast.screen.innerHTML.includes('lc-explain')&&contrast.screen.innerHTML.includes('lc-correct'));contrast.act('next');
@@ -260,7 +270,7 @@ assert(relatedUI.screen.innerHTML.includes('マイクが準備できてから3�
 for(let i=0;i<10;i++){relatedUI.act('reveal');assert(relatedUI.screen.innerHTML.includes('今回の練習対象：'));relatedUI.act(i===0?'alternative':'ok');}
 assert(relatedUI.screen.innerHTML.includes('練習完了')&&relatedUI.screen.innerHTML.includes('関連練習を選ぶ'));
 relatedUI.act('retry');assert(relatedUI.screen.innerHTML.includes('1 / 1'));
-console.log('p44: 137 associated examples, 8 reused pattern sentences, related oral practice/resume/weak priority/due and retry; p41: normalized word tiles, duplicate words, tap, keyboard and pointer ordering; alteration-safe assessment, multiple accepted choices, transactional save, auto-advance; 18 expressions, 473 examples, 36 contrasts, 36 nuance tasks; unit01 132 learning opportunities, unit02 102 when previously learned (30 prior + 6 combined); role variation, held-out check, mixed practice, storage, resume and UI tests OK');
+console.log('p44: 137 associated examples, 8 reused pattern sentences, related oral practice/resume/weak priority/due and retry; p41: normalized word tiles, duplicate words, tap, keyboard and pointer ordering; alteration-safe assessment, multiple accepted choices, transactional save, auto-advance; 18 expressions, 473 examples, 36 contrasts, 36 nuance tasks; unit01 168 learning opportunities (recall 36 / build 24 merged), unit02 102 when previously learned (30 prior + 6 combined); role variation, held-out check, mixed practice, storage, resume and UI tests OK');
 
 // p43: guided repetition remains separate from independent delayed retrieval.
 const guidedState=L.empty(),guidedSession=L.session('speaking','fast',guidedState,true,rng,day);
@@ -346,7 +356,28 @@ for(const g of D.coreGroups){
  assert.equal(new Set(qs.map(q=>D.normalise(q.en))).size,3);
  for(const q of qs){assert(q.en.includes(q.coreGap)&&q.coreId===g.id);assert(q.scene&&q.ja);assert(q.slot!==4&&q.role!=='check');}
 }
-assert.deepEqual(Array.from(L.stagesFor('expression','u01'),x=>x[0]),['learn','recall','core-recall','contrast','build','core-build']);
+assert.deepEqual(Array.from(L.stagesFor('expression','u01'),x=>x[0]),['learn','recall','contrast','build']);
+// 反復練習（v195-p2）：前半・後半、各表現3回（1回目＝1語・2回目＝かたまり・3回目＝空欄なし）、ちがう英文
+{
+ const ds=L.plan('expression','recall',L.empty(),rng,day,'u01');
+ assert.equal(ds.length,36);assert.equal(ds.filter(x=>x.half===1).length,18);assert.equal(ds.filter(x=>x.half===2).length,18);
+ const h1=new Set(ds.filter(x=>x.half===1).map(x=>x.target)),h2=new Set(ds.filter(x=>x.half===2).map(x=>x.target));
+ assert.equal(h1.size,6);assert.equal(h2.size,6);assert(![...h1].some(t=>h2.has(t)));
+ for(const t of D.units[0].targets){const a=ds.filter(x=>x.target===t.id);assert.equal(a.map(x=>x.round).join(),'1,2,3');assert.equal(new Set(a.map(x=>x.slot)).size,3,t.id);for(const x of a)assert(L.example(x).gap,t.id);}
+ for(let i=1;i<ds.length;i++)assert.notEqual(ds[i].target,ds[i-1].target);
+ const sess={items:ds,pos:0};
+ for(const x of ds){const h=L.speechHint('expression','recall',sess,x,L.empty()).level;assert.equal(h,x.round===1?'pattern':x.round===2?'word':'none');
+  const g=L.drillGap(x,L.example(x));assert(g.level>=x.round||x.round===1&&g.level===2,'gap level');if(g.level<3){assert(g.shown.includes('＿＿＿'));assert(!g.shown.includes(L.example(x).gap)||g.level===1);}else assert.equal(g.shown,'');}
+ const r1=ds.filter(x=>x.round===1),hit=r1.filter(x=>L.drillGap(x,L.example(x)).level===1).length;assert(hit>=Math.ceil(r1.length*.75),'1回目は大事な1語の空欄（'+hit+'/'+r1.length+'）');
+ const bp=L.plan('expression','build',L.empty(),rng,day,'u01');assert.equal(bp.length,24);
+ for(const t of D.units[0].targets){const a=bp.filter(x=>x.target===t.id);assert.equal(a.length,2);assert.equal(a.filter(x=>x.group).length,1);assert.notEqual(a[0].slot,a[1].slot);}
+ assert.equal(L.stageInfo('expression','recall','u01')[1],'表現を身につける（反復練習）');assert.equal(L.stageInfo('expression','recall','u02')[1],'語句を思い出す');
+ // 復習：言えた→空欄なし／言えなかった→かたまりの空欄
+ const rv=L.empty(),x0=ds[0],x1=ds.find(x=>x.target!==x0.target);
+ L.record(rv,x0,true,day-5);L.record(rv,x1,false,day-5);
+ const due=L.plan('review','due',rv,rng,day,'u01',12);
+ assert.equal(due.find(x=>x.group===x0.group).round,3);assert.equal(due.find(x=>x.group===x1.group).round,2);
+}
 assert.deepEqual(Array.from(L.stagesFor('speaking','u01'),x=>x[0]),['fast','core-speak','nuance','listen','react','combine','extend','transfer','check']);
 assert.equal(L.stagesFor('expression','u02').length,4);assert.equal(L.stagesFor('speaking','u02').length,6);
 assert.equal(L.plan('expression','core-recall',L.empty(),rng,day,'u02').length,0);
@@ -394,12 +425,12 @@ assert.equal(retryCore.items.length,1);assert.equal(retryCore.items[0].group,msg
 // UI: main pathway, count, no leaked answer, optional hint and exact group-linked feedback.
 L.save(L.empty());
 const coreMenu=view('?mode=expression&unit=u01');
-assert(coreMenu.screen.innerHTML.includes('中核語句を思い出す')&&coreMenu.screen.innerHTML.includes('中核語句で文を組み立てる')&&coreMenu.screen.innerHTML.includes('30問'));
+assert(coreMenu.screen.innerHTML.includes('表現を身につける（反復練習）')&&coreMenu.screen.innerHTML.includes('36問')&&coreMenu.screen.innerHTML.includes('24問')&&!coreMenu.screen.innerHTML.includes('中核'));
 const coreRecall=view('?mode=expression&unit=u01&stage=core-recall');
 const recallItem=L.load().sessions['expression:core-recall'].items[0],recallModel=L.example(recallItem);
 assert(coreRecall.screen.innerHTML.includes('＿＿＿'));assert(!coreRecall.screen.innerHTML.includes(recallModel.en));
 assert(coreRecall.screen.innerHTML.includes('今回使う型・語句'));
-coreRecall.act('reveal');assert(coreRecall.screen.innerHTML.includes('中核語句：'));assert(!coreRecall.screen.innerHTML.includes('自力で思い出せた'));
+coreRecall.act('reveal');assert(coreRecall.screen.innerHTML.includes('よく一緒に使う組み合わせ：'));assert(!coreRecall.screen.innerHTML.includes('自力で思い出せた'));
 assert(coreRecall.screen.innerHTML.includes('要復習として次へ')&&coreRecall.screen.innerHTML.includes('ヒントありで言えた・次へ'));coreRecall.act('guided-ok');assert.equal(L.load().sessions['expression:core-recall'].pos,1);
 assert(L.load().records[L.recordKey(recallItem)].assessment.assisted);
 const coreSpeak=view('?mode=speaking&unit=u01&stage=core-speak');
@@ -408,7 +439,7 @@ assert(coreSpeak.screen.innerHTML.includes('指定の型・語句で英文を作
 coreSpeak.act('reveal');assert(coreSpeak.screen.innerHTML.includes('今回の練習対象：'));coreSpeak.act('guided-ok');
 assert.equal(L.load().sessions['speaking:core-speak'].pos,1);
 assert(L.load().records[L.recordKey(speakItem)].ok);assert(!L.coreStatus(L.load(),D.coreById(speakItem.group)).spoken);
-const focusMenu=view('?mode=related&unit=u01');assert(focusMenu.screen.innerHTML.includes('中核語句ごとの集中練習（30語句）'));
+const focusMenu=view('?mode=related&unit=u01');assert(focusMenu.screen.innerHTML.includes('よく使う組み合わせごとの集中練習（30語句）'));
 assert(focusMenu.screen.innerHTML.includes('stage=send-message-10'));
 console.log('p44: 30 core groups, 90 different role opportunities, 53 reused / 37 added exemplars; existing records preserved, same-group alternate/due/retry, independent word and speech skills, focused practice & UI OK');
 
