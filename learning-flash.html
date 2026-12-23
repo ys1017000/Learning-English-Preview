@@ -62,12 +62,12 @@ body.fl-practicing>header{display:none}
 <main class="container">
 <div id="flScreen" class="no-wt"></div>
 </main>
-<script src="common.js?v=109"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-flash-data.js"></script><script src="learning-flash.js"></script>
+<script src="common.js?v=109"></script><script src="learning-flash-data.js"></script><script src="learning-flash.js"></script>
 <script>
 'use strict';
 (function(){
-const F=window.LEARNING_FLASH,D=window.LEARNING_COURSE_DATA,T=window.LEARNING_FLASH_DATA,X=window.LEARNING_COURSE_EXPLAIN||{},e=EA.esc,screen=document.getElementById('flScreen');
-const list=F.cards(D,T),byId=id=>list.find(c=>c.id===id),deepOf=id=>T.DEEPS.find(d=>d.id===id);
+const F=window.LEARNING_FLASH,T=window.LEARNING_FLASH_DATA,e=EA.esc,screen=document.getElementById('flScreen');
+const list=F.cards(T),byId=id=>list.find(c=>c.id===id),deepOf=id=>T.DEEPS.find(d=>d.id===id);
 const today=()=>{const x=new Date();return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/86400000;};
 const DAILY=F.KINDS.filter(k=>!k.weekly),FEELS={good:'しっくりきた',fix:'直したい',no:'いらない'};
 let state=F.load(),run=null,timer=0,token=0,saveFailed=false,recog=null;
@@ -190,7 +190,7 @@ function hint(){
 }
 function detail(c){
  if(!c)return '';
- if(c.kind==='colloc'){const x=X[c.target];if(!x)return '';const key=x.points.find(p=>p[0]==='key');return more('<p>型：<b lang="en">'+e(c.label)+'</b></p>'+(key?'<p>★ '+e(key[1])+'</p>':'')+(x.link||[]).map(l=>'<p>🔗 <span lang="en">'+e(l[0])+'</span> → '+e(l[1])+'</p>').join(''));}
+ if(c.kind==='colloc')return c.tip?more('<p>'+e(c.tip)+'</p>'):'';
  if(c.kind==='nuance')return more(pairHtml(c));
  if(c.mean)return more('<p><b lang="en">'+e(c.label)+'</b></p><p>'+e(c.mean)+'</p>'+(c.tip?'<p>⚠ '+e(c.tip)+'</p>':''));
  return '';

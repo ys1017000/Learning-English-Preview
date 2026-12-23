@@ -1,18 +1,24 @@
 'use strict';
 const assert = require('assert');
 global.window = globalThis;
-for (const f of ['data', 'expansion', 'scenes', 'explain']) require('./learning-course-' + f + '.js');
 require('./learning-flash-data.js'); require('./learning-flash.js');
-const F = window.LEARNING_FLASH, D = window.LEARNING_COURSE_DATA, T = window.LEARNING_FLASH_DATA;
-const list = F.cards(D, T), of = k => list.filter(c => c.kind === k);
+const F = window.LEARNING_FLASH, T = window.LEARNING_FLASH_DATA;
+const list = F.cards(T), of = k => list.filter(c => c.kind === k);
 
 // 教材：数・idの重複・形
-assert.deepStrictEqual(F.KINDS.map(k => of(k.id).length), [30, 6, 6, 6, 6, 6, 6, 6]);
+assert.deepStrictEqual(F.KINDS.map(k => of(k.id).length), [26, 19, 6, 6, 6, 6, 6, 6]);
 assert.strictEqual(new Set(list.map(c => c.id)).size, list.length);
 of('pattern').concat(of('form'), of('long')).forEach(c => { assert(c.label && c.mean && c.model.length === 2 && c.rev.length >= 1 && c.scene.length >= 1, c.id); });
 of('pattern').concat(of('form')).forEach(c => assert.strictEqual(c.qs.length, 3, c.id));
 of('nuance').forEach(c => c.qs.forEach(q => { assert(q.opts.length === 2 && q.ok.length >= 1 && q.why, c.id); }));
 of('listen').forEach(c => { assert(c.items.length === 3); c.items.forEach(x => x.sound.forEach(s => assert(x.en.toLowerCase().includes(s[0]), x.en + ' / ' + s[0]))); });
+// コロケーション：文（主語から始まるもの）や、中身を入れ替える文型を入れない。どの例文にも、その組み合わせの語が入る
+of('colloc').forEach(c => {
+  assert(!/^(i|you|he|she|it|we|they)\b/i.test(c.chunk[0]), c.id + '：文になっている');
+  assert(!/\b(what|how|where|that)\b (to|he|she|you|it|i)\b/i.test(c.chunk[0]), c.id + '：文型');
+  assert(c.ex.length === 3 && c.ex.every(q => q.length === 3 && new RegExp('\\b' + c.word + '(s|es)?\\b', 'i').test(q[1])), c.id);
+});
+of('pattern').forEach(c => { const v = { tell: 'tell|told', say: 'said|say', buy: 'buy|bought', make: 'make|made' }[c.verb] || c.verb; c.qs.concat(c.rev, c.scene, [c.model]).forEach(q => assert(new RegExp('\\b(' + v + ')', 'i').test(q[1]), c.id + ': ' + q[1])); });
 // 別の日の復習は、初めての日とちがう英文
 for (const k of ['pattern', 'form', 'long']) of(k).forEach(c => {
   const first = (c.qs || c.steps).map(q => q[q.length - 1]).concat(c.model[1]);
@@ -26,7 +32,6 @@ assert(!F.isWeekend(wed) && !F.isWeekend(wed + 1) && F.isWeekend(wed + 2) && F.i
 const col = F.planNew('colloc', list, s);
 assert.strictEqual(col.steps.length, 18); assert.deepStrictEqual([1, 2, 3].map(n => col.steps.filter(x => x.lap === n).length), [6, 6, 6]);
 assert(col.steps.slice(0, 6).every(x => x.view === 'see' && !x.sec), '1周目は時間制限なし');
-assert.strictEqual(new Set(col.ids.map(id => list.find(c => c.id === id).target)).size, 6);
 for (const k of ['pattern', 'nuance', 'form', 'long', 'talk', 'listen']) { const p = F.planNew(k, list, s); assert.strictEqual(p.steps[0].view, 'see', k + '：先に見る'); assert(!p.again); }
 assert.strictEqual(F.planNew('form', list, s).steps[1].view, 'order');
 

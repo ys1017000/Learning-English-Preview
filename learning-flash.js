@@ -18,57 +18,12 @@
     { id: 'listen', name: '聞き取り', desc: '音だけ聞いて、返事をする', size: 3, min: 3, sec: 25 },
     { id: 'deep', name: '深い話題', desc: '短い言い方3つ → 考える → 1分話す', size: 1, min: 6, sec: 12, weekly: true }
   ];
-  // かたまり：[英語, 日本語]
-  const CHUNKS = {
-    'make-food-coffee': ['make some coffee', 'コーヒーを淹れる'],
-    'make-food-dinner': ['make dinner', '夕食を作る'],
-    'make-person-drink': ['make her a drink', '彼女に飲み物を作る'],
-    'make-person-for': ['make this for you', '君のためにこれを作る'],
-    'buy-for-ticket': ['buy you a ticket', '君にチケットを買う'],
-    'buy-for-drink': ['buy me a drink', '私に飲み物を買う'],
-    'give-hand-hand': ['give me a hand', '私に手を貸す'],
-    'give-hand-help-with': ['help me with my homework', '私の宿題を手伝う'],
-    'send-message': ['send me a message', '私にメッセージを送る'],
-    'send-email': ['send him an email', '彼にメールを送る'],
-    'send-photo': ['send me a photo', '私に写真を送る'],
-    'send-link': ['send you the link', '君にそのリンクを送る'],
-    'send-file': ['send her the file', '彼女にそのファイルを送る'],
-    'tell-what': ['tell me what happened', '何があったか私に教える'],
-    'tell-how': ['tell me how you feel', 'どう感じているか私に教える'],
-    'tell-let-know': ['let me know', '私に知らせる'],
-    'say-again': ['say that again', 'それをもう一度言う'],
-    'say-clause': ['she said she would be late', '彼女は遅れると言った'],
-    'ask-for': ['ask you for a favor', '君にお願いをする'],
-    'ask-about': ['ask him about his trip', '彼に旅行のことを聞く'],
-    'ask-to': ['ask her to wait', '彼女に待つように頼む'],
-    'show-how-to': ['show me how to do it', 'やり方を私に見せる'],
-    'show-what-to': ['show me what to do', '何をすればいいか私に見せる'],
-    'show-where-to': ['show you where to press', 'どこを押すか君に見せる'],
-    'bring-document': ['bring the document', 'その書類を持ってくる'],
-    'bring-umbrella': ['take an umbrella', '傘を持っていく'],
-    'pick-up-person': ['pick you up', '君を（車で）迎えに行く'],
-    'pick-up-drop-off': ['drop me off', '私を（車から）降ろす'],
-    'care-person': ['take care of your cat', '君の猫の世話をする'],
-    'care-deal-with': ['deal with the problem', 'その問題に対応する']
-  };
-
   const kindOf = id => KINDS.find(k => k.id === id);
 
   // すべてのカード。複数の練習で同じ形（id・kind・label）にそろえる
-  function cards(D, X) {
-    const perTarget = {}, out = [];
-    (D.coreGroups || []).filter(g => CHUNKS[g.id]).forEach((g, i) => {
-      const t = D.byId(g.target);
-      perTarget[g.target] = (perTarget[g.target] || 0) + 1;
-      const qs = g.slots.map(s => t.examples[s]).filter(Boolean);
-      out.push({
-        id: g.id, kind: 'colloc', target: g.target, label: g.en, order: perTarget[g.target] * 100 + i, chunk: CHUNKS[g.id],
-        rev: qs.map(q => [q.ja, q.en, q.scene || '']), scene: qs.map(q => [q.scene || q.ja, q.en])
-      });
-    });
-    out.sort((a, b) => a.order - b.order);
-    if (!X) return out;
-    const add = (kind, rows) => rows.forEach(r => out.push(Object.assign({ kind }, r)));
+  function cards(X) {
+    const out = [], add = (kind, rows) => rows.forEach(r => out.push(Object.assign({ kind }, r)));
+    add('colloc', X.COLLOCS.map(c => Object.assign({ label: c.chunk[0], rev: c.ex, scene: c.ex.map(q => [q[2], q[1]]) }, c)));
     add('pattern', X.PATTERNS);
     add('nuance', X.NUANCES.map(n => Object.assign({ label: n.a[0] + ' / ' + n.b[0] }, n)));
     add('form', X.FORMS); add('long', X.LONGS); add('talk', X.TALKS); add('listen', X.LISTENS);
@@ -196,5 +151,5 @@
       mastered: rows.filter(c => state.cards[c.id].lv === 3 && state.cards[c.id].s >= 5).length
     };
   }
-  w.LEARNING_FLASH = { KEY, STEPS, KINDS, CHUNKS, kindOf, cards, empty, normalize, load, save, isWeekend, learn, answer, dueSplit, reviewSize, reviewStep, planReview, planNew, planDeep, pickDeep, fresh, minutes, shuffle, summary };
+  w.LEARNING_FLASH = { KEY, STEPS, KINDS, kindOf, cards, empty, normalize, load, save, isWeekend, learn, answer, dueSplit, reviewSize, reviewStep, planReview, planNew, planDeep, pickDeep, fresh, minutes, shuffle, summary };
 })(typeof window !== 'undefined' ? window : globalThis);
