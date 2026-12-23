@@ -20,6 +20,12 @@
 .lc-audio-row{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}.lc-audio-row .btn{min-width:0;white-space:normal;padding:.65rem .35rem}.lc-hint{border-left:3px solid var(--primary);padding:.4rem .65rem;margin:.5rem 0;font-size:.9rem}.lc-hint strong{display:block;color:var(--primary)}.lc-mic-option{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--text-muted);margin:.35rem 0}.lc-mic-option input{width:1.2rem;height:1.2rem;flex-shrink:0}
 /* v195-p3：練習中は上の帯を隠す／語順タイルを小さく／何回目か／目安の判定／完了画面 */
 body.lc-practicing>header{display:none}
+.lc-ex{margin:.4rem 0 .2rem}.lc-ex-mean{font-weight:650;margin:.1rem 0 .45rem}.lc-ex-pats{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 .55rem}.lc-ex-pat{font-size:.86rem;font-weight:700;color:#93c5fd;border:1px solid #3b82f6;border-radius:8px;padding:.12rem .5rem;background:rgba(59,130,246,.12)}
+.lc-ex-points{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}.lc-ex-points li{font-size:.9rem;line-height:1.55;padding:.35rem .55rem;border-radius:8px;border-left:4px solid transparent}.lc-ex-points li b{display:block;font-size:.72rem;letter-spacing:.02em;margin-bottom:.05rem}
+.lc-ex-points .ex-key{border-left-color:#eab308;background:rgba(250,204,21,.14)}.lc-ex-points .ex-key b{color:#facc15}.lc-ex-points .ex-key span{background:linear-gradient(transparent 68%,rgba(250,204,21,.32) 68%);padding-bottom:.05rem}
+.lc-ex-points .ex-rule{border-left-color:#22c55e;background:rgba(34,197,94,.10)}.lc-ex-points .ex-rule b{color:#4ade80}.lc-ex-points .ex-warn{border-left-color:#ef4444;background:rgba(239,68,68,.10)}.lc-ex-points .ex-warn b{color:#f87171}
+.lc-ex-link{margin:.55rem 0 0;font-size:.86rem;border:1px dashed var(--border);border-radius:8px;padding:.4rem .55rem}.lc-ex-link>b{display:block;font-size:.76rem;margin-bottom:.2rem}.lc-ex-link div{display:flex;flex-wrap:wrap;gap:.1rem .5rem;line-height:1.5}.lc-ex-link span[lang]{font-weight:700}
+.lc-ex-legend{font-size:.72rem;color:var(--text-muted);margin:.45rem 0 0}
 .lc-chips{display:flex;flex-wrap:wrap;gap:.4rem}.lc-chips .btn{width:auto;min-height:38px;padding:.35rem .75rem;font-size:.98rem;border-radius:10px}
 .lc-word-remove{min-height:38px;padding:.3rem .55rem}.lc-grip{min-width:30px}
 .lc-round{display:inline-block;font-size:.75rem;font-weight:700;padding:.15rem .55rem;border-radius:999px;border:1px solid var(--primary);color:var(--primary);margin:.45rem 0 0}
@@ -38,7 +44,7 @@ body.lc-practicing>header{display:none}
 <div id="lcScreen"><p>教材を読み込んでいます…</p></div>
 <p class="lc-warning" id="lcWarning" role="alert" hidden>学習記録を読み書きできませんでした。この練習の記録が残らない場合があります。</p>
 </main>
-<script src="common.js?v=109"></script><script src="course-voice.js"></script><script src="pattern-review-data.js"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-engine.js"></script>
+<script src="common.js?v=109"></script><script src="course-voice.js"></script><script src="pattern-review-data.js"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-course-engine.js"></script>
 <script>
 (function(){
 'use strict';
@@ -139,7 +145,14 @@ function judge(said,target){
  const r=hit/b.length;return r>=1?'ok':r>=.5?'mid':'ng';
 }
 const judgeHtml=j=>j?'<div class="lc-judge j-'+j+'" role="status"><b>'+{ok:'◎',mid:'△',ng:'✕'}[j]+'</b>'+{ok:'学ぶ語句が入っています',mid:'学ぶ語句が一部だけ入っています',ng:'学ぶ語句が見つかりません'}[j]+'<small>目安です。音声認識の聞きまちがいや、別の言い方のこともあるので、最後は自分で選んでください。</small></div>':'';
-function scene(t){return '<div class="lc-scene"><b>場面</b>'+e(t)+'</div>';}
+function scene(t){return t?'<div class="lc-scene"><b>場面</b>'+e(t)+'</div>':'';}
+// 解説（FB-03/07）：意味 → 型（青）→ 大事（黄）・どこでも（緑）・注意（赤）→ 🔗音のつながり。表現を知る・答えのあとで同じ見せ方
+function explain(t,legend=false){
+ const X=window.LEARNING_COURSE_EXPLAIN?.[t.id];
+ if(!X)return '<p>'+e(t.ja)+'</p><p class="lc-small">'+e(t.note)+'</p>';
+ const tag={key:'★ 大事',rule:'✓ どこでも使える',warn:'⚠ まちがえやすい'};
+ return '<div class="lc-ex"><p class="lc-ex-mean">'+e(X.mean)+'</p><div class="lc-ex-pats no-wt">'+X.pat.map(x=>'<span class="lc-ex-pat" lang="en">'+e(x)+'</span>').join('')+'</div><ul class="lc-ex-points">'+X.points.map(([k,x])=>'<li class="ex-'+k+'"><b>'+tag[k]+'</b><span>'+e(x)+'</span></li>').join('')+'</ul>'+(X.link?.length?'<div class="lc-ex-link no-wt"><b>🔗 音のつながり（カタカナは目安）</b>'+X.link.map(([en,ka])=>'<div><span lang="en">'+e(en)+'</span><span>→ '+e(ka)+'</span></div>').join('')+'</div>':'')+(legend?'<p class="lc-ex-legend">色の見方：青＝型　黄＝いちばん大事　緑＝どこでも使える　赤＝まちがえやすい</p>':'')+'</div>';
+}
 function progress(){
  const position=session.complete?session.items.length:session.results.length;
  const idx=phase==='feedback'||phase==='rated'?session.results.length+(phase==='feedback'&&!lastResult?1:0):session.pos+1;
@@ -197,7 +210,7 @@ function render(){
  if(k==='learn'){
   // 前のカードへ戻って見直せる（記録は変えない）
   const cur=session.complete?session.items.length:session.pos,vi=back?session.items[cur-back]:item,vq=back?L.example(vi):q,vt=D.byId(vi.target);viewQ=vq;
-  h+=(back?'<p class="lc-note">前のカードを見ています（'+(cur-back+1)+' / '+session.items.length+'）</p>':'')+'<p class="lc-colloc">'+e(vt.en)+'</p><p>'+e(vt.ja)+'</p><p class="lc-small">'+e(vt.note)+'</p>'+model(vq.en,vq.ja);
+  h+=(back?'<p class="lc-note">前のカードを見ています（'+(cur-back+1)+' / '+session.items.length+'）</p>':'')+'<p class="lc-colloc">'+e(vt.en)+'</p>'+explain(vt,true)+model(vq.en,vq.ja);
   if(back)h+='<div class="lc-nav-row">'+(cur-back>0?btn('prev','← 前のカード',true):'')+btn('fwd',back===1?(session.complete?'結果に戻る':'今のカードに戻る'):'次のカード →')+'</div>';
   else{if(!lastResult)h+='<div class="lc-actions">'+btn('learned','確認して次へ')+'</div>';if(cur>0&&!session.complete)h+='<div class="lc-nav-row">'+btn('prev','← 前のカード',true)+'</div>';}
  }else if(k==='recall'){
@@ -207,7 +220,7 @@ function render(){
   else{
    const jd=draft.trim()?judge(draft,dg?(dg.level===3?q.gap:dg.answer):q.gap):null;
    if(draft.trim())h+='<p class="lc-small">あなたの回答：'+e(draft)+'</p>'+judgeHtml(jd);
-   h+='<div class="lc-feedback"><h3>'+(dg?(dg.level===3?'答え':'空欄：'+e(dg.answer)):'空欄：'+e(q.gap))+'</h3>'+model(q.en,q.ja)+coreDetail()+'<p>'+e(t.note)+'</p></div>';
+   h+='<div class="lc-feedback"><h3>'+(dg?(dg.level===3?'答え':'空欄：'+e(dg.answer)):'空欄：'+e(q.gap))+'</h3>'+model(q.en,q.ja)+coreDetail()+explain(t)+'</div>';
    // ボタンはいつも同じ4つ・同じ順（FB-08）。目安の判定に合うボタンを強調（FB-06）
    if(lastResult===null){const pick=jd?{ok:'ok',mid:'considered',ng:'weak'}[jd]:'ok';
     h+=(!stuck&&(guidedHint()||assisted)?'<p class="lc-note">ヒントを使ったので、言えても後日ヒントなしでもう一度出ます。</p>':'')+'<div class="lc-actions">'+(stuck?btn('weak','言えなかった・要復習として次へ'):btn('ok','すぐ言えた・次へ',pick!=='ok')+btn('considered','少し考えて言えた・次へ',pick!=='considered')+btn('alternative','別の言い方で言えた・次へ',true)+btn('weak','言えなかった・要復習として次へ',pick!=='weak'))+'</div>';}
@@ -235,7 +248,7 @@ function render(){
     return '<span class="lc-placed" data-placed="'+i+'"><button type="button" class="lc-word-remove" lang="en" data-remove="'+i+'" aria-label="'+e(word+' を選択肢に戻す')+'">'+e(word)+'</button><span class="lc-grip" data-drag="'+i+'" aria-hidden="true" title="つかんで移動">⋮⋮</span></span>';
    }).join(''):'<span class="lc-small">ここに英文を組み立てる</span>')+'</div><div class="lc-chips" role="group" aria-label="単語の選択肢">'+order.filter(x=>!assembled.includes(x.i)).map(x=>'<button type="button" class="btn btn-secondary" lang="en" data-chip="'+x.i+'">'+e(x.word)+'</button>').join('')+'</div>';
   }
-  if(feedback)h+='<div class="lc-feedback"><h3>'+(lastResult?'正解':'語順を確認しよう')+'</h3>'+model(q.en,q.ja)+coreDetail()+'<p class="lc-note">'+e(t.note)+'</p></div>';
+  if(feedback)h+='<div class="lc-feedback"><h3>'+(lastResult?'◎ 正解':assembled.length?'✕ 語順がちがいます（正しい語順）':'正しい語順')+'</h3>'+model(q.en,q.ja)+coreDetail()+explain(t)+'</div>';
   else h+='<div class="lc-actions">'+btn('check','答え合わせ',false,assembled.length!==order.length)+btn('undo','一つ戻す',true,!assembled.length)+btn('skip','分からない・解答を見る',true)+'</div>';
  }else{
   if(k==='react'){
@@ -260,7 +273,7 @@ function render(){
    if(draft.trim())h+='<p class="lc-small">認識された英文</p><div class="lc-model" lang="en">'+e(draft)+'</div>';
    if(L.compoundKind(k)){
     h+='<div class="lc-feedback"><h3>回答例</h3>'+model(q.en,q.ja)+(k==='extend'?'<h3>短文に分けると</h3>'+q.parts.map(p=>'<p class="lc-note"><b lang="en">'+e(p.en)+'</b> — '+e(p.ja)+'</p>').join(''):'')+'<p>'+e(q.tip)+'</p><p class="lc-note">確認：二つの内容が伝わり、'+(k==='extend'?'内容同士の関係も伝わったか。':'学んだ表現を組み合わせられたか。')+'模範解答と違っても、対象表現で二つの意図が伝われば成功です。</p></div>';
-   }else h+='<div class="lc-feedback"><h3>回答例</h3>'+model(q.en,q.ja)+(k==='nuance'?'<h3>別の意図なら</h3>'+model(q.alt,q.altJa,'alt')+'<p>'+e(q.note)+'</p>':'<p>'+e(t.note)+'</p>')+(k==='transfer'?'<p class="lc-note">確認点：'+e(q.tip||'場面に合う意図が伝わるか。')+'</p>':(k==='related'||item.group)&&q.tip?'<p class="lc-note">'+e(q.tip)+'</p>':'')+'<p class="lc-note">今回の練習対象：'+e(q.focus||t.en)+(item.group?'（'+e(q.focusJa)+'）':'')+(q.related?' ＋ '+e(D.byId(q.related).en):'')+'。自然な別解も会話ではOK。対象の表現を使えなかった場合は復習へ。自動採点はしていません。</p></div>';
+   }else h+='<div class="lc-feedback"><h3>回答例</h3>'+model(q.en,q.ja)+(k==='nuance'?'<h3>別の意図なら</h3>'+model(q.alt,q.altJa,'alt')+'<p>'+e(q.note)+'</p>':explain(t))+(k==='transfer'?'<p class="lc-note">確認点：'+e(q.tip||'場面に合う意図が伝わるか。')+'</p>':(k==='related'||item.group)&&q.tip?'<p class="lc-note">'+e(q.tip)+'</p>':'')+'<p class="lc-note">今回の練習対象：'+e(q.focus||t.en)+(item.group?'（'+e(q.focusJa)+'）':'')+(q.related?' ＋ '+e(D.byId(q.related).en):'')+'。自然な別解も会話ではOK。対象の表現を使えなかった場合は復習へ。自動採点はしていません。</p></div>';
    if(lastResult===null&&!session.complete){
     const open=k==='transfer'||k==='react';
     if(L.compoundKind(k)){

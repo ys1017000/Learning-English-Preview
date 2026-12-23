@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const mem={english_app_store:'existing',english_app_course_steps_v1:'{"u01":{"1":"done"}}','learning-english-preview.speaking.v1':'{}'};
 const storage={getItem:key=>mem[key]??null,setItem:(key,v)=>mem[key]=v};
 const ctx=vm.createContext({window:{},localStorage:storage,Date,Math,console});
-for(const f of ['learning-course-data.js','learning-course-expansion.js','learning-course-engine.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx,{filename:f});
+for(const f of ['learning-course-data.js','learning-course-expansion.js','learning-course-scenes.js','learning-course-explain.js','learning-course-engine.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx,{filename:f});
 const D=ctx.window.LEARNING_COURSE_DATA,L=ctx.window.LEARNING_COURSE;
 assert.equal(D.targets.length,18);assert.equal(D.units.length,2);assert.equal(D.units[0].targets.length,12);assert.equal(D.units[1].targets.length,6);
 assert.equal(D.nuances.length,36);assert.equal(D.contrasts.length,36);
@@ -139,6 +139,11 @@ let ui=view('?mode=expression');
 assert(ui.screen.innerHTML.indexOf('表現力コース')<ui.screen.innerHTML.indexOf('発話力コース'));
 assert(!ui.screen.innerHTML.includes('<nav class="lc-'),'global nav CSS must not apply to course navigation');
 let nav=view('?mode=speaking&unit=u02');assert(nav.screen.innerHTML.indexOf('表現力コース')<nav.screen.innerHTML.indexOf('発話力コース'));assert(nav.screen.innerHTML.includes('mode=speaking&unit=u02" aria-current="page"'));
+// v195-p4：場面の上書き（よく使う組み合わせの90文）・12表現の解説（型・大事・どこでも・注意・音のつながり）
+{const S=ctx.window.LEARNING_COURSE_SCENES,X=ctx.window.LEARNING_COURSE_EXPLAIN;assert.equal(Object.keys(S).length,90);
+ for(const g of D.coreGroups)for(const sl of g.slots){const q=D.byId(g.target).examples[sl];assert(Object.hasOwn(S,q.id),q.id);assert.equal(q.scene,S[q.id]);assert(q.sceneOriginal);}
+ for(const t of D.units[0].targets){const x=X[t.id];assert(x&&x.mean&&x.pat.length,t.id);assert.equal(x.points.map(p=>p[0]).join(),'key,rule,warn');assert(x.link.length>=2&&x.link.every(l=>l[0]&&l[1]));}}
+const lv0=view('?mode=expression&stage=learn');assert(lv0.screen.innerHTML.includes('★ 大事')&&lv0.screen.innerHTML.includes('🔗 音のつながり')&&lv0.screen.innerHTML.includes('色の見方'));
 ui=view('?mode=expression&stage=learn');for(let i=0;i<12;i++)ui.act('learned');
 assert(ui.screen.innerHTML.includes('練習完了')&&ui.screen.innerHTML.includes('次へ：表現を身につける（反復練習）'));
 // v195-p3：前のカードへ戻る（記録は変えない）・完了画面からも見直せる・もう一度は別の例文
@@ -175,7 +180,7 @@ delete mem[L.key];
 let recall=view('?mode=expression&stage=recall');const rq=L.example(L.load().sessions['expression:recall'].items[0]);
 // 反復練習：最初に1回だけ説明（毎問の案内文は出さない）→ はじめる
 assert(recall.screen.innerHTML.includes('1回目')&&recall.screen.innerHTML.includes('はじめる')&&!recall.screen.innerHTML.includes('＿＿＿'));recall.act('gate-go');assert(!recall.screen.innerHTML.includes('空欄の語句を思い出そう'));
-assert(recall.screen.innerHTML.includes('＿＿＿')&&!recall.screen.innerHTML.includes(rq.en)&&recall.screen.innerHTML.includes('今回使う型・語句'));recall.act('reveal');assert(recall.screen.innerHTML.includes('空欄：')&&recall.screen.innerHTML.includes('すぐ言えた・次へ')&&recall.screen.innerHTML.includes('ヒントを使ったので'));recall.act('ok');assert.equal(L.load().sessions['expression:recall'].pos,1);assert(!recall.screen.innerHTML.includes('data-act="next"'));
+assert(recall.screen.innerHTML.includes('＿＿＿')&&!recall.screen.innerHTML.includes(rq.en)&&recall.screen.innerHTML.includes('今回使う型・語句'));recall.act('reveal');assert(recall.screen.innerHTML.includes('⚠ まちがえやすい')&&!recall.screen.innerHTML.includes('色の見方'));assert(recall.screen.innerHTML.includes('空欄：')&&recall.screen.innerHTML.includes('すぐ言えた・次へ')&&recall.screen.innerHTML.includes('ヒントを使ったので'));recall.act('ok');assert.equal(L.load().sessions['expression:recall'].pos,1);assert(!recall.screen.innerHTML.includes('data-act="next"'));
 {const its=L.load().sessions['expression:recall'].items;
  for(let i=1;i<18;i++){recall.act('reveal');recall.act(['pattern','word'].includes(L.speechHint('expression','recall',{items:its,pos:i},its[i],L.load()).level)?'ok':'ok');}
  assert.equal(L.load().sessions['expression:recall'].pos,18);assert(recall.screen.innerHTML.includes('前半おわり')&&recall.screen.innerHTML.includes('後半へ（18問）'));
@@ -191,7 +196,7 @@ assert(recall.screen.innerHTML.includes('＿＿＿')&&!recall.screen.innerHTML.i
  assert(jv.screen.innerHTML.includes('1回目・1語だけ'));}
 // 語順など客観問題の最後は、解説のあとに「結果を見る」→ 完了画面
 {const bs=L.load()||L.empty();const bi=L.plan('expression','build',bs,rng,day,'u01')[0];bs.sessions['expression:build']={revision:L.revision,items:[bi],pos:0,results:[],complete:false};L.save(bs);
- const bv=view('?mode=expression&stage=build');bv.act('skip');assert(bv.screen.innerHTML.includes('結果を見る')&&!bv.screen.innerHTML.includes('練習完了'));
+ const bv=view('?mode=expression&stage=build');bv.act('skip');assert(bv.screen.innerHTML.includes('正しい語順')&&!bv.screen.innerHTML.includes('✕ 語順がちがいます'));assert(bv.screen.innerHTML.includes('結果を見る')&&!bv.screen.innerHTML.includes('練習完了'));
  bv.act('finish-view');assert(bv.screen.innerHTML.includes('練習完了')&&bv.screen.innerHTML.includes('0 / 1')&&bv.screen.innerHTML.includes('もう一度練習したい表現（1）'));}
 let contrast=view('?mode=expression&stage=contrast');
 assert(!contrast.screen.innerHTML.includes('lc-explain'));assert(contrast.screen.innerHTML.indexOf('lc-question')<contrast.screen.innerHTML.indexOf('lc-scene'));

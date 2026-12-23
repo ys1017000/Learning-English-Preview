@@ -4037,7 +4037,15 @@
      ・単語ごとのカタカナ ＋ 弱く読む語（to / and / of など）＋ 音のつながり（子音で終わる語 ＋ 母音で始まる語）
      ・辞書にない語は英語のまま。あくまで「目安」 */
   const KANA_WEAK = { a: 'ア', an: 'アン', the: 'ザ', to: 'トゥ', of: 'アヴ', and: 'アン', or: 'オア', for: 'フォー', your: 'ユア', you: 'ユー', at: 'アット', can: 'キャン', are: 'アー', was: 'ワズ', is: 'イズ', i: 'アイ', am: 'アム', as: 'アズ', but: 'バット', from: 'フラム', them: 'ゼム', her: 'ハー', him: 'ヒム', some: 'サム', just: 'ジャスト' };
-  const KANA_EXTRA = { ramen: 'ラーメン', onsen: 'オンセン', sushi: 'スーシ', kawaii: 'カワイイ', natto: 'ナットウ', osechi: 'オセチ', hakone: 'ハコネ', shibuya: 'シブヤ', osaka: 'オーサカ', tokyo: 'トウキョウ', kyoto: 'キョウト', ghibli: 'ジブリ', emoji: 'イモウジ', beanie: 'ビーニー', overthink: 'オウヴァースィンク', overthinking: 'オウヴァースィンキング', stomachache: 'スタマケイク', dont: 'ドウント', didnt: 'ディドゥント', thats: 'ザッツ', youre: 'ユア', ive: 'アイヴ', im: 'アイム', cant: 'キャント', wasnt: 'ワズント', isnt: 'イズント', heyy: 'ヘイ', aww: 'アウ', okay: 'オウケイ', ok: 'オウケイ', btw: 'ビーティーダブリュー', february: 'フェブルエリー', news: 'ヌーズ' };
+  const KANA_EXTRA = { ramen: 'ラーメン', onsen: 'オンセン', sushi: 'スーシ', kawaii: 'カワイイ', natto: 'ナットウ', osechi: 'オセチ', hakone: 'ハコネ', shibuya: 'シブヤ', osaka: 'オーサカ', tokyo: 'トウキョウ', kyoto: 'キョウト', ghibli: 'ジブリ', emoji: 'イモウジ', beanie: 'ビーニー', overthink: 'オウヴァースィンク', overthinking: 'オウヴァースィンキング', stomachache: 'スタマケイク', dont: 'ドウント', didnt: 'ディドゥント', thats: 'ザッツ', youre: 'ユア', ive: 'アイヴ', im: 'アイム', cant: 'キャント', wasnt: 'ワズント', isnt: 'イズント', heyy: 'ヘイ', aww: 'アウ', okay: 'オウケイ', ok: 'オウケイ', btw: 'ビーティーダブリュー', february: 'フェブルエリー', news: 'ヌーズ',
+    // v195-p4：辞書の自動変換で分かりにくかった語（学習コース ユニット01 の598語を確認）
+    usually: 'ユージュアリー', usual: 'ユージュアル', actually: 'アクチュアリー', document: 'ダキュメント', documents: 'ダキュメンツ', station: 'ステイション', ticket: 'ティケット', tickets: 'ティケッツ', message: 'メッセージ', messages: 'メッセージズ', email: 'イーメイル', emails: 'イーメイルズ',
+    tonight: 'トゥナイト', today: 'トゥデイ', tomorrow: 'トゥマロウ', together: 'トゥゲザー', minute: 'ミニット', kitchen: 'キッチン', package: 'パッケージ', luggage: 'ラゲッジ', budget: 'バジェット', blanket: 'ブランケット', medicine: 'メディスン', family: 'ファミリー', problem: 'プラブレム',
+    chocolate: 'チョコレット', button: 'バトゥン', daughter: 'ドーター', beautiful: 'ビューティフル', honest: 'アネスト', apartment: 'アパートメント', order: 'オーダー', bought: 'ボート', brought: 'ブロート', pizza: 'ピーツァ', complaint: 'コンプレイント', cashier: 'キャシアー', colleague: 'カリーグ',
+    prepare: 'プリペア', chairs: 'チェアーズ', cinema: 'スィネマ', confirmed: 'カンファームド', cups: 'カップス', freezing: 'フリーズィング', fridge: 'フリッジ', jackets: 'ジャケッツ', mondays: 'マンデイズ', nicely: 'ナイスリー', niece: 'ニース', painting: 'ペインティング', paragraph: 'パラグラフ', puzzles: 'パズルズ',
+    arrange: 'アレインジ', announced: 'アナウンスト', chose: 'チョウズ', disagreed: 'ディサグリード', wheel: 'ウィール', dad: 'ダッド', invitation: 'インヴィテイション', location: 'ロウケイション', conversation: 'カンヴァセイション', reservation: 'レザヴェイション', question: 'クエスチョン', solution: 'ソルーション',
+    kids: 'キッズ', good: 'グッド', goodbye: 'グッバイ', goodnight: 'グッナイト', could: 'クッド', would: 'ウッド', should: 'シュッド', cookies: 'クッキーズ', cooking: 'クッキング', booked: 'ブックト', looked: 'ルックト', looking: 'ルッキング', looks: 'ルックス', said: 'セッド', had: 'ハッド', head: 'ヘッド', bread: 'ブレッド', instead: 'インステッド',
+    bag: 'バッグ', box: 'ボックス', boxes: 'ボクスィズ', boss: 'ボス', grandpa: 'グランパ', grandma: 'グランマ', salad: 'サラッド' };
   const KANA_ROW = { ク: 'k', グ: 'g', ス: 's', ズ: 'z', ト: 't', ド: 'd', プ: 'p', ブ: 'b', フ: 'f', ヴ: 'v', ム: 'm', ル: 'l', ン: 'n' };
   const KANA_GRID = { k: 'カキクケコ', g: 'ガギグゲゴ', s: ['サ', 'スィ', 'ス', 'セ', 'ソ'], z: ['ザ', 'ズィ', 'ズ', 'ゼ', 'ゾ'], t: ['タ', 'ティ', 'トゥ', 'テ', 'ト'], d: ['ダ', 'ディ', 'ドゥ', 'デ', 'ド'], r: 'ラリルレロ', p: 'パピプペポ', b: 'バビブベボ', f: ['ファ', 'フィ', 'フ', 'フェ', 'フォ'], v: ['ヴァ', 'ヴィ', 'ヴ', 'ヴェ', 'ヴォ'], m: 'マミムメモ', l: 'ラリルレロ', n: 'ナニヌネノ' };
   function kanaWord(w) {
@@ -4079,7 +4087,7 @@
       if (prev && !prev.linked && /^[b-df-hj-np-tv-xz]/i.test(w) && !/^(the|this|that|they|there|then|these|those)$/i.test(lw)) {
         const j = out.lastIndexOf(prev.kana);
         if (j >= 0 && /ット$/.test(prev.kana)) out[j] = prev.kana.replace(/ト$/, '');
-        else if (j >= 0 && /n'?t$/i.test(prev.en) && /ント$/.test(prev.kana)) out[j] = prev.kana.replace(/ト$/, '');
+        else if (j >= 0 && /n'?t$/i.test(prev.en) && /ント$/.test(prev.kana)) out[j] = /^can'?t$/i.test(prev.en) ? 'キャーン(ト)' : prev.kana.replace(/ト$/, '');   // can't は can（キャン）と区別
       }
       // the ＋ 母音 → ズィ
       if (prev && prev.en === 'the' && 'アイウエオ'.indexOf(kn[0]) >= 0 && /^[aeiou]/i.test(w)) { const j = out.lastIndexOf(prev.kana); if (j >= 0) out[j] = 'ズィ'; }
@@ -5110,7 +5118,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v195-p3';
+  const APP_VERSION = 'v195-p4';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
