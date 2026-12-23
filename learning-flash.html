@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>瞬発カード【Preview】</title>
+<title>瞬発トレーニング【Preview】</title>
 <meta name="theme-color" content="#4f46e5"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="英語表現 Preview">
 <link rel="stylesheet" href="common.css?v=26">
 <style>
@@ -19,7 +19,7 @@ body.fl-practicing>header{display:none}
 .fl-en{font-size:1.55rem;font-weight:800;color:var(--primary);line-height:1.4}
 .fl-kana{font-size:.82rem;color:var(--text-muted)}
 .fl-actions{display:grid;gap:.6rem;margin-top:.9rem}
-.fl-actions>*{white-space:normal;min-width:0;text-align:center}
+.fl-actions small{font-size:.8rem;font-weight:500}.fl-actions>*{white-space:normal;min-width:0;text-align:center}
 .fl-two{grid-template-columns:1fr 1fr}
 .fl-two button{padding:1rem .4rem;font-size:1.05rem}
 .fl-more{margin-top:.9rem;font-size:.86rem}
@@ -30,6 +30,31 @@ body.fl-practicing>header{display:none}
 .fl-chips button{width:auto;padding:.5rem .75rem}
 .fl-line{min-height:54px;border:1px dashed var(--border);border-radius:10px;padding:.5rem;display:flex;flex-wrap:wrap;gap:.4rem;align-content:center}
 .fl-line button{width:auto;padding:.4rem .65rem}
+.fl-chip{display:inline-block;align-self:center;font-size:.86rem;font-weight:700;color:var(--primary);border:1px solid var(--primary);border-radius:8px;padding:.18rem .6rem;line-height:1.45}
+.fl-base{font-size:1.05rem;font-weight:650;line-height:1.5}
+.fl-partner{border:1px solid var(--border);border-radius:12px;padding:.6rem .7rem;line-height:1.5}
+.fl-partner b{display:block;font-size:1.08rem}
+.fl-pair{display:grid;gap:.6rem;text-align:left}
+.fl-pair>div{border:1px solid var(--border);border-radius:12px;padding:.65rem .75rem;line-height:1.5}
+.fl-pair b{display:block;font-size:1.15rem;color:var(--primary)}
+.fl-choice{text-align:left!important;border-radius:12px;padding:.85rem .9rem;font-size:1.02rem;line-height:1.45}
+.fl-ok{border:2px solid #22c55e!important}.fl-no{border:2px solid #ef4444!important;opacity:.85}
+.fl-sound{display:grid;gap:.25rem;font-size:.92rem;line-height:1.5}
+.fl-steps{list-style:none;margin:0;padding:0;font-size:.92rem;line-height:1.8}
+.fl-rows{display:grid;gap:.5rem;margin:.9rem 0 0}
+.fl-row{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;font:inherit;color:var(--text);background:transparent;border:1px solid var(--border);border-radius:12px;padding:.65rem .75rem;cursor:pointer}
+.fl-row span:first-child{flex:1;min-width:0}.fl-row b{display:block;font-size:.98rem;line-height:1.4}
+.fl-row small{display:block;font-size:.77rem;color:var(--text-muted);line-height:1.45}
+.fl-row em{font-style:normal;font-size:.76rem;color:var(--primary);flex-shrink:0;text-align:right;line-height:1.4}
+.fl-row:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.fl-big{font-size:1.7rem;font-weight:800;margin:.2rem 0}
+.fl-feel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin-top:.5rem}
+.fl-feel button{padding:.65rem .2rem;font-size:.84rem;white-space:normal}
+.fl-feel [aria-pressed=true]{background:var(--primary);color:var(--bg,#101726)}
+.fl-memo{width:100%;min-height:6.5rem;font:inherit;line-height:1.6;box-sizing:border-box}
+.fl-toggle{display:flex;gap:.5rem;align-items:center;font-size:.84rem;color:var(--text-muted);margin-top:.8rem}
+.fl-toggle input{width:auto}
+.fl-link{background:none;border:0;color:var(--primary);font:inherit;font-size:.84rem;text-decoration:underline;padding:.5rem;cursor:pointer;width:auto;justify-self:center}
 </style>
 </head>
 <body>
@@ -37,125 +62,276 @@ body.fl-practicing>header{display:none}
 <main class="container">
 <div id="flScreen" class="no-wt"></div>
 </main>
-<script src="common.js?v=109"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-flash.js"></script>
+<script src="common.js?v=109"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-flash-data.js"></script><script src="learning-flash.js"></script>
 <script>
 'use strict';
 (function(){
-const F=window.LEARNING_FLASH,D=window.LEARNING_COURSE_DATA,X=window.LEARNING_COURSE_EXPLAIN||{},e=EA.esc,screen=document.getElementById('flScreen');
-const list=F.cards(D),byId=id=>list.find(c=>c.id===id);
+const F=window.LEARNING_FLASH,D=window.LEARNING_COURSE_DATA,T=window.LEARNING_FLASH_DATA,X=window.LEARNING_COURSE_EXPLAIN||{},e=EA.esc,screen=document.getElementById('flScreen');
+const list=F.cards(D,T),byId=id=>list.find(c=>c.id===id),deepOf=id=>T.DEEPS.find(d=>d.id===id);
 const today=()=>{const x=new Date();return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/86400000;};
-let state=F.load(),round=null,order=null,timer=0,saveFailed=false;
+const DAILY=F.KINDS.filter(k=>!k.weekly),FEELS={good:'しっくりきた',fix:'直したい',no:'いらない'};
+let state=F.load(),run=null,timer=0,token=0,saveFailed=false,recog=null;
 const btn=(act,label,sec,extra)=>'<button type="button" class="btn'+(sec?' btn-secondary':'')+'" data-act="'+act+'"'+(extra||'')+'>'+label+'</button>';
 const back='<a class="btn btn-secondary" href="learning-course.html">学習コースに戻る</a>';
 function practicing(on){document.body.classList.toggle('fl-practicing',on);window.scrollTo(0,0);}
-function stop(){clearTimeout(timer);timer=0;}
+function stop(){clearTimeout(timer);timer=0;token++;if(recog){const r=recog;recog=null;try{r.abort();}catch(x){}}}
+function hush(){try{window.speechSynthesis.cancel();}catch(x){}}
+function store(){if(!F.save(state))saveFailed=true;}
+const say=(t,rate,who)=>EA.speak(t,'en-US',rate||1,who);
+const secs=n=>n+(state.slow?3:0);
+
+/* ---------- 最初の画面 ---------- */
+function doneToday(){return state.day&&state.day.d===today()?state.day.kinds:{};}
+function nextKind(){const done=doneToday();return DAILY.find(k=>!done[k.id]&&F.fresh(list,state,k.id).length);}
+function row(k){
+ const left=F.fresh(list,state,k.id).length,done=doneToday()[k.id],feel=state.feel[k.id];
+ const status=done?'✓ 今日は済':left?'約'+k.min+'分<br>残り'+left+'個':'全部見た<br>もう一度';
+ return '<button type="button" class="fl-row" data-act="new" data-kind="'+k.id+'"><span><b>'+e(k.name)+'</b><small>'+e(k.desc)+(feel?'<br>感想：'+FEELS[feel]:'')+'</small></span><em>'+status+'</em></button>';
+}
 function home(){
- stop();round=null;order=null;practicing(false);state=F.load();
- const s=F.summary(list,state,today());
- screen.innerHTML='<section class="card"><h2>⚡ 瞬発カード（お試し）</h2><p class="fl-note">日本語を見たら、<b>答えが出る前に声に出す</b>。出たらまねして、もう1回言う。1回 '+F.SIZE+'個、1〜2分。</p>'+
-  '<p class="fl-note">始めた組み合わせ <b>'+s.started+' / '+s.total+'</b><br>短い文まで進んだ <b>'+s.sentence+'</b>　自分で言う段階 <b>'+s.own+'</b><br>今日の復習 <b>'+s.due+'</b></p>'+
-  '<div class="fl-actions">'+btn('start','はじめる（'+F.SIZE+'個）')+(s.weak?btn('weak','「まだ」だけ（'+Math.min(F.SIZE,s.weak)+'個）',true):'')+btn('order','並び替え（5問）',true)+back+'</div></section>';
+ stop();hush();run=null;practicing(false);state=F.load();
+ const t=today(),s=F.summary(list,state,t),weekend=F.isWeekend(t),next=nextKind(),done=DAILY.filter(k=>doneToday()[k.id]).length;
+ const n=Math.min(s.now.length,F.reviewSize(t));
+ const newBtn=next?btn('new','新しく覚える<br><small>'+e(next.name)+'・約'+next.min+'分</small>',weekend&&n>0,' data-kind="'+next.id+'"'):'';
+ const reviewBtn=n?btn('review','復習する<br><small>'+n+'問・約'+F.minutes(F.planReview(list,state,t))+'分</small>',!weekend&&!!next):'';
+ const notes=[
+  weekend?'土日は復習の日。新しいものは、やりたいときだけ。':'',
+  next?'新しい分：今日は '+done+' / '+DAILY.length+' 種類おわり。上から順に進みます。':done?'今日の新しい分は、おわりです。':'新しいものは、全部見ました。',
+  n?(s.now.length>n?'復習は全部で '+s.now.length+'問。残りは続けてできます。':''):'今日の復習はありません。'+(s.tomorrow?'明日は '+s.tomorrow+'問です。':s.started?'':'新しく覚えたものが、翌日から出ます。'),
+  s.later.length?'1週間以上あけた復習 '+s.later.length+'問は、土日に出ます。':'',
+  s.started?'始めたもの '+s.started+'個、身についたもの '+s.mastered+'個（30日あけても言えたもの）':''
+ ].filter(Boolean).map(x=>'<p class="fl-note" style="margin:.35rem 0">'+x+'</p>').join('');
+ const feels=Object.keys(state.feel).length;
+ screen.innerHTML='<h1 style="font-size:1.25rem;margin:.2rem 0 .6rem">⚡ 瞬発トレーニング（お試し）</h1><section class="card"><p class="fl-note">答えが出る前に、声に出す。出たら、まねしてもう1回。</p>'+(newBtn||reviewBtn?'<div class="fl-actions" style="margin-bottom:.8rem">'+(weekend?reviewBtn+newBtn:newBtn+reviewBtn)+'</div>':'')+notes+(s.later.length?'<button type="button" class="fl-link" data-act="review-all">土日の分も今日やる</button>':'')+'</section>'+
+  '<section class="card"><h2>練習を選ぶ</h2><div class="fl-rows" style="margin-top:.6rem">'+DAILY.map(row).join('')+'</div><p class="fl-note" style="margin-top:1rem">週に1回</p><div class="fl-rows" style="margin-top:.4rem">'+row(F.kindOf('deep'))+'</div></section>'+
+  '<section class="card"><h2>そのほか</h2><div class="fl-actions"><a class="btn btn-secondary" href="learning-course.html?mode=related&unit=u01">表現を選んで集中練習</a>'+btn('order-mode','並び替えだけ（5問）',true)+(feels?btn('copy-feel','感想をコピー（'+feels+'件）',true):'')+back+'</div><label class="fl-toggle"><input type="checkbox" data-slow'+(state.slow?' checked':'')+'>考える時間を3秒長くする</label></section>';
 }
-function start(weakOnly){
+
+/* ---------- 進行 ---------- */
+function begin(o){
+ if(!o.steps.length){home();return;}
+ run=Object.assign({pos:0,ok:0,total:0,firstOk:{},weak:{},hint:false,memo:'',said:'',used:{}},o);
+ practicing(true);show();
+}
+function startNew(kind){
  state=F.load();
- const picked=F.pickRound(list,state,today(),weakOnly);
- if(!picked.length){home();return;}
- round={queue:picked.map(c=>({id:c.id,again:0})),pos:0,first:{},total:picked.length};
- show();
+ const p=kind==='deep'?F.planDeep(T,list,state):F.planNew(kind,list,state);
+ begin({mode:'new',kind,steps:p.steps,free:p.again,ids:p.ids,deep:p.deep});
 }
-function current(){
- const it=round.queue[round.pos],card=byId(it.id),r=state.cards[it.id];
- // 出し直しは、さっきと同じ問題
- if(!it.q)it.q=F.question(card,r?r.lv:1,r?r.n:0);
- return {it,card,q:it.q};
-}
-function top(){
- return '<div class="fl-top"><span>'+(round.pos+1)+' / '+round.queue.length+(current().it.again?'　🔁 もう一度':'')+'</span>'+btn('quit','やめる',true)+'</div>';
-}
-function show(){
- stop();practicing(true);
- const {q}=current(),sec=F.SECONDS[q.lv];
- const kind={1:'かたまりで言う',2:'短い文で言う',3:'場面を見て、自分で言う'}[q.lv];
- const body=q.lv===3?'<div class="fl-ja">'+e(q.scene||q.ja)+'</div><div class="fl-scene">使う意味：'+e(current().card.chunk[1])+'</div>':'<div class="fl-ja">'+e(q.ja)+'</div>'+(q.scene?'<div class="fl-scene">'+e(q.scene)+'</div>':'');
- screen.innerHTML=top()+'<div class="fl-bar"><span style="animation-duration:'+sec+'s"></span></div><section class="card fl-card"><div class="fl-kind">'+kind+'</div>'+body+'</section><div class="fl-actions">'+btn('reveal','言った！ 答えを見る')+'</div>';
- timer=setTimeout(reveal,sec*1000);
-}
-function detail(card){
- const x=X[card.target];if(!x)return '';
- const key=x.points.find(p=>p[0]==='key');
- return '<details class="fl-more"><summary>くわしく</summary><p>型：<b lang="en">'+e(card.pattern)+'</b></p>'+(key?'<p>★ '+e(key[1])+'</p>':'')+(x.link||[]).map(l=>'<p>🔗 <span lang="en">'+e(l[0])+'</span> → '+e(l[1])+'</p>').join('')+'</details>';
-}
-function reveal(){
- if(!round)return;stop();
- const {card,q}=current(),kana=EA.kanaOf(q.en);
- screen.innerHTML=top()+'<section class="card fl-card"><div class="fl-scene">'+e(q.ja)+'</div><div class="fl-en" lang="en">'+e(q.en)+'</div>'+(kana?'<div class="fl-kana">'+e(kana)+'</div>':'')+(q.lv===3?'<div class="fl-scene">これは一例。意味が伝われば「言えた」でOK。</div>':'')+'<div>'+btn('say','🔊 もう一度聞く',true)+'</div></section><p class="fl-note" style="text-align:center">まねして1回言ってから押そう</p><div class="fl-actions fl-two">'+btn('ng','まだ',true)+btn('ok','言えた')+'</div>'+detail(card);
- EA.speak(q.en,'en-US');
-}
-function judge(ok){
- const {it}=current();
- if(!(it.id in round.first)){
-  round.first[it.id]=ok;
-  F.answer(state,it.id,ok,today());
- }else if(ok){state.cards[it.id].weak=false;}
- if(!F.save(state))saveFailed=true;
- EA.countSpeak();EA.updateStreakBadge();
- // 「まだ」は少しあとでもう一度（1つにつき2回まで）
- if(!ok&&it.again<2)round.queue.splice(Math.min(round.queue.length,round.pos+3),0,{id:it.id,again:it.again+1,q:it.q});
- round.pos++;
- if(round.pos>=round.queue.length)result();else show();
-}
-function result(){
- stop();practicing(false);
- const ids=Object.keys(round.first),ok=ids.filter(id=>round.first[id]).length,ng=ids.filter(id=>!round.first[id]);
- round=null;
- screen.innerHTML='<section class="card"><h2>おつかれさま！</h2><p class="fl-ja">1回目で言えた：'+ok+' / '+ids.length+'</p>'+(ng.length?'<p class="fl-note">もう一度ねらうもの</p>'+ng.map(id=>{const c=byId(id);return '<p><b lang="en">'+e(c.chunk[0])+'</b><br><span class="fl-note">'+e(c.chunk[1])+'</span></p>';}).join(''):'<p class="fl-note">ぜんぶ言えました。</p>')+(saveFailed?'<p class="fl-note">記録を保存できませんでした。ブラウザの保存領域を確認してください。</p>':'')+'<div class="fl-actions">'+btn('start','つぎの'+F.SIZE+'個')+btn('order','並び替え（5問）',true)+btn('home','最初の画面へ',true)+back+'</div></section>';
-}
-function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startReview(all){state=F.load();begin({mode:'review',steps:F.planReview(list,state,today(),all),all});}
 function startOrder(){
- state=F.load();
- const seen=list.filter(c=>state.cards[c.id]),pool=seen.length>=5?seen:list;
- order={rows:shuffle(pool).slice(0,5).map(c=>shuffle(c.sentences)[0]),pos:0,score:0};
- showOrder();
+ const pool=[];list.forEach(c=>{if(c.kind==='pattern')c.qs.forEach(q=>pool.push(q));if(c.kind==='form')c.qs.forEach(q=>pool.push([q[2],q[3]]));if(c.kind==='colloc')c.rev.forEach(q=>pool.push(q));});
+ begin({mode:'order',steps:F.shuffle(pool.filter(q=>q[1].split(' ').length>3)).slice(0,5).map(q=>({view:'order',score:true,ja:q[0],en:q[1]}))});
 }
-function showOrder(){
- stop();round=null;practicing(true);
- const q=order.rows[order.pos],words=q.en.replace(/[.?!]$/,'').split(' ');
- let mixed=shuffle(words.map((w,i)=>({w,i})));
- if(mixed.map(x=>x.w).join(' ')===words.join(' '))mixed=mixed.slice(1).concat(mixed[0]);
- Object.assign(order,{words,mixed,put:[],done:false});
- drawOrder();
+const step=()=>run.steps[run.pos];
+function top(){
+ const s=step(),name=run.mode==='review'?'復習・'+F.kindOf(s.kind).name:run.mode==='order'?'並び替え':F.kindOf(run.kind).name;
+ return '<div class="fl-top"><span>'+(run.pos+1)+' / '+run.steps.length+'　'+e(name)+(s.lap?'　'+s.lap+'周目':'')+(s.again?'　🔁 もう一度':'')+'</span>'+btn('quit','やめる',true)+'</div>';
 }
-function drawOrder(){
- const q=order.rows[order.pos],o=order,end=(q.en.match(/[.?!]$/)||[''])[0];
- const right=o.done&&o.put.map(i=>o.words[i]).join(' ')===o.words.join(' ');
- const used=new Set(o.put);
- screen.innerHTML='<div class="fl-top"><span>並び替え '+(o.pos+1)+' / '+o.rows.length+'</span>'+btn('home','やめる',true)+'</div><section class="card"><p class="fl-ja">'+e(q.ja)+'</p><div class="fl-line" lang="en">'+o.put.map(i=>'<button type="button" class="btn btn-secondary" data-act="take" data-i="'+i+'">'+e(o.words[i])+'</button>').join('')+(o.put.length?'<span>'+e(end)+'</span>':'')+'</div>'+
-  (o.done?'<p class="fl-ja">'+(right?'◎ 正解':'✕ 正しい語順')+'</p><p class="fl-en" lang="en">'+e(q.en)+'</p><p class="fl-note">声に出して1回言おう</p><div class="fl-actions">'+btn('say-order','🔊 聞く',true)+btn('next-order',o.pos+1<o.rows.length?'次へ':'結果を見る')+'</div>':'<div class="fl-chips" lang="en">'+o.mixed.filter(x=>!used.has(x.i)).map(x=>'<button type="button" class="btn btn-secondary" data-act="put" data-i="'+x.i+'">'+e(x.w)+'</button>').join('')+'</div>')+'</section>';
-}
-function nextOrder(){
- order.pos++;
- if(order.pos<order.rows.length){showOrder();return;}
- const s=order.score,n=order.rows.length;order=null;practicing(false);
- screen.innerHTML='<section class="card"><h2>並び替え '+s+' / '+n+'</h2><div class="fl-actions">'+btn('order','もう5問')+btn('start','瞬発カードをする',true)+btn('home','最初の画面へ',true)+back+'</div></section>';
-}
-screen.addEventListener('click',ev=>{
- const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
- if(a==='start')start(false);
- else if(a==='weak')start(true);
- else if(a==='quit'||a==='home')home();
- else if(a==='reveal')reveal();
- else if(a==='say'&&round)EA.speak(current().q.en,'en-US');
- else if((a==='ok'||a==='ng')&&round)judge(a==='ok');
- else if(a==='order')startOrder();
- else if(a==='put'&&order&&!order.done){
-  order.put.push(Number(b.dataset.i));
-  if(order.put.length===order.words.length){order.done=true;if(order.put.map(i=>order.words[i]).join(' ')===order.words.join(' '))order.score++;EA.countSpeak();EA.updateStreakBadge();}
-  drawOrder();
+function bar(sec){return '<div class="fl-bar"><span style="animation-duration:'+sec+'s"></span></div>';}
+function show(){stop();window.scrollTo(0,0);run.hint=false;run.open=false;const s=step();({see,ask,choice,order:orderStart,listen,reply,think,speak,check})[s.view](s);}
+// 1問の答え。1回目だけを記録に使う
+function mark(ok){
+ const s=step();
+ if(s.score&&!s.again){
+  run.total++;if(ok)run.ok++;
+  if(!ok&&s.id)run.weak[s.id]=true;
+  if(run.mode==='review'){const c=byId(s.id);F.answer(state,s.id,ok,today(),run.hint,c.chunk?1:2);run.firstOk[s.id]=ok;store();}
  }
- else if(a==='take'&&order&&!order.done){order.put=order.put.filter(i=>i!==Number(b.dataset.i));drawOrder();}
- else if(a==='say-order'&&order)EA.speak(order.rows[order.pos].en,'en-US');
- else if(a==='next-order'&&order)nextOrder();
+ EA.countSpeak();EA.updateStreakBadge();
+}
+function insert(at,s){run.steps.splice(Math.min(run.steps.length,at),0,s);}
+function retry(s){
+ const again=(s.again||0)+1;if(again>2)return;
+ const copy=Object.assign({},s,{again});
+ // 文型・語順は、並び替えで語順を確かめてから、もう一度言う
+ if(again===1&&(s.kind==='pattern'||s.kind==='form')&&s.en.split(' ').length>3){insert(run.pos+1,{id:s.id,kind:s.kind,view:'order',ja:s.ja||s.scene,en:s.en,fix:true});insert(run.pos+2,copy);}
+ else insert(run.pos+3,copy);
+}
+function next(){
+ const s=step();run.pos++;
+ // このカードの問題が残っていなければ「覚えはじめた」と記録（翌日から復習に出る）
+ if(run.mode==='new'&&!run.free&&s.id&&!run.steps.slice(run.pos).some(x=>x.id===s.id)&&!state.cards[s.id]){F.learn(state,s.id,run.weak[s.id],today());store();}
+ if(run.pos>=run.steps.length)result();else show();
+}
+
+/* ---------- 見る（時間制限なし） ---------- */
+const kana=t=>{const k=EA.kanaOf(t);return k?'<div class="fl-kana">'+e(k)+'</div>':'';};
+const pairHtml=c=>'<div class="fl-pair">'+[c.a,c.b].map(x=>'<div><b lang="en">'+e(x[0])+'</b>'+e(x[1])+'</div>').join('')+'</div>';
+function see(s){
+ const c=byId(s.id);let body,en='',label='まねして言った';
+ if(c.kind==='nuance'){body='<div class="fl-kind">2つのちがい</div>'+pairHtml(c);label='わかった';}
+ else if(c.kind==='talk'){en=c.partner[0];body='<div class="fl-kind">'+e(c.label)+'</div>'+(c.setup?'<div class="fl-scene">'+e(c.setup)+'</div>':'')+partner(c.partner)+'<ol class="fl-steps">'+c.steps.map((x,i)=>'<li>'+(i+1)+'. '+e(x[0])+'</li>').join('')+'</ol>';label='はじめる';}
+ else if(c.kind==='listen'){body='<div class="fl-kind">今日の音</div><div class="fl-en" lang="en">'+e(c.label)+'</div><div class="fl-scene">'+e(c.mean)+'</div><div class="fl-scene">次は音だけ。何と言ったか考えよう。</div>';label='🔊 聞いてみる';}
+ else if(c.chunk){en=c.chunk[0];body='<div class="fl-en" lang="en">'+e(en)+'</div>'+kana(en)+'<div class="fl-ja" style="font-size:1.1rem">'+e(c.chunk[1])+'</div>';}
+ else{en=c.model[1];body='<div><span class="fl-chip" lang="en">'+e(c.label)+'</span></div><div class="fl-scene">'+e(c.mean)+'</div><div class="fl-en" lang="en">'+e(en)+'</div>'+kana(en)+'<div class="fl-scene">'+e(c.model[0])+'</div>';}
+ screen.innerHTML=top()+'<section class="card fl-card" style="margin-top:.8rem">'+body+(en?'<div>'+btn('say','🔊 もう一度聞く',true)+'</div>':'')+'</section><div class="fl-actions">'+btn('next',label)+'</div>';
+ run.audio=en;run.who=c.kind==='talk'?'B':'';if(en)say(en,1,run.who);else hush();
+}
+const partner=p=>'<div class="fl-partner"><span class="fl-scene">相手</span><b lang="en">'+e(p[0])+'</b><span class="fl-scene">'+e(p[1])+'</span></div>';
+
+/* ---------- 声に出す ---------- */
+function ask(s){
+ const sec=secs(s.sec),c=byId(s.id);
+ const kind=s.partner?s.todo:s.kind==='nuance'?'場面に合う言い方で言う':!s.ja?'場面を見て、自分で言う':s.part>1?'1つ足して言う':'日本語を見て言う';
+ const body=(s.partner?(s.setup?'<div class="fl-scene">'+e(s.setup)+'</div>':'')+partner(s.partner):'')+(s.chip?'<div><span class="fl-chip">'+e(s.chip)+'</span></div>':'')+(s.base?'<div class="fl-base" lang="en">'+e(s.base)+'</div><div><span class="fl-chip">'+e(s.add)+'</span></div>':'')+
+  (s.partner?'':'<div class="fl-ja">'+e(s.ja||s.scene)+'</div>'+(s.ja&&s.scene?'<div class="fl-scene">'+e(s.scene)+'</div>':''))+'<div id="flHint" aria-live="polite"></div>';
+ screen.innerHTML=top()+'<div id="flBar">'+(s.partner?'<div class="fl-bar"></div>':bar(sec))+'</div><section class="card fl-card"><div class="fl-kind">'+e(kind)+'</div>'+body+'</section><div class="fl-actions">'+btn('reveal','言った！ 答えを見る')+(s.hint?'<button type="button" class="fl-link" data-act="hint">ヒントを見る</button>':'')+'</div>';
+ const go=()=>{timer=setTimeout(reveal,sec*1000);};
+ hush();
+ if(s.partner){const my=token,start=()=>{if(my!==token||!run||run.open)return;document.getElementById('flBar').innerHTML=bar(sec);go();};if(s.part>1)start();else EA.speakThen(s.partner[0],'en-US',1,start,'B');}
+ else go();
+}
+function hint(){
+ const s=step();if(run.open||run.hint)return;run.hint=true;
+ document.getElementById('flHint').innerHTML='<span class="fl-chip">'+e(s.hint)+'</span>';
+ const b=screen.querySelector('[data-act=hint]');if(b)b.remove();
+ clearTimeout(timer);const sec=secs(s.sec);document.getElementById('flBar').innerHTML=bar(sec);timer=setTimeout(reveal,sec*1000);
+}
+function detail(c){
+ if(!c)return '';
+ if(c.kind==='colloc'){const x=X[c.target];if(!x)return '';const key=x.points.find(p=>p[0]==='key');return more('<p>型：<b lang="en">'+e(c.label)+'</b></p>'+(key?'<p>★ '+e(key[1])+'</p>':'')+(x.link||[]).map(l=>'<p>🔗 <span lang="en">'+e(l[0])+'</span> → '+e(l[1])+'</p>').join(''));}
+ if(c.kind==='nuance')return more(pairHtml(c));
+ if(c.mean)return more('<p><b lang="en">'+e(c.label)+'</b></p><p>'+e(c.mean)+'</p>'+(c.tip?'<p>⚠ '+e(c.tip)+'</p>':''));
+ return '';
+}
+const more=x=>'<details class="fl-more"><summary>くわしく</summary>'+x+'</details>';
+function reveal(){
+ if(!run||run.open)return;const s=step();stop();run.open=true;
+ const example=!s.ja||s.partner;
+ screen.innerHTML=top()+'<section class="card fl-card" style="margin-top:.8rem"><div class="fl-scene">'+e(s.partner?s.partner[0]:s.ja||s.scene)+'</div><div class="fl-en" lang="en"'+(s.en.length>70?' style="font-size:1.2rem"':'')+'>'+e(s.en)+'</div>'+kana(s.en)+(s.partner?'<div class="fl-scene">'+e(s.ja)+'</div>':'')+(example?'<div class="fl-scene">'+(s.kind==='nuance'?'言葉の選び方が合っていれば「言えた」。':'これは一例。意味が伝われば「言えた」でOK。')+'</div>':'')+(run.hint?'<div class="fl-scene">ヒントを見たので、明日もう一度出ます。</div>':'')+'<div>'+btn('say','🔊 もう一度聞く',true)+'</div></section><p class="fl-note" style="text-align:center">まねして1回言ってから押そう</p><div class="fl-actions fl-two">'+btn('ng','まだ',true)+btn('ok','言えた')+'</div>'+detail(byId(s.id));
+ run.audio=s.en;run.who='';say(s.en);
+}
+function judge(ok){const s=step();mark(ok);if(!ok)retry(s);next();}
+
+/* ---------- 2つから選ぶ ---------- */
+function choice(s){
+ hush();run.opts=F.shuffle([0,1]);
+ screen.innerHTML=top()+'<section class="card fl-card" style="margin-top:.8rem;min-height:9rem"><div class="fl-kind">合うほうを選ぶ</div><div class="fl-ja" style="font-size:1.2rem">'+e(s.q.scene)+'</div></section><div class="fl-actions">'+run.opts.map(i=>btn('pick','<span lang="en">'+e(s.q.opts[i])+'</span>',true,' data-i="'+i+'"').replace('btn-secondary','btn-secondary fl-choice')).join('')+'</div>';
+}
+function pick(i){
+ const s=step(),q=s.q;if(run.open)return;run.open=true;
+ const ok=q.ok.includes(i),both=q.ok.length>1,best=both?i:q.ok[0];mark(ok);
+ screen.innerHTML=top()+'<section class="card" style="margin-top:.8rem"><div class="fl-scene">'+e(q.scene)+'</div><p class="fl-ja" style="font-size:1.15rem" aria-live="polite">'+(both?'どちらもOK':ok?'◎ こちらが合う':'✕ 合うのは、もう一方')+'</p><div class="fl-actions" style="margin-top:.4rem">'+run.opts.map(k=>'<div class="btn btn-secondary fl-choice '+(q.ok.includes(k)?'fl-ok':'fl-no')+'" lang="en">'+(q.ok.includes(k)?'○ ':'✕ ')+e(q.opts[k])+'</div>').join('')+'</div><p style="line-height:1.6;margin:.8rem 0 .4rem">'+e(q.why)+'</p><p class="fl-note">'+(both?'言いやすいほうを':'○のほうを')+'、声に出して1回言おう。</p>'+btn('say','🔊 聞く',true)+'</section><div class="fl-actions">'+btn('next','言った！ 次へ')+'</div>';
+ run.audio=q.opts[best];run.who='';say(run.audio);
+}
+
+/* ---------- 並び替え ---------- */
+function orderStart(s){
+ hush();const words=s.en.replace(/[.?!]$/,'').split(' ');
+ let mixed=F.shuffle(words.map((w,i)=>({w,i})));if(mixed.map(x=>x.w).join(' ')===words.join(' '))mixed=mixed.slice(1).concat(mixed[0]);
+ run.order={words,mixed,put:[],done:false};orderDraw();
+}
+function orderDraw(){
+ const s=step(),o=run.order,end=(s.en.match(/[.?!]$/)||[''])[0],used=new Set(o.put),low=(w,i)=>i===0&&!/^(I|I'.*)$/.test(w)?w.charAt(0).toLowerCase()+w.slice(1):w;
+ screen.innerHTML=top()+'<section class="card" style="margin-top:.8rem"><div class="fl-kind">'+(s.fix?'語順を確かめる':'並び替える')+'</div><p class="fl-ja">'+e(s.ja)+'</p>'+(s.base?'<p class="fl-base"><span lang="en">'+e(s.base)+'</span> <span class="fl-chip">'+e(s.add)+'</span></p>':'')+'<div class="fl-line" lang="en">'+o.put.map(i=>'<button type="button" class="btn btn-secondary" data-act="take" data-i="'+i+'">'+e(o.done?o.words[i]:low(o.words[i],i))+'</button>').join('')+(o.done?'<span>'+e(end)+'</span>':'')+'</div>'+
+  (o.done?'<p class="fl-ja" aria-live="polite">'+(o.right?'◎ 正解':'✕ 正しい語順')+'</p><p class="fl-en" lang="en">'+e(s.en)+'</p>'+kana(s.en)+'<p class="fl-note">声に出して1回言おう。</p><div class="fl-actions">'+btn('say','🔊 聞く',true)+btn('next','言った！ 次へ')+'</div>':'<div class="fl-chips" lang="en">'+o.mixed.filter(x=>!used.has(x.i)).map(x=>'<button type="button" class="btn btn-secondary" data-act="put" data-i="'+x.i+'">'+e(low(x.w,x.i))+'</button>').join('')+'</div>')+'</section>';
+}
+function orderPut(i){
+ const o=run.order;if(o.done)return;o.put.push(i);
+ if(o.put.length===o.words.length){const s=step();o.done=true;o.right=o.put.map(k=>o.words[k]).join(' ')===o.words.join(' ');mark(o.right);run.audio=s.en;run.who='';say(s.en);}
+ orderDraw();
+}
+
+/* ---------- 聞き取り ---------- */
+const heardText=x=>x.say||x.en;
+function listen(s){
+ run.plays=1;say(heardText(s.item),1,'B');listenDraw();
+}
+function listenDraw(){
+ const left=3-run.plays;
+ screen.innerHTML=top()+'<section class="card fl-card" style="margin-top:.8rem"><div class="fl-kind">音だけ聞く</div><div class="fl-ja">何と言った？</div><div class="fl-scene">聞こえたとおりに、まねして言ってみよう。<br>音が出ないときは、そのまま答えを見てOK。</div><div>'+(left>0?btn('replay','🔊 もう一度聞く（あと'+left+'回）',true):'')+'</div></section><div class="fl-actions">'+btn('listen-open','答えを見る')+'</div>';
+}
+function listenOpen(){
+ const s=step(),x=s.item;run.open=true;
+ screen.innerHTML=top()+'<section class="card fl-card" style="margin-top:.8rem"><div class="fl-en" lang="en">'+e(x.en)+'</div><div class="fl-scene">'+e(x.ja)+'</div><div class="fl-sound">'+x.sound.map(y=>'<div>🔗 <span lang="en">'+e(y[0])+'</span> → <b>'+e(y[1])+'</b></div>').join('')+'</div><div class="fl-actions fl-two" style="margin-top:.2rem">'+btn('say-listen','🔊 ふつう',true)+btn('slow','🐢 ゆっくり',true)+'</div></section><p class="fl-note" style="text-align:center">音をまねして1回言ってから押そう</p><div class="fl-actions fl-two">'+btn('l-ng','聞き取れなかった',true)+btn('l-ok','聞き取れた')+'</div>';
+}
+function listenJudge(ok){const s=step();mark(ok);if(!s.again)insert(run.pos+1,{id:s.id,kind:s.kind,view:'reply',item:s.item});if(!ok&&(s.again||0)<1)insert(run.pos+3,Object.assign({},s,{again:1}));next();}
+function reply(s){
+ const sec=secs(6);hush();
+ screen.innerHTML=top()+bar(sec)+'<section class="card fl-card"><div class="fl-kind">返事を声に出す</div>'+partner([s.item.en,s.item.ja])+'</section><div class="fl-actions">'+btn('reply-open','言った！ 例を見る')+'</div>';
+ timer=setTimeout(replyOpen,sec*1000);
+}
+function replyOpen(){
+ if(!run||run.open)return;stop();run.open=true;const r=step().item.reply;
+ screen.innerHTML=top()+'<section class="card fl-card" style="margin-top:.8rem"><div class="fl-scene">返事の例</div><div class="fl-en" lang="en">'+e(r[0])+'</div>'+kana(r[0])+'<div class="fl-scene">'+e(r[1])+'</div><div>'+btn('say','🔊 もう一度聞く',true)+'</div></section><div class="fl-actions">'+btn('next','まねして言った')+'</div>';
+ run.audio=r[0];run.who='';say(r[0]);
+}
+
+/* ---------- 深い話題 ---------- */
+const themeHtml=d=>'<div class="fl-en" lang="en" style="font-size:1.3rem">'+e(d.theme[0])+'</div><div class="fl-scene">'+e(d.theme[1])+'</div>';
+const phrasesHtml=d=>'<ul class="fl-steps">'+d.phrases.map(p=>'<li lang="en"><b>'+e(p.chunk[0])+'</b></li>').join('')+'</ul>';
+function think(s){
+ const d=deepOf(s.deep);hush();
+ screen.innerHTML=top()+'<section class="card" style="margin-top:.8rem"><div class="fl-kind">ゆっくり考える（時間制限なし）</div>'+themeHtml(d)+'<ol class="fl-steps" style="margin:.7rem 0">'+d.think.map((x,i)=>'<li>'+(i+1)+'. '+e(x)+'</li>').join('')+'</ol><label class="fl-note" for="flMemo">日本語で短くメモ（なくてもOK。保存されません）</label><textarea id="flMemo" class="fl-memo" rows="4">'+e(run.memo)+'</textarea></section><div class="fl-actions">'+btn('to-speak','話しはじめる（1分）')+'</div>';
+}
+function speak(s){
+ const d=deepOf(s.deep);hush();
+ screen.innerHTML=top()+bar(60)+'<section class="card"><div class="fl-kind">英語で話す。短い文でOK</div>'+themeHtml(d)+(run.memo?'<p class="fl-note" style="white-space:pre-wrap;margin:.7rem 0">'+e(run.memo)+'</p>':'')+'<p class="fl-note" style="margin:.8rem 0 .2rem">使ってみる言い方</p>'+phrasesHtml(d)+'<p id="flSaid" class="fl-note" lang="en" aria-live="off"></p></section><p class="fl-note" id="flTime" aria-live="polite" style="text-align:center"></p><div class="fl-actions">'+(EA.recognitionSupported?btn('rec','🎙️ 話した英語を文字にする',true):'')+btn('to-check','話し終わった')+'</div>';
+ timer=setTimeout(()=>{const t=document.getElementById('flTime');if(t)t.textContent='1分たちました。きりのいいところで終わろう。';},60000);
+}
+function record(b){
+ if(recog&&recog.listening){recog.stop();return;}
+ const show=t=>{run.said=t;const p=document.getElementById('flSaid');if(p)p.textContent=t;};
+ recog=EA.createRecognizer({lang:'en-US',continuous:true,onInterim:show,onFinal:a=>show(a[0]),onError:m=>EA.toast?EA.toast(m):0,onState:on=>{if(document.body.contains(b))b.textContent=on?'⏹ 文字にするのを止める':'🎙️ 話した英語を文字にする';}});
+ if(recog)recog.start();
+}
+const plain=t=>String(t||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();
+function check(s){
+ const d=deepOf(s.deep);hush();
+ if(!run.checked){run.checked=true;d.phrases.forEach(p=>{if(run.said&&plain(run.said).includes(plain(p.chunk[0])))run.used[p.id]=true;});}
+ screen.innerHTML=top()+'<section class="card" style="margin-top:.8rem">'+(run.said?'<div class="fl-kind">話した英語（文字にしたもの。保存されません）</div><p lang="en" style="line-height:1.6">'+e(run.said)+'</p>':'')+'<div class="fl-kind">使えた言い方をタップ</div><div class="fl-actions" style="margin-top:.4rem">'+d.phrases.map(p=>btn('used',(run.used[p.id]?'✓ ':'')+'<span lang="en">'+e(p.chunk[0])+'</span>',!run.used[p.id],' data-id="'+p.id+'" aria-pressed="'+!!run.used[p.id]+'"')).join('')+'</div></section><section class="card"><div class="fl-kind">話し方の例</div><p lang="en" style="line-height:1.65;font-weight:650">'+e(d.sample[0])+'</p><p class="fl-note">'+e(d.sample[1])+'</p>'+btn('say','🔊 例を聞く',true)+'</section><div class="fl-actions">'+btn('deep-end','おわる')+'</div>';
+ run.audio=d.sample[0];run.who='';
+}
+
+/* ---------- 結果 ---------- */
+function feelHtml(kind){return '<section class="card"><h2>この練習、どうだった？</h2><div class="fl-feel">'+Object.keys(FEELS).map(k=>btn('feel',FEELS[k],true,' data-k="'+k+'" data-kind="'+kind+'" aria-pressed="'+(state.feel[kind]===k)+'"')).join('')+'</div></section>';}
+function result(){
+ stop();practicing(false);const r=run;run=null;
+ if(r.mode==='new'){const t=today();if(!state.day||state.day.d!==t)state.day={d:t,kinds:{}};state.day.kinds[r.kind]=1;if(r.deep)state.deep[r.deep.id]=t;store();}
+ const weak=Object.keys(r.weak).map(byId).filter(Boolean),nk=r.mode==='new'?nextKind():null,rest=r.mode==='review'?F.dueSplit(list,state,today()):null,more=rest?(r.all?rest.now.length+rest.later.length:rest.now.length):0;
+ screen.innerHTML='<section class="card"><h2>おつかれさま！</h2><p class="fl-note">1回目でできた</p><p class="fl-big">'+r.ok+' / '+r.total+'</p>'+
+  (weak.length?'<p class="fl-note">もう少しのもの</p>'+weak.map(c=>'<p style="margin:.25rem 0"><b>'+e(c.chunk?c.chunk[0]:c.label)+'</b></p>').join(''):'')+
+  (r.mode==='new'?'<p class="fl-note">'+(r.free?'前に見たものの練習なので、復習の予定は変わりません。':'覚えたかどうかは、明日の復習で決まります。')+'</p>':'')+(saveFailed?'<p class="fl-note">記録を保存できませんでした。ブラウザの保存領域を確認してください。</p>':'')+
+  '<div class="fl-actions">'+(nk?btn('new','次へ：'+e(nk.name)+'（約'+nk.min+'分）',false,' data-kind="'+nk.id+'"'):'')+(more?btn(r.all?'review-all':'review','続けて復習する（残り'+more+'問）'):'')+(r.mode==='order'?btn('order-mode','もう5問'):'')+btn('home','最初の画面へ',!!(nk||more||r.mode==='order'))+'</div></section>'+(r.mode==='new'?feelHtml(r.kind):'');
+}
+async function copyFeel(){
+ const text='瞬発トレーニングの感想（'+EA.APP_VERSION+'）\n'+F.KINDS.filter(k=>state.feel[k.id]).map(k=>'・'+k.name+'：'+FEELS[state.feel[k.id]]).join('\n');
+ let ok=false;try{await navigator.clipboard.writeText(text);ok=true;}catch(x){const a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy');}catch(y){}a.remove();}
+ EA.toast(ok?'コピーしました':'コピーできませんでした');
+}
+
+screen.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,s=run&&step();
+ if(a==='new')startNew(b.dataset.kind);
+ else if(a==='review')startReview(false);
+ else if(a==='review-all')startReview(true);
+ else if(a==='order-mode')startOrder();
+ else if(a==='copy-feel')copyFeel();
+ else if(a==='feel'){state.feel[b.dataset.kind]=b.dataset.k;store();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));}
+ else if(a==='quit'||a==='home')home();
+ else if(!run)return;
+ else if(a==='next')next();
+ else if(a==='say')say(run.audio,1,run.who);
+ else if(a==='reveal')reveal();
+ else if(a==='hint')hint();
+ else if(a==='ok'||a==='ng')judge(a==='ok');
+ else if(a==='pick')pick(Number(b.dataset.i));
+ else if(a==='put')orderPut(Number(b.dataset.i));
+ else if(a==='take'){if(!run.order.done){run.order.put=run.order.put.filter(i=>i!==Number(b.dataset.i));orderDraw();}}
+ else if(a==='replay'){run.plays++;say(heardText(s.item),1,'B');listenDraw();}
+ else if(a==='listen-open')listenOpen();
+ else if(a==='say-listen')say(heardText(s.item),1,'B');
+ else if(a==='slow')say(s.item.en,.7,'B');
+ else if(a==='l-ok'||a==='l-ng')listenJudge(a==='l-ok');
+ else if(a==='reply-open')replyOpen();
+ else if(a==='to-speak'){run.memo=document.getElementById('flMemo').value.trim();next();}
+ else if(a==='rec')record(b);
+ else if(a==='to-check'){EA.countSpeak();next();}
+ else if(a==='used'){run.used[b.dataset.id]=!run.used[b.dataset.id];const y=window.scrollY;check(s);window.scrollTo(0,y);}
+ else if(a==='deep-end')next();
 });
+screen.addEventListener('change',ev=>{if(ev.target.matches('[data-slow]')){state.slow=ev.target.checked;store();}});
 home();
 EA.updateStreakBadge();
 })();

@@ -2,25 +2,59 @@
 const assert = require('assert');
 global.window = globalThis;
 for (const f of ['data', 'expansion', 'scenes', 'explain']) require('./learning-course-' + f + '.js');
-require('./learning-flash.js');
-const F = window.LEARNING_FLASH, D = window.LEARNING_COURSE_DATA;
-const list = F.cards(D);
-assert.strictEqual(list.length, 30);
-assert(list.every(c => c.sentences.length === 3 && c.chunk.length === 2));
-const s = F.empty(), day = 100;
-const first = F.pickRound(list, s, day);
-assert.strictEqual(first.length, 6);
-assert.strictEqual(new Set(first.map(c => c.target)).size, 6, '最初の回は、ちがう表現を混ぜる');
-const id = first[0].id;
-assert.strictEqual(F.answer(s, id, true, day).lv, 2);
-assert.strictEqual(F.answer(s, id, true, day).lv, 2, '期限前は段階を進めない');
-assert.strictEqual(F.answer(s, id, true, day + 1).lv, 3);
-assert.strictEqual(s.cards[id].due, day + 4);
-F.answer(s, id, true, day + 4); assert.strictEqual(s.cards[id].due, day + 11);
-const bad = F.answer(s, id, false, day + 11);
-assert.deepStrictEqual([bad.lv, bad.due, bad.weak], [2, day + 11, true]);
-assert.strictEqual(F.pickRound(list, s, day + 11)[0].id, id);
-assert.strictEqual(F.pickRound(list, s, day + 11, true).length, 1);
-assert.strictEqual(F.question(list[0], 1, 0).en, list[0].chunk[0]);
-assert(F.question(list[0], 3, 0).scene);
+require('./learning-flash-data.js'); require('./learning-flash.js');
+const F = window.LEARNING_FLASH, D = window.LEARNING_COURSE_DATA, T = window.LEARNING_FLASH_DATA;
+const list = F.cards(D, T), of = k => list.filter(c => c.kind === k);
+
+// 教材：数・idの重複・形
+assert.deepStrictEqual(F.KINDS.map(k => of(k.id).length), [30, 6, 6, 6, 6, 6, 6, 6]);
+assert.strictEqual(new Set(list.map(c => c.id)).size, list.length);
+of('pattern').concat(of('form'), of('long')).forEach(c => { assert(c.label && c.mean && c.model.length === 2 && c.rev.length >= 1 && c.scene.length >= 1, c.id); });
+of('pattern').concat(of('form')).forEach(c => assert.strictEqual(c.qs.length, 3, c.id));
+of('nuance').forEach(c => c.qs.forEach(q => { assert(q.opts.length === 2 && q.ok.length >= 1 && q.why, c.id); }));
+of('listen').forEach(c => { assert(c.items.length === 3); c.items.forEach(x => x.sound.forEach(s => assert(x.en.toLowerCase().includes(s[0]), x.en + ' / ' + s[0]))); });
+// 別の日の復習は、初めての日とちがう英文
+for (const k of ['pattern', 'form', 'long']) of(k).forEach(c => {
+  const first = (c.qs || c.steps).map(q => q[q.length - 1]).concat(c.model[1]);
+  c.rev.concat(c.scene).forEach(q => assert(!first.includes(q[1]), c.id + ': ' + q[1]));
+});
+
+// 新しく覚える
+const s = F.empty(), wed = 20811; // 2026-12-24 は木曜
+assert.strictEqual(new Date(wed * 86400000).toISOString().slice(0, 10), '2026-12-24');
+assert(!F.isWeekend(wed) && !F.isWeekend(wed + 1) && F.isWeekend(wed + 2) && F.isWeekend(wed + 3) && !F.isWeekend(wed + 4));
+const col = F.planNew('colloc', list, s);
+assert.strictEqual(col.steps.length, 18); assert.deepStrictEqual([1, 2, 3].map(n => col.steps.filter(x => x.lap === n).length), [6, 6, 6]);
+assert(col.steps.slice(0, 6).every(x => x.view === 'see' && !x.sec), '1周目は時間制限なし');
+assert.strictEqual(new Set(col.ids.map(id => list.find(c => c.id === id).target)).size, 6);
+for (const k of ['pattern', 'nuance', 'form', 'long', 'talk', 'listen']) { const p = F.planNew(k, list, s); assert.strictEqual(p.steps[0].view, 'see', k + '：先に見る'); assert(!p.again); }
+assert.strictEqual(F.planNew('form', list, s).steps[1].view, 'order');
+
+// 記録と間隔：1・3・7・14・30・60・90・120・180日
+const a = F.empty(), id = 'pt-tell-about'; F.learn(a, id, false, 100);
+assert.deepStrictEqual(a.cards[id], { lv: 2, s: 0, due: 101, n: 0, weak: false });
+let day = 101; const gaps = [];
+for (let i = 0; i < 10; i++) { F.answer(a, id, true, day); gaps.push(a.cards[id].due - day); day = a.cards[id].due; }
+assert.deepStrictEqual(gaps, [3, 7, 14, 30, 60, 90, 120, 180, 180, 180]);
+assert.strictEqual(F.answer(a, id, false, day, false, 2).due, day + 1); assert.strictEqual(a.cards[id].lv, 2); assert(a.cards[id].weak);
+const b = F.empty(); F.learn(b, id, true, 100); F.answer(b, id, true, 101, true); assert.deepStrictEqual([b.cards[id].s, b.cards[id].due, b.cards[id].weak], [0, 102, true], 'ヒントありは間隔をのばさない');
+
+// 平日は短い間隔だけ、7日以上は土日に。1週間残ったら平日でも出す
+const w = F.empty(), ids = list.slice(0, 4).map(c => c.id);
+w.cards[ids[0]] = { lv: 2, s: 0, due: wed, n: 0 }; w.cards[ids[1]] = { lv: 3, s: 2, due: wed, n: 2 }; w.cards[ids[2]] = { lv: 3, s: 3, due: wed - 7, n: 3 }; w.cards[ids[3]] = { lv: 3, s: 1, due: wed + 1, n: 1 };
+assert.deepStrictEqual(F.dueSplit(list, w, wed).now.map(c => c.id).sort(), [ids[0], ids[2]].sort());
+assert.deepStrictEqual(F.dueSplit(list, w, wed).later.map(c => c.id), [ids[1]]);
+assert.strictEqual(F.dueSplit(list, w, wed + 2).now.length, 4);
+const full = F.empty(); list.forEach(c => F.learn(full, c.id, false, wed - 1));
+assert.strictEqual(F.planReview(list, full, wed).length, 12); assert.strictEqual(F.planReview(list, full, wed + 2).length, 24);
+assert(new Set(F.planReview(list, full, wed).slice(0, 8).map(x => x.kind)).size === 8, '復習は種類を混ぜる');
+// どの段階・回数でも問題が作れる
+list.forEach(c => [1, 2, 3].forEach(lv => [0, 1, 2, 5].forEach(n => { const q = F.reviewStep(c, { lv, n }); assert(q.view === 'listen' ? q.item && q.item !== c.items[0] : q.en && (q.ja || q.scene) && q.sec, c.id + lv); })));
+
+// 前の版（v195-p5）の記録を引き継ぐ
+const old = F.normalize({ v: 1, cards: { x: { lv: 2, step: 0, due: 5, n: 1, weak: false }, y: { lv: 3, step: 2, due: 9, n: 4, weak: false } } });
+assert.deepStrictEqual([old.cards.x.s, old.cards.y.s, old.cards.x.due, old.sv], [0, 3, 5, 2]);
+assert.strictEqual(F.normalize(JSON.parse(JSON.stringify(old))).cards.y.s, 3, '2回読んでも変わらない');
+// 深い話題：前にやっていないほうを出す
+const dp = F.empty(); assert.strictEqual(F.pickDeep(T, dp).id, 'dp-honest'); dp.deep['dp-honest'] = wed; assert.strictEqual(F.pickDeep(T, dp).id, 'dp-values');
 console.log('learning-flash OK');
