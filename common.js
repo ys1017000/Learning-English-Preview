@@ -3729,7 +3729,7 @@
 
   /* ---------- バックアップ（書き出し・読み込み） ---------- */
   // v10：学習コース（表現力・発話力）の記録。中身の形はコース側が決めるので、キーごとにそのまま入れる
-  const COURSE_BACKUP_KEYS = ['learning-english-preview.learning-course.v1', 'english_app_course_steps_v1', 'english_app_course_cursor_v1', 'english_app_course_review_v1'];
+  const COURSE_BACKUP_KEYS = ['learning-english-preview.learning-course.v1', 'english_app_course_steps_v1', 'english_app_course_cursor_v1', 'english_app_course_review_v1', 'english_app_flash_v1'];
   function getCourseBackup() {
     const out = {};
     COURSE_BACKUP_KEYS.forEach(k => { const raw = safeGet(k); if (!raw) return; try { out[k] = JSON.parse(raw); } catch (e) {} });
@@ -3749,7 +3749,7 @@
   function buildBackup() {
     return {
       app: BACKUP_APP_ID,
-      version: 10,   // v10: 学習コースの記録(courses)を追加 / v6: 英語日記に翻訳の参考(ref)を追加 / v7: DMノート(dmNotes)を追加 / v8: お題で話す(talks)を追加 / v9: 型練習の記録(patterns)を追加
+      version: 11,   // v11: 瞬発カードの記録(courses内)を追加 / v10: 学習コースの記録(courses)を追加 / v6: 英語日記に翻訳の参考(ref)を追加 / v7: DMノート(dmNotes)を追加 / v8: お題で話す(talks)を追加 / v9: 型練習の記録(patterns)を追加
       exportedAt: new Date().toISOString(),
       data: getStore(),
       customPhrases: getCustomPhrases(),
@@ -5118,7 +5118,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v195-p4';
+  const APP_VERSION = 'v195-p5';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }

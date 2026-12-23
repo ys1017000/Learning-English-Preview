@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>瞬発カード【Preview】</title>
+<meta name="theme-color" content="#4f46e5"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="英語表現 Preview">
+<link rel="stylesheet" href="common.css?v=26">
+<style>
+body.fl-practicing>header{display:none}
+.fl-top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;font-size:.85rem;color:var(--text-muted)}
+.fl-top button{width:auto;padding:.35rem .7rem;font-size:.8rem}
+.fl-bar{height:6px;border-radius:8px;background:var(--border);overflow:hidden;margin:.6rem 0 1rem}
+.fl-bar>span{display:block;height:100%;width:100%;background:var(--primary);transform-origin:left;animation:fl-run linear forwards}
+@keyframes fl-run{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.fl-card{text-align:center;min-height:15rem;display:flex;flex-direction:column;justify-content:center;gap:.6rem;overflow-wrap:anywhere}
+.fl-kind{font-size:.75rem;color:var(--primary);font-weight:700}
+.fl-ja{font-size:1.45rem;font-weight:700;line-height:1.5}
+.fl-scene{font-size:.86rem;color:var(--text-muted);line-height:1.55}
+.fl-en{font-size:1.55rem;font-weight:800;color:var(--primary);line-height:1.4}
+.fl-kana{font-size:.82rem;color:var(--text-muted)}
+.fl-actions{display:grid;gap:.6rem;margin-top:.9rem}
+.fl-actions>*{white-space:normal;min-width:0;text-align:center}
+.fl-two{grid-template-columns:1fr 1fr}
+.fl-two button{padding:1rem .4rem;font-size:1.05rem}
+.fl-more{margin-top:.9rem;font-size:.86rem}
+.fl-more summary{color:var(--primary);cursor:pointer}
+.fl-more p{margin:.45rem 0;line-height:1.55}
+.fl-note{font-size:.84rem;color:var(--text-muted);line-height:1.6}
+.fl-chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0}
+.fl-chips button{width:auto;padding:.5rem .75rem}
+.fl-line{min-height:54px;border:1px dashed var(--border);border-radius:10px;padding:.5rem;display:flex;flex-wrap:wrap;gap:.4rem;align-content:center}
+.fl-line button{width:auto;padding:.4rem .65rem}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="logo">心をつなぐ英語表現 <span style="font-size:.65rem;font-weight:700;color:#fff;background:#b45309;padding:.2rem .45rem;border-radius:999px;">PREVIEW</span></a><span id="streakBadge" class="streak-badge">🔥 0日連続学習</span></header>
+<main class="container">
+<div id="flScreen" class="no-wt"></div>
+</main>
+<script src="common.js?v=109"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-flash.js"></script>
+<script>
+'use strict';
+(function(){
+const F=window.LEARNING_FLASH,D=window.LEARNING_COURSE_DATA,X=window.LEARNING_COURSE_EXPLAIN||{},e=EA.esc,screen=document.getElementById('flScreen');
+const list=F.cards(D),byId=id=>list.find(c=>c.id===id);
+const today=()=>{const x=new Date();return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/86400000;};
+let state=F.load(),round=null,order=null,timer=0,saveFailed=false;
+const btn=(act,label,sec,extra)=>'<button type="button" class="btn'+(sec?' btn-secondary':'')+'" data-act="'+act+'"'+(extra||'')+'>'+label+'</button>';
+const back='<a class="btn btn-secondary" href="learning-course.html">学習コースに戻る</a>';
+function practicing(on){document.body.classList.toggle('fl-practicing',on);window.scrollTo(0,0);}
+function stop(){clearTimeout(timer);timer=0;}
+function home(){
+ stop();round=null;order=null;practicing(false);state=F.load();
+ const s=F.summary(list,state,today());
+ screen.innerHTML='<section class="card"><h2>⚡ 瞬発カード（お試し）</h2><p class="fl-note">日本語を見たら、<b>答えが出る前に声に出す</b>。出たらまねして、もう1回言う。1回 '+F.SIZE+'個、1〜2分。</p>'+
+  '<p class="fl-note">始めた組み合わせ <b>'+s.started+' / '+s.total+'</b><br>短い文まで進んだ <b>'+s.sentence+'</b>　自分で言う段階 <b>'+s.own+'</b><br>今日の復習 <b>'+s.due+'</b></p>'+
+  '<div class="fl-actions">'+btn('start','はじめる（'+F.SIZE+'個）')+(s.weak?btn('weak','「まだ」だけ（'+Math.min(F.SIZE,s.weak)+'個）',true):'')+btn('order','並び替え（5問）',true)+back+'</div></section>';
+}
+function start(weakOnly){
+ state=F.load();
+ const picked=F.pickRound(list,state,today(),weakOnly);
+ if(!picked.length){home();return;}
+ round={queue:picked.map(c=>({id:c.id,again:0})),pos:0,first:{},total:picked.length};
+ show();
+}
+function current(){
+ const it=round.queue[round.pos],card=byId(it.id),r=state.cards[it.id];
+ // 出し直しは、さっきと同じ問題
+ if(!it.q)it.q=F.question(card,r?r.lv:1,r?r.n:0);
+ return {it,card,q:it.q};
+}
+function top(){
+ return '<div class="fl-top"><span>'+(round.pos+1)+' / '+round.queue.length+(current().it.again?'　🔁 もう一度':'')+'</span>'+btn('quit','やめる',true)+'</div>';
+}
+function show(){
+ stop();practicing(true);
+ const {q}=current(),sec=F.SECONDS[q.lv];
+ const kind={1:'かたまりで言う',2:'短い文で言う',3:'場面を見て、自分で言う'}[q.lv];
+ const body=q.lv===3?'<div class="fl-ja">'+e(q.scene||q.ja)+'</div><div class="fl-scene">使う意味：'+e(current().card.chunk[1])+'</div>':'<div class="fl-ja">'+e(q.ja)+'</div>'+(q.scene?'<div class="fl-scene">'+e(q.scene)+'</div>':'');
+ screen.innerHTML=top()+'<div class="fl-bar"><span style="animation-duration:'+sec+'s"></span></div><section class="card fl-card"><div class="fl-kind">'+kind+'</div>'+body+'</section><div class="fl-actions">'+btn('reveal','言った！ 答えを見る')+'</div>';
+ timer=setTimeout(reveal,sec*1000);
+}
+function detail(card){
+ const x=X[card.target];if(!x)return '';
+ const key=x.points.find(p=>p[0]==='key');
+ return '<details class="fl-more"><summary>くわしく</summary><p>型：<b lang="en">'+e(card.pattern)+'</b></p>'+(key?'<p>★ '+e(key[1])+'</p>':'')+(x.link||[]).map(l=>'<p>🔗 <span lang="en">'+e(l[0])+'</span> → '+e(l[1])+'</p>').join('')+'</details>';
+}
+function reveal(){
+ if(!round)return;stop();
+ const {card,q}=current(),kana=EA.kanaOf(q.en);
+ screen.innerHTML=top()+'<section class="card fl-card"><div class="fl-scene">'+e(q.ja)+'</div><div class="fl-en" lang="en">'+e(q.en)+'</div>'+(kana?'<div class="fl-kana">'+e(kana)+'</div>':'')+(q.lv===3?'<div class="fl-scene">これは一例。意味が伝われば「言えた」でOK。</div>':'')+'<div>'+btn('say','🔊 もう一度聞く',true)+'</div></section><p class="fl-note" style="text-align:center">まねして1回言ってから押そう</p><div class="fl-actions fl-two">'+btn('ng','まだ',true)+btn('ok','言えた')+'</div>'+detail(card);
+ EA.speak(q.en,'en-US');
+}
+function judge(ok){
+ const {it}=current();
+ if(!(it.id in round.first)){
+  round.first[it.id]=ok;
+  F.answer(state,it.id,ok,today());
+ }else if(ok){state.cards[it.id].weak=false;}
+ if(!F.save(state))saveFailed=true;
+ EA.countSpeak();EA.updateStreakBadge();
+ // 「まだ」は少しあとでもう一度（1つにつき2回まで）
+ if(!ok&&it.again<2)round.queue.splice(Math.min(round.queue.length,round.pos+3),0,{id:it.id,again:it.again+1,q:it.q});
+ round.pos++;
+ if(round.pos>=round.queue.length)result();else show();
+}
+function result(){
+ stop();practicing(false);
+ const ids=Object.keys(round.first),ok=ids.filter(id=>round.first[id]).length,ng=ids.filter(id=>!round.first[id]);
+ round=null;
+ screen.innerHTML='<section class="card"><h2>おつかれさま！</h2><p class="fl-ja">1回目で言えた：'+ok+' / '+ids.length+'</p>'+(ng.length?'<p class="fl-note">もう一度ねらうもの</p>'+ng.map(id=>{const c=byId(id);return '<p><b lang="en">'+e(c.chunk[0])+'</b><br><span class="fl-note">'+e(c.chunk[1])+'</span></p>';}).join(''):'<p class="fl-note">ぜんぶ言えました。</p>')+(saveFailed?'<p class="fl-note">記録を保存できませんでした。ブラウザの保存領域を確認してください。</p>':'')+'<div class="fl-actions">'+btn('start','つぎの'+F.SIZE+'個')+btn('order','並び替え（5問）',true)+btn('home','最初の画面へ',true)+back+'</div></section>';
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startOrder(){
+ state=F.load();
+ const seen=list.filter(c=>state.cards[c.id]),pool=seen.length>=5?seen:list;
+ order={rows:shuffle(pool).slice(0,5).map(c=>shuffle(c.sentences)[0]),pos:0,score:0};
+ showOrder();
+}
+function showOrder(){
+ stop();round=null;practicing(true);
+ const q=order.rows[order.pos],words=q.en.replace(/[.?!]$/,'').split(' ');
+ let mixed=shuffle(words.map((w,i)=>({w,i})));
+ if(mixed.map(x=>x.w).join(' ')===words.join(' '))mixed=mixed.slice(1).concat(mixed[0]);
+ Object.assign(order,{words,mixed,put:[],done:false});
+ drawOrder();
+}
+function drawOrder(){
+ const q=order.rows[order.pos],o=order,end=(q.en.match(/[.?!]$/)||[''])[0];
+ const right=o.done&&o.put.map(i=>o.words[i]).join(' ')===o.words.join(' ');
+ const used=new Set(o.put);
+ screen.innerHTML='<div class="fl-top"><span>並び替え '+(o.pos+1)+' / '+o.rows.length+'</span>'+btn('home','やめる',true)+'</div><section class="card"><p class="fl-ja">'+e(q.ja)+'</p><div class="fl-line" lang="en">'+o.put.map(i=>'<button type="button" class="btn btn-secondary" data-act="take" data-i="'+i+'">'+e(o.words[i])+'</button>').join('')+(o.put.length?'<span>'+e(end)+'</span>':'')+'</div>'+
+  (o.done?'<p class="fl-ja">'+(right?'◎ 正解':'✕ 正しい語順')+'</p><p class="fl-en" lang="en">'+e(q.en)+'</p><p class="fl-note">声に出して1回言おう</p><div class="fl-actions">'+btn('say-order','🔊 聞く',true)+btn('next-order',o.pos+1<o.rows.length?'次へ':'結果を見る')+'</div>':'<div class="fl-chips" lang="en">'+o.mixed.filter(x=>!used.has(x.i)).map(x=>'<button type="button" class="btn btn-secondary" data-act="put" data-i="'+x.i+'">'+e(x.w)+'</button>').join('')+'</div>')+'</section>';
+}
+function nextOrder(){
+ order.pos++;
+ if(order.pos<order.rows.length){showOrder();return;}
+ const s=order.score,n=order.rows.length;order=null;practicing(false);
+ screen.innerHTML='<section class="card"><h2>並び替え '+s+' / '+n+'</h2><div class="fl-actions">'+btn('order','もう5問')+btn('start','瞬発カードをする',true)+btn('home','最初の画面へ',true)+back+'</div></section>';
+}
+screen.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='start')start(false);
+ else if(a==='weak')start(true);
+ else if(a==='quit'||a==='home')home();
+ else if(a==='reveal')reveal();
+ else if(a==='say'&&round)EA.speak(current().q.en,'en-US');
+ else if((a==='ok'||a==='ng')&&round)judge(a==='ok');
+ else if(a==='order')startOrder();
+ else if(a==='put'&&order&&!order.done){
+  order.put.push(Number(b.dataset.i));
+  if(order.put.length===order.words.length){order.done=true;if(order.put.map(i=>order.words[i]).join(' ')===order.words.join(' '))order.score++;EA.countSpeak();EA.updateStreakBadge();}
+  drawOrder();
+ }
+ else if(a==='take'&&order&&!order.done){order.put=order.put.filter(i=>i!==Number(b.dataset.i));drawOrder();}
+ else if(a==='say-order'&&order)EA.speak(order.rows[order.pos].en,'en-US');
+ else if(a==='next-order'&&order)nextOrder();
+});
+home();
+EA.updateStreakBadge();
+})();
+</script>
+</body>
+</html>
