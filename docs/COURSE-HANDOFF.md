@@ -1,3 +1,5 @@
+> 2026-12-23 以降、「いまの状態・次にやること」は docs/STATUS.md、決めたことは docs/DECISIONS.md を見る（このファイルは p46 までの経過の記録）。
+
 # 改修の引き継ぎ（ChatGPT / Claude 共通）
 
 - 対象: ys1017000/Learning-English-Preview のみ。

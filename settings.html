@@ -140,7 +140,7 @@
         reader.onload = () => {
           try {
             const r = EA.importBackup(String(reader.result), mode);
-            showBackupStatus('ok', '✅ 読み込みました（マイ単語 ' + r.custom + '件 / 学習済み ' + r.studied + '件 / お気に入り ' + r.favorites + '件 / 会話 ' + r.talk + '件' + (r.dm ? ' / DM ' + r.dm + '通' : '') + (r.talks ? ' / お題 ' + r.talks + '件' : '') + '）');
+            showBackupStatus('ok', '✅ 読み込みました（マイ単語 ' + r.custom + '件 / 学習済み ' + r.studied + '件 / お気に入り ' + r.favorites + '件 / 会話 ' + r.talk + '件' + (r.dm ? ' / DM ' + r.dm + '通' : '') + (r.talks ? ' / お題 ' + r.talks + '件' : '') + (r.courses ? ' / 学習コース ' + r.courses + '種類' : '') + '）');
             EA.updateStreakBadge();
             window.dispatchEvent(new Event("ea:backup-imported"));
           } catch (e) {
