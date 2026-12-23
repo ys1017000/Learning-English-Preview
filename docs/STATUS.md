@@ -5,7 +5,7 @@
 ## 基本
 - アプリ：**v195-p4**（common.js の APP_VERSION / sw.js の CACHE）。本番は v195。
 - 作業ブランチ：`course-unit01-foundation`（公開は main。ここまでは両方同じ地点にそろえている）
-- 作業中：**なし**（作業を始めるとき「作業中：AI名（日時）」に書きかえて push。終わったら「なし」に戻す。同じファイルを2つのAIで同時に直さない）
+- 作業中：**Claude（2026-12-23 瞬発カード試作）**（作業を始めるとき「作業中：AI名（日時）」に書きかえて push。終わったら「なし」に戻す。同じファイルを2つのAIで同時に直さない）
 - 最後に作業したAI：Claude（2026-12-23）
 - 読む順：AGENTS.md → CLAUDE.md → この STATUS.md → DECISIONS.md → COURSE-REQUIREMENTS.md → COURSE-REDESIGN.md → PREVIEW-CHANGES.md
 
