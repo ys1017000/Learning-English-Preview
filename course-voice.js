@@ -3,6 +3,7 @@
 'use strict';
 let active=null,consented=false;
 function sessionConsent(){
+ if(window.EA?.voiceConsent)return EA.voiceConsent(); // 説明は全画面で共通（common.js）
  if(consented)return true;
  try{if(sessionStorage.getItem('course_voice_notice')==='1'){consented=true;return true;}}catch(e){}
  if(typeof window.confirm==='function'&&!window.confirm('音声認識はブラウザの機能を使用し、音声が認識サービスに送信される場合があります。アプリは録音・認識した英文を保存しません。マイクを使用しますか？'))return false;

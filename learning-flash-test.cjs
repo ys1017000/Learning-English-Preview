@@ -33,6 +33,9 @@ const KINDS = ['collocation', 'pattern', 'preposition', 'nuance'];
 assert(list.every(c => c.tags.length && new Set(c.tags).size === c.tags.length && c.tags.every(t => KINDS.includes(t))));
 assert.deepStrictEqual(Object.keys(F.TAGS).sort(), Object.keys(F.CHUNKS).sort());
 assert(list.some(c => c.tags.length > 1));
+// v196-p2：コロケーションは21枚（基本の表現も21。カードはその練習例文で、基本の数には足さない）
+assert.strictEqual(list.filter(c => c.tags.includes('collocation')).length, 21);
+for (const k of ['buy-for-ticket', 'buy-for-drink', 'give-hand-help-with', 'bring-document', 'bring-umbrella']) assert(F.TAGS[k].includes('collocation'), k);
 // 間隔 1/3/7/14/30/60/180、その後は180日ごと。前の間隔（90・120日）で決まった復習日は、そのまま
 const seq = F.empty(); let dd = 0; const gaps = [];
 for (let i = 0; i < 9; i++) { F.answer(seq, 'x', true, dd); gaps.push(seq.cards.x.due - dd); dd = seq.cards.x.due; }

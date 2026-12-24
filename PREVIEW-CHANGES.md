@@ -1,5 +1,13 @@
 # プレビューでの変更メモ
 
+## v196-p2（2026-12-24・Claude）
+- なに：①バックアップを読み込む前に、いまのデータの保存をすすめる案内を出す ②音声認識を使うすべての画面で、使う前に、声が外部へ送られる場合があることを説明する（アプリを開いている間に1回。断るとマイクは始まらない） ③瞬発カード5枚にコロケーションの分類を足した（21枚になった）
+- なぜ：ユーザーの承認（DECISIONS.md 2026-12-24、C-10・C-13・C-14）
+- ファイル：settings.html、common.js、course-voice.js、talk.html、review.html、learning-flash.js、learning-flash-test.cjs、sw.js、docs/STATUS.md、docs/DECISIONS.md
+- 記録：保存キー名・バックアップの形は変えていない。説明を見た印は、前からある一時的な印（course_voice_notice）を全画面で使う
+- 確認：自動テスト3本、ブラウザ390×844（統合・置き換えの保存／進む／やめる、音声認識の承諾／拒否。音声認識は模擬）。実機は未確認
+- 本番へ：まだ
+
 ## v196-p1（2026-12-24・Claude）
 - なに：教材・画面の文・コメント・メモから、実在の人にかかわる個人的な内容を外し、同じ型の一般的な文にした。AGENTS.md と CLAUDE.md に、個人的な情報を入れないルールを足した
 - なぜ：公開リポジトリのため（ユーザーの指示）
@@ -25,7 +33,7 @@
 - 本番へ：まだ
 
 ## v195-p9（2026-12-24・Claude）
-- なに：瞬発カードを、ユーザーが「かなりいい」と言った v195-p5 のファイルに復元した。画面（learning-flash.html）は完全に同じ。ちがいは3つだけ：she said she would be late を外して29個／言えたあとの間隔を180日までのばした／p6〜p8 の記録を読める
+- なに：瞬発カードを、ユーザーの希望で v195-p5 のファイルに復元した。画面（learning-flash.html）は完全に同じ。ちがいは3つだけ：she said she would be late を外して29個／言えたあとの間隔を180日までのばした／p6〜p8 の記録を読める
 - なぜ：p8 は「戻した」と言いながら中身を入れかえていて、「決める・決断する」のような、日常で口にしない辞書の見出しの日本語が出ていた
 - ついで：I'll send you the photo later. の訳を「後でその写真を送るね。」に（learning-course-expansion.js）
 - ファイル：learning-flash.html、learning-flash.js、learning-flash-test.cjs、learning-course.html、learning-course-expansion.js、common.js・sw.js（版）

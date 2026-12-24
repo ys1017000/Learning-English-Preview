@@ -3611,6 +3611,15 @@
   };
 
   // opts: { lang, onInterim(text), onFinal(alternatives[]), onError(message), onState(isListening) }
+  // 音声認識を使う前の説明（アプリを開いている間に1回）。断ったら聞き取りを始めない
+  let voiceNoticeOk = false;
+  function voiceConsent() {
+    if (voiceNoticeOk) return true;
+    try { if (sessionStorage.getItem('course_voice_notice') === '1') { voiceNoticeOk = true; return true; } } catch (e) {}
+    if (!window.confirm('音声認識はブラウザの機能を使い、話した声が外部の音声認識サービス（Apple や Google など）に送られる場合があります。このアプリが声を保存することはありません。翻訳の画面では、文字になった文を翻訳サービスに送ります。\n\nマイクを使いますか？（使わなくても練習できます）')) return false;
+    voiceNoticeOk = true; try { sessionStorage.setItem('course_voice_notice', '1'); } catch (e) {}
+    return true;
+  }
   function createRecognizer(opts) {
     if (!recognitionSupported) return null;
     const rec = new SpeechRecognitionCtor();
@@ -3656,6 +3665,7 @@
       get listening() { return listening; },
       setLang(l) { rec.lang = l; },
       start() {
+        if (!voiceConsent()) { opts.onError && opts.onError('音声認識を使いませんでした。声に出すだけでも練習できます。'); return; }
         segments = []; errorCode = null;
         if ('speechSynthesis' in window) window.speechSynthesis.cancel(); // お手本音声を拾わないように
         try { rec.start(); } catch (e) { opts.onError && opts.onError('音声認識を開始できませんでした。少し待ってからもう一度お試しください。'); }
@@ -5185,7 +5195,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v196-p1';
+  const APP_VERSION = 'v196-p2';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
@@ -5217,7 +5227,7 @@
     esc, dateKey, getStore, saveStore, getCustomPhrases, saveCustomPhrases, getAllPhrases,
     isFavorite, toggleFavorite, getSavedQuotes, isQuoteSaved, toggleQuote, rankedVoices, voiceScore, getListenFav, isListenFav, toggleListenFav, isLlFav, toggleLlFav, touchToday, isResting, toggleResting, setResting, markStudied, recordResult, countSpeak, getWeakPhrases, calcStreak, updateStreakBadge,
     splitJa, usageFor, renderUsage, autoSpeak, setGenre, getPhrasesFor, populateGenreSelect, ensureNonEmpty,
-    speak, createRecognizer, compareText, bestMatch,
+    speak, createRecognizer, voiceConsent, compareText, bestMatch,
     downloadBackup, importBackup, courseStudy,
     getPrefs, setPref, hasPhrase, addCustomPhrase, updateCustomPhrase, joinJa, setJaEdit, addToReview, getPatStats, recordPattern,
     getTalkLog, saveTalkLog, addTalkEntry, kanaHints, renderKana,

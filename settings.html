@@ -75,6 +75,11 @@
         <label><input type="radio" name="importMode" value="replace"> バックアップの内容で置き換える</label>
       </div>
       <input type="file" id="importFile" accept="application/json,.json" style="display:none;">
+      <div id="safeBox" class="notice" role="group" aria-labelledby="safeTitle" tabindex="-1" style="display:none; margin-top:0.75rem;">
+        <b id="safeTitle"></b>
+        <p id="safeText" style="margin:0.35rem 0 0.6rem;"></p>
+        <div style="display:grid; gap:0.5rem;" id="safeBtns"></div>
+      </div>
       <div class="status-msg" id="backupStatus" role="status"></div>
     </div>
     </section>
@@ -136,6 +141,26 @@
         if (!file) return;
         const mode = document.querySelector('input[name="importMode"]:checked').value;
         if (mode === 'replace' && !confirm('今のデータはバックアップの内容で置き換えられます。よろしいですか？')) { fileInput.value = ''; return; }
+        askSafeCopy(() => readBackup(file, mode));
+      });
+      // 読み込む前に、いまのデータを保存しておく案内。保存できたかはアプリから分からないので、一度だけ聞く
+      function askSafeCopy(go) {
+        const box = document.getElementById('safeBox'), btns = document.getElementById('safeBtns');
+        const close = () => { box.style.display = 'none'; };
+        const show = (title, text, list) => {
+          document.getElementById('safeTitle').textContent = title; document.getElementById('safeText').textContent = text; btns.innerHTML = '';
+          list.forEach(([label, sub, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (sub ? ' btn-secondary' : ''); b.textContent = label; b.onclick = fn; btns.appendChild(b); });
+          box.style.display = 'block'; box.focus(); box.scrollIntoView({ block: 'center' });
+        };
+        const quit = ['やめる', true, () => { close(); fileInput.value = ''; showBackupStatus('ok', '読み込みをやめました。データは変わっていません。'); }];
+        const save = () => {
+          try { EA.downloadBackup(); } catch (e) { showBackupStatus('error', '❌ 書き出しに失敗しました: ' + e.message); return; }
+          show('ファイルを確認しましたか？', '「ファイル」アプリやダウンロードに、english-app-backup- で始まる今日の日付のファイルがあれば大丈夫です。', [['確認した。読み込む', false, () => { close(); go(); }], ['もう一度保存する', true, save], quit]);
+        };
+        showBackupStatus('', '');
+        show('読み込む前に、いまのデータを保存しておこう', '途中でアプリが閉じても、このファイルがあれば元に戻せます。', [['いまのデータを保存する', false, save], ['保存せずに進む', true, () => { close(); go(); }], quit]);
+      }
+      function readBackup(file, mode) {
         const reader = new FileReader();
         reader.onload = () => {
           try {
@@ -150,7 +175,7 @@
         };
         reader.onerror = () => { showBackupStatus('error', '❌ ファイルを読み込めませんでした。'); fileInput.value = ''; };
         reader.readAsText(file);
-      });
+      }
     });
 </script>
   <script>

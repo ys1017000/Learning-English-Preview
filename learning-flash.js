@@ -44,14 +44,14 @@
   const TAGS = {
     'make-food-coffee': ['collocation'], 'make-food-dinner': ['collocation'],
     'make-person-drink': ['collocation', 'pattern'], 'make-person-for': ['pattern', 'preposition'],
-    'buy-for-ticket': ['pattern'], 'buy-for-drink': ['pattern'],
-    'give-hand-hand': ['collocation', 'pattern'], 'give-hand-help-with': ['pattern', 'preposition'],
+    'buy-for-ticket': ['collocation', 'pattern'], 'buy-for-drink': ['collocation', 'pattern'],
+    'give-hand-hand': ['collocation', 'pattern'], 'give-hand-help-with': ['collocation', 'pattern', 'preposition'],
     'send-message': ['collocation', 'pattern'], 'send-email': ['collocation', 'pattern'], 'send-photo': ['collocation', 'pattern'],
     'send-link': ['collocation', 'pattern'], 'send-file': ['collocation', 'pattern'],
     'tell-what': ['pattern'], 'tell-how': ['pattern'], 'tell-let-know': ['collocation', 'pattern'],
     'say-again': ['collocation'], 'ask-for': ['collocation', 'pattern', 'preposition'], 'ask-about': ['pattern', 'preposition'], 'ask-to': ['pattern'],
     'show-how-to': ['pattern'], 'show-what-to': ['pattern'], 'show-where-to': ['pattern'],
-    'bring-document': ['nuance'], 'bring-umbrella': ['nuance'],
+    'bring-document': ['collocation', 'nuance'], 'bring-umbrella': ['collocation', 'nuance'],
     'pick-up-person': ['collocation', 'pattern'], 'pick-up-drop-off': ['collocation', 'pattern'],
     'care-person': ['collocation', 'preposition'], 'care-deal-with': ['collocation', 'preposition']
   };

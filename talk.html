@@ -180,6 +180,7 @@
     function startRec() {
       if (!rec) { EA.toast('このブラウザでは音声認識が使えません。キーボードで入力してください'); return; }
       if (thinking) { clearInterval(thinking); thinking = null; $('thinkBtn').textContent = '⏱ 5秒考える'; }
+      if (!EA.voiceConsent()) { $('live').textContent = '音声認識を使いませんでした。キーボードで入力しても練習できます。'; return; }
       recording = true; recText = $('textIn').value.trim(); startAt = Date.now();
       $('recBtn').textContent = '⏹ 話しおわった'; $('recBtn').classList.add('recording');
       $('live').textContent = '聞いています…（間があいても続きます）';
