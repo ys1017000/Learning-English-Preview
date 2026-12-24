@@ -7,7 +7,7 @@
 - 作業ブランチ：`course-unit01-foundation`（公開は main。ここまでは両方同じ地点にそろえている）
 - 作業中：**なし**（作業を始めるとき「作業中：AI名（日時）」に書きかえて push。終わったら「なし」に戻す。同じファイルを2つのAIで同時に直さない）
 - 最後に作業したAI：Claude（2026-12-25）
-- 読む順：AGENTS.md → CLAUDE.md → この STATUS.md → DECISIONS.md → **設計書 v0.25（仕様の正本）→ 実装指示書 v1.12 → 要件確認表 v1.14（いまは非公開。ユーザーから受け取る。無いときは作業を始めず、ユーザーに頼む）** → 以前の記録：COURSE-REQUIREMENTS.md → COURSE-REDESIGN.md → PREVIEW-CHANGES.md
+- 読む順：AGENTS.md → CLAUDE.md → この STATUS.md → DECISIONS.md → **設計書 v0.25（仕様の正本）→ 実装指示書 v1.12 → 要件確認表 v1.14（非公開のリポジトリ Learning-English-Docs の design/ にある。読めないときは作業を始めず、ユーザーに頼む）** → 以前の記録：COURSE-REQUIREMENTS.md → COURSE-REDESIGN.md → PREVIEW-CHANGES.md
 
 ## 承認の一覧（着手する前に必ず見る。設計 C-08）
 設計版 v0.25 / 指示書版 v1.12 / 要件確認表 v1.14 / main / v197-p13
