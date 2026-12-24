@@ -67,13 +67,15 @@ function stopClock(){if(clock!==null){clearInterval(clock);clock=null;}}
 function speechStop(){stopClock();playEpoch++;playing=false;clearTimeout(playGuard);playGuard=null;window.COURSE_VOICE.cancel();try{window.speechSynthesis?.cancel();}catch(_){}}
 const isListen=k=>k==='listen'||k==='sound';
 const audioQuestion=()=>isListen(item?.kind)||item?.kind==='react';
-const timed=()=>['fast','related'].includes(item?.kind);
+const timed=()=>['fast','related','combine','extend'].includes(item?.kind);
+// 話し始めの目標（設計 13）：基本文5秒、組み合わせ10秒。過ぎても不正解にはしない
+const goalSec=()=>L.compoundKind(item?.kind)?10:5;
 const audioLabel=()=>'<div class="lc-audio-row">'+btn('play',playing?'再生中…':'🔊 通常',true,playing)+btn('play-slow','🐢 ゆっくり',true,playing)+'</div><p class="lc-note" role="status">再生 '+plays+'回（何回でも聞けます。聞き直しても不正解にはなりません）</p>';
 function updateTimer(){
  const el=$('lcTimer');if(!el)return;
  if(speechStartMs!==null){el.textContent='話し始めました。そのまま回答できます。';stopClock();return;}
- if(fastStart===null){el.textContent='マイクが準備できてから3秒を目安に話し始めよう。';return;}
- const n=Math.max(0,3-Math.floor((Date.now()-fastStart)/1000));
+ if(fastStart===null){el.textContent='マイクが準備できてから'+goalSec()+'秒を目安に話し始めよう。';return;}
+ const n=Math.max(0,goalSec()-Math.floor((Date.now()-fastStart)/1000));
  el.textContent=n?'発話開始までの目安：'+n+'秒':'時間経過後もそのまま回答できます。';
  // 目安の表示だけ止める。音声認識の停止とは無関係。
  if(!n)stopClock();
@@ -165,6 +167,16 @@ function judge(said,target){
  b.forEach(w=>{const i=pool.indexOf(w);if(i>=0){hit++;pool.splice(i,1);}});
  const r=hit/b.length;return r>=1?'ok':r>=.5?'mid':'ng';
 }
+// 自己評価の初期選択（設計 11・13）：言った英文と、話し始めの時間から、いちばん合いそうなボタンを目立たせる。決めるのは本人
+// 英文が見本と大きくちがうときは、別の言い方かもしれないので、何も選ばない
+function guess(){
+ const late=timed()&&speechStartMs!==null&&speechStartMs>goalSec()*1000;
+ if(!draft.trim())return late?'considered':'ok';
+ const a=judgeWords(draft),b=judgeWords(q.en);if(!a.length||!b.length)return 'ok';
+ let hit=0;const pool=a.slice();b.forEach(w=>{const i=pool.indexOf(w);if(i>=0){hit++;pool.splice(i,1);}});
+ const r=hit/b.length;return r>=.85?(late?'considered':'ok'):r>=.6?'considered':'';
+}
+const guessHtml=()=>speechStartMs!==null&&timed()?'<p class="lc-note">話し始め：'+(speechStartMs/1000).toFixed(1)+'秒（目安 '+goalSec()+'秒）。'+(speechStartMs>goalSec()*1000?'言えていれば、正しい答えです。速さは、これから練習します。':'')+'</p>':'';
 const judgeHtml=j=>j?'<div class="lc-judge j-'+j+'" role="status"><b>'+{ok:'◎',mid:'△',ng:'✕'}[j]+'</b>'+{ok:'学ぶ語句が入っています',mid:'学ぶ語句が一部だけ入っています',ng:'学ぶ語句が見つかりません'}[j]+'<small>目安です。音声認識の聞きまちがいや、別の言い方のこともあるので、最後は自分で選んでください。</small></div>':'';
 function scene(t){return t?'<div class="lc-scene"><b>場面</b>'+e(t)+'</div>':'';}
 // 解説（FB-03/07）：意味 → 型（青）→ 大事（黄）・どこでも（緑）・注意（赤）→ 🔗音のつながり。表現を知る・答えのあとで同じ見せ方
@@ -291,7 +303,7 @@ function render(){
    if(item.group&&!feedback)h+='<p class="lc-small">'+(guidedHint()?'指定の型・語句で英文を作ろう。':'ヒントなしで、自然な英文を声に出そう。')+'</p>';
    if(k==='transfer')h+='<p class="lc-small">表現の指定はありません。場面に合う英文を自分で組み立てよう。</p>';
    if(!feedback)h+=hintBox();
-   if(timed()&&!feedback)h+='<p class="lc-small" id="lcTimer">マイクが準備できてから3秒を目安に話し始めよう。</p>';
+   if(timed()&&!feedback)h+='<p class="lc-small" id="lcTimer">マイクが準備できてから'+goalSec()+'秒を目安に話し始めよう。</p>';
   }
   if(!feedback){
    if(k!=='react'||((heard||assisted)&&!playing))h+=voiceControls()+'<div class="lc-actions">'+btn('reveal','回答例と比べる')+(canRevealHint()&&stage!=='check'?btn('core-hint','型のヒントを見る',true):'')+'</div>';
@@ -302,10 +314,10 @@ function render(){
     h+='<div class="lc-feedback"><h3>回答例</h3>'+model(q.en,q.ja)+(k==='extend'?'<h3>短文に分けると</h3>'+q.parts.map(p=>'<p class="lc-note"><b lang="en">'+e(p.en)+'</b> — '+e(p.ja)+'</p>').join(''):'')+'<p>'+e(q.tip)+'</p><p class="lc-note">確認：二つの内容が伝わり、'+(k==='extend'?'内容同士の関係も伝わったか。':'学んだ表現を組み合わせられたか。')+'模範解答と違っても、対象表現で二つの意図が伝われば成功です。</p></div>';
    }else h+='<div class="lc-feedback"><h3>回答例</h3>'+model(q.en,q.ja)+(k==='nuance'?'<h3>別の意図なら</h3>'+model(q.alt,q.altJa,'alt')+'<p>'+e(q.note)+'</p>':q.points?'':explain(t))+(k==='transfer'?'<p class="lc-note">確認点：'+e(q.tip||'場面に合う意図が伝わるか。')+'</p>':(k==='related'||item.group)&&q.tip?'<p class="lc-note">'+e(q.tip)+'</p>':'')+(q.points?'<p class="lc-note">別の答え方：<span lang="en">'+e(q.other)+'</span></p><p class="lc-note">例と同じでなくてOK。確認点が伝わっていれば「言えた」。自動採点はしていません。</p>':'<p class="lc-note">今回の練習対象：'+e(q.focus||t.en)+(item.group?'（'+e(q.focusJa)+'）':'')+(q.related?' ＋ '+e(D.byId(q.related).en):'')+'。自然な別解も会話ではOK。対象の表現を使えなかった場合は復習へ。自動採点はしていません。</p>')+'</div>';
    if(lastResult===null&&!session.complete){
-    const open=k==='transfer'||k==='react';
+    const open=k==='transfer'||k==='react',pick=guess();h+=guessHtml();
     if(L.compoundKind(k)){
-     h+='<div class="lc-actions">'+(stuck?btn('weak','要復習として次へ'):(guidedHint()?btn('guided-ok','ヒントありで言えた・次へ'):btn('ok','対象表現でスムーズに言えた・次へ'))+(!guidedHint()?btn('considered','少し考えて言えた・次へ',true):'')+btn('alternative','対象表現とは別の言い方で伝えられた・次へ',true)+btn('weak','一部しか言えなかった・要復習',true))+'</div>';
-    }else h+='<p class="lc-note">自分の回答を評価すると次に進みます。別の自然な表現も会話では正解です。'+(q.points?'迷った問題':'迷った表現・対象表現')+'は後日練習します。</p><div class="lc-actions">'+(stuck?btn('weak', '要復習として次へ'):(guidedHint()?btn('guided-ok','ヒントありで言えた・次へ'):btn('ok',q.points?'すぐに言えた':open?'対象の表現も使ってすぐに言えた':'対象の表現ですぐに言えた（話し始めの目安3秒）'))+btn('considered',q.points?'少し考えたら言えた':open?'対象の表現も使って、少し考えたら言えた':'練習対象の表現で、少し考えたら言えた',true)+(q.points?'':btn('alternative','別の自然な表現で言えた',true))+btn('weak','言えなかった・要復習',true))+'</div>';
+     h+='<div class="lc-actions">'+(stuck?btn('weak','要復習として次へ'):(guidedHint()?btn('guided-ok','ヒントありで言えた・次へ'):btn('ok','対象表現でスムーズに言えた・次へ',pick!=='ok'))+(!guidedHint()?btn('considered','少し考えて言えた・次へ',pick!=='considered'):'')+btn('alternative','対象表現とは別の言い方で伝えられた・次へ',true)+btn('weak','一部しか言えなかった・要復習',true))+'</div>';
+    }else h+='<p class="lc-note">自分の回答を評価すると次に進みます。別の自然な表現も会話では正解です。'+(q.points?'迷った問題':'迷った表現・対象表現')+'は後日練習します。</p><div class="lc-actions">'+(stuck?btn('weak', '要復習として次へ'):(guidedHint()?btn('guided-ok','ヒントありで言えた・次へ'):btn('ok',q.points?'すぐに言えた':open?'対象の表現も使ってすぐに言えた':'対象の表現ですぐに言えた',pick!=='ok'))+btn('considered',q.points?'少し考えたら言えた':open?'対象の表現も使って、少し考えたら言えた':'練習対象の表現で、少し考えたら言えた',pick!=='considered')+(q.points?'':btn('alternative','別の自然な表現で言えた',true))+btn('weak','言えなかった・要復習',true))+'</div>';
    }
   }
  }

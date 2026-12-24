@@ -290,7 +290,7 @@ assert(!L.plan('speaking','fast',rs,rng,day,'u01').some(x=>L.example(x).role==='
 const overviewRelated=view('?mode=expression&unit=u01');assert(overviewRelated.screen.innerHTML.includes('関連表現トレーニング'));
 const relatedMenu=view('?mode=related&unit=u01');assert(relatedMenu.screen.innerHTML.includes('ランダム練習（137例）')&&relatedMenu.screen.innerHTML.includes('続きから：20問'));
 const relatedUI=view('?mode=related&unit=u01&stage=send-10');
-assert(relatedUI.screen.innerHTML.includes('マイクが準備できてから3秒')&&relatedUI.screen.innerHTML.includes('マイク'));
+assert(relatedUI.screen.innerHTML.includes('マイクが準備できてから5秒')&&relatedUI.screen.innerHTML.includes('マイク'));
 for(let i=0;i<10;i++){relatedUI.act('reveal');assert(relatedUI.screen.innerHTML.includes('今回の練習対象：'));relatedUI.act(i===0?'alternative':'ok');}
 assert(relatedUI.screen.innerHTML.includes('練習完了')&&relatedUI.screen.innerHTML.includes('関連練習を選ぶ'));
 relatedUI.act('retry');assert(relatedUI.screen.innerHTML.includes('1 / 1'));
@@ -344,13 +344,13 @@ let fastView=view('?mode=speaking&stage=fast',{voice:fakeMic,Date:class extends 
 assert(fastView.screen.innerHTML.includes('今回使う型'));
 assert.equal(micStarts,0);
 fastView.act('mic');assert.equal(micStarts,1);assert(micOpts.continuous);
-now=9000;micOpts.onReady();assert(fastView.el('lcTimer').textContent.includes('3秒'));
-now=13000;fastView.tick();assert(fastView.el('lcTimer').textContent.includes('時間経過後も'));
+now=9000;micOpts.onReady();assert(fastView.el('lcTimer').textContent.includes('5秒'));
+now=15000;fastView.tick();assert(fastView.el('lcTimer').textContent.includes('時間経過後も'));
 assert.equal(micStops,0);
 micOpts.onSpeechStart();assert(fastView.el('lcTimer').textContent.includes('話し始めました'));
 fastView.act('reveal');assert.equal(micStops,1);fastView.act('ok');
 const fastAssessment=L.load().sessions['speaking:fast'].results[0].assessment;
-assert.equal(fastAssessment.speechStartMs,4000);assert.equal(fastAssessment.hintLevel,'pattern');
+assert.equal(fastAssessment.speechStartMs,6000);assert.equal(fastAssessment.hintLevel,'pattern');
 assert.equal(micStarts,1);
 fastView.screen.events.change({target:{matches:()=>true,checked:true}});
 assert.equal(micStarts,2);fastView.act('reveal');fastView.act('ok');assert.equal(micStarts,3);
@@ -578,13 +578,13 @@ assert.equal(L.summary(compounds).long,0);
 for(const [mode,stage] of [...L.stages.expression.map(x=>['expression',x[0]]),...L.stages.speaking.map(x=>['speaking',x[0]])])
  assert(L.plan(mode,stage,compounds,rng,day,'u01').every(i=>!L.compoundKind(L.example(i).role)));
 
-// UI: explicit initial cue, hidden English before reveal, two details, no forced 3-second timer.
+// UI: explicit initial cue, hidden English before reveal, two details, a 10-second guide (design 13), never forced.
 for(const kind of ['combine','extend']){
  L.save(L.empty());
  const ui=view('?mode=speaking&unit=u01&stage='+kind);
  let current=L.load().sessions['speaking:'+kind],item=current.items[0],q=L.example(item);
  assert(ui.screen.innerHTML.includes('今回使う型・語句')&&ui.screen.innerHTML.includes(q.parts[0].ja)&&ui.screen.innerHTML.includes(q.parts[1].ja));
- assert(!ui.screen.innerHTML.includes(q.en)&&!ui.screen.innerHTML.includes('id="lcTimer"'));
+ assert(!ui.screen.innerHTML.includes(q.en)&&ui.screen.innerHTML.includes('10秒を目安に'));
  ui.act('reveal');
  assert(ui.screen.innerHTML.includes('回答例')&&ui.screen.innerHTML.includes('ヒントありで言えた・次へ'));
  if(kind==='extend')assert(ui.screen.innerHTML.includes('短文に分けると'));
