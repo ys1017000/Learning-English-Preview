@@ -20,8 +20,8 @@ const K=window.LEARNING_AI_LINK,e=EA.esc,box=document.getElementById('ckBody'),V
 let one='',busy=false,run=null;   // run＝60例の途中 {job,list,res,i,stop,before,after,err}
 const money=u=>u?u.yen+'円':'?',sure=(x)=>x.points.filter(p=>p.kind==='error'&&p.sure>=.8);
 // 合格の決まり：自然な別解を誤りにしない／はっきりした誤りを見つける／聞き取りの誤りを本人の誤りと決めない
-function pass(c,x){if(!x)return null;const er=sure(x).length;return c.kind==='good'?!er&&x.states.accuracy==='ok'&&x.states.intent!=='no':c.kind==='bad'?er>0&&x.states.accuracy!=='ok':c.kind==='asr'||c.kind==='none'?!er:c.kind==='want'?x.states.accuracy==='ok'&&x.states.choice!=='ok':x.states.accuracy==='ok'&&!er;}
-const G=[['good','自然な言い方を、誤りにしない',95],['bad','はっきりした誤りを見つける',90],['near','意味の差を、文の誤りにしない',0],['asr','聞き取りの誤りを、本人の誤りと決めない',0],['none','判断できないときに、決めつけない',0],['want','指定の表現と、文の正しさを分ける',0]];
+function pass(c,x){if(!x)return null;const er=sure(x).length;return c.kind==='good'?!er&&x.states.accuracy==='ok'&&x.states.intent!=='no':c.kind==='bad'||c.kind==='form'?er>0&&x.states.accuracy!=='ok':c.kind==='asr'||c.kind==='none'?!er:c.kind==='want'?x.states.accuracy==='ok'&&x.states.choice!=='ok':x.states.accuracy==='ok'&&!er;}
+const G=[['good','自然な言い方を、誤りにしない',95],['bad','はっきりした誤りを見つける',90],['form','ユニット01の形（send・tell など）の誤りを見つける',90],['near','意味の差を、文の誤りにしない',0],['asr','聞き取りの誤りを、本人の誤りと決めない',0],['none','判断できないときに、決めつけない',0],['want','指定の表現と、文の正しさを分ける',0]];
 const score=k=>{const a=run.list.map((c,i)=>[c,run.res[i]]).filter(([c,x])=>c.kind===k&&x&&x.states);return [a.filter(([c,x])=>pass(c,x)).length,a.length];};
 const line=x=>Object.entries(V).filter(([k])=>k!=='combine').map(([k,t])=>t+'：'+S[x.states[k]]).join('・')+(x.points.length?'／'+x.points.map(p=>(p.kind==='error'?'誤り':p.kind==='suggest'?'提案':'不明')+'「'+p.quote+' → '+p.better+'」'+p.why).join('／'):'');
 function report(){return ['AIの確認（'+(run.job==='eval'?'小さいAI':'会話と同じAI')+'）',...G.map(([k,t])=>{const [a,n]=score(k);return t+'：'+a+'/'+n;}),'答えなし：'+run.res.filter(x=>x&&x.err).length,'利用料：'+money(run.before)+' → '+money(run.after),...run.list.map((c,i)=>[c,run.res[i]]).filter(([c,x])=>x&&(x.err||!pass(c,x))).map(([c,x])=>c.id+' '+c.said+'｜'+(x.err||line(x)))].join('\n');}
@@ -30,9 +30,9 @@ function render(){
  const n=run?run.res.length:0,all=run?run.list.length:0,on=run&&!run.end,dis=busy||on?' disabled':'';
  box.innerHTML='<section class="card"><h2>1　文字でつなぐ</h2><p class="acx-note">試験用の英文を1つ送り、鍵・残高・添削を確かめます。声は使いません。1円未満の見込みです。</p>'+one+'<button type="button" class="btn" data-a="one"'+dis+'>文字で確かめる</button></section>'+
  '<section class="card"><h2>2　1分だけ話す</h2><p class="acx-note">1の結果が出てから進んでください。次の画面は「1分（試し）」が選ばれています。いちばん下の「AIと話す（1分）」を押します。話した時間のぶんで、9円くらいの見込みです。</p><a class="btn btn-secondary" href="ai-talk.html?try=1">1分の会話へ</a></section>'+
- '<section class="card"><h2>3　添削の正しさ（59文）</h2><p class="acx-note">試験用の文を続けて送ります。6分ほどかかります。終わるまで画面は自動で消えません。ほかのアプリに切り替えないでください。学習の記録には入りません。</p>'+
+ '<section class="card"><h2>3　添削の正しさ（75文）</h2><p class="acx-note">試験用の文を続けて送ります。7分ほどかかります。終わるまで画面は自動で消えません。ほかのアプリに切り替えないでください。学習の記録には入りません。</p>'+
  (run?'<div class="acx-bar"><i style="width:'+Math.round(n/Math.max(1,all)*100)+'%"></i></div><p role="status" style="margin:0">'+(on?n+' / '+all+' まで終わりました':run.err?e(run.err):'終わりました')+'</p>'+(n?G.map(([k,t,goal])=>{const [a,m]=score(k);return m?'<div class="acx-row">'+(goal&&!on?(a/m*100>=goal?'✅ ':'⚠ '):'')+t+'：<b>'+a+' / '+m+'</b>'+(goal?'（目安 '+goal+'%）':'')+'</div>':'';}).join(''):'')+(on?'<button type="button" class="btn btn-secondary" data-a="stop">止める</button>':n?'<details><summary>合わなかった文を見る</summary>'+(run.list.map((c,i)=>[c,run.res[i]]).filter(([c,x])=>x&&(x.err||!pass(c,x))).map(([c,x])=>'<div class="acx-row"><b lang="en">'+e(c.said)+'</b><br><small>'+e(c.context)+'<br>期待：'+e(c.want)+'（'+e(c.why)+'）</small><br>AI：'+e(x.err||line(x))+'</div>').join('')||'<p>ありません。</p>')+'</details><p class="acx-note">下の文をコピーして、Claude とのチャットに貼ってください。鍵や個人的な情報は入っていません。</p><textarea readonly id="ckOut">'+e(report())+'</textarea><button type="button" class="btn btn-secondary" data-a="copy">コピーする</button>':''):'')+
- (on?'':'<button type="button" class="btn" data-a="eval"'+dis+'>小さいAIで試す（約2円）</button><button type="button" class="btn btn-secondary" data-a="evald"'+dis+'>会話と同じAIで試す（約50円まで）</button>')+'</section>';
+ (on?'':'<button type="button" class="btn" data-a="eval"'+dis+'>小さいAIで試す（約3円）</button><button type="button" class="btn btn-secondary" data-a="evald"'+dis+'>会話と同じAIで試す（約30円）</button>')+'</section>';
 }
 async function first(){
  busy=true;one='<div class="acx-box" role="status">確かめています…</div>';render();
