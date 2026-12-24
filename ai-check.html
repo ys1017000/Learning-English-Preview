@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#142f20"><meta name="robots" content="noindex">
+<title>【Preview】AIの確認</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="common.css?v=26">
+<!-- AIの接続の試験（Phase 1-B、設計 C-35）。送るのは試験用の文だけ。学習の記録には何も入れない -->
+<style>
+.acx h1{font-size:1.2rem;margin:0}.acx h2{font-size:1.05rem;margin:0 0 .4rem}.acx .card{padding:1rem;margin-bottom:.85rem}.acx-top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.8rem}.acx-top a{font-size:.85rem;color:var(--primary)}.acx-note{font-size:.82rem;color:var(--text-muted);line-height:1.6;margin:.4rem 0}.acx-box{border:1px solid var(--border);border-radius:12px;padding:.7rem .85rem;margin:.6rem 0;font-size:.92rem;line-height:1.6;overflow-wrap:anywhere}.acx-row{border-top:1px solid var(--border);padding:.65rem 0;font-size:.9rem;line-height:1.55}.acx-bar{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:.6rem 0}.acx-bar i{display:block;height:100%;background:var(--primary)}.acx textarea{width:100%;box-sizing:border-box;height:8rem;font-size:.8rem;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,.18);color:var(--text);padding:.6rem}.acx .btn{margin-top:.5rem}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="logo">心をつなぐ英語表現 <span style="font-size:.65rem;font-weight:700;color:#fff;background:#b45309;padding:.2rem .45rem;border-radius:999px;">PREVIEW</span></a><span id="streakBadge" class="streak-badge">🔥 0日連続学習</span></header>
+<main class="container acx"><div class="acx-top"><h1>AIの確認</h1><a href="ai-talk.html">AIとの会話へ</a></div><div id="ckBody"></div></main>
+<script src="common.js?v=109"></script><script src="learning-ai-core.js"></script><script src="learning-ai-link.js"></script>
+<script>
+(function(){
+'use strict';
+const K=window.LEARNING_AI_LINK,e=EA.esc,box=document.getElementById('ckBody'),V={intent:'伝わったか',accuracy:'文の正しさ',natural:'自然さ',choice:'表現の選び方',combine:'組み合わせ'},S={ok:'達成',part:'一部達成',no:'未達成',na:'評価なし'};
+let one='',busy=false,run=null;   // run＝60例の途中 {job,list,res,i,stop,before,after,err}
+const money=u=>u?u.yen+'円':'?',sure=(x)=>x.points.filter(p=>p.kind==='error'&&p.sure>=.8);
+// 合格の決まり：自然な別解を誤りにしない／はっきりした誤りを見つける／聞き取りの誤りを本人の誤りと決めない
+function pass(c,x){if(!x)return null;const er=sure(x).length;return c.kind==='good'?!er&&x.states.accuracy==='ok'&&x.states.intent!=='no':c.kind==='bad'?er>0&&x.states.accuracy!=='ok':c.kind==='asr'||c.kind==='none'?!er:c.kind==='want'?x.states.accuracy==='ok'&&x.states.choice!=='ok':x.states.accuracy==='ok'&&!er;}
+const G=[['good','自然な言い方を、誤りにしない',95],['bad','はっきりした誤りを見つける',90],['near','意味の差を、文の誤りにしない',0],['asr','聞き取りの誤りを、本人の誤りと決めない',0],['none','判断できないときに、決めつけない',0],['want','指定の表現と、文の正しさを分ける',0]];
+const score=k=>{const a=run.list.map((c,i)=>[c,run.res[i]]).filter(([c,x])=>c.kind===k&&x&&x.states);return [a.filter(([c,x])=>pass(c,x)).length,a.length];};
+const line=x=>Object.entries(V).filter(([k])=>k!=='combine').map(([k,t])=>t+'：'+S[x.states[k]]).join('・')+(x.points.length?'／'+x.points.map(p=>(p.kind==='error'?'誤り':p.kind==='suggest'?'提案':'不明')+'「'+p.quote+' → '+p.better+'」'+p.why).join('／'):'');
+function report(){return ['AIの確認（'+(run.job==='eval'?'小さいAI':'会話と同じAI')+'）',...G.map(([k,t])=>{const [a,n]=score(k);return t+'：'+a+'/'+n;}),'答えなし：'+run.res.filter(x=>x&&x.err).length,'利用料：'+money(run.before)+' → '+money(run.after),...run.list.map((c,i)=>[c,run.res[i]]).filter(([c,x])=>x&&(x.err||!pass(c,x))).map(([c,x])=>c.id+' '+c.said+'｜'+(x.err||line(x)))].join('\n');}
+function render(){
+ if(!K.conf()){box.innerHTML='<section class="card"><p style="margin:0">先に、<a href="ai-talk.html">AIとの会話</a>の画面で、つなぐ設定をしてください。</p></section>';return;}
+ const n=run?run.res.length:0,all=run?run.list.length:0,on=run&&!run.end,dis=busy||on?' disabled':'';
+ box.innerHTML='<section class="card"><h2>1　文字でつなぐ</h2><p class="acx-note">試験用の英文を1つ送り、鍵・残高・添削を確かめます。声は使いません。1円未満の見込みです。</p>'+one+'<button type="button" class="btn" data-a="one"'+dis+'>文字で確かめる</button></section>'+
+ '<section class="card"><h2>2　1分だけ話す</h2><p class="acx-note">1の結果が出てから進んでください。次の画面で「1分（試し）」を選びます。話した時間のぶんで、9円くらいの見込みです。</p><a class="btn btn-secondary" href="ai-talk.html">会話の画面へ</a></section>'+
+ '<section class="card"><h2>3　添削の正しさ（59文）</h2><p class="acx-note">試験用の文を続けて送ります。6分ほどかかります。画面を開いたままにしてください。学習の記録には入りません。</p>'+
+ (run?'<div class="acx-bar"><i style="width:'+Math.round(n/Math.max(1,all)*100)+'%"></i></div><p role="status" style="margin:0">'+(on?n+' / '+all+' まで終わりました':run.err?e(run.err):'終わりました')+'</p>'+(n?G.map(([k,t,goal])=>{const [a,m]=score(k);return m?'<div class="acx-row">'+(goal&&!on?(a/m*100>=goal?'✅ ':'⚠ '):'')+t+'：<b>'+a+' / '+m+'</b>'+(goal?'（目安 '+goal+'%）':'')+'</div>':'';}).join(''):'')+(on?'<button type="button" class="btn btn-secondary" data-a="stop">止める</button>':n?'<details><summary>合わなかった文を見る</summary>'+(run.list.map((c,i)=>[c,run.res[i]]).filter(([c,x])=>x&&(x.err||!pass(c,x))).map(([c,x])=>'<div class="acx-row"><b lang="en">'+e(c.said)+'</b><br><small>'+e(c.context)+'<br>期待：'+e(c.want)+'（'+e(c.why)+'）</small><br>AI：'+e(x.err||line(x))+'</div>').join('')||'<p>ありません。</p>')+'</details><p class="acx-note">下の文をコピーして、Claude とのチャットに貼ってください。鍵や個人的な情報は入っていません。</p><textarea readonly id="ckOut">'+e(report())+'</textarea><button type="button" class="btn btn-secondary" data-a="copy">コピーする</button>':''):'')+
+ (on?'':'<button type="button" class="btn" data-a="eval"'+dis+'>小さいAIで試す（約5円まで）</button><button type="button" class="btn btn-secondary" data-a="evald"'+dis+'>会話と同じAIで試す（約50円まで）</button>')+'</section>';
+}
+async function first(){
+ busy=true;one='<div class="acx-box" role="status">確かめています…</div>';render();
+ try{const a=await K.usage(),t=Date.now(),x=await K.run('eval',{said:'I sent to him a photo yesterday.',context:'伝えたいこと：昨日、彼に写真を送った',targets:[{id:'send',en:'send 人 物'}]}),s=((Date.now()-t)/1000).toFixed(1),b=await K.usage();
+  one='<div class="acx-box" role="status"><b>✅ つながりました</b>（'+s+'秒）<br><span lang="en">I sent to him a photo yesterday.</span><br>'+e(line(x))+'<br><small>利用料（推定）：'+money(a)+' → '+money(b)+'・サーバーの版 '+e(b.ver||'古い')+'</small></div>';}
+ catch(x){one='<div class="acx-box" role="alert"><b>⚠ つながりませんでした</b><br>'+e(x.message)+'</div>';}
+ busy=false;render();
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),GAP=window.CK_GAP||5600;   // 1分12回までの決まりを守る
+async function many(job){
+ busy=true;render();const me=run={job,list:[],res:[]};
+ try{me.before=await K.usage();me.list=await K.evalset();busy=false;render();
+  for(let i=0,tries=0,bad=0;i<me.list.length&&!me.stop;i++){const c=me.list[i],t=Date.now();try{me.res[i]=await K.run(job,{said:c.said,context:c.context,targets:c.targets||[]});tries=0;bad=0;}catch(x){if(['many','busy'].includes(x.code)&&tries++<3){i--;await wait(GAP*4);continue;}if(['auth','cancel','budget','credit','badkey','model','nokey'].includes(x.code))throw x;me.res[i]={err:x.message};tries=0;if(++bad>=5)throw x;}
+   const y=scrollY;render();scrollTo(0,y);await wait(Math.max(0,GAP-(Date.now()-t)));}
+  if(me.stop)me.err='途中で止めました。';
+ }catch(x){me.err=x.message;}
+ busy=false;me.end=true;try{me.after=await K.usage();}catch(x){}render();
+}
+box.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(a==='one')first();else if(a==='stop'){run.stop=true;b.disabled=true;}else if(a==='copy'){const t=document.getElementById('ckOut');t.select();(navigator.clipboard?.writeText(t.value)||Promise.reject()).catch(()=>document.execCommand('copy'));b.textContent='コピーしました';}else many(a);});
+render();EA.updateStreakBadge();
+})();
+</script>
+</body>
+</html>

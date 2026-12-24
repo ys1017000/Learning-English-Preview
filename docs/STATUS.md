@@ -3,14 +3,14 @@
 **作業を始める前にこのファイルを読み、終わったら上書きして最新にする。** 1画面で読める長さを保つ（経過の記録は PREVIEW-CHANGES.md へ）。
 
 ## 基本
-- アプリ：**v197-p12**（common.js の APP_VERSION / sw.js の CACHE）。本番は v197。
+- アプリ：**v197-p13**（common.js の APP_VERSION / sw.js の CACHE）。本番は v197。
 - 作業ブランチ：`course-unit01-foundation`（公開は main。ここまでは両方同じ地点にそろえている）
 - 作業中：**なし**（作業を始めるとき「作業中：AI名（日時）」に書きかえて push。終わったら「なし」に戻す。同じファイルを2つのAIで同時に直さない）
-- 最後に作業したAI：Claude（2026-12-24）
+- 最後に作業したAI：Claude（2026-12-25）
 - 読む順：AGENTS.md → CLAUDE.md → この STATUS.md → DECISIONS.md → **設計書 v0.25（仕様の正本）→ 実装指示書 v1.12 → 要件確認表 v1.14（いまは非公開。ユーザーから受け取る。無いときは作業を始めず、ユーザーに頼む）** → 以前の記録：COURSE-REQUIREMENTS.md → COURSE-REDESIGN.md → PREVIEW-CHANGES.md
 
 ## 承認の一覧（着手する前に必ず見る。設計 C-08）
-設計版 v0.25 / 指示書版 v1.12 / 要件確認表 v1.14 / main / v197-p12
+設計版 v0.25 / 指示書版 v1.12 / 要件確認表 v1.14 / main / v197-p13
 
 **ルール**：承認が必要な作業を、承認の前に実装しない。1つの作業への承認を、別の作業への承認と考えない。「検討」「調査」「提案」の依頼は、実装の承認ではない。作業中に新しい指示が届いたら、手を止めて照らし合わせる。
 
@@ -70,15 +70,15 @@
 | 0 調査 | 完了 |
 | 1-A 準備と調査 | **作業中**：調査と手順は用意済み。実機の結果待ち |
 | ユニット01の教材 | **作業中**：場面（v196-p6）と、英文・和訳・問題の品質確認（v197-p1）を終えた。足りない教材を収録した（v197-p3・p5：コロケーション216文、意味36問、弱い音36問、聞き取りの追加12問、複数文10問、フレーズ単位の語順36問、前置詞・似た表現の比較12問）。弱い音は実機確認のあとに確定 |
-| 1-B AIの試作 | **承認ずみ（C-35・C-36）**。サーバー一式は非公開の Learning-English-Server の main にある（鍵なし）。アプリ側と、AIの結果の記録（形式16）も完成。待ち＝本人が Cloudflare に置き、鍵と合言葉を入れ、スマホを登録する |
+| 1-B AIの試作 | **接続の試験中**（C-35・C-36）。本人が Cloudflare に置き、鍵とパスキーの登録まで完了（12-25）。料金・利用条件・保存の方針を12-25に再確認。まだ本物のAIとの通信は確かめていない |
 | 2 共通の記録 | **作業中**：段階1（記録帳・形式13）を v197-p2 で実装。段階2（1〜2週間の比較）は 2026-12-24 から。段階3からは別の承認 |
 | 3 ホーム | v197-p7 で実装。実機の確認待ち。能力別の記録画面は、比較（C-25）のあと |
 | 4・6 ユニット01の練習 | **作業中**：承認ずみの範囲を先に実装（v197-p3〜p6）。表現力7段階のうち7つ、発話力5段階のうち4つが使える（AIとの会話だけ未実装）。瞬発カードは v197-p7 で仕上げた |
 | 5・7・8 | 未着手 |
 
 - 復習間隔（C-02）と29枚の最初の分類（C-04）は p11、コロケーション21枚への追加（C-10）は v196-p2 で実装済み
-- テスト：learning-flash-test.cjs / learning-course-test.cjs / curriculum-test.cjs / learning-ledger-test.cjs / learning-course-more-test.cjs / learning-plan-test.cjs / learning-ai-core-test.cjs / learning-next-test.cjs / voice-lab-test.cjs 合格（v197-p12）
-- 次の1作業：本人から「登録できました」と来たら、最初の会話の前に、料金・規約・保存の方針を再確認して知らせる → 短い会話で費用と動きを確かめる → 評価用60例。1月上旬に共通記録の比較の結果 → 段階3・4の承認。サーバーを直すときは /home/claude/learning-english-server（非公開）へ
+- テスト：learning-flash-test.cjs / learning-course-test.cjs / curriculum-test.cjs / learning-ledger-test.cjs / learning-course-more-test.cjs / learning-plan-test.cjs / learning-ai-core-test.cjs / learning-next-test.cjs / voice-lab-test.cjs 合格（v197-p13）
+- 次の1作業：本人が ai-check.html の1（文字）→ 2（1分の会話）→ 3（59文）を試した結果を受けて、指示文・AIの種類・費用を直す。1月上旬に共通記録の比較の結果 → 段階3・4の承認。サーバーを直すときは非公開の Learning-English-Server へ（main に入れると自動で置きかわる）
 - 解決（プレビュー v197-p3）：U-150 新しいコースと瞬発カードの記録の統合
 
 ## 以前の進め方（2026-12-23 ユーザー承認）

@@ -110,7 +110,7 @@
 
   /* ---- 時間を数える ---- */
   const PAGE = (w.location && w.location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '');
-  const OFF = ['index', 'menu', 'settings', 'report', 'voice-lab', 'ai-talk', 'learning-progress', 'plan', 'roadmap', 'course', ''];   // 学習の画面ではないもの
+  const OFF = ['index', 'menu', 'settings', 'report', 'voice-lab', 'ai-talk', 'ai-check', 'learning-progress', 'plan', 'roadmap', 'course', ''];   // 学習の画面ではないもの
   const LONG = ['listen', 'longlisten'];                                                              // 聞き流しは、音が続く限り数える
   const pageContext = () => { const q = new URLSearchParams(w.location.search), m = q.get('mode');
     if (PAGE === 'quiz' && (m === 'due' || m === 'weak')) return { cat: m === 'due' ? 'review' : 'weak' };

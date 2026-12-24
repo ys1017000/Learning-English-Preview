@@ -5,14 +5,14 @@
   const KEY = 'learning-ai-link.v1', TALKS = 'learning-ai-talks.v1', KEEP = 30;
   const read = k => { try { return JSON.parse(w.localStorage.getItem(k)); } catch (e) { return null; } }, write = (k, v) => { try { w.localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), un = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-  const WHY = { nocode: 'サーバーに、登録用の合言葉（12文字以上）がまだ入っていません。', code: '合言葉がちがいます。', used: 'この合言葉は、もう使われています。もう1台足すときは、Cloudflare で新しい合言葉に変えてください。', locked: 'まちがいが続いたので止めました。Cloudflare で合言葉を変えると、また登録できます。', challenge: '時間がたちすぎました。もう一度押してください。', check: '本人の確認ができませんでした。', unknown: 'この端末のパスキーは、サーバーに登録されていません。', nokey: 'サーバーに、OpenAI の鍵がまだ入っていません。', auth: '本人の確認の期限が切れました。もう一度押してください。', budget: '今月のAIの上限に近づいたので、AIだけ止めました。ほかの学習は、いつもどおり使えます。', many: '続けて使いすぎました。1分ほど待ってください。', running: '前の会話がまだ終わっていません。少し待ってください。', provider: 'AIの側で問題が起きました。少し待って、もう一度試してください。', timeout: '返事に時間がかかりすぎています。もう一度試してください。', shape: 'AIの答えの形がおかしかったので、使いませんでした。', offline: 'つながりませんでした。インターネットと、サーバーの住所を確かめてください。', cancel: '確認をやめました。', nopass: 'このブラウザでは、パスキーを使えません。', mic: 'マイクを使えません。ブラウザの設定で、マイクを許可してください。', url: 'サーバーの住所は https://〜.workers.dev の形で入れてください。', lost: '会話が切れました。受け取った分は残してあります。' };
-  const fail = c => Object.assign(Error(WHY[c] || WHY.provider), { code: c });
+  const WHY = { nocode: 'サーバーに、登録用の合言葉（12文字以上）がまだ入っていません。', code: '合言葉がちがいます。', used: 'この合言葉は、もう使われています。もう1台足すときは、Cloudflare で新しい合言葉に変えてください。', locked: 'まちがいが続いたので止めました。Cloudflare で合言葉を変えると、また登録できます。', challenge: '時間がたちすぎました。もう一度押してください。', check: '本人の確認ができませんでした。', unknown: 'この端末のパスキーは、サーバーに登録されていません。', nokey: 'サーバーに、OpenAI の鍵がまだ入っていません。', auth: '本人の確認の期限が切れました。もう一度押してください。', budget: '今月のAIの上限に近づいたので、AIだけ止めました。ほかの学習は、いつもどおり使えます。', many: '続けて使いすぎました。1分ほど待ってください。', running: '前の会話がまだ終わっていません。少し待ってください。', provider: 'AIの側で問題が起きました。少し待って、もう一度試してください。', timeout: '返事に時間がかかりすぎています。もう一度試してください。', badkey: 'OpenAI の鍵が正しくありません。Cloudflare で、鍵を入れ直してください。', credit: 'OpenAI の残高がないか、支払いの設定が終わっていません。OpenAI の Billing を確かめてください。', model: 'この鍵では、このAIを使えません。鍵の権限か、OpenAI のアカウントの段階を確かめる必要があります。', busy: 'OpenAI が混んでいるか、使える回数をこえました。少し待ってください。', shape: 'AIの答えの形がおかしかったので、使いませんでした。', offline: 'つながりませんでした。インターネットと、サーバーの住所を確かめてください。', cancel: '確認をやめました。', nopass: 'このブラウザでは、パスキーを使えません。', mic: 'マイクを使えません。ブラウザの設定で、マイクを許可してください。', url: 'サーバーの住所は https://〜.workers.dev の形で入れてください。', lost: '会話が切れました。受け取った分は残してあります。' };
+  const fail = (c, i) => Object.assign(Error((WHY[c] || WHY.provider) + (i ? '（確認用：' + i + '）' : '')), { code: c });
   let pass = null;   // 入場券。画面の中だけ
   const conf = () => { const c = read(KEY); return c && typeof c.url === 'string' && typeof c.id === 'string' ? c : null; };
   function clean(u) { let x; try { x = new URL(String(u).trim()); } catch (e) { return null; } const local = x.hostname === 'localhost' && w.location.hostname === 'localhost'; return x.protocol === 'https:' && /^[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(x.hostname) || local ? x.origin : null; }
   async function send(url, path, body, o) {
     let r; try { r = await fetch(url + path, { method: body === undefined ? 'GET' : 'POST', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...(pass ? { authorization: 'Bearer ' + pass.t } : {}) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }), ...(o || {}) }); } catch (e) { throw fail('offline'); }
-    let j = null; try { j = await r.json(); } catch (e) {} if (!j) throw fail('offline'); if (j.err) { if (j.err === 'auth') pass = null; throw fail(WHY[j.err] ? j.err : 'provider'); } return j;
+    let j = null; try { j = await r.json(); } catch (e) {} if (!j) throw fail('offline'); if (j.err) { if (j.err === 'auth') pass = null; throw fail(WHY[j.err] ? j.err : 'provider', typeof j.info === 'string' ? j.info.slice(0, 150) : /^\w{1,20}$/.test(j.err) && !WHY[j.err] ? j.err : ''); } return j;
   }
   const keep = r => { pass = { t: r.ticket, e: r.until }; return true; }, ask = async f => { try { const c = await f(); if (!c) throw 0; return c; } catch (e) { throw fail(e && e.name === 'NotSupportedError' ? 'nopass' : 'cancel'); } };
   async function register(u, code) {
@@ -31,6 +31,7 @@
   // 通信が切れたときは、同じ番号でもう一度だけ聞く（二重に課金されない）
   async function run(job, input) { await login(); const id = newId(job), url = conf().url; try { return (await send(url, '/run', { job, id, input })).value; } catch (e) { if (e.code !== 'offline') throw e; await new Promise(r => setTimeout(r, 1500)); return (await send(url, '/run', { job, id, input })).value; } }
   async function usage() { await login(); return send(conf().url, '/usage'); }
+  async function evalset() { await login(); return (await send(conf().url, '/evalset')).list; }
   /* 音声の会話。h = { state(文字), turn(すべての発言), end(理由) }。声はスマホとOpenAIの間を直接流れる。録音はしない */
   async function talk(o, h) {
     await login(); const url = conf().url, id = newId('talk'); let mic, pc = null, dc = null, au = null, done = false, timer = 0, started = false; const turns = [];
@@ -46,14 +47,14 @@
         if (e.type === 'session.started') { started = true; h.state('話せます。Hi! と声をかけてみましょう'); } else if (e.type === 'session.input_transcript.delta') put('me', e.delta); else if (e.type === 'session.output_transcript.delta') put('ai', e.delta); else if (e.type === 'session.closed') stop(e.reason === 'close_requested' || e.reason === 'expired' ? 'time' : 'lost'); };
       pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') stop('lost'); };
       await pc.setLocalDescription(await pc.createOffer());
-      if (pc.iceGatheringState !== 'complete') await new Promise(r => { const t = setTimeout(r, 4000); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); } }); });
+      if (pc.iceGatheringState !== 'complete') await new Promise(r => { const t = setTimeout(r, 10000); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); } }); });
       w.addEventListener('pagehide', leave);
       const r = await send(url, '/talk/start', { id, min: o.min, mode: o.mode, level: o.level, focus: o.focus, sdp: pc.localDescription.sdp });
-      await pc.setRemoteDescription({ type: 'answer', sdp: r.sdp }); timer = setTimeout(() => stop('time'), Math.max(1000, o.min * 60000 - 2000)); setTimeout(() => { if (!started && !done) stop('lost'); }, 20000);
+      await pc.setRemoteDescription({ type: 'answer', sdp: r.sdp }); timer = setTimeout(() => stop('time'), Math.max(1000, o.min * 60000 - 2000)); setTimeout(() => { if (done || started || turns.length) return; if (pc.connectionState === 'connected') h.state('話せます。Hi! と声をかけてみましょう'); else stop('lost'); }, 20000);   // 合図が届かなくても、線がつながっていれば続ける
     } catch (e) { if (!done) { done = true; send(url, '/talk/end', { id }).catch(() => {}); tidy(); } throw e.code ? e : fail('offline'); }
     return { id, stop: () => stop('me'), mute: on => { mic.getTracks().forEach(t => { t.enabled = !on; }); }, get turns() { return turns; } };
   }
   const saved = () => { const a = read(TALKS); return Array.isArray(a) ? a.filter(t => t && Array.isArray(t.turns)) : []; };
-  w.LEARNING_AI_LINK = { KEY, TALKS, WHY, conf, clean, register, login, run, usage, talk, saved,
+  w.LEARNING_AI_LINK = { KEY, TALKS, WHY, conf, clean, register, login, run, usage, evalset, talk, saved,
     save: t => write(TALKS, saved().filter(x => x.id !== t.id).concat([{ id: t.id, at: Date.now(), mode: t.mode, turns: t.turns, evals: t.evals }]).slice(-KEEP)), remove: id => write(TALKS, saved().filter(x => x.id !== id)), unlink: () => { pass = null; try { w.localStorage.removeItem(KEY); } catch (e) {} } };
 })(window);
