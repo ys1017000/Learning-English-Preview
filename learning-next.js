@@ -1,9 +1,9 @@
-/* 共通の学習記録に切り替えたあとの機能（設計 C-25 段階3・4 の準備）。**まだ切り替えていない**（ON・SAVE_CAUSE が false）。
-   ここは記録帳を読むだけ。書かない・いまの復習の順番を変えない。見本は learning-progress.html。 */
+/* 共通の学習記録に切り替えたあとの機能（設計 C-25 段階3・4 の準備）。**まだ切り替えていない**（ON が false）。
+   聞き取れなかった理由の記録（SAVE_CAUSE）は、2026-12-24 に承認され、使っている。いまの復習の順番は変えない。見本は learning-progress.html。 */
 (function (w) {
   'use strict';
   const ON = false;          // true にすると「今日の復習」を記録帳から作る（承認のあと）
-  const SAVE_CAUSE = false;  // true にすると、聞き取れなかった原因を記録帳に残す（記録の形が変わるので、承認のあと）
+  const SAVE_CAUSE = true;   // 聞き取れなかった理由を記録帳に残す（C-35 で承認）
   const NAMES = { mean: '意味', nuance: 'ニュアンス', form: '文型・語順', listen: '聞き取り', speed: '瞬発力', apply: '応用', talk: '自由会話' };
   const U = 'u01.', split = k => { const i = k.lastIndexOf('|'); return [k.slice(0, i), k.slice(i + 1)]; };
   const D = () => w.LEARNING_COURSE_DATA, L = () => w.LEARNING_COURSE, G = () => w.LEARNING_LEDGER;
@@ -83,7 +83,9 @@
     if (o.correct && o.slow > 0) return 'fast'; if (o.correct && o.plays > 1) return 'fast';
     return null;                                 // 答えだけでは分からないときは、選ばない
   }
+  // 理由ごとの回数（30日分）。本人が直したものを優先。3回以上のものだけ「多い理由」とする
+  function causes(s) { const n = {}; (s ? s.log : []).forEach(x => { const c = Array.isArray(x.y) && (x.y[1] || x.y[0]); if (CAUSES[c]) n[c] = (n[c] || 0) + 1; }); return Object.keys(n).map(c => ({ c, name: CAUSES[c], n: n[c], often: n[c] >= 3 })).sort((a, b) => b.n - a.n || (a.c < b.c ? -1 : 1)); }
   const ADVICE = { link: ['sound', '弱い音・つながる音'], weak: ['sound', '弱い音・つながる音'], fast: ['listen', '聞き取り（ゆっくり → 通常の順で）'], word: ['learn', '表現を知る'], form: ['build', '語順を組み立てる'], mean: ['mean', '意味を確かめる'] };
-  const NEXT = w.LEARNING_NEXT = { ON, SAVE_CAUSE, NAMES, goals, rates, stablePhrases, queue, toItem, source, skips, weekly, CAUSES, guessCause, ADVICE };
+  const NEXT = w.LEARNING_NEXT = { ON, SAVE_CAUSE, NAMES, goals, rates, stablePhrases, queue, toItem, source, skips, weekly, CAUSES, causes, guessCause, ADVICE };
   if (L() && L().setReviewSource) L().setReviewSource(source);
 })(typeof window !== 'undefined' ? window : globalThis);

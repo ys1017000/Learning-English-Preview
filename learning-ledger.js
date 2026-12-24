@@ -10,6 +10,8 @@
   const TARGET = { chunk: 3000, basic: 5000, nuance: 10000, order: 15000, combine: 10000, listen: 10000 };
   const COURSE_KEY = 'learning-english-preview.learning-course.v1', FLASH_KEY = 'english_app_flash_v1';
   const KIND = { mean: ['mean', 'mean'], sound: ['listen', 'listen'], recall: ['form', 'basic'], build: ['form', 'order'], contrast: ['nuance', 'nuance'], nuance: ['nuance', 'speech'], listen: ['listen', 'listen'], fast: ['speed', 'basic'], related: ['speed', 'basic'], react: ['apply', 'react'], transfer: ['apply', 'scene'], combine: ['apply', 'combine'], extend: ['apply', 'combine'] };
+  // 飛ばした理由（M-06）。飛ばした所は、できなかったこと・まだやっていないことと区別する
+  const SKIP_WHY = { done: '習得した', time: '今日は時間がない', later: 'あとでやる' }, SKIP_DAYS = 180;
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const int = v => Number.isInteger(v);
   const newId = () => Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
@@ -27,7 +29,7 @@
     if (s.since === null) s.since = e.day;
     const ms = Number.isFinite(e.ms) && e.ms >= 0 ? Math.round(e.ms) : null;
     const row = { id, d: e.day, k: e.item, a: e.ab, f: e.form, q: e.q, r: e.r, m: e.src };
-    if (e.first) row.c = 1; if (e.hint) row.h = 1; if (e.guess) row.g = 1; if (e.alt) row.x = 1; if (e.self) row.s = 1; if (e.slow) row.w = 1; if (ms !== null) row.t = ms; if (e.cause) row.y = e.cause;   // y＝聞き取れなかった原因 [目安, 本人が直したもの]。切り替えるまで入らない
+    if (e.first) row.c = 1; if (e.hint) row.h = 1; if (e.guess) row.g = 1; if (e.alt) row.x = 1; if (e.self) row.s = 1; if (e.slow) row.w = 1; if (ms !== null) row.t = ms; if (e.cause) row.y = e.cause;   // y＝聞き取れなかった原因 [目安, 本人が直したもの]
     
     s.log.push(row);
     const own = !!e.first && !e.hint && !e.guess && !e.alt, win = e.r === 1 && own;
@@ -129,7 +131,7 @@
   const readJson = k => { const raw = w.localStorage.getItem(k); return raw === null ? null : JSON.parse(raw); };
   function valid(s) {
     return isObj(s) && s.v === 1 && typeof s.dev === 'string' && int(s.seq) && isObj(s.skills) && Array.isArray(s.log) && isObj(s.agg) && Object.values(s.agg).every(isObj) &&
-      s.log.every(x => isObj(x) && typeof x.id === 'string' && int(x.d)) &&
+      s.log.every(x => isObj(x) && typeof x.id === 'string' && int(x.d)) && (s.skip === undefined || Array.isArray(s.skip) && s.skip.every(x => isObj(x) && typeof x.id === 'string' && int(x.d) && typeof x.p === 'string' && SKIP_WHY[x.y])) &&
       Object.values(s.skills).every(r => isObj(r) && int(r.i) && r.i >= 0 && r.i < STEPS.length && int(r.due) && int(r.at) && Array.isArray(r.wins) && isObj(r.weak));
   }
   // 読めない記録は、消さず・上書きせずに止まる
@@ -219,7 +221,12 @@
   const byId = (a, b) => { const p = a.split('.'), q = b.split('.'); return p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : p[1] - q[1]; };   // 端末 → 記録した順
   function merge(a, b, day) {
     const s = JSON.parse(JSON.stringify(a)), ids = new Set();
-    s.log = a.log.concat(b.log).filter(x => !ids.has(x.id) && ids.add(x.id)).sort((x, y) => x.d - y.d || byId(x.id, y.id));
+    // 同じ答えは1つにまとめる。聞き取れなかった理由は、片方だけにあっても残し、両方にあれば、あとで直したほうを使う
+    const why = new Map(), newer = (x, y) => (y[2] || 0) - (x[2] || 0) || (String(x) < String(y) ? 1 : -1);
+    a.log.concat(b.log).forEach(x => { if (Array.isArray(x.y) && (!why.has(x.id) || newer(why.get(x.id), x.y) > 0)) why.set(x.id, x.y); });
+    s.log = a.log.concat(b.log).filter(x => !ids.has(x.id) && ids.add(x.id)).map(x => why.has(x.id) ? Object.assign({}, x, { y: why.get(x.id) }) : x).sort((x, y) => x.d - y.d || byId(x.id, y.id));
+    const sk = new Map(); (a.skip || []).concat(b.skip || []).forEach(x => { const o = sk.get(x.id); if (!o || (x.off || 0) > (o.off || 0)) sk.set(x.id, x); });
+    if (sk.size) s.skip = Array.from(sk.values()).sort((x, y) => x.d - y.d || byId(x.id, y.id));
     Object.keys(b.skills).forEach(k => { s.skills[k] = s.skills[k] ? mergeSkill(a.skills[k], b.skills[k]) : b.skills[k]; });
     Object.keys(b.agg).forEach(dev => {
       const m = s.agg[dev] = s.agg[dev] || {};
@@ -241,16 +248,23 @@
     else { s = JSON.parse(JSON.stringify(inc)); s.dev = newId(); s.seq = 0; }                     // 別の端末として数え始める（集計は残る）
     return save(rebase(s));
   }
-  // 本人が原因を直したとき：目安は残し、直したものを別に入れる。切り替え前（learning-next.js の SAVE_CAUSE が false）は何もしない
+  // 本人が原因を直したとき：目安は残し、直したものを別に入れる。learning-next.js の SAVE_CAUSE が false なら何もしない
   function setCause(id, guess, fixed) {
     if (!w.LEARNING_NEXT || w.LEARNING_NEXT.SAVE_CAUSE !== true) return false;
-    const s = load(); if (!s) return false; const x = s.log.find(v => v.id === id); if (!x) return false; x.y = [guess || '', fixed || '']; return save(s);
+    const s = load(); if (!s) return false; const x = s.log.find(v => v.id === id); if (!x) return false; x.y = [guess || '', fixed || '', ((x.y && x.y[2]) || 0) + 1]; return save(s);   // 3つ目は直した回数（統合のとき、新しいほうを選ぶ）
   }
+  /* 飛ばした所と理由。place は「speaking:listen」のような練習の名前。取り消しても行は残し、印だけ付ける（統合で戻らないように） */
+  function skip(place, why, day) {
+    if (!w.LEARNING_NEXT || w.LEARNING_NEXT.ON !== true || !SKIP_WHY[why] || !int(day)) return false;
+    const s = load(); if (!s) return false; s.skip = (s.skip || []).map(x => x.p === place && x.d === day && !x.off ? Object.assign({}, x, { off: 1 }) : x).concat([{ id: s.dev + '.' + (++s.seq), d: day, p: place, y: why }]).filter(x => day - x.d < SKIP_DAYS); return save(s);
+  }
+  function unskip(place, day) { if (!w.LEARNING_NEXT || w.LEARNING_NEXT.ON !== true) return false; const s = load(); if (!s || !s.skip) return false; s.skip = s.skip.map(x => x.p === place && x.d === day ? Object.assign({}, x, { off: 1 }) : x); return save(s); }
+  const skipped = (s, place, day) => ((s && s.skip) || []).filter(x => x.p === place && !x.off && x.d <= day).slice(-1)[0] || null;
   function tally(s, src) { s.cnt = s.cnt || {}; s.cnt[src] = (s.cnt[src] || 0) + 1; }
   // 画面用：記録して、照合の回数も進める
   function log(targets, e, src) {
     try { const s = open(targets, e.day); if (!s) return false; add(s, e); if (src === 'c' || e.first) tally(s, src); trim(s, e.day); return save(s); }
     catch (err) { last = { ok: false, why: '記録帳に書けませんでした（' + (err && err.message) + '）' }; return false; }
   }
-  w.LEARNING_LEDGER = { KEY, STEPS, ABILITY, TARGET, empty, add, trim, mastered, status, due, growth, median, valid, load, save, seed, open, log, fromCourse, fromFlash, compare, merge, restore, setCause, weekOf, last: () => last };
+  w.LEARNING_LEDGER = { KEY, STEPS, ABILITY, TARGET, empty, add, trim, mastered, status, due, growth, median, valid, load, save, seed, open, log, fromCourse, fromFlash, compare, merge, restore, setCause, skip, unskip, skipped, SKIP_WHY, weekOf, last: () => last };
 })(typeof window !== 'undefined' ? window : globalThis);

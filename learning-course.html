@@ -349,8 +349,9 @@ function rate(ok,method,outcome,advance=false){
  notice='';lastResult=!!ok;phase='rated';
  cause=causeGuess=causeId=null;if(isListen(was.kind)&&(!ok||plays>1||slowPlays>0))cause=causeGuess=NEXT?.guessCause(was,{correct:outcome==='correct',plays,slow:slowPlays})||null;
  // 記録帳（裏で記録）。保存できなくても練習は続く
- if(mine&&LEDGER)LEDGER.log(U01,LEDGER.fromCourse(was,!!ok,session.results[session.results.length-1]?.assessment,{day:L.today(),earlier,retry:again,ms,applied:L.example(was)?.level==='applied'}),'c');
- if(NEXT?.SAVE_CAUSE&&causeGuess){causeId=LEDGER?.load()?.log.at(-1)?.id||null;if(causeId)LEDGER.setCause(causeId,causeGuess,null);}else if(NEXT?.SAVE_CAUSE&&isListen(was.kind))causeId=LEDGER?.load()?.log.at(-1)?.id||null;
+ const logged=!!(mine&&LEDGER)&&LEDGER.log(U01,LEDGER.fromCourse(was,!!ok,session.results[session.results.length-1]?.assessment,{day:L.today(),earlier,retry:again,ms,applied:L.example(was)?.level==='applied'}),'c');
+ // 聞き取れなかった理由も、この答えに付けて残す（目安だけのときも。あとで本人が直せる）
+ if(logged&&NEXT?.SAVE_CAUSE&&isListen(was.kind)){causeId=LEDGER.load()?.log.at(-1)?.id||null;if(causeId&&causeGuess)LEDGER.setCause(causeId,causeGuess,null);}
  // 学習した日：練習を終えた・反復練習の前半を終えた・答えながら合計3分（D13-159）
  EA.courseStudy?.(session.complete||(session.items[session.pos]?.half===2&&session.items[session.pos-1]?.half===1));
  if(advance&&!session.complete)loadItem();else{if(advance)showDone=true;render();}
@@ -439,7 +440,7 @@ screen.addEventListener('change',ev=>{
 });
 screen.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b||b.disabled||!item)return;
- if(b.dataset.cause!==undefined&&phase!=='question'){cause=cause===b.dataset.cause?null:b.dataset.cause;if(causeId)LEDGER?.setCause(causeId,causeGuess,cause);const y=window.scrollY;render();window.scrollTo(0,y);return;}
+ if(b.dataset.cause!==undefined&&phase!=='question'){cause=cause===b.dataset.cause?null:b.dataset.cause;if(causeId)LEDGER?.setCause(causeId,causeGuess,cause||'none');const y=window.scrollY;render();window.scrollTo(0,y);return;}
  const a=b.dataset.act,k=item.kind;
  if(gate){if(a==='gate-go'){gate=null;render();goTop();maybeAutoMic();}return;}
  if(a==='prev'&&k==='learn'){const cur=session.complete?session.items.length:session.pos;if(cur-back>0){back++;render();goTop();}return;}

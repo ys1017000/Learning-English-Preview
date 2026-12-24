@@ -2,9 +2,9 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#142f20"><meta name="robots" content="noindex">
-<title>【Preview】AIとの会話（模擬）</title>
+<title>【Preview】AIとの会話</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="common.css?v=26">
-<!-- 発話力 STEP 5 の画面の見本（設計 C-33）。AIにはつながらない。学習の記録・復習・学習時間には入れない -->
+<!-- 発話力 STEP 5（設計 C-33・C-35）。つなぐ設定をするまでは、画面の見本。学習の記録・復習には、まだ入れない -->
 <style>
 .at h1{font-size:1.2rem;margin:0}.at h2{font-size:1.05rem;margin:0 0 .5rem}.at .card{padding:1rem;margin-bottom:.85rem}.at-top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.7rem}.at-top a{font-size:.85rem;color:var(--primary)}
 .at-mock{border:1px dashed #e0a84a;border-radius:12px;padding:.6rem .8rem;font-size:.82rem;line-height:1.55;margin:0 0 .85rem}.at-note{font-size:.82rem;color:var(--text-muted);line-height:1.6;margin:.4rem 0}
@@ -19,24 +19,60 @@
 <body>
 <header><a href="index.html" class="logo">心をつなぐ英語表現 <span style="font-size:.65rem;font-weight:700;color:#fff;background:#b45309;padding:.2rem .45rem;border-radius:999px;">PREVIEW</span></a><span id="streakBadge" class="streak-badge">🔥 0日連続学習</span></header>
 <main class="container at"><div class="at-top"><h1>AIとの会話</h1><a href="learning-course.html?mode=speaking&amp;unit=u01">発話力コースへ</a></div>
-<p class="at-mock"><b>これは画面の見本です。</b>AIにはつながらず、決まった台本で返します。添削は、よくある誤りの一部しか見つけません。学習の記録・復習・学習時間には入りません。</p>
+<p class="at-mock" id="atNote"><b>いまは画面の見本です。</b>AIにはつながらず、決まった台本で返します。添削は、よくある誤りの一部しか見つけません。学習の記録・復習・学習時間には入りません。</p>
 <div id="atScreen"></div></main>
-<script src="common.js?v=109"></script><script src="course-voice.js"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-ai-core.js"></script><script src="learning-ai-mock.js"></script>
+<script src="common.js?v=109"></script><script src="course-voice.js"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-ai-core.js"></script><script src="learning-ai-mock.js"></script><script src="learning-ai-link.js"></script>
 <script>
 (function(){
 'use strict';
-const A=window.LEARNING_AI,M=window.LEARNING_AI_MOCK,D=window.LEARNING_COURSE_DATA,V=window.COURSE_VOICE,e=EA.esc,box=document.getElementById('atScreen'),T=D.targets.map(t=>t.id);
+const A=window.LEARNING_AI,M=window.LEARNING_AI_MOCK,D=window.LEARNING_COURSE_DATA,V=window.COURSE_VOICE,K=window.LEARNING_AI_LINK,e=EA.esc,box=document.getElementById('atScreen'),T=D.targets.map(t=>t.id);
 const set={mode:'daily',level:'normal',min:5,text:true,ja:false},LV={easy:'やさしい',normal:'ふつう',hard:'深い話も'};
 let talk=null,step=0,draft='',err='',fail='',busy=false,openJa={},openEn={},hint=false,from=0,edit=null,mats=[],voiceUsed=false,run=0;
+let use=!!K.conf(),lines=null,state='',muted=false,bill=null,kept=false,wait='',tell='',form={url:'',code:''},quiz=null;   // use＝本物のAI、lines＝つながっている会話
+const TG=D.units[0].targets.map(t=>({id:t.id,en:t.en})),isReal=()=>talk?.real===true;
 const btn=(a,t,sec,x)=>'<button type="button" class="btn'+(sec?' btn-secondary':'')+'" data-a="'+a+'"'+(x||'')+'>'+t+'</button>',seg=(k,o)=>'<div class="at-seg" role="group">'+Object.entries(o).map(([v,t])=>'<button type="button" data-set="'+k+'" data-v="'+v+'" class="'+(String(set[k])===v?'on':'')+'" aria-pressed="'+(String(set[k])===v)+'">'+t+'</button>').join('')+'</div>';
+// 語の区切りで見る（natural は naturally の中に数えない）
+const flat=t=>' '+t.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim()+' ',hasWords=(t,q)=>flat(t).includes(flat(q));
 const ST={ok:'達成',part:'一部達成',no:'まだ',na:'評価なし'},VW={intent:'伝わったか',accuracy:'文の正しさ',natural:'自然さ',choice:'表現の選び方',combine:'組み合わせ'},KD={error:'直したい所',suggest:'別の言い方（いまの文も正しい）',unsure:'はっきりしない'};
-function setup(){
- V.cancel();talk=null;err='';
- box.innerHTML='<section class="card"><h2>どんな会話にする？</h2><div class="at-pick">'+Object.entries(M.MODES).map(([k,[t,d]])=>'<button type="button" data-set="mode" data-v="'+k+'" class="'+(set.mode===k?'on':'')+'" aria-pressed="'+(set.mode===k)+'"><b>'+t+'</b><small>'+d+'</small></button>').join('')+'</div></section>'+
- '<section class="card"><p class="at-lab">むずかしさ</p>'+seg('level',LV)+'<p class="at-lab">長さの目安</p>'+seg('min',{5:'5分',10:'10分'})+'<p class="at-lab">相手の英文</p>'+seg('text',{true:'文字も出す',false:'音だけで始める'})+'<p class="at-note">考えている間は、待ちます。直してほしい所は、会話のあとにまとめて出します。模擬なので、むずかしさは変わりません。</p>'+btn('start','会話を始める')+'</section>'+
- '<details class="card"><summary>うまくいかないときの画面を試す</summary><p class="at-note">選ぶと、次に話したときに起こります。</p><div class="at-seg">'+Object.entries({'':'なし',offline:'切れた',timeout:'返事が遅い',auth:'確認の期限切れ',budget:'今月の上限',shape:'添削の失敗'}).map(([k,t])=>'<button type="button" data-fail="'+k+'" class="'+(fail===k?'on':'')+'" aria-pressed="'+(fail===k)+'">'+t+'</button>').join('')+'</div></details>';
+// つなぐ設定（1回だけ）と、本物／見本の切り替え
+function linkBox(){
+ const c=K.conf(),old=K.saved();
+ return (tell?'<div class="at-err" role="status">'+e(tell)+'</div>':'')+(c?'<section class="card"><p class="at-lab">相手</p><div class="at-seg" role="group"><button type="button" data-use="1" class="'+(use?'on':'')+'" aria-pressed="'+use+'">本物のAI</button><button type="button" data-use="0" class="'+(use?'':'on')+'" aria-pressed="'+!use+'">見本</button></div>'+(use?'<p class="at-note">あなたの声が OpenAI に送られます。録音は残しません（不正の確認のため、OpenAI に最大30日残ることがあります）。<b>本名・住所・相手の個人的な話は、言わないでください。</b></p>':'')+'</section>':'')+
+ '<details class="card" id="atLink"'+(tell&&!c?' open':'')+'><summary>'+(c?'AIのつなぎ方・利用料':'本物のAIとつなぐ（最初の1回）')+'</summary>'+(c?'<p class="at-note">つなぎ先：'+e(new URL(c.url).hostname)+'</p>'+(bill?'<p style="margin:0">今月 <b>'+bill.yen+'円</b> / '+bill.limit+'円（推定）</p>'+(bill.stop?'<p class="at-note">上限に近づいたので、AIだけ止めています。</p>':bill.warn?'<p class="at-note">⚠ 上限の80%をこえました。</p>':''):'')+'<div class="at-row">'+btn('bill','利用料を見る',true)+btn('unlink','つなぐのをやめる',true)+'</div>':
+ '<p class="at-note">Cloudflare の画面に出る住所と、自分で決めた登録用の合言葉を入れます。<b>OpenAI の鍵は、ここに入れないでください。</b></p><label class="at-lab" for="atUrl">サーバーの住所</label><input type="text" id="atUrl" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://〜.workers.dev" value="'+e(form.url)+'"><label class="at-lab" for="atCode">登録用の合言葉</label><input type="password" id="atCode" autocomplete="off" value="'+e(form.code)+'"><div style="height:.6rem"></div>'+btn('link','指紋・顔で登録する'))+'</details>'+
+ (old.length?'<details class="card"><summary>残した会話（'+old.length+'）</summary>'+old.slice().reverse().map(t=>'<div class="at-turn"><b>'+new Date(t.at).toLocaleDateString('ja-JP')+'　'+e(M.MODES[t.mode]?.[0]||'')+'</b><details><summary>文字を見る</summary>'+t.turns.map(x=>'<p style="margin:.3rem 0"><small>'+(x.who==='ai'?'AI':'自分')+'</small> <span lang="en">'+e(x.text)+'</span></p>').join('')+'</details><button type="button" class="at-s" data-del="'+e(t.id)+'">消す</button></div>').join('')+'<p class="at-note">この端末だけに残っています。バックアップには入りません。</p></details>':'');
 }
-function start(){const r=M.reply(set.mode);talk=A.move(A.talk('mock-'+Date.now(),set.mode),'live');step=r.next;draft='';err='';openJa={};openEn={};hint=false;edit=null;mats=[];from=Date.now();run++;add('ai',r.en,r);live();EA.speak(r.en,'en-US');window.scrollTo(0,0);}
+function setup(){
+ V.cancel();talk=null;lines=null;kept=false;wait='';quiz=null;document.getElementById('atNote').hidden=use;
+ box.innerHTML=(err?'<div class="at-err" role="alert">'+e(err)+'</div>':'')+linkBox()+'<section class="card"><h2>どんな会話にする？</h2><div class="at-pick">'+Object.entries(M.MODES).map(([k,[t,d]])=>'<button type="button" data-set="mode" data-v="'+k+'" class="'+(set.mode===k?'on':'')+'" aria-pressed="'+(set.mode===k)+'"><b>'+t+'</b><small>'+d+'</small></button>').join('')+'</div></section>'+
+ '<section class="card"><p class="at-lab">むずかしさ</p>'+seg('level',LV)+'<p class="at-lab">長さの目安</p>'+seg('min',{5:'5分',10:'10分'})+'<p class="at-lab">相手の英文</p>'+seg('text',{true:'文字も出す',false:'音だけで始める'})+'<p class="at-note">考えている間は、待ちます。直してほしい所は、会話のあとにまとめて出します。'+(use?'':'模擬なので、むずかしさは変わりません。')+'</p>'+btn('start',use?'🎙 AIと話す':'会話を始める')+'</section>'+
+ (use?'':'<details class="card" id="atFail"><summary>うまくいかないときの画面を試す</summary><p class="at-note">選ぶと、次に話したときに起こります。</p><div class="at-seg">'+Object.entries({'':'なし',offline:'切れた',timeout:'返事が遅い',auth:'確認の期限切れ',budget:'今月の上限',shape:'添削の失敗'}).map(([k,t])=>'<button type="button" data-fail="'+k+'" class="'+(fail===k?'on':'')+'" aria-pressed="'+(fail===k)+'">'+t+'</button>').join('')+'</div></details>');
+ err='';
+}
+// 本物のAIとの会話
+async function startReal(){
+ if(busy)return;busy=true;err=tell='';const my=++run,focus=set.mode==='unit'?TG.slice().sort(()=>Math.random()-.5).map(t=>t.en.replace(/[^\x20-\x7e]/g,' ').replace(/[^A-Za-z' /-]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean).slice(0,3):[];
+ state='本人の確認をしています…';kept=false;mats=[];quiz=null;edit=null;openEn={};muted=false;talk={real:true,turns:[],id:'',st:'live',evals:{},added:[]};lines=null;from=Date.now();liveReal();
+ try{const x=await K.talk({mode:set.mode,level:set.level,min:set.min,focus},{state:t=>{if(my!==run)return;state=t;from=from||Date.now();liveReal();},turn:t=>{if(my!==run)return;talk.turns=t;liveReal();},end:why=>{if(my===run)finishReal(why);}});if(my!==run){x.stop();return;}lines=x;from=Date.now();busy=false;liveReal();}
+ catch(x){busy=false;if(my!==run)return;err=x.message;setup();}
+}
+function liveReal(){
+ const el=box.querySelector('.at-log'),low=!el||innerHeight+scrollY>=document.documentElement.scrollHeight-160;
+ box.innerHTML='<section class="card" style="text-align:center"><p role="status" style="margin:0"><b>'+e(state)+'</b></p><p class="at-note">'+set.min+'分たつと、自動で終わります。</p></section><div class="at-log">'+talk.turns.map(t=>'<div class="at-b '+t.who+'">'+(t.who==='me'||set.text||openEn[t.id]?'<span lang="en">'+e(t.text)+'</span>':'<span>🔊</span><div class="r"><button type="button" class="at-s" data-en="'+e(t.id)+'">英文を見る</button></div>')+'</div>').join('')+'</div>'+
+ (lines?'<section class="card"><div class="at-row" style="margin:0">'+btn('mute',muted?'🎙 マイクを入れる':'🔇 マイクを切る',true)+btn('hang','会話を終える')+'</div></section>':'');
+ if(low&&talk.turns.length)scrollTo(0,document.documentElement.scrollHeight);
+}
+function finishReal(why){
+ const raw=talk.turns.map(t=>({...t,text:t.text.trim()})).filter(t=>t.text),id=lines?.id||'talk-'+Date.now();lines=null;busy=false;run++;
+ talk=A.move(A.talk(id,set.mode),'live');raw.forEach(t=>{talk=A.turn(talk,t);});talk=Object.assign(A.move(talk,'ended'),{real:true,lost:why==='lost'});err='';review();scrollTo(0,0);if(raw.some(t=>t.who==='me'))gradeReal();
+}
+const again=t=>Object.assign(t,{real:true});   // 会話の決まり（learning-ai-core.js）を通したあとも、本物の印を残す
+async function gradeReal(){
+ const my=run;wait='添削しています…';err='';review();
+ try{const turns=talk.turns.slice(-60).map(({id,who,text})=>({id,who,text})),r=await K.run('review',{turns,targets:TG});if(my!==run)return;r.items.forEach(x=>{talk=again(A.addEval(talk,x.turn,x.eval,T).talk);});talk.graded=true;}catch(x){if(my!==run)return;err=x.message;}
+ wait='';if(kept)K.save(talk);review();
+}
+function start(){if(use)return startReal();const r=M.reply(set.mode);talk=A.move(A.talk('mock-'+Date.now(),set.mode),'live');step=r.next;draft='';err='';openJa={};openEn={};hint=false;edit=null;mats=[];from=Date.now();run++;add('ai',r.en,r);live();EA.speak(r.en,'en-US');window.scrollTo(0,0);}
 const notes={};
 function add(who,text,r,asr){const id=talk.id+'-'+(talk.turns.length+1);talk=A.turn(talk,{id,who,text,...(asr?{asr}:{})});if(r)notes[id]=r;return id;}
 function live(){
@@ -59,36 +95,55 @@ function end(){V.cancel();busy=false;run++;if(talk.st!=='ended')talk=A.move(talk
 function grade(){talk.turns.filter(t=>t.who==='me'&&!talk.evals[t.id]).forEach(t=>{const raw=fail==='shape'?{bad:1}:M.evaluate(t.text);const r=A.addEval(talk,t.id,raw,T);if(!r.ok&&fail==='shape'){fail='';err=M.FAIL.shape;}talk=r.talk;});}
 const recs=()=>Object.values(talk.evals),cands=()=>A.candidates(recs(),{}).map(c=>({...c,name:c.target?D.byId(c.target)?.en:c.better}));
 function review(){
- if(talk.st==='ended')grade();const me=talk.turns.filter(t=>t.who==='me'),cs=cands(),good=me.filter(t=>talk.evals[t.id]&&A.effective(talk.evals[t.id]).states.intent!=='na'&&!A.effective(talk.evals[t.id]).points.some(p=>p.kind==='error')).length;
- box.innerHTML=(err?'<div class="at-err" role="alert">'+e(err)+'</div>':'')+
+ const real=isReal();if(talk.st==='ended'&&!real)grade();const me=talk.turns.filter(t=>t.who==='me'),cs=cands(),good=me.filter(t=>talk.evals[t.id]&&A.effective(talk.evals[t.id]).states.intent!=='na'&&!A.effective(talk.evals[t.id]).points.some(p=>p.kind==='error')).length;
+ box.innerHTML=(talk.lost?'<div class="at-err">'+e(K.WHY.lost)+'</div>':'')+(err?'<div class="at-err" role="alert">'+e(err)+'</div>':'')+(wait?'<div class="at-err" role="status">'+e(wait)+'</div>':'')+(real&&me.length&&!wait&&!talk.graded?'<section class="card">'+btn('regrade','もう一度、添削をたのむ')+'</section>':'')+
  '<section class="card"><h2>ふり返り</h2>'+(me.length?'<p style="margin:0">話した回数 <b>'+me.length+'</b>　直したい所がなかった文 <b>'+good+'</b></p><p class="at-note">点数は付けません。言い方がちがっても、伝わる自然な文なら正しい文です。</p>':'<p style="margin:0">まだ話していないので、添削はありません。</p>')+'</section>'+
  (me.length?'<section class="card"><h2>あなたの文</h2>'+me.map(t=>{const rec=talk.evals[t.id];if(!rec||(!rec.fix&&Object.values(rec.ai.states).every(v=>v==='na')))return '<div class="at-turn"><span lang="en">'+e(t.text)+'</span><p class="at-note">評価なし（苦手にも入れません）</p>'+(!rec?'':edit===t.id?'<input type="text" id="atEdit" aria-label="正しく直した英文" value="'+e(t.text)+'"><div class="at-row">'+btn('editok','これに直す','',' data-id="'+t.id+'"')+btn('editno','やめる',true)+'</div>':'<button type="button" class="at-s" data-edit="'+t.id+'">聞き取りがちがう・直す</button>')+'</div>';const x=A.effective(rec),drop=rec.fix?.drop||[];
   return '<div class="at-turn"><b lang="en">'+e(x.said)+'</b>'+(rec.fix?.said?'<p class="at-note">聞き取りを直しました（元：<span lang="en">'+e(rec.said)+'</span>）。発音や速さの評価には使いません。</p>':'')+'<div class="at-st">'+A.VIEWS.filter(k=>x.states[k]!=='na').map(k=>'<span>'+VW[k]+'：'+ST[x.states[k]]+'</span>').join('')+'</div>'+
   rec.ai.points.map((p,i)=>'<div class="at-pt '+p.kind+(drop.includes(i)?' off':'')+'"><b>'+KD[p.kind]+'</b><p><span lang="en">'+e(p.quote)+'</span> → <strong lang="en">'+e(p.better)+'</strong></p><p class="at-note">'+e(p.why)+'</p>'+(drop.includes(i)?'<p class="at-note">この指摘は使いません。</p>':'<button type="button" class="at-s" data-drop="'+t.id+':'+i+'">この指摘はちがう</button>')+'</div>').join('')+
   (edit===t.id?'<input type="text" id="atEdit" aria-label="正しく直した英文" value="'+e(x.said)+'"><div class="at-row">'+btn('editok','これに直す','',' data-id="'+t.id+'"')+btn('editno','やめる',true)+'</div>':'<button type="button" class="at-s" data-edit="'+t.id+'">聞き取りがちがう・直す</button>')+'</div>';}).join('')+'</section>'+
- '<section class="card"><h2>復習に入れる候補</h2>'+(cs.length?'<ul style="margin:0;padding-left:1.2rem;line-height:1.7">'+cs.map(c=>'<li><b lang="en">'+e(c.name)+'</b>'+(c.target?'：ユニット01の教材で、明日から練習':'：合う教材がないので、下で作る')+(talk.added.includes(c.key)?'　<em>入れました（見本）</em>':'')+'</li>').join('')+'</ul>'+(cs.some(c=>!talk.added.includes(c.key))?'<div style="height:.6rem"></div>'+btn('add','候補を復習に入れる（見本）'):''):'<p style="margin:0">いまはありません。</p>')+'<p class="at-note">はっきりした誤りだけ、1回の会話で3つまで。別の言い方の提案は入れません。上で「ちがう」とした指摘は外れます。見本なので、実際の復習には入りません。</p></section>'+
- (cs.length?'<section class="card"><h2>自分用の問題</h2>'+(mats.length?mats.map((m,i)=>'<div class="at-turn"><b lang="en">'+e(m.m.en)+'</b><p style="margin:.2rem 0">'+e(m.m.ja)+'</p>'+(m.m.scene?'<p class="at-note">場面：'+e(m.m.scene)+'</p>':'')+'<p class="at-note">'+(m.state==='verified'?'✓ 使えます':m.state==='stopped'?'使いません（'+e(m.no.join('・'))+'）':'確認待ち。確かめるまで、成績には使いません。')+'</p>'+(m.state==='candidate'?'<button type="button" class="at-s" data-okm="'+i+'">この問題でよい</button>':'')+'</div>').join(''):'<p class="at-note" style="margin-top:0">ちがう場面の問題を作ります。形・重なり・理由の有無を確かめ、だめなものは使いません。</p>'+btn('mat','問題を作る（見本）',true))+'</section>':''):'')+
- '<section class="card"><h2>AIの利用（見本）</h2><p style="margin:0">今月 <b>0円</b> / 3,000円</p><p class="at-note">つないだあとは、ここに推定の料金を出します。80%で知らせ、上限の手前でAIだけ止めます。</p></section><div class="at-row">'+btn('again','もう一度',true)+'<a class="btn" href="learning-course.html?mode=speaking&amp;unit=u01">終わる</a></div>';
+ '<section class="card"><h2>復習に入れる候補</h2>'+(cs.length?'<ul style="margin:0;padding-left:1.2rem;line-height:1.7">'+cs.map(c=>'<li><b lang="en">'+e(c.name)+'</b>'+(c.target?'：ユニット01の教材で、明日から練習':'：合う教材がないので、下で作る')+(talk.added.includes(c.key)?'　<em>入れました（見本）</em>':'')+(real&&c.target?'　<a href="learning-course.html?mode=expression&amp;stage=build&amp;unit=u01">いま練習する</a>':'')+'</li>').join('')+'</ul>'+(!real&&cs.some(c=>!talk.added.includes(c.key))?'<div style="height:.6rem"></div>'+btn('add','候補を復習に入れる（見本）'):''):'<p style="margin:0">いまはありません。</p>')+'<p class="at-note">はっきりした誤りだけ、1回の会話で3つまで。別の言い方の提案は入れません。上で「ちがう」とした指摘は外れます。'+(real?'復習への登録は、まだできません（記録の形を決めてから入れます）。':'見本なので、実際の復習には入りません。')+'</p></section>'+
+ (cs.length?'<section class="card"><h2>自分用の問題</h2>'+(mats.length?mats.map((m,i)=>'<div class="at-turn"><b lang="en">'+e(m.m.en)+'</b><p style="margin:.2rem 0">'+e(m.m.ja)+'</p>'+(m.m.scene?'<p class="at-note">場面：'+e(m.m.scene)+'</p>':'')+'<p class="at-note">'+(m.state==='verified'?'✓ 使えます':m.state==='stopped'?'使いません（'+e(m.no.join('・'))+'）':'確認待ち。確かめるまで、成績には使いません。')+'</p>'+(m.state==='candidate'?'<button type="button" class="at-s" data-okm="'+i+'">この問題でよい</button>':'')+(A.usable(m)?'<button type="button" class="at-s" data-quiz="'+i+'">英語で言う練習</button>':'')+'</div>').join(''):'<p class="at-note" style="margin-top:0">ちがう場面の問題を作ります。形・重なり・理由の有無を確かめ、だめなものは使いません。</p>'+btn('mat',real?'問題を作る':'問題を作る（見本）',true,wait?' disabled':''))+(quiz!==null&&mats[quiz.i]?'<div class="at-err"><p class="at-note" style="margin-top:0">'+e(mats[quiz.i].m.scene)+'</p><b>'+e(mats[quiz.i].m.ja)+'</b>'+(quiz.open?'<p lang="en"><b>'+e(mats[quiz.i].m.en)+'</b></p><p class="at-note">'+e(mats[quiz.i].m.why)+'</p><button type="button" class="at-s" data-a="qsay">🔊 聞く</button> <button type="button" class="at-s" data-a="qend">閉じる</button>':'<p class="at-note">声に出してから、答えを見てください。</p><button type="button" class="at-s" data-a="qopen">答えを見る</button>')+'</div>':'')+'</section>':''):'')+
+ (real&&talk.turns.length?'<section class="card"><h2>会話の文字</h2><p style="margin:0 0 .6rem">'+(kept?'この端末に残しました。':'<b>残さない</b>（この画面を閉じると消えます）')+'</p>'+btn('keep',kept?'残すのをやめる':'この端末に残す',true)+'</section>':'')+
+ (real?'':'<section class="card"><h2>AIの利用（見本）</h2><p style="margin:0">今月 <b>0円</b> / 3,000円</p><p class="at-note">つないだあとは、ここに推定の料金を出します。80%で知らせ、上限の手前でAIだけ止めます。</p></section>')+'<div class="at-row">'+btn('again','もう一度',true)+'<a class="btn" href="learning-course.html?mode=speaking&amp;unit=u01">終わる</a></div>';
 }
 box.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.set&&d.v!==undefined){set[d.set]=d.set==='text'?d.v==='true':d.set==='min'?Number(d.v):d.v;const y=scrollY;setup();scrollTo(0,y);return;}
- if(d.fail!==undefined){fail=d.fail;setup();box.querySelector('details').open=true;return;}
+ if(d.fail!==undefined){fail=d.fail;setup();document.getElementById('atFail').open=true;return;}
+ if(d.use!==undefined){use=d.use==='1';setup();return;}
+ if(d.del){K.remove(d.del);setup();return;}
+ if(d.quiz!==undefined){quiz={i:Number(d.quiz),open:false};review();return;}
  const el=document.getElementById('atDraft');if(el)draft=el.value;
  if(d.say){const t=talk.turns.find(x=>x.id===d.say);EA.speak(t.text,'en-US');return;}
- if(d.ja){openJa[d.ja]=!openJa[d.ja];live();return;}if(d.en){openEn[d.en]=true;live();return;}
- if(d.drop){const i=d.drop.lastIndexOf(':'),id=d.drop.slice(0,i);talk.evals[id]=A.fix(talk.evals[id],{drop:[Number(d.drop.slice(i+1))]},Date.now());mats=[];review();return;}
+ if(d.ja){openJa[d.ja]=!openJa[d.ja];live();return;}if(d.en){openEn[d.en]=true;lines?liveReal():live();return;}
+ if(d.drop){const i=d.drop.lastIndexOf(':'),id=d.drop.slice(0,i);talk.evals[id]=A.fix(talk.evals[id],{drop:[Number(d.drop.slice(i+1))]},Date.now());mats=[];quiz=null;if(kept)K.save(talk);review();return;}
  if(d.edit){edit=d.edit;review();document.getElementById('atEdit')?.focus();return;}
  if(d.okm!==undefined){mats[d.okm]=A.approve(mats[d.okm],'本人');review();return;}
  const a=d.a||d.act;
- if(a==='start')start();else if(a==='send')send();else if(a==='hint'){hint=!hint;live();}else if(a==='end')end();else if(a==='resume')resume();else if(a==='again')setup();
+ if(real(a))return;
+ if(a==='start')start();else if(a==='send')send();else if(a==='hint'){hint=!hint;live();}else if(a==='end')end();else if(a==='resume')resume();else if(a==='again'){err='';run++;setup();}
  else if(a==='mic')V.toggle('atDraft',b,v=>{draft=v;},{continuous:true});
  else if(a==='editno'){edit=null;review();}
- else if(a==='editok'){const v=document.getElementById('atEdit').value.trim(),id=d.id;edit=null;if(v&&v!==talk.evals[id].said){const n=A.checkEval(M.evaluate(v),v,T).value,old=talk.evals[id];talk.evals[id]=A.fix(Object.assign({},old),{said:v,states:n.states,drop:old.ai.points.map((p,i)=>v.toLowerCase().includes(p.quote.toLowerCase())?-1:i).filter(i=>i>=0)},Date.now());mats=[];}review();}
+ else if(a==='editok'){const v=document.getElementById('atEdit').value.trim(),id=d.id;edit=null;if(v&&v!==talk.evals[id].said){const n=A.checkEval(M.evaluate(v),v,T).value,old=talk.evals[id];talk.evals[id]=A.fix(Object.assign({},old),{said:v,states:n.states,drop:old.ai.points.map((p,i)=>hasWords(v,p.quote)?-1:i).filter(i=>i>=0)},Date.now());mats=[];}review();}
  else if(a==='add'){const r=A.register(talk,cands());talk=r.talk;review();}
  else if(a==='mat'){const have=D.units[0].targets.flatMap(t=>t.examples.map(q=>q.en));mats=M.material(cands().map(c=>c.target||'other')).map(m=>A.material(m,have));review();}
 });
 window.addEventListener('pagehide',()=>V.cancel());
+// 本物のAIのときだけの操作。扱ったら true
+function real(a){
+ if(a==='link'){form={url:document.getElementById('atUrl').value,code:document.getElementById('atCode').value};tell='確認しています…';setup();K.register(form.url,form.code).then(()=>{form={url:'',code:''};use=true;tell='登録できました。';setup();},x=>{tell=x.message;setup();});return true;}
+ if(a==='unlink'){if(confirm('この端末で、AIにつなぐのをやめますか？（残した会話と学習の記録は消えません）')){K.unlink();use=false;bill=null;tell='';setup();}return true;}
+ if(a==='bill'){tell='確認しています…';const show=()=>{setup();const x=document.getElementById('atLink');if(x)x.open=true;};show();K.usage().then(r=>{bill=r;tell='';show();},x=>{tell=x.message;show();});return true;}
+ if(a==='mute'){muted=!muted;lines?.mute(muted);liveReal();return true;}if(a==='hang'){lines?.stop();return true;}
+ if(a==='regrade'){gradeReal();return true;}if(a==='keep'){kept=!kept;if(kept){if(!K.save(talk)){kept=false;err='端末に保存できませんでした。';}}else K.remove(talk.id);review();return true;}
+ if(a==='qopen'){quiz.open=true;review();return true;}if(a==='qend'){quiz=null;review();return true;}if(a==='qsay'){EA.speak(mats[quiz.i].m.en,'en-US');return true;}
+ if(!isReal())return false;
+ const my=run,go=(t,p,done)=>{wait=t;err='';review();p.then(r=>{if(my!==run)return;wait='';done(r);if(kept)K.save(talk);review();},x=>{if(my!==run)return;wait='';err=x.message;review();});};
+ if(a==='mat'){const have=D.units[0].targets.flatMap(t=>t.examples.map(q=>q.en)),cs=cands();if(wait||!cs.length)return true;go('問題を作っています…',K.run('material',{points:cs.map(c=>({target:c.target||c.better,better:c.better,why:c.why})),avoid:have.slice(0,40)}),r=>{mats=r.items.map(m=>A.material(m,have));});return true;}
+ if(a==='editok'){const v=document.getElementById('atEdit').value.trim(),id=box.querySelector('[data-a=editok]').dataset.id,old=talk.evals[id];edit=null;if(!v||!old||v===A.effective(old).said||wait){review();return true;}go('直した文を見ています…',K.run('eval',{said:v,targets:TG}),n=>{const drop=old.ai.points.map((p,i)=>hasWords(v,p.quote)?-1:i).filter(i=>i>=0);talk.evals[id]=A.fix(Object.assign({},old),{said:v,states:n.states,drop},Date.now());mats=[];quiz=null;});return true;}
+ return false;
+}
 setup();EA.updateStreakBadge();
 })();
 </script>

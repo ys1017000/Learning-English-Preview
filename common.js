@@ -4047,7 +4047,7 @@
   function buildBackup() {
     return {
       app: BACKUP_APP_ID,
-      version: 14,   // v14: 学習時間(study)を追加 / v13: 設定(settings)・復習ページ(review)・共通の学習記録(ledger)を追加 / v12: 練習ページごとの記録(practice)と旧コースの発話復習(courses内)を追加 / v11: 瞬発カードの記録(courses内)を追加 / v10: 学習コースの記録(courses)を追加 / v6: 英語日記に翻訳の参考(ref)を追加 / v7: DMノート(dmNotes)を追加 / v8: お題で話す(talks)を追加 / v9: 型練習の記録(patterns)を追加
+      version: 15,   // v15: 学習記録(ledger)の中に、聞き取れなかった理由(y)と飛ばした理由(skip)を追加 / v14: 学習時間(study)を追加 / v13: 設定(settings)・復習ページ(review)・共通の学習記録(ledger)を追加 / v12: 練習ページごとの記録(practice)と旧コースの発話復習(courses内)を追加 / v11: 瞬発カードの記録(courses内)を追加 / v10: 学習コースの記録(courses)を追加 / v6: 英語日記に翻訳の参考(ref)を追加 / v7: DMノート(dmNotes)を追加 / v8: お題で話す(talks)を追加 / v9: 型練習の記録(patterns)を追加
       exportedAt: new Date().toISOString(),
       data: getStoreRaw(),
       customPhrases: getCustomPhrases(),
@@ -5440,7 +5440,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v197-p10';
+  const APP_VERSION = 'v197-p11';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
