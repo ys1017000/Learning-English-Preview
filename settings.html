@@ -243,13 +243,14 @@
     function render() {
       const c = G.compare(today());
       const lead = '<p class="muted">ユニット01の学習コースと瞬発カードの答えを、新しい形でも記録しています。いまの記録・復習の順番は変わりません。</p>';
-      if (c.none) { box.innerHTML = lead + '<p>まだ始まっていません。ユニット01を1問練習すると始まります。</p>'; return; }
+      if (c.none) { box.innerHTML = lead + '<p>まだ始まっていません。ユニット01を1問練習すると始まります。</p><p><a class="btn btn-secondary" href="learning-progress.html">切り替えたあとの画面を見る（見本）</a></p>'; return; }
       if (c.broken) { box.innerHTML = lead + '<p>⚠ ' + EA.esc(c.why) + '。いまの記録と練習には影響ありません。</p>'; return; }
       const d = new Date(c.since * 86400000), same = c.course.old === c.course.now && c.flash.old === c.flash.now;
       const g = Object.keys(G.ABILITY).filter(k => c.growth[k] && c.growth[k].n).map(k => { const x = c.growth[k]; return row(G.ABILITY[k], pct(x.rate) + '（' + x.ok + '/' + x.n + '）' + (k === 'speed' || x.tn ? '<br><small class="muted">' + (x.tn ? '計った' + x.tn + '回：目標の時間内 ' + pct(x.inTime) + '・真ん中 ' + x.sec.toFixed(1) + '秒' : '時間は未計測') + '</small>' : '')); }).join('');
       box.innerHTML = lead + '<p>' + (same ? '✅ いまの記録と同じ回数が入っています。' : '⚠ 回数がちがいます。この画面のスクリーンショットを送ってください。') + '</p>' +
         row('始めた日', (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日') + row('コースの答え（いま／新しい）', c.course.old + ' / ' + c.course.now) + row('瞬発カードの答え（いま／新しい）', c.flash.old + ' / ' + c.flash.now) +
         row('今日の復習（いま／新しい）', c.due.old + ' / ' + c.due.now) + '<p class="muted">今日の復習は数え方がちがうので、同じ数にはなりません。</p>' + row('大きさ', Math.ceil(c.size / 1024) + 'KB') +
+        '<p style="margin:0.9rem 0 0;"><a class="btn btn-secondary" href="learning-progress.html">切り替えたあとの画面を見る（見本）</a></p>' +
         (g ? '<h3 style="margin:0.9rem 0 0.2rem;">この4週間：初めて自力で言えた・正解した割合</h3>' + g + '<p class="muted">瞬発カードの「言えた」は自己申告です。計った時間とは分けています。</p>' : '');
     }
     window.addEventListener('ea:backup-imported', render); render();

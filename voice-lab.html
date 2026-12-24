@@ -41,6 +41,8 @@ button{font-weight:700;cursor:pointer}button.go{background:#6fb584;color:#08170f
   <div class="r r2"><div><label for="tb">Bは、Aとくらべて</label><select id="tb"><option>未回答</option><option>同じ</option><option>音が小さい</option><option>雑音がある</option><option>小さくて雑音もある</option><option>聞こえない</option></select></div><div><label for="tc">Cは、Aとくらべて</label><select id="tc"><option>未回答</option><option>同じ</option><option>音が小さい</option><option>雑音がある</option><option>始まりが切れる</option><option>聞こえない</option></select></div></div></section>
 <section><h2>検証4　電池と処理の負荷（5分）</h2><p class="s">画面をつけたまま5分間、マイクを開いて待ちます。iPhoneは電池の残りをページが読めないので、始めと終わりの％を自分で見てください。</p>
   <p id="ld">—</p><div class="r"><button class="go" id="ldGo">5分はかる</button></div></section>
+<section><h2>検証5　瞬発カードと同じ流れ</h2><p class="s">6枚。時間が来ても、話している途中なら言い終わるまで待ってから答えを出します（長くても5秒）。答えの前にマイクを閉じ、読み上げます。</p>
+  <div class="big" id="fq" aria-live="polite">「始める」を押してください</div><p class="s" id="fs"></p><div class="r" id="fb"></div></section>
 <section><h2>結果</h2><textarea id="out" readonly aria-label="結果"></textarea><div class="r"><button id="copy">結果をコピー</button></div></section>
 </main>
 <script>
@@ -62,7 +64,17 @@ function makeDetector(o) {
     times() { return { start: startAt, end: last, now: t }; }
   };
 }
-const $ = i => document.getElementById(i), R = { q: [], fp: [], ld: '' };
+/* 答えを出す時を決める部品（時間とイベントだけを受け取る）。limit＝制限時間、extra＝話している間に待つ上限。
+   時間が来たとき、話していなければすぐ出す。話していれば、言い終わるか上限で出す。検知できなくても、必ず制限時間で出る */
+function makeGate(o) {
+  let on = false, start = null, end = null, why = null;
+  return {
+    event(ev, t) { if (why) return; if (ev === 'start') { on = true; end = null; if (start == null) start = t; } if (ev === 'end') { on = false; end = t; } },
+    tick(now) { if (why) return why; if (now < o.limit) return null; if (!on) why = end != null && end > o.limit ? 'said' : 'time'; else if (now >= o.limit + o.extra) why = 'max'; return why; },
+    get result() { return { start, end, why, late: start != null && start > o.goal }; }
+  };
+}
+const $ = i => document.getElementById(i), R = { q: [], fp: [], ld: '', f: [] };
 let S = null;   // いま開いているマイク
 const opt = () => ({ margin: Number($('sens').value), gap: Number($('gap').value) });
 async function open(onEvent) {
@@ -107,6 +119,26 @@ async function qGo() {
 }
 function ask(g) { btns($('qb'), ['合っている', '話す前に反応した', '話し始めが遅い', '途中で切れた', '言い終わっても止まらない'].map((x, i) => [x, () => rate(x, g), i ? '' : 'go'])); }
 function rate(x, g) { close(); R.q.push({ n: qi + 1, env: $('env').value, m: $('sens').value, gap: $('gap').value, s: g ? g.s.toFixed(1) : '-', e: g ? g.e.toFixed(1) : '-', x }); qi++; draw(); qReady(); }
+/* 検証5 */
+const FQ = [['かたまり', '私に写真を送る', 'send me a photo', 3, 3], ['かたまり', 'コーヒーを淹れる', 'make some coffee', 3, 3], ['基本文', '駅に迎えに行くね。', "I'll pick you up at the station.", 5, 5], ['基本文', '明日知らせるね。', "I'll let you know tomorrow.", 5, 5], ['応用文', '着いたら写真を送ってね。', 'Send me a photo when you get there.', 7, 5], ['応用文', '休みが取れたら、チケットを買うよ。', "I'll buy a ticket if I can get the day off.", 7, 5]];
+let fi = 0;
+const WHY = { said: '言い終わるまで待った', time: '時間で出した', max: '上限の5秒まで待って出した', tap: '自分で答えを見た' };
+function fReady() { if (fi >= FQ.length) { $('fq').textContent = '6枚おわり'; $('fs').textContent = ''; btns($('fb'), [['もう一度', () => { fi = 0; fReady(); }]]); return; } $('fq').textContent = (fi + 1) + ' / 6'; $('fs').textContent = ''; btns($('fb'), [[fi ? '次へ' : '始める', fGo, 'go']]); }
+async function fGo() {
+  const [kind, ja, en, sec, goal] = FQ[fi]; btns($('fb'), []); $('fq').textContent = '周りの音をはかっています…'; let g = null, t0 = 0, lp = null, done = false;
+  const finish = why => {
+    if (done) return; done = true; clearInterval(lp); const r = g.result, shown = (performance.now() - t0) / 1000; close(); $('fq').textContent = en;
+    $('fs').textContent = '話し始め ' + (r.start == null ? '分からない（未計測）' : (r.start / 1000).toFixed(1) + '秒（目安' + goal + '秒）') + '／答えが出た ' + shown.toFixed(1) + '秒／' + WHY[why];
+    setTimeout(() => say(en), 250);   // マイクを閉じてから読む
+    const rec = x => () => { R.f.push({ n: fi + 1, kind, s: r.start == null ? '-' : (r.start / 1000).toFixed(1), a: shown.toFixed(1), why: WHY[why], x }); fi++; draw(); fReady(); };
+    btns($('fb'), [['ちょうどよかった', rec('よい'), 'go'], ['話している途中で出た', rec('途中で出た')], ['待ちすぎた', rec('待ちすぎ')], ['声が小さい・聞こえない', rec('読み上げが変')]]);
+  };
+  const m = await open((ev, t) => {
+    if (ev === 'ready') { t0 = performance.now(); g = makeGate({ limit: sec * 1000, extra: 5000, goal: goal * 1000 }); $('fq').textContent = ja; $('fs').textContent = kind + '・' + sec + '秒'; btns($('fb'), [['答えを見る', () => finish('tap'), 'go']]); lp = setInterval(() => { if (S !== m) { clearInterval(lp); if (!done) fReady(); return; } const w = g.tick(performance.now() - t0); if (w) finish(w); }, 50); }
+    if (g && ev === 'start') g.event('start', performance.now() - t0 - 150); if (g && ev === 'end') g.event('end', performance.now() - t0 - opt().gap);
+  });
+  if (!m) fReady();
+}
 /* 検証2 */
 $('fpGo').onclick = async () => {
   let c = 0; const m = await open(ev => { if (ev === 'start') { c++; $('fp').textContent = '反応 ' + c + '回'; } }); if (!m) return; $('fp').textContent = 'はかっています…（反応 0回）';
@@ -114,7 +146,7 @@ $('fpGo').onclick = async () => {
 };
 /* 検証3 */
 const TTS = "I'll send you a photo when I get there.";
-function say() { const y = window.speechSynthesis; if (!y) { $('msg').textContent = '読み上げを使えません。'; return; } y.cancel(); const u = new SpeechSynthesisUtterance(TTS); u.lang = 'en-US'; const v = y.getVoices().filter(v => /^en[-_]US/i.test(v.lang) && v.localService)[0]; if (!v) { $('msg').textContent = '端末に入っている英語の声が見つかりません。もう一度押してみてください。'; if (y.getVoices().length) return; } else u.voice = v; u.onend = u.onerror = () => { if (S && S.tts) close(); }; y.speak(u); }
+function say(text) { const y = window.speechSynthesis; if (!y) { $('msg').textContent = '読み上げを使えません。'; return; } y.cancel(); const u = new SpeechSynthesisUtterance(typeof text === 'string' ? text : TTS); u.lang = 'en-US'; const v = y.getVoices().filter(v => /^en[-_]US/i.test(v.lang) && v.localService)[0]; if (!v) { $('msg').textContent = '端末に入っている英語の声が見つかりません。もう一度押してみてください。'; if (y.getVoices().length) return; } else u.voice = v; u.onend = u.onerror = () => { if (S && S.tts) close(); }; y.speak(u); }
 document.querySelectorAll('[data-tts]').forEach(b => { b.onclick = async () => { const k = b.dataset.tts; close(); if (k === 'off') return say(); const m = await open(() => {}); if (!m) return; if (k === 'on') { m.tts = true; setTimeout(say, 700); } else setTimeout(() => { close(); say(); }, 1000); }; });
 /* 検証4 */
 $('ldGo').onclick = async () => {
@@ -126,9 +158,9 @@ $('ldGo').onclick = async () => {
     const b1 = await bat(), t = LEN + '秒：1回の計算 ' + (m.cost / m.n).toFixed(2) + 'ミリ秒／遅れ ' + m.late + '回／' + m.n + '回測定／電池 ' + (b0 == null ? 'ページから読めない（自分で確認）' : b0 + '%→' + b1 + '%'); close(); $('ld').textContent = t; R.ld = t; draw();
   }, 1000);
 };
-function draw() { const ok = R.q.filter(x => x.x === '合っている').length; $('out').value = ['発話検知の試作', navigator.userAgent, '検証1：' + ok + '/' + R.q.length + ' 合っている'].concat(R.q.map(x => [x.n, x.env, '感度' + x.m, '待ち' + x.gap, x.s, x.e, x.x].join(' / ')), '検証2：' + (R.fp.join('、') || '未'), '検証3：B=' + $('tb').value + '／C=' + $('tc').value, '検証4：' + (R.ld || '未')).join('\n'); }
-$('tb').onchange = $('tc').onchange = draw; $('stop').onclick = () => { close(); qReady(); };
+function draw() { const ok = R.q.filter(x => x.x === '合っている').length; $('out').value = ['発話検知の試作', navigator.userAgent, '検証1：' + ok + '/' + R.q.length + ' 合っている'].concat(R.q.map(x => [x.n, x.env, '感度' + x.m, '待ち' + x.gap, x.s, x.e, x.x].join(' / ')), '検証2：' + (R.fp.join('、') || '未'), '検証3：B=' + $('tb').value + '／C=' + $('tc').value, '検証4：' + (R.ld || '未'), '検証5：' + (R.f.length ? '' : '未')).concat(R.f.map(x => [x.n, x.kind, '話し始め' + x.s, '答え' + x.a, x.why, x.x].join(' / '))).join('\n'); }
+$('tb').onchange = $('tc').onchange = draw; $('stop').onclick = () => { close(); qReady(); fReady(); };
 $('copy').onclick = async e => { draw(); try { await navigator.clipboard.writeText($('out').value); e.target.textContent = 'コピーしました'; } catch (x) { $('out').select(); e.target.textContent = '上の文を選んでコピーしてください'; } };
-document.addEventListener('visibilitychange', () => { if (document.hidden) { close(); qReady(); } }); addEventListener('pagehide', close);
-draw(); qReady();
+document.addEventListener('visibilitychange', () => { if (document.hidden) { close(); qReady(); fReady(); } }); addEventListener('pagehide', close);
+draw(); qReady(); fReady();
 </script></body></html>

@@ -27,7 +27,8 @@
     if (s.since === null) s.since = e.day;
     const ms = Number.isFinite(e.ms) && e.ms >= 0 ? Math.round(e.ms) : null;
     const row = { id, d: e.day, k: e.item, a: e.ab, f: e.form, q: e.q, r: e.r, m: e.src };
-    if (e.first) row.c = 1; if (e.hint) row.h = 1; if (e.guess) row.g = 1; if (e.alt) row.x = 1; if (e.self) row.s = 1; if (e.slow) row.w = 1; if (ms !== null) row.t = ms;
+    if (e.first) row.c = 1; if (e.hint) row.h = 1; if (e.guess) row.g = 1; if (e.alt) row.x = 1; if (e.self) row.s = 1; if (e.slow) row.w = 1; if (ms !== null) row.t = ms; if (e.cause) row.y = e.cause;   // y＝聞き取れなかった原因 [目安, 本人が直したもの]。切り替えるまで入らない
+    
     s.log.push(row);
     const own = !!e.first && !e.hint && !e.guess && !e.alt, win = e.r === 1 && own;
     const target = TARGET[e.form], inTime = ms === null || !target ? null : ms <= target ? 1 : 0;
@@ -240,11 +241,16 @@
     else { s = JSON.parse(JSON.stringify(inc)); s.dev = newId(); s.seq = 0; }                     // 別の端末として数え始める（集計は残る）
     return save(rebase(s));
   }
+  // 本人が原因を直したとき：目安は残し、直したものを別に入れる。切り替え前（learning-next.js の SAVE_CAUSE が false）は何もしない
+  function setCause(id, guess, fixed) {
+    if (!w.LEARNING_NEXT || w.LEARNING_NEXT.SAVE_CAUSE !== true) return false;
+    const s = load(); if (!s) return false; const x = s.log.find(v => v.id === id); if (!x) return false; x.y = [guess || '', fixed || '']; return save(s);
+  }
   function tally(s, src) { s.cnt = s.cnt || {}; s.cnt[src] = (s.cnt[src] || 0) + 1; }
   // 画面用：記録して、照合の回数も進める
   function log(targets, e, src) {
     try { const s = open(targets, e.day); if (!s) return false; add(s, e); if (src === 'c' || e.first) tally(s, src); trim(s, e.day); return save(s); }
     catch (err) { last = { ok: false, why: '記録帳に書けませんでした（' + (err && err.message) + '）' }; return false; }
   }
-  w.LEARNING_LEDGER = { KEY, STEPS, ABILITY, TARGET, empty, add, trim, mastered, status, due, growth, median, valid, load, save, seed, open, log, fromCourse, fromFlash, compare, merge, restore, weekOf, last: () => last };
+  w.LEARNING_LEDGER = { KEY, STEPS, ABILITY, TARGET, empty, add, trim, mastered, status, due, growth, median, valid, load, save, seed, open, log, fromCourse, fromFlash, compare, merge, restore, setCause, weekOf, last: () => last };
 })(typeof window !== 'undefined' ? window : globalThis);

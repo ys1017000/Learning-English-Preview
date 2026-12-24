@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#142f20"><meta name="robots" content="noindex">
+<title>【Preview】学習のようす（見本）</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="common.css?v=26">
+<!-- 切り替えたあとの画面の見本（設計 C-25 段階3・4 の準備）。記録帳を読むだけで、復習の順番も記録も変えない -->
+<style>
+.pg h1{font-size:1.2rem;margin:0}.pg h2{font-size:1.05rem;margin:0 0 .4rem}.pg .card{padding:1rem;margin-bottom:.85rem}.pg-top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.8rem}.pg-top a{font-size:.85rem;color:var(--primary)}
+.pg-note{font-size:.82rem;color:var(--text-muted);line-height:1.6;margin:.4rem 0}.pg-tag{display:inline-block;font-size:.72rem;font-weight:700;border:1px solid var(--primary);color:var(--primary);border-radius:99px;padding:.05rem .55rem;margin-left:.4rem;vertical-align:middle}
+.pg-ab{padding:.6rem 0;border-top:1px solid var(--border)}.pg-ab div:first-child{display:flex;justify-content:space-between;gap:.6rem}.pg-ab small{color:var(--text-muted);font-size:.78rem}
+.pg-bar{display:flex;height:9px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.12);margin:.35rem 0}.pg-bar i{display:block;background:var(--primary)}.pg-bar i+i{opacity:.4}
+.pg-list{margin:0;padding-left:1.3rem;line-height:1.75;font-size:.9rem}.pg-key{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.76rem;color:var(--text-muted)}.pg-key span::before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:3px;background:var(--primary);margin-right:.35em;vertical-align:-.05em}.pg-key .b::before{opacity:.4}.pg-key .c::before{background:rgba(255,255,255,.2)}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="logo">心をつなぐ英語表現 <span style="font-size:.65rem;font-weight:700;color:#fff;background:#b45309;padding:.2rem .45rem;border-radius:999px;">PREVIEW</span></a><span id="streakBadge" class="streak-badge">🔥 0日連続学習</span></header>
+<main class="container pg"><div class="pg-top"><h1>学習のようす<span class="pg-tag">見本</span></h1><a href="settings.html">設定へ</a></div><div id="pgBody"></div></main>
+<script src="common.js?v=109"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-engine.js"></script><script src="learning-ledger.js"></script><script src="learning-next.js"></script>
+<script>
+(function(){
+'use strict';
+const N=window.LEARNING_NEXT,G=window.LEARNING_LEDGER,L=window.LEARNING_COURSE,D=window.LEARNING_COURSE_DATA,e=EA.esc,box=document.getElementById('pgBody'),day=L.today();
+let demo=new URLSearchParams(location.search).get('demo')==='1';
+const nameOf=k=>{const i=k.lastIndexOf('|'),id=k.slice(4,i),g=D.coreById(id),s=id.startsWith('sound-')&&D.sounds.find(q=>q.feature===id.slice(6));return s?s.name:g?g.en:D.byId(id)?.en||id;};
+// 例のデータ：この画面の中だけで作る（保存しない）
+function sample(){
+ const s=G.empty(),goal=N.goals(),form={mean:'mean',nuance:'nuance',form:'order',listen:'listen',speed:'basic',apply:'scene'};let x=11;const rnd=()=>(x=(x*1664525+1013904223)>>>0)/4294967296;
+ Object.keys(form).forEach((ab,n)=>goal[ab].forEach((it,i)=>{if(i%6===n%6)return;[75,74,71,64,50,20,6,1].forEach((d,j)=>{if(j>7-(i%5))return;const ok=rnd()<(ab==='listen'?.55:.88);G.add(s,{day:day-d-(i%2),item:it,ab,form:form[ab],q:it.slice(4)+'-'+j,r:ok?1:0,first:true,ms:ab==='speed'?1500+Math.floor(rnd()*4500):undefined,src:'demo'});});}));
+ return s;
+}
+const rank=['失敗の翌日','期限を過ぎた','今日','苦手'];
+function render(){
+ const raw=G.load(),s=demo?sample():raw;
+ const head='<section class="card"><p style="margin:0"><b>切り替えたあとに出す予定の画面です。</b>いまの復習の順番と記録は変わりません。</p><p class="pg-note">比較の期間（1〜2週間）が終わったら、結果を見て切り替えるか決めます。</p><div class="lc-actions"><button type="button" class="btn btn-secondary" id="pgDemo">'+(demo?'自分の記録で見る':'例のデータで見る')+'</button></div>'+(demo?'<p class="pg-note">いまは例の数字です。保存していません。</p>':'')+'</section>';
+ if(!s){box.innerHTML=head+'<section class="card"><p style="margin:0">'+(raw===false?'記録を読めませんでした。いまの練習には影響ありません。':'まだ記録がありません。ユニット01を練習すると、ここに出ます。「例のデータで見る」で、見た目を確かめられます。')+'</p></section>';bind();return;}
+ const r=N.rates(s),q=N.queue(s,day,12),due=G.due(s,day).length,sk=N.skips(s,day),w=N.weekly(s,day),st=id=>(L.stageInfo(['listen','fast','transfer'].includes(id)?'speaking':'expression',id,'u01')||[0,id])[1];
+ box.innerHTML=head+
+ '<section class="card"><h2>📊 力ごとの習得（ユニット01）</h2><div class="pg-key"><span>習得を確認</span><span class="b">練習中</span><span class="c">まだ評価していない</span></div>'+
+ Object.values(r).map(a=>'<div class="pg-ab"><div><b>'+e(a.name)+'</b><span>'+(a.total?Math.round(a.rate*100)+'%（'+a.done+' / '+a.total+'）':'対象外')+'</span></div>'+(a.total?'<div class="pg-bar" role="img" aria-label="'+e(a.name)+' 習得'+a.done+'、練習中'+(a.seen-a.done)+'、まだ'+(a.total-a.seen)+'"><i style="width:'+a.done/a.total*100+'%"></i><i style="width:'+Math.max(0,a.seen-a.done)/a.total*100+'%"></i></div><small>定着 '+a.stable+'・苦手 '+a.weak+'・まだ '+(a.total-a.seen)+'</small>':'<small>AIとの会話が使えるようになってから数えます</small>')+'</div>').join('')+
+ '<p class="pg-note">習得の確認＝ちがう問題で3回、2日以上、自力でできたもの。定着＝30日あけてもできたもの。全体の英語力ではなく、ユニット01の教材のうちの割合です。瞬発力は、マイクで時間を計った回だけで確かめます。</p><p style="margin:.5rem 0 0">30日あけても言えた組み合わせ：<b>'+N.stablePhrases(s)+'</b> / '+D.coreGroups.filter(g=>g.basic).length+'</p></section>'+
+ '<section class="card"><h2>🔁 今日の復習</h2>'+(q.length?'<p class="pg-note">期限の来たもの '+due+'件。切り替えると、この順番で出ます。</p><ol class="pg-list">'+q.map(x=>'<li><b lang="en">'+e(nameOf(x.k))+'</b>　'+e(N.NAMES[x.ab])+'・'+rank[x.rank]+'</li>').join('')+'</ol>':'<p style="margin:0">今日の分はありません。</p>')+'</section>'+
+ '<section class="card"><h2>✅ 飛ばしてもよい所</h2>'+(sk.length?'<ul class="pg-list">'+sk.map(x=>'<li><b>'+e(st(x.stage))+'</b>：習得ずみの'+x.ok.length+'表現を除いて、残り'+x.left+'だけ練習できます'+(x.all?'（全部飛ばせます）':'')+'</li>').join('')+'</ul>':'<p style="margin:0">いまはありません。</p>')+'<p class="pg-note">飛ばすかどうかは、自分で決めます。意味が分かっていても、話す・聞く練習は残します。最近まちがえたもの、期限の来ているものは提案しません。</p></section>'+
+ '<section class="card"><h2>📈 今週のまとめ</h2>'+(w.n?(w.changes.length?'<ul class="pg-list">'+w.changes.map(t=>'<li>'+e(t)+'</li>').join('')+'</ul>':'<p style="margin:0">先週と比べられるだけの数が、まだありません。</p>')+(w.focus?'<p style="margin:.6rem 0 0">次の重点：<b>'+e(w.focus.name)+'</b>（今週 '+Math.round(w.focus.rate*100)+'%'+(w.focus.weak?'・苦手 '+w.focus.weak+'件':'')+'）</p>':'')+(w.idle.length?'<p class="pg-note">今週まだ練習していない力：'+e(w.idle.join('・'))+'</p>':''):'<p style="margin:0">今週の記録は、まだありません。</p>')+'<p class="pg-note">同じ種類の問題どうしで、10問以上あるときだけ比べます。AIは使っていません。</p></section>';
+ bind();
+}
+function bind(){document.getElementById('pgDemo').addEventListener('click',()=>{demo=!demo;render();window.scrollTo(0,0);});}
+render();EA.updateStreakBadge();
+})();
+</script>
+</body>
+</html>
