@@ -30,7 +30,7 @@ function render(){
  const n=run?run.res.length:0,all=run?run.list.length:0,on=run&&!run.end,dis=busy||on?' disabled':'';
  box.innerHTML='<section class="card"><h2>1　文字でつなぐ</h2><p class="acx-note">試験用の英文を1つ送り、鍵・残高・添削を確かめます。声は使いません。1円未満の見込みです。</p>'+one+'<button type="button" class="btn" data-a="one"'+dis+'>文字で確かめる</button></section>'+
  '<section class="card"><h2>2　1分だけ話す</h2><p class="acx-note">1の結果が出てから進んでください。次の画面は「1分（試し）」が選ばれています。いちばん下の「AIと話す（1分）」を押します。話した時間のぶんで、9円くらいの見込みです。</p><a class="btn btn-secondary" href="ai-talk.html?try=1">1分の会話へ</a></section>'+
- '<section class="card"><h2>3　添削の正しさ（59文）</h2><p class="acx-note">試験用の文を続けて送ります。6分ほどかかります。画面を開いたままにしてください。学習の記録には入りません。</p>'+
+ '<section class="card"><h2>3　添削の正しさ（59文）</h2><p class="acx-note">試験用の文を続けて送ります。6分ほどかかります。終わるまで画面は自動で消えません。ほかのアプリに切り替えないでください。学習の記録には入りません。</p>'+
  (run?'<div class="acx-bar"><i style="width:'+Math.round(n/Math.max(1,all)*100)+'%"></i></div><p role="status" style="margin:0">'+(on?n+' / '+all+' まで終わりました':run.err?e(run.err):'終わりました')+'</p>'+(n?G.map(([k,t,goal])=>{const [a,m]=score(k);return m?'<div class="acx-row">'+(goal&&!on?(a/m*100>=goal?'✅ ':'⚠ '):'')+t+'：<b>'+a+' / '+m+'</b>'+(goal?'（目安 '+goal+'%）':'')+'</div>':'';}).join(''):'')+(on?'<button type="button" class="btn btn-secondary" data-a="stop">止める</button>':n?'<details><summary>合わなかった文を見る</summary>'+(run.list.map((c,i)=>[c,run.res[i]]).filter(([c,x])=>x&&(x.err||!pass(c,x))).map(([c,x])=>'<div class="acx-row"><b lang="en">'+e(c.said)+'</b><br><small>'+e(c.context)+'<br>期待：'+e(c.want)+'（'+e(c.why)+'）</small><br>AI：'+e(x.err||line(x))+'</div>').join('')||'<p>ありません。</p>')+'</details><p class="acx-note">下の文をコピーして、Claude とのチャットに貼ってください。鍵や個人的な情報は入っていません。</p><textarea readonly id="ckOut">'+e(report())+'</textarea><button type="button" class="btn btn-secondary" data-a="copy">コピーする</button>':''):'')+
  (on?'':'<button type="button" class="btn" data-a="eval"'+dis+'>小さいAIで試す（約5円まで）</button><button type="button" class="btn btn-secondary" data-a="evald"'+dis+'>会話と同じAIで試す（約50円まで）</button>')+'</section>';
 }
@@ -45,12 +45,13 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)),GAP=window.CK_GAP||5600;   // 1�
 async function many(job){
  window.EA_HOLD=true;   // 途中や結果の表示中に、自動の読み直しで消えないように
  busy=true;render();const me=run={job,list:[],res:[]};
+ K.stay(true);
  try{me.before=await K.usage();me.list=await K.evalset();busy=false;render();
   for(let i=0,tries=0,bad=0;i<me.list.length&&!me.stop;i++){const c=me.list[i],t=Date.now();try{me.res[i]=await K.run(job,{said:c.said,context:c.context,targets:c.targets||[]});tries=0;bad=0;}catch(x){if(['many','busy'].includes(x.code)&&tries++<3){i--;await wait(GAP*4);continue;}if(['auth','cancel','budget','credit','badkey','model','nokey'].includes(x.code))throw x;me.res[i]={err:x.message};tries=0;if(++bad>=5)throw x;}
    const y=scrollY;render();scrollTo(0,y);await wait(Math.max(0,GAP-(Date.now()-t)));}
   if(me.stop)me.err='途中で止めました。';
  }catch(x){me.err=x.message;}
- busy=false;me.end=true;try{me.after=await K.usage();}catch(x){}render();
+ K.stay(false);busy=false;me.end=true;try{me.after=await K.usage();}catch(x){}render();
 }
 box.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(a==='one')first();else if(a==='stop'){run.stop=true;b.disabled=true;}else if(a==='copy'){const t=document.getElementById('ckOut');t.select();(navigator.clipboard?.writeText(t.value)||Promise.reject()).catch(()=>document.execCommand('copy'));b.textContent='コピーしました';}else many(a);});
 render();EA.updateStreakBadge();

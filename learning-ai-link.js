@@ -27,6 +27,11 @@
     const o = await send(c.url, '/auth/options', {}), k = await ask(() => navigator.credentials.get({ publicKey: { rpId: o.rpId, challenge: un(o.challenge), allowCredentials: [{ type: 'public-key', id: un(c.id) }], userVerification: 'required', timeout: 120000 } }));
     return keep(await send(c.url, '/auth/login', { challenge: o.challenge, id: b64(k.rawId), clientData: b64(k.response.clientDataJSON), authData: b64(k.response.authenticatorData), sig: b64(k.response.signature) }));
   }
+  // 会話や試験の間、スマホの画面が自動で消えないようにする。ほかのアプリから戻ったときは、もう一度たのむ。使えない機種では何もしない
+  let awake = false, lock = null, asking = false;
+  async function hold() { if (!awake || lock || asking || !navigator.wakeLock || document.visibilityState !== 'visible') return; asking = true; try { const l = await navigator.wakeLock.request('screen'); if (!awake) l.release().catch(() => {}); else { lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; }); } } catch (e) {} asking = false; }
+  function stay(on) { awake = !!on; if (awake) hold(); else if (lock) { const l = lock; lock = null; l.release().catch(() => {}); } }
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', hold);
   const newId = p => p + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   // 通信が切れたときは、同じ番号でもう一度だけ聞く（二重に課金されない）
   async function run(job, input) { await login(); const id = newId(job), url = conf().url; try { return (await send(url, '/run', { job, id, input })).value; } catch (e) { if (e.code !== 'offline') throw e; await new Promise(r => setTimeout(r, 1500)); return (await send(url, '/run', { job, id, input })).value; } }
@@ -36,10 +41,11 @@
   async function talk(o, h) {
     await login(); const url = conf().url, id = newId('talk'); let mic, pc = null, dc = null, au = null, done = false, timer = 0, started = false; const turns = [];
     try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) { throw fail('mic'); }
-    const tidy = () => { clearTimeout(timer); mic.getTracks().forEach(t => t.stop()); try { dc && dc.close(); } catch (e) {} try { pc && pc.close(); } catch (e) {} if (au) au.srcObject = null; w.removeEventListener('pagehide', leave); };
+    const tidy = () => { stay(false); clearTimeout(timer); mic.getTracks().forEach(t => t.stop()); try { dc && dc.close(); } catch (e) {} try { pc && pc.close(); } catch (e) {} if (au) au.srcObject = null; w.removeEventListener('pagehide', leave); };
     const stop = async why => { if (done) return; done = true; mic.getTracks().forEach(t => { t.enabled = false; }); h.state('終えています…'); let r = null; try { r = await send(url, '/talk/end', { id }); } catch (e) { try { dc.send(JSON.stringify({ type: 'session.close' })); } catch (x) {} } tidy(); h.end(why, r && r.seconds); };
     const leave = () => { if (done) return; done = true; send(url, '/talk/end', { id }, { keepalive: true }).catch(() => {}); tidy(); };
     const put = (who, text) => { if (!text) return; const last = turns[turns.length - 1]; if (last && last.who === who && last.text.length + text.length < 1900) last.text += text; else turns.push({ id: id + '-' + (turns.length + 1), who, text }); h.turn(turns); };
+    stay(true);
     try {
       h.state('つないでいます…'); pc = new RTCPeerConnection(); au = new Audio(); au.autoplay = true; au.setAttribute('playsinline', ''); pc.ontrack = e => { au.srcObject = e.streams[0] || new MediaStream([e.track]); const p = au.play(); if (p) p.catch(() => {}); };
       mic.getTracks().forEach(t => pc.addTrack(t, mic)); dc = pc.createDataChannel('oai-events'); const seen = new Set();
@@ -55,6 +61,6 @@
     return { id, stop: () => stop('me'), mute: on => { mic.getTracks().forEach(t => { t.enabled = !on; }); }, get turns() { return turns; } };
   }
   const saved = () => { const a = read(TALKS); return Array.isArray(a) ? a.filter(t => t && Array.isArray(t.turns)) : []; };
-  w.LEARNING_AI_LINK = { KEY, TALKS, WHY, conf, clean, register, login, run, usage, evalset, talk, saved,
+  w.LEARNING_AI_LINK = { KEY, TALKS, WHY, conf, clean, register, login, run, usage, evalset, stay, talk, saved,
     save: t => write(TALKS, saved().filter(x => x.id !== t.id).concat([{ id: t.id, at: Date.now(), mode: t.mode, turns: t.turns, evals: t.evals }]).slice(-KEEP)), remove: id => write(TALKS, saved().filter(x => x.id !== id)), unlink: () => { pass = null; try { w.localStorage.removeItem(KEY); } catch (e) {} } };
 })(window);
