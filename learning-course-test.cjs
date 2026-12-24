@@ -140,7 +140,7 @@ assert(ui.screen.innerHTML.indexOf('表現力コース')<ui.screen.innerHTML.ind
 assert(!ui.screen.innerHTML.includes('<nav class="lc-'),'global nav CSS must not apply to course navigation');
 let nav=view('?mode=speaking&unit=u02');assert(nav.screen.innerHTML.indexOf('表現力コース')<nav.screen.innerHTML.indexOf('発話力コース'));assert(nav.screen.innerHTML.includes('mode=speaking&unit=u02" aria-current="page"'));
 // v195-p4：場面の上書き（よく使う組み合わせの90文）・12表現の解説（型・大事・どこでも・注意・音のつながり）
-{const S=ctx.window.LEARNING_COURSE_SCENES,X=ctx.window.LEARNING_COURSE_EXPLAIN;assert.equal(Object.keys(S).length,90);
+{const S=ctx.window.LEARNING_COURSE_SCENES,X=ctx.window.LEARNING_COURSE_EXPLAIN;assert.equal(Object.keys(S).length,377);for(const t of D.units[0].targets)for(const q of t.examples){assert(Object.hasOwn(S,q.id),q.id);assert(/[。？]$/.test(q.scene)&&q.scene.length<=36,q.id);}assert.equal(new Set(Object.values(S)).size,377);
  for(const g of D.coreGroups)for(const sl of g.slots){const q=D.byId(g.target).examples[sl];assert(Object.hasOwn(S,q.id),q.id);assert.equal(q.scene,S[q.id]);assert(q.sceneOriginal);}
  for(const t of D.units[0].targets){const x=X[t.id];assert(x&&x.mean&&x.pat.length,t.id);assert.equal(x.points.map(p=>p[0]).join(),'key,rule,warn');assert(x.link.length>=2&&x.link.every(l=>l[0]&&l[1]));}}
 const lv0=view('?mode=expression&stage=learn');assert(lv0.screen.innerHTML.includes('★ 大事')&&lv0.screen.innerHTML.includes('🔗 音のつながり')&&lv0.screen.innerHTML.includes('色の見方'));

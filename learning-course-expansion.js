@@ -71,7 +71,7 @@ const bank={
  listen:[['職場','I told her about the delay.','彼女に遅れについて話した。','彼女から遅れについて聞いた。','彼女に遅れるよう頼んだ。','told her about は情報伝達。'],['友人へ','He told me to wait outside.','彼は私に外で待つよう言った。','私は彼に外で待つよう言った。','彼は私が外で待っていたと話した。','tell 人 to do は指示。']],
  fast:[['相談','本当のことを彼らに伝えるべきだよ。','You should tell them the truth.'],['予定変更','彼女にはまだ新しい場所を伝えていない。','I haven’t told her the new location yet.']],
  react:[['仕事でトラブル','Does your manager know what happened?','上司は何が起きたか知っている？','Not yet. I’ll tell her about it this afternoon.','まだ。午後に彼女にそのことを話すよ。']],
- transfer:[['友人との予定が変わった','変更を誰に伝えるかと、まだ伝えていない理由を話す。','I need to tell Sam about the change. I haven’t had a chance to call yet.','サムに変更のことを話さないと。まだ電話する機会がなかったんだ。','相手と理由。'],['大切な相談','事実を正直に伝えたいと切り出し、相手の考えも聞く。','I want to tell you how I really feel. What do you think about all this?','本当の気持ちを伝えたい。このことについてどう思う？','情報や気持ちを伝える意図と相手への質問。']],
+ transfer:[['友人との予定が変わった','変更を誰に伝えるかと、まだ伝えていない理由を話す。','I need to tell Sam about the change. I haven’t had a chance to call yet.','サムに変更のことを話さないと。まだ電話する機会がなかったんだ。','相手と理由。'],['大切な相談','本当の気持ちを伝えたいと切り出し、相手の考えも聞く。','I want to tell you how I really feel. What do you think about all this?','本当の気持ちを伝えたい。このことについてどう思う？','情報や気持ちを伝える意図と相手への質問。']],
  check:[['翌日の予定','彼に集合場所を伝えてくれる？','Could you tell him where we’re meeting?']],
  contrast:[
  ['同僚に変更連絡','内容を伝達したことを強調する。',['I told her about the new deadline.','新しい締切のことを彼女に伝えた。','tell は情報を届ける。'],['I mentioned the new deadline to her.','彼女に新しい締切のことを少し話した。','mention は話題への言及。'],['I asked her about the new deadline.','彼女に新しい締切について聞いた。','ask は質問。']],
@@ -85,8 +85,8 @@ const bank={
  transfer:[['会話で誤解された','言ったことが誤解されたと感じ、伝えたかったことを説明する。','I said it was difficult, not impossible. I meant we might need more time.','難しいと言ったんだ。無理という意味じゃない。もっと時間がいるかもってこと。','言った言葉と意図を区別。'],['友人の報告を聞く','相手が言った言葉を引用し、自分がどう感じたかを話す。','She said, “Take your time.” That made me feel better.','彼女は「ゆっくりでいいよ」と言った。それで気が楽になった。','引用と自分の感想。']],
  check:[['聞き違い','彼は何と言った？','What did he say?']],
  contrast:[
- ['友人の発言を引用','言った言葉そのものを伝える。',['He said, “No problem.”','彼は「問題ないよ」と言った。','say で直接引用。'],['He told me it wasn’t a problem.','彼は私に問題ないと伝えた。','内容と聞き手に焦点。'],['He asked if there was a problem.','問題があるか聞いた。','質問を表す。']],
- ['誰かの言葉が気になる','実際に口にした表現を確認したい。',['What exactly did you say?','具体的に何と言ったの？','発した言葉を確認。'],['What exactly did you mean?','具体的にどういう意味だったの？','意図を確認。'],['What exactly did you tell him?','彼に具体的に何を伝えたの？','特定の聞き手への情報を確認。']]
+ ['友だちに「彼、何て答えたの？」と聞かれた。','彼の言葉を、そのまま引用して伝える。',['He said, “No problem.”','彼は「問題ないよ」と言った。','say で直接引用。'],['He told me it wasn’t a problem.','彼は私に問題ないと伝えた。','内容と聞き手に焦点。'],['He asked if there was a problem.','問題があるか聞いた。','質問を表す。']],
+ ['相手がぽつりと言った一言が、よく聞き取れなかった。','口にした言葉そのものを確かめる。',['What exactly did you say?','具体的に何と言ったの？','発した言葉を確認。'],['What exactly did you mean?','具体的にどういう意味だったの？','意図を確認。'],['What exactly did you tell him?','彼に具体的に何を伝えたの？','特定の聞き手への情報を確認。']]
  ]},
 'ask':{
  recall:[['友人との会話','彼女に新しい仕事のことを聞いた。','I asked her about her new job.','asked her about'],['学校','先生に試験のことを聞こう。','Let’s ask the teacher about the exam.','ask the teacher about']],
@@ -97,7 +97,7 @@ const bank={
  check:[['習い事の話','彼にレッスンについて聞いてみるよ。','I’ll ask him about the lessons.']],
  contrast:[
  ['友人のおすすめを知りたい','おすすめの店の情報を尋ねる。',['I asked her about the restaurant.','彼女にその店のことを聞いた。','about は話題・情報。'],['I asked her for a table.','彼女に席を用意してほしいと頼んだ。','for は求めるもの。'],['I asked her to book a table.','彼女に席の予約を頼んだ。','to do は行動を頼む。']],
- ['助けが必要','アドバイスを求める。',['I asked him for some advice.','彼に助言を求めた。','for はほしいもの。'],['I asked him about the advice.','彼にその助言について聞いた。','すでにある助言のことを質問。'],['I asked him to take my advice.','私の助言を聞くよう彼に頼んだ。','相手への行動依頼。']]
+ ['仕事のことで迷って、くわしい彼に相談した。','アドバイスを求めたと伝える。',['I asked him for some advice.','彼に助言を求めた。','for はほしいもの。'],['I asked him about the advice.','彼にその助言について聞いた。','すでにある助言のことを質問。'],['I asked him to take my advice.','私の助言を聞くよう彼に頼んだ。','相手への行動依頼。']]
  ]},
 'show':{
  recall:[['スマホ','その写真を見せてくれる？','Could you show me that picture?','show me'],['道案内','彼に駅への行き方を見せた。','I showed him how to get to the station.','showed him how']],
@@ -130,7 +130,7 @@ const bank={
  check:[['休日','駅に着いたら迎えに行くね。','I’ll pick you up when you get to the station.']],
  contrast:[
  ['友人が荷物を持って到着','車で迎えて一緒に移動すると明示する。',['I can pick you up outside the hotel.','ホテルの外まで迎えに行けるよ。','迎えて移動する。'],['I can meet you outside the hotel.','ホテルの外で会えるよ。','会うこと、移動は不明。'],['I can drop you off outside the hotel.','ホテルの外まで送れるよ。','送り届ける。']],
- ['家族を目的地に降ろす','送って、そこで降ろすと伝える。',["I'll drop you off at the entrance.","入口で降ろすね。","drop off は送り届ける。"],["I'll pick you up at the entrance.","入口まで迎えに行くね。","pick up は迎える。"],["I'll wait for you at the entrance.","入口で待っているね。","移動ではなく待つ。"]]
+ ['家族を、駅まで車で送っているところ。','送って、そこで降ろすと伝える。',["I'll drop you off at the entrance.","入口で降ろすね。","drop off は送り届ける。"],["I'll pick you up at the entrance.","入口まで迎えに行くね。","pick up は迎える。"],["I'll wait for you at the entrance.","入口で待っているね。","移動ではなく待つ。"]]
  ]},
 'care':{
  recall:[['ペットの世話','旅行中は犬の世話をしてくれる？','Could you take care of the dog while I’m away?','take care of'],['仕事','その予約なら自分が対応した。','I took care of the reservation.','took care of']],
@@ -288,7 +288,7 @@ D.contrasts=contrasts;D.normalise=norm;
 // 既存の比較slotと例文slotは維持。複数の自然な表現には無理に優劣を付けない。
 const compare=(target,slot,scene,goal,options)=>{
  const q=contrasts.find(x=>x.target===target&&x.slot===slot);
- Object.assign(q,{scene,goal,options:options.map(([en,ja,note,correct],id)=>({id,en,ja,note,correct}))});
+ Object.assign(q,{scene,goal,options:options.map(([en,ja,note,correct,best],id)=>({id,en,ja,note,correct,...(best===true&&correct?{best:true}:{})}))});
 };
 compare('make-food',0,'友人と夕食の話。自分で材料を加熱して料理した。','夕食を自分で作ったことを伝える。',[
  ['I made dinner.','夕食を作った。','make は準備・作成全般。料理した場合にも自然。',true],
@@ -342,17 +342,17 @@ compare('show',0,'使ったことのない機械がある。相手に実際に�
  ['Could you show me how it works?','動く仕組みを見せてくれる？','show は実演・視覚的提示を含みやすい。',true],
  ['Could you tell me how it works?','仕組みを教えてくれる？','tell は情報を言葉で伝えても成立し、実演までは明示しない。',false],
  ['Could you explain how it works?','仕組みを説明してくれる？','explain は理解できるよう説明する。実演は必須でない。',false]]);
-compare('show',1,'道を聞かれ、スマホの地図を開いて指で道順を示す。','言葉だけでなく、画面上で道順を示したい。',[
- ['Let me show you how to get there.','そこへの行き方を見せるね。','show は見せて示す。画面を見せる場面に合う。',true],
- ['Let me tell you how to get there.','そこへの行き方を教えるね。','tell は言葉による案内だけでも成立する。',false],
- ['Let me explain how to get there.','そこへの行き方を説明するね。','explain は理解できる説明。画面の提示は特に明示しない。',false]]);
+compare('show',1,'道を聞かれ、スマホの地図を開いて指で道順を示す。','これから行き方を案内すると伝える。',[
+ ['Let me show you how to get there.','そこへの行き方を見せるね。','show は見せて示す。画面を見せる場面に、いちばん合う。',true,true],
+ ['Let me tell you how to get there.','そこへの行き方を教えるね。','tell は言葉で伝える言い方。地図を見せながらでも自然。',true],
+ ['Let me look up how to get there.','そこへの行き方を調べるね。','look up は調べる。もう地図は出ているので、この場面には合わない。',false]]);
 compare('bring',0,'自分はパーティーの主催者。会場に来る友人にジュースを持ってきてほしい。','会場を到着点として、持参を頼む。',[
  ['Can you bring some juice to the party?','パーティーにジュースを持ってきてくれる？','bring は話し手・聞き手や話題の到着点への移動。',true],
  ['Can you take some juice to the party?','パーティーにジュースを持っていってくれる？','take は出発点から別の場所へ運ぶ視点。文法は正しいが主催者の迎える視点では bring が合う。',false],
  ['Can you get some juice for the party?','パーティー用にジュースを用意してくれる？','get は入手・調達。会場への持参は明示しない。',false]]);
-compare('bring',1,'自宅で留守番するあなた。外出する友人に、玄関の荷物を車へ運ぶよう頼む。','自宅から車に持っていく視点で頼む。',[
- ['Could you take this bag to the car?','この荷物を車に持っていってくれる？','今いる場所を出発点として運ぶ。',true],
- ['Could you bring this bag to the car?','この荷物を車に持ってきてくれる？','車を到着点として捉えるなら成立するが、ここでは自宅から運び出す視点。',false],
+compare('bring',1,'自宅で留守番するあなた。外出する友人に、玄関の荷物を車へ運ぶよう頼む。','荷物を車まで運んでもらうように頼む。',[
+ ['Could you take this bag to the car?','この荷物を車に持っていってくれる？','今いる場所を出発点として運ぶ。',true,true],
+ ['Could you bring this bag to the car?','この荷物を車に持ってきてくれる？','車を到着点と見る言い方。これも自然。自分も車へ行くときに、特に合う。',true],
  ['Could you get this bag from the car?','車からこの荷物を取ってきてくれる？','from は起点。移動方向が逆。',false]]);
 compare('pick-up',0,'ホテルに到着した友人。車で迎えて一緒に移動する。','待ち合わせ場所へ車で迎えに行くと伝える。',[
  ['I can pick you up outside the hotel.','ホテルの外まで迎えに行けるよ。','pick up は迎えて車などで移動する。',true],
