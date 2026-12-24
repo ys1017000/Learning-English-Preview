@@ -5438,7 +5438,7 @@
     const hadController = !!navigator.serviceWorker.controller;   // 初めて入れるときは読み直し不要
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadController || reloaded) return;
+      if (!hadController || reloaded || window.EA_HOLD) return;   // AIとの会話・確認の途中は読み直さない（次に開いた画面から新しい版）
       reloaded = true;
       location.reload();
     });
@@ -5449,7 +5449,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v197-p15';
+  const APP_VERSION = 'v197-p16';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }

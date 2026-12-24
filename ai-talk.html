@@ -10,7 +10,7 @@
 .at-mock{border:1px dashed #e0a84a;border-radius:12px;padding:.6rem .8rem;font-size:.82rem;line-height:1.55;margin:0 0 .85rem}.at-note{font-size:.82rem;color:var(--text-muted);line-height:1.6;margin:.4rem 0}
 .at-pick{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}.at-pick button,.at-seg button{border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.05);color:var(--text);font:inherit;padding:.7rem .6rem;min-height:48px;cursor:pointer;text-align:center}.at-pick b,.at-pick small{display:block}.at-pick small{color:var(--text-muted);font-size:.74rem;line-height:1.4;margin-top:.2rem}.at-pick .on,.at-seg .on{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 22%,transparent)}
 .at-seg{display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0 .8rem}.at-seg button{padding:.45rem .8rem;font-size:.84rem;border-radius:99px;min-height:42px}.at-lab{font-size:.82rem;font-weight:700;margin:.2rem 0}
-.at-log{display:grid;gap:.6rem;margin:0 0 .8rem}.at-b{max-width:88%;border-radius:16px;padding:.65rem .85rem;line-height:1.5}.at-b.ai{background:rgba(255,255,255,.08);border-bottom-left-radius:4px}.at-b.me{background:color-mix(in srgb,var(--primary) 26%,transparent);justify-self:end;border-bottom-right-radius:4px}.at-b p{margin:.25rem 0 0;font-size:.84rem;color:var(--text-muted)}.at-b .r{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.45rem}
+.at-dock{position:sticky;bottom:calc(.6rem + env(safe-area-inset-bottom,0px));z-index:5;text-align:center;box-shadow:0 -6px 24px rgba(0,0,0,.35);background:var(--bg,#142f20)}.at-dock p{margin:0}.at-dock [role=status]{font-weight:700}.at-live{overflow-anchor:none}.at-log{display:grid;gap:.6rem;margin:0 0 .8rem}.at-b{max-width:88%;border-radius:16px;padding:.65rem .85rem;line-height:1.5}.at-b.ai{background:rgba(255,255,255,.08);border-bottom-left-radius:4px}.at-b.me{background:color-mix(in srgb,var(--primary) 26%,transparent);justify-self:end;border-bottom-right-radius:4px}.at-b p{margin:.25rem 0 0;font-size:.84rem;color:var(--text-muted)}.at-b .r{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.45rem}
 .at-s{border:1px solid var(--border);border-radius:99px;background:none;color:var(--text);font:inherit;font-size:.78rem;padding:.4rem .75rem;min-height:38px;cursor:pointer}.at textarea,.at input[type=text]{width:100%;font:inherit;font-size:1rem;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,.18);color:var(--text);padding:.65rem;box-sizing:border-box}
 .at-row{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:.6rem}.at-err{border:1px solid #e0a84a;border-radius:12px;padding:.7rem .85rem;margin-bottom:.8rem;line-height:1.55}
 .at-st{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0}.at-st span{font-size:.75rem;border:1px solid var(--border);border-radius:99px;padding:.15rem .6rem}.at-pt{border-left:4px solid var(--border);padding:.2rem 0 .2rem .7rem;margin:.6rem 0}.at-pt.error{border-color:#e27d6d}.at-pt.suggest{border-color:#7cc0e8}.at-pt b{font-size:.78rem}.at-pt p{margin:.2rem 0;line-height:1.55}.at-pt.off{opacity:.5}.at-turn{border-top:1px solid var(--border);padding:.8rem 0}.at-turn:first-of-type{border-top:0}
@@ -53,15 +53,24 @@ function setup(){
 // 本物のAIとの会話
 async function startReal(){
  if(busy)return;busy=true;err=tell='';const my=++run,focus=set.mode==='unit'?TG.slice().sort(()=>Math.random()-.5).map(t=>t.en.replace(/[^\x20-\x7e]/g,' ').replace(/[^A-Za-z' /-]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean).slice(0,3):[];
- state='本人の確認をしています…';kept=false;mats=[];quiz=null;edit=null;openEn={};muted=false;talk={real:true,turns:[],id:'',st:'live',evals:{},added:[]};lines=null;from=Date.now();liveReal();
- try{const x=await K.talk({mode:set.mode,level:set.level,min:set.min,focus},{state:t=>{if(my!==run)return;state=t;from=from||Date.now();liveReal();},turn:t=>{if(my!==run)return;talk.turns=t;liveReal();},end:(why,sec)=>{if(my===run)finishReal(why,sec);}});if(my!==run){x.stop();return;}lines=x;from=Date.now();busy=false;liveReal();}
+ state='本人の確認をしています…';kept=false;mats=[];quiz=null;edit=null;openEn={};muted=false;talk={real:true,turns:[],id:'',st:'live',evals:{},added:[]};lines=null;from=Date.now();window.EA_HOLD=true;box.innerHTML='';liveReal();
+ try{const x=await K.talk({mode:set.mode,level:set.level,min:set.min,focus},{state:t=>{if(my!==run)return;state=t;from=from||Date.now();liveReal();},turn:t=>{if(my!==run)return;talk.turns=t;liveSoon();},end:(why,sec)=>{if(my===run)finishReal(why,sec);}});if(my!==run){x.stop();return;}lines=x;from=Date.now();busy=false;liveReal();}
  catch(x){busy=false;if(my!==run)return;err=x.message;setup();}
 }
+// 会話中の画面。文字が届くたびに全部を作り直すと揺れるので、変わった吹き出しの文字だけを直す（読みは、会話のあとに付ける）
+let liveWait=0;const liveSoon=()=>{if(!liveWait)liveWait=setTimeout(()=>{liveWait=0;if(talk?.real&&talk.st==='live')liveReal();},120);};
 function liveReal(){
- const el=box.querySelector('.at-log'),low=!el||innerHeight+scrollY>=document.documentElement.scrollHeight-160;
- box.innerHTML='<section class="card" style="text-align:center"><p role="status" style="margin:0"><b>'+e(state)+'</b></p><p class="at-note">'+set.min+'分たつと、自動で終わります。</p></section><div class="at-log">'+talk.turns.map(t=>'<div class="at-b '+t.who+'">'+(t.who==='me'||set.text||openEn[t.id]?'<span lang="en">'+e(t.text)+'</span>':'<span>🔊</span><div class="r"><button type="button" class="at-s" data-en="'+e(t.id)+'">英文を見る</button></div>')+'</div>').join('')+'</div>'+
- (lines?'<section class="card"><div class="at-row" style="margin:0">'+btn('mute',muted?'🎙 マイクを入れる':'🔇 マイクを切る',true)+btn('hang','会話を終える')+'</div></section>':'');
- if(low&&talk.turns.length)scrollTo(0,document.documentElement.scrollHeight);
+ let log=box.querySelector('.at-live');
+ if(!log){box.innerHTML='<div class="at-log at-live no-wt no-kana"></div><section class="card at-dock"><p role="status" id="atState"></p><p class="at-note">'+set.min+'分たつと、自動で終わります。</p><div class="at-row" id="atCtl"></div></section>';log=box.querySelector('.at-live');}
+ const low=innerHeight+scrollY>=document.documentElement.scrollHeight-160,st=document.getElementById('atState'),ctl=document.getElementById('atCtl'),want=lines?(muted?'off':'on'):'';let grew=false;
+ if(st.textContent!==state)st.textContent=state;
+ if(ctl.dataset.k!==want){ctl.dataset.k=want;ctl.innerHTML=want?btn('mute',muted?'🎙 マイクを入れる':'🔇 マイクを切る',true)+btn('hang','会話を終える'):'';}
+ talk.turns.forEach((t,i)=>{
+  let b=log.children[i];const show=t.who==='me'||set.text||!!openEn[t.id];if(!b){b=document.createElement('div');b.className='at-b '+t.who;log.append(b);grew=true;}
+  if(b.dataset.show!==String(show)){b.dataset.show=show;b.innerHTML=show?'<span lang="en"></span>':'<span>🔊</span><div class="r"><button type="button" class="at-s" data-en="'+e(t.id)+'">英文を見る</button></div>';grew=true;}
+  if(show){const x=b.firstElementChild;if(x.textContent!==t.text){x.textContent=t.text;grew=true;}}
+ });
+ if(low&&grew)scrollTo(0,document.documentElement.scrollHeight);
 }
 // 会話の結果（評価の数と秒数）を入れる。同じ会話は1回だけ数え、直したら置きかわる
 function keepTalk(id,mode,sec,recs,to){const r=B.change(s=>B.setTalk(s,id,{day:B.today(),mode,sec,evals:recs.map(v=>({states:A.effective(v).states}))}));if(r&&r.first)P.span(to-Math.max(0,sec)*1000,to,'speak','talk');return !!r;}

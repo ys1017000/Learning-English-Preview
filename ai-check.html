@@ -43,6 +43,7 @@ async function first(){
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),GAP=window.CK_GAP||5600;   // 1分12回までの決まりを守る
 async function many(job){
+ window.EA_HOLD=true;   // 途中や結果の表示中に、自動の読み直しで消えないように
  busy=true;render();const me=run={job,list:[],res:[]};
  try{me.before=await K.usage();me.list=await K.evalset();busy=false;render();
   for(let i=0,tries=0,bad=0;i<me.list.length&&!me.stop;i++){const c=me.list[i],t=Date.now();try{me.res[i]=await K.run(job,{said:c.said,context:c.context,targets:c.targets||[]});tries=0;bad=0;}catch(x){if(['many','busy'].includes(x.code)&&tries++<3){i--;await wait(GAP*4);continue;}if(['auth','cancel','budget','credit','badkey','model','nokey'].includes(x.code))throw x;me.res[i]={err:x.message};tries=0;if(++bad>=5)throw x;}
