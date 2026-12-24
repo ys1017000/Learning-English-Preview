@@ -70,7 +70,7 @@
   /* AIが作った教材：候補 → 確認ずみ → 利用停止。確認ずみでないものは、正式な評価に使わない */
   function checkMaterial(m, have) {
     const no = []; if (!isObj(m)) return ['形がちがう'];
-    if (!str(m.en, 200) || !/[A-Za-z]/.test(m.en)) no.push('英文がない'); if (!str(m.ja, 200) || !/[ぁ-んァ-ヶ一-龠]/.test(m.ja)) no.push('和訳がない'); if (!str(m.scene, 200)) no.push('場面がない'); if (!str(m.why, 400) || /^(自然|カジュアル|強い|ネイティブが使う)(だ|です|から|ため)?。?$/.test(m.why.trim())) no.push('理由がない');
+    if (!str(m.en, 200) || !/[A-Za-z]/.test(m.en)) no.push('英文がない'); if (!str(m.ja, 200) || !/[ぁ-んァ-ヶ一-龠]/.test(m.ja)) no.push('和訳がない'); if (!str(m.scene, 200)) no.push('場面がない'); if (!str(m.why, 400) || /^(自然|カジュアル|強い|ネイティブが使う)(だ|です|な)?(から|ため)?。?$/.test(m.why.trim())) no.push('理由がない');
     if (!str(m.target, 80)) no.push('対象の表現がない'); if (have.map(norm).includes(norm(m.en))) no.push('同じ英文がある');
     if (m.options !== undefined) { const o = m.options; if (!Array.isArray(o) || o.length < 2 || !o.every(x => isObj(x) && str(x.en, 200)) || !o.some(x => x.ok === true) || new Set(o.map(x => norm(x.en))).size !== o.length) no.push('選択肢がおかしい'); }
     return no;
