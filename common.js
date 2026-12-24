@@ -3871,13 +3871,39 @@
     COURSE_BACKUP_KEYS.forEach(k => { const raw = safeGet(k); if (!raw) return; try { out[k] = JSON.parse(raw); } catch (e) {} });
     return out;
   }
-  // 読み込み：置き換え＝バックアップにあるコースの記録で上書き／統合＝この端末にまだ無い記録だけ入れる（ある記録はそのまま）
+  // v13：旧コースの復習・進みぐあいを、統合のとき1件ずつ合わせる（前は、端末に1件でもあると、まるごと入らなかった。U-133）
+  const lowInt = (a, b) => Number.isInteger(a) && Number.isInteger(b) ? Math.min(a, b) : Number.isInteger(a) ? a : b;
+  const OLD_COURSE_MERGE = {
+    // 発話の復習：両方にあれば、復習日は早いほう・段階は低いほう
+    'learning-english-preview.speaking.v1': (c, i) => Object.assign({}, c.due <= i.due ? c : i, { stage: lowInt(c.stage, i.stage), due: lowInt(c.due, i.due) }),
+    // ユニットのテスト：セットごとに新しいほう。復習日は早いほう・間隔は短いほう
+    'english_app_course_review_v1': (c, i) => {
+      const r = Object.assign({}, i, c), day = x => isObj(x) && Number.isInteger(x.day) ? x.day : -1;
+      ['A', 'B'].forEach(k => { if (day(i[k]) > day(c[k])) r[k] = i[k]; });
+      const late = x => Math.max(day(x.A), day(x.B)); if (late(i) > late(c)) { r.last = i.last; r.weak = i.weak; }
+      r.due = lowInt(c.due, i.due); r.interval = lowInt(c.interval, i.interval); return r;
+    },
+    // ステップの進みぐあい：この端末に無いステップだけ足す
+    'english_app_course_steps_v1': (c, i) => Object.assign({}, i, c)
+  };
+  function mergeOldCourse(k, inc) {
+    let cur; try { cur = JSON.parse(safeGet(k)); } catch (e) { return null; }
+    if (!isObj(cur) || !isObj(inc)) return null;   // 読めない記録は、さわらない
+    const out = Object.assign({}, cur);
+    Object.keys(inc).forEach(id => { if (!isObj(inc[id])) return; out[id] = isObj(cur[id]) ? OLD_COURSE_MERGE[k](cur[id], inc[id]) : cur[id] === undefined ? inc[id] : cur[id]; });
+    return out;
+  }
+  // 読み込み：置き換え＝バックアップにあるコースの記録で上書き／統合＝この端末にまだ無い記録だけ入れる（ある記録はそのまま。旧コースは1件ずつ合わせる）
   function restoreCourseBackup(inc, mode) {
     let n = 0, ok = true;
     if (!inc || typeof inc !== 'object') return { n, ok };
     COURSE_BACKUP_KEYS.forEach(k => {
       if (!(k in inc) || inc[k] == null || typeof inc[k] !== 'object') return;
-      if (mode !== 'replace' && safeGet(k)) return;
+      if (mode !== 'replace' && safeGet(k)) {
+        const m = OLD_COURSE_MERGE[k] ? mergeOldCourse(k, inc[k]) : null;
+        if (m) { const t = JSON.stringify(m); if (t !== safeGet(k)) { if (safeSet(k, t)) n++; else ok = false; } }
+        return;
+      }
       if (safeSet(k, JSON.stringify(inc[k]))) n++; else ok = false;
     });
     return { n, ok };
@@ -3909,8 +3935,47 @@
     });
     return ok;
   }
+  // v13：設定（テーマ・声・出題のしかたなど）。中身は文字のまま持つ（U-134）
+  const SETTING_KEYS = ['prefs', 'listen', 'chunk_listen', 'quiz_subcat', 'quiz_subgroup', 'grammar_topic', 'answer_cat', 'more_open'].map(k => 'english_app_' + k);
+  const settingOk = (k, v) => { if (typeof v !== 'string' || v.length > 20000) return false; if (k !== 'english_app_prefs') return true; try { return isObj(JSON.parse(v)); } catch (e) { return false; } };
+  function getSettingsBackup() { const out = {}; SETTING_KEYS.forEach(k => { const v = safeGet(k); if (settingOk(k, v)) out[k] = v; }); return out; }
+  // 読み込み：置き換え＝バックアップの設定にする／統合＝この端末に無い設定だけ入れる
+  function restoreSettings(inc, mode) {
+    if (!isObj(inc)) return true;
+    return SETTING_KEYS.every(k => !settingOk(k, inc[k]) || (mode !== 'replace' && safeGet(k) !== null) || safeSet(k, inc[k]));
+  }
+  // v13：復習ページ（review.html）の記録（U-146）
+  function getReviewBackup() { try { const v = JSON.parse(safeGet(KEY_REVIEW)); return isObj(v) ? v : undefined; } catch (e) { return undefined; } }
+  function mergeReview(c, i) {
+    const r = Object.assign({}, i, c), uni = (a, b) => Array.from(new Set((Array.isArray(a) ? a : []).concat(Array.isArray(b) ? b : []))), o = x => isObj(x) ? x : {};
+    ['seen', 'review'].forEach(k => { r[k] = uni(c[k], i[k]); }); r.studyDates = uni(c.studyDates, i.studyDates).sort();
+    ['weakExpressions', 'dailyCounts', 'grammarWeaknesses'].forEach(k => { r[k] = maxMerge(o(c[k]), o(i[k])); });
+    ['xp', 'correct', 'bestStreak'].forEach(k => { if (c[k] !== undefined || i[k] !== undefined) r[k] = Math.max(Number(c[k]) || 0, Number(i[k]) || 0); });
+    r.reviewSchedule = Object.assign({}, o(i.reviewSchedule), o(c.reviewSchedule));
+    Object.keys(o(i.reviewSchedule)).forEach(k => { const a = o(c.reviewSchedule)[k], b = i.reviewSchedule[k]; if (!isObj(a) || !isObj(b)) return; r.reviewSchedule[k] = Object.assign({}, String(a.dueDate || '9') <= String(b.dueDate || '9') ? a : b, { stage: Math.min(Number(a.stage) || 0, Number(b.stage) || 0) }); });
+    const both = k => { const s = new Set(); return (Array.isArray(i[k]) ? i[k] : []).concat(Array.isArray(c[k]) ? c[k] : []).filter(x => { const t = isObj(x) && x.id ? 'id:' + x.id : JSON.stringify(x); return !s.has(t) && s.add(t); }); };
+    // 同じ間違いの記録は、この端末のもの（済みの印）を使う
+    r.mistakeReviews = both('mistakeReviews').map(x => (isObj(x) && x.id && (c.mistakeReviews || []).find(y => isObj(y) && y.id === x.id)) || x);
+    r.answerAttempts = both('answerAttempts').sort((a, b) => String(a && a.date || '') < String(b && b.date || '') ? -1 : String(a && a.date || '') > String(b && b.date || '') ? 1 : 0).slice(-300);
+    return r;
+  }
+  function restoreReview(inc, mode) {
+    if (!isObj(inc)) return true;   // v12以前には無いので、今の記録をそのまま残す
+    inc = JSON.parse(JSON.stringify(inc)); if (renames && renames.st === 'done') renameReview(inc, renames.items);
+    let cur = null; const raw = safeGet(KEY_REVIEW); if (raw !== null) { try { cur = JSON.parse(raw); } catch (e) {} }
+    if (mode !== 'replace' && raw !== null && !isObj(cur)) return true;   // 読めない記録は、さわらない
+    return safeSet(KEY_REVIEW, JSON.stringify(mode !== 'replace' && isObj(cur) ? mergeReview(cur, inc) : inc));
+  }
+  // v13：共通の学習記録（learning-ledger.js）
+  const KEY_LEDGER = 'english_app_ledger_v1';
+  function getLedgerBackup() { try { const v = JSON.parse(safeGet(KEY_LEDGER)); return isObj(v) ? v : undefined; } catch (e) { return undefined; } }
+  function restoreLedger(inc, mode) {
+    const G = typeof window !== 'undefined' && window.LEARNING_LEDGER, d = new Date();
+    if (!G) { if (inc) throw new Error('学習記録（記録帳）を読み込めない画面です。設定の画面から読み込んでください。'); return true; }
+    return G.restore(inc, mode, Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  }
   // 読み込みの前の控え。途中で失敗したら、これで全部を読み込む前の状態に戻す
-  const BACKUP_KEY_RE = /^(english_app_|learning-english-preview\.)/;
+  const BACKUP_KEY_RE = /^(english_app_|learning-english-preview\.|feelEnglishStore$)/;
   function backupKeysNow() { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (BACKUP_KEY_RE.test(k)) a.push(k); } return a; }
   function takeSnapshot() { const m = new Map(); backupKeysNow().forEach(k => m.set(k, localStorage.getItem(k))); return m; }
   function restoreSnapshot(m) {
@@ -3923,7 +3988,7 @@
   function buildBackup() {
     return {
       app: BACKUP_APP_ID,
-      version: 12,   // v12: 練習ページごとの記録(practice)と旧コースの発話復習(courses内)を追加 / v11: 瞬発カードの記録(courses内)を追加 / v10: 学習コースの記録(courses)を追加 / v6: 英語日記に翻訳の参考(ref)を追加 / v7: DMノート(dmNotes)を追加 / v8: お題で話す(talks)を追加 / v9: 型練習の記録(patterns)を追加
+      version: 13,   // v13: 設定(settings)・復習ページ(review)・共通の学習記録(ledger)を追加 / v12: 練習ページごとの記録(practice)と旧コースの発話復習(courses内)を追加 / v11: 瞬発カードの記録(courses内)を追加 / v10: 学習コースの記録(courses)を追加 / v6: 英語日記に翻訳の参考(ref)を追加 / v7: DMノート(dmNotes)を追加 / v8: お題で話す(talks)を追加 / v9: 型練習の記録(patterns)を追加
       exportedAt: new Date().toISOString(),
       data: getStoreRaw(),
       customPhrases: getCustomPhrases(),
@@ -3942,7 +4007,10 @@
       talks: getTalks(),
       patterns: getPatStats(),
       courses: getCourseBackup(),
-      practice: getPracticeBackup()
+      practice: getPracticeBackup(),
+      settings: getSettingsBackup(),
+      review: getReviewBackup(),
+      ledger: getLedgerBackup()
     };
   }
   function downloadBackup() {
@@ -4080,11 +4148,15 @@
     const crs = restoreCourseBackup(obj.courses, mode);   // v9以前には無いので、今のコースの記録をそのまま残す
     if (!crs.ok) throw new Error('学習コースの記録の保存に失敗しました。ブラウザの保存領域を確認してください。');
     if (!restorePracticeBackup(obj.practice, mode)) throw new Error('練習の記録の保存に失敗しました。ブラウザの保存領域を確認してください。');   // v11以前には無いので、今の記録をそのまま残す
-    return { courses: crs.n, custom: custom.length, studied: getStore().studied.length, favorites: getStore().favorites.length, talk: talk.length, pins: pins.length, keeps: keeps.length, diary: diary.length, letters: letters.length, dm: dm.length, talks: talks.length };
+    if (!restoreSettings(obj.settings, mode)) throw new Error('設定の保存に失敗しました。ブラウザの保存領域を確認してください。');
+    applyTheme();
+    if (!restoreReview(obj.review, mode)) throw new Error('復習ページの記録の保存に失敗しました。ブラウザの保存領域を確認してください。');
+    if (!restoreLedger(obj.ledger, mode)) throw new Error('学習記録（記録帳）の保存に失敗しました。ブラウザの保存領域を確認してください。');   // コースの記録を入れたあとに行う
+    return { settings: isObj(obj.settings), review: isObj(obj.review), ledger: isObj(obj.ledger), courses: crs.n, custom: custom.length, studied: getStore().studied.length, favorites: getStore().favorites.length, talk: talk.length, pins: pins.length, keeps: keeps.length, diary: diary.length, letters: letters.length, dm: dm.length, talks: talks.length };
   }
 
 
-  /* ---------- 設定（端末ごと・バックアップ対象外） ---------- */
+  /* ---------- 設定（端末ごと。v13からバックアップに入る） ---------- */
   const KEY_PREFS = 'english_app_prefs';
   const DEFAULT_PREFS = { speakMine: true, speakPartner: false, kana: true, autoSpeak: true, drillSecs: 3, quizMode: 'quiz', drillCount: 10, theme: 'matcha' };
   const THEMES = ['night', 'pink', 'matcha', 'sky'];
@@ -5306,7 +5378,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v197-p1';
+  const APP_VERSION = 'v197-p2';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }

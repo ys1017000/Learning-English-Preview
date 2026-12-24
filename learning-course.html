@@ -44,14 +44,14 @@ body.lc-practicing>header{display:none}
 <div id="lcScreen"><p>教材を読み込んでいます…</p></div>
 <p class="lc-warning" id="lcWarning" role="alert" hidden>学習記録を読み書きできませんでした。この練習の記録が残らない場合があります。</p>
 </main>
-<script src="common.js?v=109"></script><script src="course-voice.js"></script><script src="pattern-review-data.js"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-course-engine.js"></script>
+<script src="common.js?v=109"></script><script src="course-voice.js"></script><script src="pattern-review-data.js"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-course-engine.js"></script><script src="learning-ledger.js"></script>
 <script>
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),e=EA.esc,D=window.LEARNING_COURSE_DATA,L=window.LEARNING_COURSE,params=new URLSearchParams(location.search),screen=$('lcScreen');
 if(!D?.units||!L?.validStage){screen.innerHTML='<div class="card">教材の更新がまだ揃っていません。アプリを開き直してください。</div>';return;}
 const mode=['expression','speaking','review','related'].includes(params.get('mode'))?params.get('mode'):'expression',stage=mode==='review'?'due':params.get('stage'),unit=D.unit(params.get('unit')),unitId=unit.id,reviewLimit=L.reviewSize(Number(params.get('limit'))),active=mode==='review'?params.get('practice')==='1':L.validStage(mode,stage);
-let state=L.load()||L.empty(),session=null,item=null,q=null,phase='question',draft='',selection=null,assembled=[],order=[],choices=[],heard=false,assisted=false,plays=0,slowPlays=0,stuck=false,playing=false,playEpoch=0,playGuard=null,notice='',lastResult=null,clock=null,fastStart=null,speechStartMs=null,viewQ=null,hint={level:'none',text:''},autoMic=false,wordDrag=null,gate=null,back=0,showDone=false;
+let state=L.load()||L.empty(),session=null,item=null,q=null,phase='question',draft='',selection=null,assembled=[],order=[],choices=[],heard=false,assisted=false,plays=0,slowPlays=0,stuck=false,playing=false,playEpoch=0,playGuard=null,notice='',lastResult=null,clock=null,fastStart=null,speechStartMs=null,viewQ=null,hint={level:'none',text:''},autoMic=false,wordDrag=null,gate=null,back=0,showDone=false,askAt=null;
 const title=mode==='expression'?'表現力コース':mode==='speaking'?'発話力コース':mode==='related'?'関連表現トレーニング':'復習・定着';
 $('lcTitle').textContent=active&&mode!=='review'?title+' · ユニット'+unitId.slice(1):title;
 $('lcBack').href=active?'learning-course.html?mode='+mode+(mode==='review'?'':'&unit='+unitId):'index.html';$('lcBack').textContent=active?'練習一覧へ':mode==='related'?'ユニットへ':'ホームへ';
@@ -194,6 +194,7 @@ function loadItem(){
   choices=L.shuffle([{id:0,ja:q.ja},...(q.distractors||[]).map((ja,i)=>({id:i+1,ja}))]);
  }else if(item.kind==='contrast'){choices=L.shuffle(q.options);}
 
+ askAt=null;if(!gate&&['build','contrast'].includes(item.kind))askNow();
  render();goTop();
  if(audioQuestion())play(item.kind==='listen'?q.en:q.audio,1,true);else maybeAutoMic();
 }
@@ -287,12 +288,21 @@ function render(){
  if(lastResult!==null)h+=session.complete?'<div class="lc-actions">'+btn('finish-view','結果を見る')+'</div>':'<div class="lc-actions">'+btn('next','次の問題')+'</div>';
  screen.innerHTML=h+'</section>';warn();
 }
+// 選ぶ・並べる・聞き取る問題の、答えるまでの時間（記録帳だけに使う）。画面を離れた・2分をこえたときは未計測
+const askNow=()=>{askAt=Date.now();};
+const answerMs=()=>{const ms=askAt===null?null:Date.now()-askAt;return ms!==null&&ms<=120000?ms:null;};
+document.addEventListener?.('visibilitychange',()=>{if(document.visibilityState==='hidden')askAt=null;});
+const U01=D.units[0].targets.map(t=>t.id),LEDGER=window.LEARNING_LEDGER;
 function rate(ok,method,outcome,advance=false){
  if(lastResult!==null||session.complete)return;
+ const was={...item},ms=answerMs(),earlier=session.results.slice(),again=!!session.retry,mine=item.kind!=='learn'&&U01.includes(item.target);
+ if(mine)LEDGER?.open(U01,L.today());   // 最初の1回だけ、いまの段階と復習日を写す（この答えが入る前に）
  if(!L.commit(state,mode,stage,session,ok,L.today(),unitId,{method,outcome,assisted:assisted||guidedHint()||plays>1||slowPlays>0,replays:Math.max(0,plays-1),...(audioQuestion()?{audioPlays:plays,slowPlays}:{}),...((['recall','fast','related'].includes(item.kind)||L.compoundKind(item.kind))?{hintLevel:hint.level}:{}),...(speechStartMs!==null?{speechStartMs}:{})})){
   notice='記録を保存できませんでした。学習記録は進めていません。もう一度評価してください。';render();return;
  }
  notice='';lastResult=!!ok;phase='rated';
+ // 記録帳（裏で記録）。保存できなくても練習は続く
+ if(mine&&LEDGER)LEDGER.log(U01,LEDGER.fromCourse(was,!!ok,session.results[session.results.length-1]?.assessment,{day:L.today(),earlier,retry:again,ms}),'c');
  // 学習した日：練習を終えた・反復練習の前半を終えた・答えながら合計3分（D13-159）
  EA.courseStudy?.(session.complete||(session.items[session.pos]?.half===2&&session.items[session.pos-1]?.half===1));
  if(advance&&!session.complete)loadItem();else{if(advance)showDone=true;render();}
@@ -309,7 +319,7 @@ function play(text,speed=1,automatic=false){
  const count=()=>{if(started)return;started=true;plays++;if(speed<1)slowPlays++;};
  const finish=(ok)=>{
   if(epoch!==playEpoch||finished)return;finished=true;clearTimeout(playGuard);playGuard=null;
-  if(ok)count();playing=false;heard=heard||ok;
+  if(ok)count();playing=false;if(ok&&!heard&&item.kind==='listen')askNow();heard=heard||ok;
   notice=ok?'':automatic?'自動再生できませんでした。通常またはゆっくりをタップしてください。':'音声を再生できませんでした。再試行または文字補助で続けられます。';
   render();if(ok&&item.kind==='react')maybeAutoMic();
  };

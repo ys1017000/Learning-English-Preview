@@ -121,7 +121,7 @@
   function question(card, lv, n) {
     if (lv === 1) return { lv, ja: card.chunk[1], en: card.chunk[0], scene: '' };
     const q = card.sentences[(n || 0) % card.sentences.length];
-    return { lv, ja: q.ja, en: q.en, scene: q.scene || '' };
+    return { lv, ja: q.ja, en: q.en, scene: q.scene || '', id: q.id };
   }
   w.LEARNING_FLASH = { KEY, SIZE, SECONDS, CHUNKS, TAGS, cards, empty, load, save, pickRound, answer, summary, question };
 })(typeof window !== 'undefined' ? window : globalThis);

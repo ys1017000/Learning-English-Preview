@@ -37,7 +37,7 @@ body.fl-practicing>header{display:none}
 <main class="container">
 <div id="flScreen" class="no-wt"></div>
 </main>
-<script src="common.js?v=109"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-flash.js"></script>
+<script src="common.js?v=109"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-flash.js"></script><script src="learning-ledger.js"></script>
 <script>
 'use strict';
 (function(){
@@ -92,12 +92,14 @@ function reveal(){
  EA.speak(q.en,'en-US');
 }
 function judge(ok){
- const {it}=current();
+ const {it,q}=current();let first=true;
  if(!(it.id in round.first)){
   round.first[it.id]=ok;
   F.answer(state,it.id,ok,today());
- }else if(ok){state.cards[it.id].weak=false;}
- if(!F.save(state))saveFailed=true;
+ }else{first=false;if(ok)state.cards[it.id].weak=false;}
+ // 記録帳（裏で記録）：いまの記録を写してから、この答えを入れる。時間は計っていないので「未計測」
+ const U=D.units[0].targets.map(t=>t.id),G=window.LEARNING_LEDGER;G?.open(U,today());
+ if(!F.save(state))saveFailed=true;else G?.log(U,G.fromFlash(it.id,q.lv,q.id,ok,first,today()),'f');
  EA.countSpeak();EA.updateStreakBadge();
  // 「まだ」は少しあとでもう一度（1つにつき2回まで）
  if(!ok&&it.again<2)round.queue.splice(Math.min(round.queue.length,round.pos+3),0,{id:it.id,again:it.again+1,q:it.q});

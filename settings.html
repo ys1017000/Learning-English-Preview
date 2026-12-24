@@ -65,7 +65,7 @@
 
     <div class="card ea-pref-card">
       <h2>💾 データのバックアップ</h2>
-      <p class="muted" style="margin-bottom:0.75rem;">マイ単語・お気に入り・学習履歴・会話の記録・ピン留め・もらった言葉・予習プラン・手紙の下書き・英語日記・DMノート・お題で話した記録・学習コースと瞬発カードの記録・練習ページごとの記録（言い換え・長文リスニングなど）をファイルに保存できます。読み込みに失敗したときは、読み込む前の状態に戻します。機種変更やブラウザのデータ削除の前に書き出しておくと安心です。</p>
+      <p class="muted" style="margin-bottom:0.75rem;">マイ単語・お気に入り・学習履歴・会話の記録・ピン留め・もらった言葉・予習プラン・手紙の下書き・英語日記・DMノート・お題で話した記録・学習コースと瞬発カードの記録・練習ページごとの記録（言い換え・長文リスニングなど）・復習ページの記録・設定（テーマや声など）をファイルに保存できます。読み込みに失敗したときは、読み込む前の状態に戻します。機種変更やブラウザのデータ削除の前に書き出しておくと安心です。</p>
       <div class="backup-row">
         <button class="btn" id="exportBtn">⬇️ 書き出し</button>
         <button class="btn btn-secondary" id="importBtn">⬆️ 読み込み</button>
@@ -87,10 +87,14 @@
         <div id="renameList"></div>
       </div>
     </div>
+    <details class="card ea-pref-card" id="ledgerCard">
+      <summary style="cursor:pointer;"><b>🧪 新しい学習記録（確認中）</b></summary>
+      <div id="ledgerBody" style="margin-top:0.6rem;"></div>
+    </details>
     </section>
   <p class="muted ea-settings-version" id="appVersion"></p>
 </main>
-<script src="common.js?v=109"></script>
+<script src="common.js?v=109"></script><script src="learning-ledger.js"></script>
 <script>
     function showBackupStatus(type, msg) {
       const el = document.getElementById('backupStatus');
@@ -182,7 +186,7 @@
               showBackupStatus('ok', n.again ? '✅ この引き継ぎは、もう終わっています。データは変えていません。' : '✅ 記録を引き継ぎました（英文が変わった ' + n.total + '文のうち、記録があった ' + n.moved + '文）');
               drawRenames(); fileInput.value = ''; return;
             }
-            showBackupStatus('ok', '✅ 読み込みました（マイ単語 ' + r.custom + '件 / 学習済み ' + r.studied + '件 / お気に入り ' + r.favorites + '件 / 会話 ' + r.talk + '件' + (r.dm ? ' / DM ' + r.dm + '通' : '') + (r.talks ? ' / お題 ' + r.talks + '件' : '') + (r.courses ? ' / 学習コース ' + r.courses + '種類' : '') + '）');
+            showBackupStatus('ok', '✅ 読み込みました（マイ単語 ' + r.custom + '件 / 学習済み ' + r.studied + '件 / お気に入り ' + r.favorites + '件 / 会話 ' + r.talk + '件' + (r.dm ? ' / DM ' + r.dm + '通' : '') + (r.talks ? ' / お題 ' + r.talks + '件' : '') + (r.courses ? ' / 学習コース ' + r.courses + '種類' : '') + '）' + (r.settings ? '。設定は、画面を開き直すと反映されます。' : ''));
             EA.updateStreakBadge();
             window.dispatchEvent(new Event("ea:backup-imported"));
           } catch (e) {
@@ -224,6 +228,28 @@
       render();
     })();
   </script>
+<script>
+  // 🧪 新しい学習記録（記録帳）：いまの記録と同じ数だけ入っているかの確認。学習の内容や復習の順番は、まだ変えていない
+  (function () {
+    const box = document.getElementById('ledgerBody'), G = window.LEARNING_LEDGER; if (!box || !G) return;
+    const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000; };
+    const row = (a, b) => '<div style="display:flex;justify-content:space-between;gap:0.8rem;padding:0.3rem 0;border-bottom:1px solid var(--border);"><span>' + a + '</span><b style="text-align:right;">' + b + '</b></div>';
+    const pct = x => x === null ? 'まだなし' : Math.round(x * 100) + '%';
+    function render() {
+      const c = G.compare(today());
+      const lead = '<p class="muted">ユニット01の学習コースと瞬発カードの答えを、新しい形でも記録しています。いまの記録・復習の順番は変わりません。</p>';
+      if (c.none) { box.innerHTML = lead + '<p>まだ始まっていません。ユニット01を1問練習すると始まります。</p>'; return; }
+      if (c.broken) { box.innerHTML = lead + '<p>⚠ ' + EA.esc(c.why) + '。いまの記録と練習には影響ありません。</p>'; return; }
+      const d = new Date(c.since * 86400000), same = c.course.old === c.course.now && c.flash.old === c.flash.now;
+      const g = Object.keys(G.ABILITY).filter(k => c.growth[k] && c.growth[k].n).map(k => { const x = c.growth[k]; return row(G.ABILITY[k], pct(x.rate) + '（' + x.ok + '/' + x.n + '）' + (k === 'speed' || x.tn ? '<br><small class="muted">' + (x.tn ? '計った' + x.tn + '回：目標の時間内 ' + pct(x.inTime) + '・真ん中 ' + x.sec.toFixed(1) + '秒' : '時間は未計測') + '</small>' : '')); }).join('');
+      box.innerHTML = lead + '<p>' + (same ? '✅ いまの記録と同じ回数が入っています。' : '⚠ 回数がちがいます。この画面のスクリーンショットを送ってください。') + '</p>' +
+        row('始めた日', (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日') + row('コースの答え（いま／新しい）', c.course.old + ' / ' + c.course.now) + row('瞬発カードの答え（いま／新しい）', c.flash.old + ' / ' + c.flash.now) +
+        row('今日の復習（いま／新しい）', c.due.old + ' / ' + c.due.now) + '<p class="muted">今日の復習は数え方がちがうので、同じ数にはなりません。</p>' + row('大きさ', Math.ceil(c.size / 1024) + 'KB') +
+        (g ? '<h3 style="margin:0.9rem 0 0.2rem;">この4週間：初めて自力で言えた・正解した割合</h3>' + g + '<p class="muted">瞬発カードの「言えた」は自己申告です。計った時間とは分けています。</p>' : '');
+    }
+    window.addEventListener('ea:backup-imported', render); render();
+  })();
+</script>
 <script>document.getElementById("appVersion").textContent = "version " + EA.APP_VERSION;</script>
 </body>
 </html>
