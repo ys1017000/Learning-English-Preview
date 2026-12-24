@@ -10,19 +10,26 @@
   const norm = s => String(s || '').toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
   /* 評価の形：{ v:1, id, states:{ intent… }, points:[{ kind, quote, better, why, target, sure:0〜1 }], sample }
      said＝本人が言った文（音声認識のまま）、targets＝教材にある表現の番号。形がおかしいものは、記録に使わない */
+  // 音が同じ語。声からは区別できないので、つづりのちがいを本人の誤りにしない
+  const SOUND = [['no', 'know'], ['your', "you're"], ['its', "it's"], ['there', 'their', "they're"], ['to', 'too', 'two'], ['right', 'write'], ['hear', 'here'], ['for', 'four'], ['by', 'buy', 'bye'], ['won', 'one'], ['week', 'weak'], ['meet', 'meat'], ['see', 'sea'], ['new', 'knew'], ['whole', 'hole'], ['wait', 'weight'], ['son', 'sun'], ['our', 'hour']];
+  const sound = t => String(t).toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').trim().split(/\s+/).map(v => { const g = SOUND.find(a => a.includes(v)); return g ? g[0] : v; }).join(' ');
   function checkEval(x, said, targets) {
     const bad = why => ({ ok: false, why });
     if (!isObj(x) || x.v !== 1 || !str(x.id, 80)) return bad('形がちがう');
     if (!isObj(x.states) || !VIEWS.every(k => STATES.includes(x.states[k]))) return bad('4つの状態になっていない');
     if (!Array.isArray(x.points) || x.points.length > 5) return bad('指摘の数がおかしい');
-    const text = norm(said), points = [];
+    const text = norm(said), points = [], states = Object.assign({}, x.states); let same = 0;
     for (const p of x.points) {
       if (!isObj(p) || !KINDS.includes(p.kind) || !str(p.quote, 300) || !str(p.better, 300) || !str(p.why, 400) || !(p.sure >= 0 && p.sure <= 1)) return bad('指摘の形がちがう');
       if (!text.includes(norm(p.quote)) || !norm(p.quote)) continue;              // 言っていないことへの指摘は捨てる
       if (norm(p.quote) === norm(p.better)) continue;                             // 直しになっていない
-      points.push({ kind: p.kind, quote: p.quote, better: p.better, why: p.why, sure: p.sure, target: targets.includes(p.target) ? p.target : null });
+      if (sound(p.quote) === sound(p.better)) { same++; continue; }               // 音が同じ
+      // 「文は正しい」とした文に「誤り」は付けない。意味のちがいは、別の言い方の提案として見せる（復習には入れない）
+      const kind = p.kind !== 'error' ? p.kind : states.accuracy === 'ok' ? 'suggest' : states.accuracy === 'na' ? 'unsure' : 'error';
+      points.push({ kind, quote: p.quote, better: p.better, why: p.why, sure: p.sure, target: targets.includes(p.target) ? p.target : null });
     }
-    return { ok: true, value: { v: 1, id: x.id, states: Object.assign({}, x.states), points, sample: str(x.sample, 500) ? x.sample : '' } };
+    if (same && !points.some(p => p.kind === 'error')) ['accuracy', 'natural'].forEach(k => { if (states[k] === 'part' || states[k] === 'no') states[k] = 'ok'; });
+    return { ok: true, value: { v: 1, id: x.id, states, points, sample: str(x.sample, 500) ? x.sample : '' } };
   }
   // 力ごとの結果。一部達成は0.5にしない（成功に数えないが、「できなかった」とも分けて残す）。評価不能は数えない
   const ABILITY = { apply: ['intent', 'choice'], form: ['accuracy'], nuance: ['natural'], talk: ['intent'] };

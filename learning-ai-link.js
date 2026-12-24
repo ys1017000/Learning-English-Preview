@@ -44,13 +44,16 @@
     const tidy = () => { stay(false); clearTimeout(timer); mic.getTracks().forEach(t => t.stop()); try { dc && dc.close(); } catch (e) {} try { pc && pc.close(); } catch (e) {} if (au) au.srcObject = null; w.removeEventListener('pagehide', leave); };
     const stop = async why => { if (done) return; done = true; mic.getTracks().forEach(t => { t.enabled = false; }); h.state('終えています…'); let r = null; try { r = await send(url, '/talk/end', { id }); } catch (e) { try { dc.send(JSON.stringify({ type: 'session.close' })); } catch (x) {} } tidy(); h.end(why, r && r.seconds); };
     const leave = () => { if (done) return; done = true; send(url, '/talk/end', { id }, { keepalive: true }).catch(() => {}); tidy(); };
-    const put = (who, text) => { if (!text) return; const last = turns[turns.length - 1]; if (last && last.who === who && last.text.length + text.length < 1900) last.text += text; else turns.push({ id: id + '-' + (turns.length + 1), who, text }); h.turn(turns); };
+    /* 発言のまとめ方。話している途中にAIの相づちが入ると、1つの文が2つに切れて届く。
+       小文字や記号で始まる続きで、前の自分の発言から4秒以内なら、前の発言につなぐ */
+    const ends = {}, put = (who, text, a, b) => { if (!text) return; const last = turns[turns.length - 1], z = ends[who], mark = t => { ends[who] = { t, b: Number.isFinite(b) ? b : null }; };
+      if (last && last.who !== who && z && z.t.text.length + text.length < 1900 && /^\s*[a-z0-9,.'’!?-]/.test(text) && !/^\s*i\b/.test(text) && !/[.?!]\s*$/.test(z.t.text) && (z.b === null || !Number.isFinite(a) || a - z.b <= 4000)) { z.t.text += (/\s$/.test(z.t.text) || /^[\s,.'’!?-]/.test(text) ? '' : ' ') + text; mark(z.t); h.turn(turns); return; } if (last && last.who === who && last.text.length + text.length < 1900) last.text += text; else turns.push({ id: id + '-' + (turns.length + 1), who, text }); mark(turns[turns.length - 1]); h.turn(turns); };
     stay(true);
     try {
       h.state('つないでいます…'); pc = new RTCPeerConnection(); au = new Audio(); au.autoplay = true; au.setAttribute('playsinline', ''); pc.ontrack = e => { au.srcObject = e.streams[0] || new MediaStream([e.track]); const p = au.play(); if (p) p.catch(() => {}); };
       mic.getTracks().forEach(t => pc.addTrack(t, mic)); dc = pc.createDataChannel('oai-events'); const seen = new Set();
       dc.onmessage = m => { let e; try { e = JSON.parse(m.data); } catch (x) { return; } if (e.event_id) { if (seen.has(e.event_id)) return; seen.add(e.event_id); }
-        if (e.type === 'session.started') { started = true; h.state('話せます。Hi! と声をかけてみましょう'); } else if (e.type === 'session.input_transcript.delta') put('me', e.delta); else if (e.type === 'session.output_transcript.delta') put('ai', e.delta); else if (e.type === 'session.closed') stop(e.reason === 'close_requested' || e.reason === 'expired' ? 'time' : 'lost'); };
+        if (e.type === 'session.started') { started = true; h.state('話せます。Hi! と声をかけてみましょう'); } else if (e.type === 'session.input_transcript.delta') put('me', e.delta, e.start_ms, e.end_ms); else if (e.type === 'session.output_transcript.delta') put('ai', e.delta, e.start_ms, e.end_ms); else if (e.type === 'session.closed') stop(e.reason === 'close_requested' || e.reason === 'expired' ? 'time' : 'lost'); };
       pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') stop('lost'); };
       await pc.setLocalDescription(await pc.createOffer());
       if (pc.iceGatheringState !== 'complete') await new Promise(r => { const t = setTimeout(r, 10000); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); } }); });
