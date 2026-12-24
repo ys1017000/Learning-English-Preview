@@ -1,5 +1,6 @@
 /* 瞬発カード（お試し・ユニット01）：よく使う組み合わせ30個を、短く何度も口に出す。
-   段階 1＝かたまり / 2＝短い文 / 3＝場面を見て自分で言う。例文と場面は学習コースの教材をそのまま使う。 */
+   段階 1＝かたまり / 2＝短い文 / 3＝場面を見て自分で言う。例文と場面は学習コースの教材をそのまま使う。
+   コロケーション21個は、段階2で基本文5つ、段階3で応用文10を順番に使う（learning-course-more.js）。 */
 (function (w) {
   'use strict';
   const KEY = 'english_app_flash_v1';
@@ -63,7 +64,8 @@
       perTarget[g.target] = (perTarget[g.target] || 0) + 1;
       return {
         id: g.id, target: g.target, pattern: g.en, order: perTarget[g.target] * 100 + i,
-        chunk: CHUNKS[g.id], tags: TAGS[g.id] || [], sentences: g.slots.map(s => t.examples[s]).filter(Boolean)
+        chunk: CHUNKS[g.id], tags: TAGS[g.id] || [], sentences: (g.basic || g.slots).map(s => t.examples[s]).filter(Boolean),   // 段階2：基本文
+        applied: (g.applied || g.slots).map(s => t.examples[s]).filter(Boolean)     // 段階3：応用文（まだ分けていない組み合わせは同じ文）
       };
     });
   }
@@ -120,7 +122,7 @@
   // 出す問題を作る（文は、その組み合わせの3文を順番に使う）
   function question(card, lv, n) {
     if (lv === 1) return { lv, ja: card.chunk[1], en: card.chunk[0], scene: '' };
-    const q = card.sentences[(n || 0) % card.sentences.length];
+    const pool = lv === 3 && card.applied && card.applied.length ? card.applied : card.sentences, q = pool[(n || 0) % pool.length];
     return { lv, ja: q.ja, en: q.en, scene: q.scene || '', id: q.id };
   }
   w.LEARNING_FLASH = { KEY, SIZE, SECONDS, CHUNKS, TAGS, cards, empty, load, save, pickRound, answer, summary, question };

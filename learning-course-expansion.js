@@ -707,5 +707,6 @@ for(const t of D.targets){for(const q of t.examples)ref(q.en,t.id+':example:'+q.
  D.nuances.filter(q=>q.target===t.id).forEach((q,i)=>ref(q.en,t.id+':nuance:'+i));
  contrasts.filter(q=>q.target===t.id).forEach(q=>q.options.filter(o=>o.correct).forEach(o=>ref(o.en,t.id+':contrast:'+q.slot)));
 }
+D.addAnswerRef=ref;   // 追加教材（learning-course-more.js）の例文も、同じ「出た回数」で数える
 D.answerRefs=q=>[...new Set((q.en?[q.en]:(q.options||[]).filter(o=>o.correct).map(o=>o.en)).flatMap(en=>answerRefs.get(norm(en))||[]))];
 })();

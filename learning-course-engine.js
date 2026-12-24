@@ -16,6 +16,12 @@ const compoundStages={
  combine:['combine','短文をつなげて話す','二つの短文で、学んだ表現を組み合わせる'],
  extend:['extend','理由・条件まで話す','理由・条件・対比・結果を一つの発話につなげる']
 };
+// v197-p3：追加教材（learning-course-more.js）があるときだけ出す練習。ユニット01
+const extraStages={
+ mean:['mean','意味を確かめる','英文を読んで、いちばん近い意味を選ぶ'],
+ sound:['sound','弱い音・つながる音を聞き取る','for・him・let me など、弱く短くなる音に慣れる']
+};
+const hasExtra=(m,s,unit)=>(unit||'u01')==='u01'&&(m==='expression'&&s==='mean'&&!!d.means?.length||m==='speaking'&&s==='sound'&&!!d.sounds?.length);
 const compoundKind=k=>Object.hasOwn(compoundStages,k);
 // v195-p2：表現力コースは「思い出す」2つ・「組み立てる」2つを1つずつにまとめる（よく使う組み合わせのあるユニットだけ）。
 // 保存キー（expression:recall / expression:build）と記録の形はそのまま。旧 core-recall / core-build のURL・記録も残す。
@@ -29,8 +35,9 @@ const groupsFor=unit=>(d.coreGroups||[]).filter(g=>unitOf(d.byId(g.target))===un
 function stagesFor(mode,unit='u01'){
  const list=stages[mode]||[];
  if(!groupsFor(unit).length)return list;
- if(mode==='expression')return list.map(x=>mergedStages[x[0]]||x);
- return list.flatMap(x=>x[0]==='recall'?[x,coreStages['core-recall']]:x[0]==='build'?[x,coreStages['core-build']]:x[0]==='fast'?[x,coreStages['core-speak']]:x[0]==='react'&&mode==='speaking'&&unit==='u01'?[x,...Object.values(compoundStages)]:[x]);
+ const add=(x,after,s)=>x[0]===after&&hasExtra(mode,s,unit)?[extraStages[s]]:[];
+ if(mode==='expression')return list.flatMap(x=>[mergedStages[x[0]]||x,...add(x,'learn','mean')]);
+ return list.flatMap(x=>x[0]==='listen'?[x,...add(x,'listen','sound')]:x[0]==='recall'?[x,coreStages['core-recall']]:x[0]==='build'?[x,coreStages['core-build']]:x[0]==='fast'?[x,coreStages['core-speak']]:x[0]==='react'&&mode==='speaking'&&unit==='u01'?[x,...Object.values(compoundStages)]:[x]);
 }
 const coreStageValid=(m,s)=>Object.hasOwn(coreKinds,s)&&(m==='expression'?s!=='core-speak':m==='speaking'&&s==='core-speak');
 const oldListen=['listen','聞いて分かる（旧練習）','音声の聞き分け'];
@@ -38,8 +45,8 @@ const relatedSpec=s=>{
  const match=typeof s==='string'&&s.match(/^(all|learned|[a-z-]+)-(10|20|30)$/);
  return match&&(match[1]==='all'||match[1]==='learned'||d.byId(match[1])||d.coreById?.(match[1]))?{target:match[1],count:Number(match[2])}:null;
 };
-const validStage=(m,s)=>!!((m==='related'&&relatedSpec(s))||coreStageValid(m,s)||(m==='speaking'&&compoundKind(s))||stages[m]?.some(x=>x[0]===s)||(m==='expression'&&s==='listen'));
-const stageInfo=(m,s,unit)=>merged(m,s,unit)?mergedStages[s]:m==='related'&&relatedSpec(s)?[s,'関連表現の発話','短文を自力で思い出す']:(coreStageValid(m,s)?coreStages[s]:m==='speaking'&&compoundKind(s)?compoundStages[s]:stages[m]?.find(x=>x[0]===s))||(m==='expression'&&s==='listen'?oldListen:null);
+const validStage=(m,s)=>!!((m==='related'&&relatedSpec(s))||coreStageValid(m,s)||(m==='speaking'&&compoundKind(s))||hasExtra(m,s)||stages[m]?.some(x=>x[0]===s)||(m==='expression'&&s==='listen'));
+const stageInfo=(m,s,unit)=>hasExtra(m,s)?extraStages[s]:merged(m,s,unit)?mergedStages[s]:m==='related'&&relatedSpec(s)?[s,'関連表現の発話','短文を自力で思い出す']:(coreStageValid(m,s)?coreStages[s]:m==='speaking'&&compoundKind(s)?compoundStages[s]:stages[m]?.find(x=>x[0]===s))||(m==='expression'&&s==='listen'?oldListen:null);
 // 学習する型の許容範囲を示す。例文によって人を置かない形・派生形も使う。
 const fullHints={
  'make-food':'make + 食べ物・飲み物','make-person':'make 人 物 / make 物 for 人','buy-for':'buy 人 物 / buy 物 for 人',
@@ -73,7 +80,7 @@ function speechHint(mode,stage,session,item,s=empty()){
  if(attempts>=2)return {level:'none',text:''};
  return patternHint(item,attempts?'word':'pattern');
 }
-const labels={recall:'語句の想起',contrast:'似た表現の選択',listen:'聞き取り',build:'語順',fast:'瞬間発話',nuance:'ニュアンス',react:'会話反応',transfer:'応用',combine:'短文の組み合わせ',extend:'理由・条件の発話',related:'関連表現の発話'};
+const labels={recall:'語句の想起',contrast:'似た表現の選択',listen:'聞き取り',build:'語順',fast:'瞬間発話',nuance:'ニュアンス',react:'会話反応',transfer:'応用',combine:'短文の組み合わせ',extend:'理由・条件の発話',related:'関連表現の発話',mean:'意味の確認',sound:'弱い音・つながる音'};
 // 180日に届いたあとは180日ごと。間隔を変えても、保存済みの復習日（due）は書きかえない
 const intervals=[1,3,7,14,30,60,180];
 const reviewSizes=[6,12,24];
@@ -132,24 +139,29 @@ const unitOf=t=>t?.unit||'u01';
 // 同じ中核語句の任意発話とコース発話は同じスキルを更新する。
 // 旧形式の target:kind レコード・キー・復習日は維持する。
 const groupKind=k=>k==='related'?'fast':k;
-const recordKey=item=>item.target+':'+(item.group?groupKind(item.kind)+':'+item.group:item.kind);
-const validGroup=item=>{const g=d.coreById?.(item.group);return !!g&&g.target===item.target&&g.slots.includes(item.slot)&&['recall','build','fast','related'].includes(item.kind);};
+// 弱い音は、表現ではなく「音の種類」ごとに記録する
+const recordKey=item=>item.target+':'+(item.feature&&item.kind==='sound'?'sound:'+item.feature:(item.group?groupKind(item.kind)+':'+item.group:item.kind));
+const validGroup=item=>{const g=d.coreById?.(item.group);return !!g&&g.target===item.target&&(item.kind==='related'&&g.all||g.slots).includes(item.slot)&&['recall','build','fast','related'].includes(item.kind);};
 function example(item){
  if(!item)return null;
  const t=d.byId(item.target);
  if(!t)return null;
  if(item.kind==='nuance')return d.nuances.filter(q=>q.target===item.target)[item.slot];
  if(item.kind==='contrast')return d.contrasts.filter(q=>q.target===item.target)[item.slot];
+ if(item.kind==='mean')return (d.means||[]).filter(q=>q.target===item.target)[item.slot];
+ if(item.kind==='sound')return (d.sounds||[]).find(q=>q.target===item.target&&q.slot===item.slot&&q.feature===item.feature);
  const q=t.examples[item.slot];
  if(item.group){const g=d.coreById?.(item.group);if(!validGroup(item)||!q)return null;return {...q,gap:q.coreGap,focus:g.en,focusJa:g.ja};}
  return q;
 }
 const learned=(s,id)=>Object.keys(s.records).some(k=>k.startsWith(id+':'))||Object.keys(s.seen).some(k=>k.startsWith(id+':learn:')&&s.seen[k]>0);
 function valid(item){return item&&typeof item.kind==='string'&&['learn',...Object.keys(labels)].includes(item.kind)&&!!example(item);}
-const bankKind=k=>k==='contrast'||k==='nuance';
+const bankKind=k=>['contrast','nuance','mean','sound'].includes(k);
 const seenTotal=(s,t,q,k)=>d.answerRefs(q).reduce((n,key)=>n+(s.seen[key]||0),0);
 function poolFor(s,t,kind,opts={}){
- if(opts.group){const g=d.coreById?.(opts.group);return g?.target===t.id&&['recall','build','fast','related'].includes(kind)?g.slots.map(slot=>t.examples[slot]):[];}
+ if(opts.group){const g=d.coreById?.(opts.group);return g?.target===t.id&&['recall','build','fast','related'].includes(kind)?(kind==='related'&&g.all||g.slots).map(slot=>t.examples[slot]):[];}
+ if(kind==='mean')return (d.means||[]).filter(x=>x.target===t.id);
+ if(kind==='sound')return (d.sounds||[]).filter(x=>x.target===t.id&&(!opts.feature||x.feature===opts.feature));
  if(kind==='contrast')return d.contrasts.filter(x=>x.target===t.id);
  if(kind==='nuance')return d.nuances.filter(x=>x.target===t.id).map((x,slot)=>({...x,slot}));
  const all=t.examples,unit=unitOf(t),firstCheck=!s.finished[sk('speaking','check',unit)];
@@ -169,7 +181,7 @@ function poolFor(s,t,kind,opts={}){
 function choose(s,t,kind,rng,exclude=[],opts={}){
  const all=poolFor(s,t,kind,opts);
  if(!all.length)return null;
- const last=s.recent[recordKey({target:t.id,kind,group:opts.group})],global=s.recent[t.id+':example'];
+ const last=s.recent[recordKey({target:t.id,kind,group:opts.group,feature:opts.feature})],global=s.recent[t.id+':example'];
  let pool=all.filter(q=>!exclude.includes(q.slot));
  if(!pool.length)pool=all;
  const notLast=pool.filter(q=>q.slot!==last&&(bankKind(kind)||q.slot!==global));
@@ -203,8 +215,8 @@ function drillGap(item,q){
 function drillChoices(s,t,rng){
  const seenN=slot=>s.seen[t.id+':example:'+slot]||0,main=(wordHints[t.id]||'').split(/\s+/)[0];
  const gs=shuffle(groupsFor(unitOf(t)).filter(g=>g.target===t.id&&g.slots.length>=3&&g.slots.every(slot=>{const q=t.examples[slot];return q?.coreGap&&q.en.includes(q.coreGap);})),rng)
-  .sort((a,b)=>a.slots.reduce((n,x)=>n+seenN(x),0)-b.slots.reduce((n,x)=>n+seenN(x),0)||Number(b.en.split(/\s+/)[0]===main)-Number(a.en.split(/\s+/)[0]===main));
- if(gs.length)return shuffle(gs[0].slots,rng).slice(0,3).map(slot=>({slot,group:gs[0].id}));
+  .sort((a,b)=>a.slots.reduce((n,x)=>n+seenN(x),0)/a.slots.length-b.slots.reduce((n,x)=>n+seenN(x),0)/b.slots.length||Number(b.en.split(/\s+/)[0]===main)-Number(a.en.split(/\s+/)[0]===main));
+ if(gs.length)return shuffle(gs[0].slots,rng).sort((a,b)=>seenN(a)-seenN(b)).slice(0,3).map(slot=>({slot,group:gs[0].id}));
  const rows=shuffle(poolFor(s,t,'recall'),rng).sort((a,b)=>seenN(a.slot)-seenN(b.slot)).slice(0,3).map(q=>({slot:q.slot}));
  while(rows.length&&rows.length<3)rows.push(rows[rows.length%Math.max(1,rows.length)]);
  return rows;
@@ -238,13 +250,13 @@ function buildPlan(s,unit,rng){
  return items;
 }
 function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01',limit=12){
- const make=(t,kind,exclude=[],opts={},source='current')=>{const slot=choose(s,t,kind,rng,exclude,opts);return slot===null?null:{target:t.id,kind,slot,...(opts.group?{group:opts.group}:{}),...(source==='current'?{}:{source})};};
+ const make=(t,kind,exclude=[],opts={},source='current')=>{const slot=choose(s,t,kind,rng,exclude,opts);return slot===null?null:{target:t.id,kind,slot,...(opts.group?{group:opts.group}:{}),...(opts.feature?{feature:opts.feature}:{}),...(source==='current'?{}:{source})};};
  if(mode==='review'){
   const due=dueRows(s,day),used=new Set(),items=[];
   // 1セット内では同じ中核語句が3技能分重ならないようにする。他の期限は残す。
   for(const r of due){
    if(r.group&&used.has(r.group))continue;
-   const item=make(d.byId(r.target),r.kind,[r.slot],r.group?{group:r.group}:{},'review');
+   const item=make(d.byId(r.target),r.kind,[r.slot],r.group?{group:r.group}:r.feature?{feature:r.feature}:{},'review');
    // 反復練習の復習は空欄なし（3回目の形）から。前回言えなかったものは、かたまりの空欄（2回目の形）
    if(item&&item.kind==='recall'&&(d.coreGroups||[]).some(g=>g.target===item.target))item.round=r.ok?3:2;
    if(item){items.push(item);if(r.group)used.add(r.group);}
@@ -255,7 +267,12 @@ function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01
  if(!validStage(mode,stage))return [];
  unit=d.unit(unit).id;
  if(merged(mode,stage,unit))return stage==='recall'?drillPlan(s,unit,rng):buildPlan(s,unit,rng);
- if(compoundKind(stage)&&unit!=='u01')return [];
+ if(compoundKind(stage)&&unit!=='u01'||extraStages[stage]&&!hasExtra(mode,stage,unit))return [];
+ // 弱い音：音の種類ごとに1問ずつ
+ if(stage==='sound'){
+  const rows=[...new Map(d.sounds.map(q=>[q.feature,q.target])).entries()];
+  return shuffle(rows,rng).map(([feature,target])=>make(d.byId(target),'sound',[],{feature})).filter(Boolean);
+ }
  if(coreStageValid(mode,stage)){
   const kind=coreKinds[stage],groups=shuffle(groupsFor(unit),rng),items=[];
   for(const g of groups){
@@ -276,7 +293,7 @@ function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01
   if(group){
    if(unitOf(d.byId(group.target))!==unit)return [];
    const t=d.byId(group.target),last=s.recent[recordKey({target:t.id,kind:'related',group:group.id})];
-   return shuffle(poolFor(s,t,'related',{group:group.id}),rng).sort((a,b)=>Number(a.slot===last)-Number(b.slot===last)||seenTotal(s,t,a,'related')-seenTotal(s,t,b,'related')).map(q=>({target:t.id,kind:'related',slot:q.slot,group:group.id}));
+   return shuffle(poolFor(s,t,'related',{group:group.id}),rng).sort((a,b)=>Number(a.slot===last)-Number(b.slot===last)||seenTotal(s,t,a,'related')-seenTotal(s,t,b,'related')||Number(!!group.applied?.includes(a.slot))-Number(!!group.applied?.includes(b.slot))).slice(0,spec.count).map(q=>({target:t.id,kind:'related',slot:q.slot,group:group.id}));
   }
   const targets=spec.target==='learned'?d.targets.filter(t=>learned(s,t.id)):d.unit(unit).targets.filter(t=>spec.target==='all'||t.id===spec.target);
   const score=r=>r?(r.due<=day?4:0)+(!r.ok?2:0):1;
@@ -323,6 +340,7 @@ function seen(s,item){
  const count=k=>s.seen[k]=(s.seen[k]||0)+1;
  count(base+':'+item.slot);s.recent[base]=item.slot;
  if(!bankKind(item.kind)){count(item.target+':example:'+item.slot);s.recent[item.target+':example']=item.slot;}
+ if(item.feature){const k=recordKey(item);count(k+':'+item.slot);s.recent[k]=item.slot;}
  if(item.group){const groupKey=recordKey(item);count(groupKey+':'+item.slot);s.recent[groupKey]=item.slot;}
 }
 function record(s,item,ok,day=today(),assessment=null){
@@ -337,12 +355,12 @@ function record(s,item,ok,day=today(),assessment=null){
  }
  // 同じ日の関連練習で一度苦手とした型は、別の語句が言えたことだけでは消さない。
  const retainedWeak=ok&&p&&!p.ok&&(guided||((item.kind==='related'||item.group)&&p.due>day));
- s.records[id]={...p,target:item.target,kind:item.group?groupKind(item.kind):item.kind,...(item.group?{group:item.group}:{}),slot,level,due,ok:!!ok&&!retainedWeak,attempts:(p?.attempts||0)+1,...(!retainedWeak&&assessment&&!(guided&&ok&&p?.ok&&p.assessment&&!['pattern','word'].includes(p.assessment.hintLevel))?{assessment}:{} )};
+ s.records[id]={...p,target:item.target,kind:item.group?groupKind(item.kind):item.kind,...(item.group?{group:item.group}:{}),...(item.feature?{feature:item.feature}:{}),slot,level,due,ok:!!ok&&!retainedWeak,attempts:(p?.attempts||0)+1,...(!retainedWeak&&assessment&&!(guided&&ok&&p?.ok&&p.assessment&&!['pattern','word'].includes(p.assessment.hintLevel))?{assessment}:{} )};
  // 合同課題で別表現も練習するが、個別に検証できないため旧表現の習熟度は自動で上げない。
 }
 // 苦手には7日分の優先を付ける。長く期限超過した定着済み語句も取りこぼさない。
 function dueRows(s=load()||empty(),day=today()){
- return Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&Number.isInteger(r.slot)&&(!r.group||validGroup(r))&&r.due<=day).sort((a,b)=>(a.due-(a.ok?0:7))-(b.due-(b.ok?0:7))||a.due-b.due||Number(a.ok)-Number(b.ok));
+ return Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&Number.isInteger(r.slot)&&(!r.group||validGroup(r)||r.kind==='fast'&&validGroup({...r,kind:'related'}))&&(!extraStages[r.kind]||!!example(r))&&r.due<=day).sort((a,b)=>(a.due-(a.ok?0:7))-(b.due-(b.ok?0:7))||a.due-b.due||Number(a.ok)-Number(b.ok));
 }
 function dayLabel(n){if(!Number.isFinite(n))return '—';const x=new Date(n*86400000);return (x.getUTCMonth()+1)+'/'+x.getUTCDate();}
 function session(mode,stage,s=load()||empty(),restart=false,rng=Math.random,day=today(),unit='u01',limit=12){
@@ -358,7 +376,7 @@ function retry(s,mode,stage,old,rng=Math.random,all=false,unit='u01'){
  const rows=shuffle(old.results.filter(r=>all||!r.ok),rng),items=[];
  for(const r of rows){
   const excluded=[r.slot,...items.filter(x=>x.target===r.target&&x.kind===r.kind).map(x=>x.slot)];
-  const t=d.byId(r.target),opts={combined:r.source==='combined',...(r.group?{group:r.group}:{})};
+  const t=d.byId(r.target),opts={combined:r.source==='combined',...(r.group?{group:r.group}:{}),...(r.feature?{feature:r.feature}:{})};
   let slot=choose(s,t,r.kind,rng,excluded,opts);
   if(r.kind==='related'||r.group){
    const candidates=poolFor(s,t,r.kind,opts).filter(q=>!excluded.includes(q.slot));
@@ -374,7 +392,7 @@ function retry(s,mode,stage,old,rng=Math.random,all=false,unit='u01'){
   }
   // 組み合わせ再挑戦でも同じ解答の暗唱にしない。単独応用の別場面を用いる場合もある。
   if(r.source==='combined'&&(slot===null||slot===r.slot)){slot=choose(s,t,r.kind,rng,excluded);opts.combined=false;}
-  if(slot!==null)items.push({target:r.target,kind:r.kind,slot,...(r.group?{group:r.group}:{}),source:opts.combined?'combined':r.source==='combined'?'current':r.source});
+  if(slot!==null)items.push({target:r.target,kind:r.kind,slot,...(r.group?{group:r.group}:{}),...(r.feature?{feature:r.feature}:{}),source:opts.combined?'combined':r.source==='combined'?'current':r.source});
  }
  const out={revision,items,pos:0,results:[],complete:false,retry:true};s.sessions[sk(mode,stage,unit)]=out;save(s);return out;
 }

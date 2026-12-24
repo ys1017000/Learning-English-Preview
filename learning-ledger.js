@@ -9,7 +9,7 @@
   // 話し始め・答えるまでの目標（ミリ秒）。設計13。無い形式は時間を評価しない
   const TARGET = { chunk: 3000, basic: 5000, nuance: 10000, order: 15000, combine: 10000, listen: 10000 };
   const COURSE_KEY = 'learning-english-preview.learning-course.v1', FLASH_KEY = 'english_app_flash_v1';
-  const KIND = { recall: ['form', 'basic'], build: ['form', 'order'], contrast: ['nuance', 'nuance'], nuance: ['nuance', 'speech'], listen: ['listen', 'listen'], fast: ['speed', 'basic'], related: ['speed', 'basic'], react: ['apply', 'react'], transfer: ['apply', 'scene'], combine: ['apply', 'combine'], extend: ['apply', 'combine'] };
+  const KIND = { mean: ['mean', 'mean'], sound: ['listen', 'listen'], recall: ['form', 'basic'], build: ['form', 'order'], contrast: ['nuance', 'nuance'], nuance: ['nuance', 'speech'], listen: ['listen', 'listen'], fast: ['speed', 'basic'], related: ['speed', 'basic'], react: ['apply', 'react'], transfer: ['apply', 'scene'], combine: ['apply', 'combine'], extend: ['apply', 'combine'] };
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const int = v => Number.isInteger(v);
   const newId = () => Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
@@ -160,7 +160,7 @@
     let x = null; try { x = readJson(COURSE_KEY); } catch (e) {}
     Object.values((x && x.records) || {}).forEach(r => {
       const m = isObj(r) && KIND[r.kind]; if (!m || !targets.includes(r.target) || !int(r.due) || !int(r.level)) return;
-      put('u01.' + (r.group || r.target), m[0], Math.min(Math.max(r.level, 0), STEPS.length - 1), r.due, !!r.ok); n.c++;
+      put('u01.' + (r.feature ? 'sound-' + r.feature : r.group || r.target), m[0], Math.min(Math.max(r.level, 0), STEPS.length - 1), r.due, !!r.ok); n.c++;
     });
     x = null; try { x = readJson(FLASH_KEY); } catch (e) {}
     Object.keys((x && x.cards) || {}).forEach(id => {
@@ -181,13 +181,13 @@
   function fromCourse(item, ok, a, o) {
     const m = KIND[item.kind]; if (!m || !a) return null;
     const hint = a.hintLevel === 'pattern' || a.hintLevel === 'word', alt = a.outcome === 'alternative';
-    const same = x => x.target === item.target && (x.group || '') === (item.group || '') && (KIND[x.kind] || [])[0] === m[0];
+    const same = x => x.target === item.target && (x.group || '') === (item.group || '') && (x.feature || '') === (item.feature || '') && (KIND[x.kind] || [])[0] === m[0];
     const failed = x => ['unable', 'incorrect', 'skipped'].includes(x.assessment && x.assessment.outcome);
     const objective = a.method === 'objective', done = a.outcome === 'correct' || (a.method === 'self' && a.outcome !== 'unable' && a.outcome !== 'skipped');
     // 聞き直し・低速・文字で確認は、正解でも「助けあり」。前と同じく失敗とは別に残す
-    const helped = !hint && (item.kind === 'listen' || item.kind === 'react') && !!a.assisted && done;
+    const helped = !hint && ['listen', 'sound', 'react'].includes(item.kind) && !!a.assisted && done;
     const stuck = a.method === 'self' && a.outcome === 'assisted' && !hint;
-    return { day: o.day, item: 'u01.' + (item.group || item.target), ab: m[0], form: m[1], q: (item.kind === 'contrast' || item.kind === 'nuance' ? item.kind + ':' : '') + item.target + '-' + item.slot, r: done && !stuck || helped ? 1 : 0,
+    return { day: o.day, item: 'u01.' + (item.feature ? 'sound-' + item.feature : item.group || item.target), ab: m[0], form: o.applied && item.kind === 'related' ? 'scene' : m[1], q: (['contrast', 'nuance', 'mean', 'sound'].includes(item.kind) ? item.kind + ':' : '') + item.target + '-' + item.slot, r: done && !stuck || helped ? 1 : 0,
       first: !o.retry && !(o.earlier || []).some(x => same(x) && failed(x)), hint: hint || helped, alt, self: !objective, slow: a.outcome === 'considered', src: item.kind,
       ms: Number.isFinite(a.speechStartMs) ? a.speechStartMs : objective && Number.isFinite(o.ms) ? o.ms : undefined };
   }
@@ -205,9 +205,13 @@
 
   /* ---------- バックアップ（形式13） ---------- */
   const mergeSkill = (x, y) => {
-    const newer = x.at > y.at || (x.at === y.at && (x.due < y.due || (x.due === y.due && JSON.stringify(x) <= JSON.stringify(y)))), n = newer ? x : y, o = newer ? y : x;
+    const xn = x.n || 0, yn = y.n || 0, newer = x.at > y.at || (x.at === y.at && (xn > yn || xn === yn && (x.due < y.due || (x.due === y.due && JSON.stringify(x) <= JSON.stringify(y))))), n = newer ? x : y, o = newer ? y : x;
+    if (JSON.stringify(x) === JSON.stringify(y)) return x;
+    // 同じ端末の、前に書き出した控え（回数も成功の記録も、もう片方に全部入っている）なら、進んでいるほうをそのまま使う
+    const has = (p, q) => q.wins.every(z => p.wins.some(v => v[0] === z[0] && v[1] === z[1]) || (p.wins.length === WINS && z[0] <= p.wins[0][0]));
+    if (newer ? xn >= yn && has(x, y) : yn >= xn && has(y, x)) return n;
     const wins = []; n.wins.concat(o.wins).sort((p, q) => p[0] - q[0] || (String(p[1]) < String(q[1]) ? -1 : 1)).forEach(z => { if (!wins.some(v => v[0] === z[0] && v[1] === z[1])) wins.push(z); });
-    const r = Object.assign({}, n, { wins: wins.slice(-WINS), weak: Object.assign({}, x.at === y.at ? o.weak : {}, n.weak), n: Math.max(x.n || 0, y.n || 0), ok: Math.max(x.ok || 0, y.ok || 0) });
+    const r = Object.assign({}, n, { wins: wins.slice(-WINS), weak: Object.assign({}, x.at === y.at && xn === yn ? o.weak : {}, n.weak), n: Math.max(x.n || 0, y.n || 0), ok: Math.max(x.ok || 0, y.ok || 0) });
     const was = n.was || o.was || (!n.stable && o.stable); if (was) r.was = was;
     return r;
   };

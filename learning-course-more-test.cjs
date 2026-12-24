@@ -1,0 +1,47 @@
+'use strict';
+// ユニット01の追加教材（learning-course-more.js）の決まり
+const assert = require('assert');
+global.window = globalThis; const mem = {}; global.localStorage = { getItem: k => k in mem ? mem[k] : null, setItem: (k, v) => { mem[k] = v; } };
+for (const f of ['data', 'expansion']) require('./learning-course-' + f + '.js');
+const D = window.LEARNING_COURSE_DATA, before = JSON.stringify(D.targets.map(t => t.examples.map(q => [q.id, q.en, q.ja]))), beforeSlots = D.coreGroups.map(g => g.slots.join());
+require('./learning-course-more.js'); require('./learning-course-scenes.js'); require('./learning-course-engine.js'); require('./learning-flash.js');
+const L = window.LEARNING_COURSE, F = window.LEARNING_FLASH, u1 = D.units[0].targets, old = JSON.parse(before), day = 21000;
+let x = 7; const rng = () => (x = (x * 1664525 + 1013904223) >>> 0) / 4294967296;
+// もとの教材の番号・英文・並びは変わらない
+D.targets.forEach((t, i) => assert.deepStrictEqual(t.examples.slice(0, old[i].length).map(q => [q.id, q.en, q.ja]), old[i]));
+D.coreGroups.forEach((g, i) => assert(g.slots.join().startsWith(beforeSlots[i])));
+const added = u1.flatMap(t => t.examples.filter(q => q.added)), en = new Set(u1.flatMap(t => t.examples.map(q => D.normalise(q.en))));
+assert.strictEqual(added.length, 226); assert.strictEqual(en.size, u1.flatMap(t => t.examples).length, '同じ英文は無い');
+added.forEach(q => { assert(q.en && q.ja && q.scene, q.id); assert.strictEqual(u1.find(t => t.id === q.target).examples[q.slot], q); assert(q.en.split(' ').length <= 16 || q.points, q.en); });
+// コロケーション21個：基本文5・応用文10。チェック用に取っておく文は入れない
+const G = D.coreGroups.filter(g => g.applied); assert.strictEqual(G.length, 21);
+G.forEach(g => {
+  const t = D.byId(g.target), all = [...g.basic, ...g.applied]; assert.strictEqual(g.basic.length, 5, g.id); assert.strictEqual(g.applied.length, 10, g.id); assert.strictEqual(new Set(all).size, 15, g.id);
+  all.forEach(s => { const q = t.examples[s]; assert(q && q.role !== 'check' && !(s === 4), g.id + s); });
+  g.slots.forEach(s => { const q = t.examples[s]; assert(q.coreGap && q.en.includes(q.coreGap), q.en); });
+});
+// 意味・音：選択肢は全部ちがう。同じ問題だけにならないよう2問ずつ
+for (const [k, n] of [['means', 24], ['sounds', 24]]) { assert.strictEqual(D[k].length, n); D[k].forEach(q => { assert(q.scene && q.note); assert.strictEqual(new Set([q.ja, ...q.distractors]).size, 3, q.en); }); }
+u1.forEach(t => assert.strictEqual(D.means.filter(q => q.target === t.id).length, 2));
+const feats = [...new Set(D.sounds.map(q => q.feature))]; assert.strictEqual(feats.length, 12); feats.forEach(f => assert.strictEqual(D.sounds.filter(q => q.feature === f).length, 2));
+assert(D.sounds.filter(q => ['can', 'cant'].includes(q.feature)).every(q => q.note.includes('いつも聞き分けられるわけではない')));
+assert(D.means.find(q => q.target === 'bring' && q.en.includes('bring')).note.includes('これから会う場所'));
+// 出題・記録・復習
+assert.deepStrictEqual(L.stagesFor('expression', 'u01').map(s => s[0]), ['learn', 'mean', 'recall', 'contrast', 'build']);
+assert.deepStrictEqual(L.stagesFor('speaking', 'u01').map(s => s[0]), ['fast', 'core-speak', 'nuance', 'listen', 'sound', 'react', 'combine', 'extend', 'transfer', 'check']);
+assert.strictEqual(L.stagesFor('expression', 'u02').length, 4); assert.deepStrictEqual(L.plan('speaking', 'sound', L.empty(), rng, day, 'u02'), []);
+for (const [m, s] of [['expression', 'mean'], ['speaking', 'sound']]) {
+  const st = L.empty(), a = L.plan(m, s, st, rng, day); assert.strictEqual(a.length, 12); a.forEach(i => L.record(st, i, true, day));
+  assert.strictEqual(Object.keys(st.records).length, 12); const b = L.plan(m, s, st, rng, day); b.forEach(i => assert(!a.some(j => L.example(j) === L.example(i)), '2回目は別の問題'));
+  const r = L.plan('review', 'due', st, rng, day + 1, 'u01', 24); assert.strictEqual(r.length, 12); r.forEach(i => { assert(!a.some(j => L.example(j) === L.example(i)), '復習も別の問題'); L.record(st, i, true, day + 1); });
+  Object.values(st.records).forEach(v => assert.deepStrictEqual([v.level, v.due], [1, day + 4]));
+}
+const send = D.coreById('send-photo'), s0 = L.empty(); let seen = new Set();
+for (let i = 0; i < 2; i++) { const p = L.plan('related', 'send-photo-10', s0, rng, day + i); assert.strictEqual(p.length, 10); p.forEach(q => { assert(send.all.includes(q.slot)); seen.add(q.slot); L.record(s0, q, true, day + i); }); }
+assert.strictEqual(seen.size, send.all.length, '2回で全部の文が出る'); assert(L.dueRows(s0, day + 9).length === 1);
+for (let i = 0; i < 40; i++) { L.plan('expression', 'recall', s0, rng, day).forEach(q => { assert(L.example(q).gap); L.record(s0, q, true, day); }); L.plan('expression', 'build', s0, rng, day).forEach(q => { const e = L.example(q); assert(e.level !== 'applied' && !e.points, e.en); L.record(s0, q, true, day); }); }
+const multi = new Set(), t0 = L.empty(); for (let i = 0; i < 6; i++) L.plan('speaking', 'transfer', t0, rng, day).forEach(q => { const e = L.example(q); if (e.points) multi.add(e.id); L.record(t0, q, true, day); }); assert.strictEqual(multi.size, 10, '複数の文の問題も全部出る');
+// 瞬発カード
+const cs = F.cards(D); assert.strictEqual(cs.length, 29); assert.strictEqual(cs.filter(c => c.sentences.length === 5 && c.applied.length === 10).length, 21);
+const c = cs.find(k => k.id === 'send-photo'); assert.strictEqual(new Set([...Array(10).keys()].map(n => F.question(c, 3, n).en)).size, 10); cs.forEach(k => k.applied.forEach(q => assert(q.scene && q.en, k.id)));
+console.log('learning-course-more OK：文 ' + added.length + '・意味 ' + D.means.length + '・音 ' + D.sounds.length);

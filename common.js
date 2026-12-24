@@ -3872,16 +3872,60 @@
     return out;
   }
   // v13：旧コースの復習・進みぐあいを、統合のとき1件ずつ合わせる（前は、端末に1件でもあると、まるごと入らなかった。U-133）
+  // 統合の決まり（v197-p3）：この端末の記録は消さない。同じ項目が両方にあるときは、練習が多く進んでいるほうを使う。
+  // 回数は足さずに大きいほうを使うので、同じバックアップを何度読み込んでも増えない。前に書き出した自分の古いバックアップでは、何も戻らない。
   const lowInt = (a, b) => Number.isInteger(a) && Number.isInteger(b) ? Math.min(a, b) : Number.isInteger(a) ? a : b;
+  const countOf = v => Number.isFinite(v) && v > 0 ? v : 0;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  // 練習の量が同じ・どちらが先か決められないのに中身がちがうとき：段階は基準のほうのまま、早いほうの日に復習し、苦手は残す
+  const COURSE_KEY1 = 'learning-english-preview.learning-course.v1', FLASH_KEY1 = 'english_app_flash_v1';
+  const courseRecOk = r => isObj(r) && typeof r.target === 'string' && typeof r.kind === 'string' && ['slot', 'level', 'due'].every(k => Number.isInteger(r[k]) && r[k] >= 0);
+  function mergeCourse(c, i) {
+    const parts = ['records', 'sessions', 'finished', 'seen', 'recent', 'order'];
+    if (parts.some(k => !isObj(c[k])) || !isObj(i.records)) return null;
+    const inc = k => isObj(i[k]) ? i[k] : {}, r = Object.assign({}, c);
+    // その項目を、問題ごとに何回練習したか
+    const used = (seen, id) => { const o = {}; Object.keys(seen).forEach(k => { if (k.startsWith(id + ':') && /^\d+$/.test(k.slice(id.length + 1))) o[k] = countOf(seen[k]); }); return o; };
+    const covers = (a, b) => Object.keys(b).every(k => (a[k] || 0) >= b[k]);
+    r.records = Object.assign({}, c.records);
+    Object.keys(i.records).forEach(id => {
+      const x = c.records[id], y = i.records[id]; if (!courseRecOk(y)) return;
+      if (x === undefined) { r.records[id] = y; return; }
+      if (!courseRecOk(x) || same(x, y)) return;
+      const a = used(c.seen, id), b = used(inc('seen'), id), nx = countOf(x.attempts), ny = countOf(y.attempts), xy = covers(a, b) && nx >= ny, yx = covers(b, a) && ny >= nx;
+      if (xy && !yx) return;                               // この端末のほうが進んでいる：そのまま
+      if (yx && !xy) { r.records[id] = y; return; }         // バックアップのほうが進んでいる
+      const base = ny > nx ? y : x;
+      r.records[id] = Object.assign({}, base, { attempts: Math.max(nx, ny), due: Math.min(x.due, y.due), ok: x.ok !== false && y.ok !== false });
+    });
+    r.seen = Object.assign({}, c.seen); Object.keys(inc('seen')).forEach(k => { const n = Math.max(countOf(c.seen[k]), countOf(i.seen[k])); if (n) r.seen[k] = n; });
+    r.finished = Object.assign({}, c.finished); Object.keys(inc('finished')).forEach(k => { const x = c.finished[k], y = i.finished[k]; if (isObj(y) && Number.isInteger(y.day) && (!isObj(x) || y.day > x.day)) r.finished[k] = y; });
+    // とちゅうの練習・直前に出した問題：この端末に無いものだけ足す
+    ['sessions', 'recent', 'order'].forEach(k => { r[k] = Object.assign({}, c[k], inc(k), c[k]); });
+    return r;
+  }
+  const flashRecOk = r => isObj(r) && Number.isInteger(r.lv) && Number.isInteger(r.due);
+  function mergeFlash(c, i) {
+    if (c.v !== 1 || i.v !== 1 || !isObj(c.cards) || !isObj(i.cards)) return null;
+    const r = Object.assign({}, c, { cards: Object.assign({}, c.cards) });
+    Object.keys(i.cards).forEach(id => {
+      const x = c.cards[id], y = i.cards[id]; if (!flashRecOk(y)) return;
+      if (x === undefined) { r.cards[id] = y; return; }
+      if (!flashRecOk(x) || same(x, y)) return;
+      if (countOf(y.n) > countOf(x.n)) r.cards[id] = y;
+      else if (countOf(y.n) === countOf(x.n)) r.cards[id] = Object.assign({}, x, { due: Math.min(x.due, y.due), weak: x.weak === true || y.weak === true });
+    });
+    return r;
+  }
   const OLD_COURSE_MERGE = {
-    // 発話の復習：両方にあれば、復習日は早いほう・段階は低いほう
-    'learning-english-preview.speaking.v1': (c, i) => Object.assign({}, c.due <= i.due ? c : i, { stage: lowInt(c.stage, i.stage), due: lowInt(c.due, i.due) }),
-    // ユニットのテスト：セットごとに新しいほう。復習日は早いほう・間隔は短いほう
+    // 発話の復習：回数も日付も残っていないので、両方にあれば、この端末のものをそのまま使う
+    'learning-english-preview.speaking.v1': c => c,
+    // ユニットのテスト：セットごとに新しいほう。復習日と間隔は、最後にテストした日が新しいほうに合わせる
     'english_app_course_review_v1': (c, i) => {
       const r = Object.assign({}, i, c), day = x => isObj(x) && Number.isInteger(x.day) ? x.day : -1;
       ['A', 'B'].forEach(k => { if (day(i[k]) > day(c[k])) r[k] = i[k]; });
-      const late = x => Math.max(day(x.A), day(x.B)); if (late(i) > late(c)) { r.last = i.last; r.weak = i.weak; }
-      r.due = lowInt(c.due, i.due); r.interval = lowInt(c.interval, i.interval); return r;
+      const late = x => Math.max(day(x.A), day(x.B)); if (late(i) > late(c)) ['last', 'weak', 'due', 'interval'].forEach(k => { if (i[k] !== undefined) r[k] = i[k]; });
+      return r;
     },
     // ステップの進みぐあい：この端末に無いステップだけ足す
     'english_app_course_steps_v1': (c, i) => Object.assign({}, i, c)
@@ -3889,18 +3933,20 @@
   function mergeOldCourse(k, inc) {
     let cur; try { cur = JSON.parse(safeGet(k)); } catch (e) { return null; }
     if (!isObj(cur) || !isObj(inc)) return null;   // 読めない記録は、さわらない
+    if (k === COURSE_KEY1) return mergeCourse(cur, inc);
+    if (k === FLASH_KEY1) return mergeFlash(cur, inc);
     const out = Object.assign({}, cur);
     Object.keys(inc).forEach(id => { if (!isObj(inc[id])) return; out[id] = isObj(cur[id]) ? OLD_COURSE_MERGE[k](cur[id], inc[id]) : cur[id] === undefined ? inc[id] : cur[id]; });
     return out;
   }
-  // 読み込み：置き換え＝バックアップにあるコースの記録で上書き／統合＝この端末にまだ無い記録だけ入れる（ある記録はそのまま。旧コースは1件ずつ合わせる）
+  // 読み込み：置き換え＝バックアップにあるコースの記録で上書き／統合＝1件ずつ合わせる（続きの位置だけは、この端末のものを使う）
   function restoreCourseBackup(inc, mode) {
     let n = 0, ok = true;
     if (!inc || typeof inc !== 'object') return { n, ok };
     COURSE_BACKUP_KEYS.forEach(k => {
       if (!(k in inc) || inc[k] == null || typeof inc[k] !== 'object') return;
       if (mode !== 'replace' && safeGet(k)) {
-        const m = OLD_COURSE_MERGE[k] ? mergeOldCourse(k, inc[k]) : null;
+        const m = OLD_COURSE_MERGE[k] || k === COURSE_KEY1 || k === FLASH_KEY1 ? mergeOldCourse(k, inc[k]) : null;
         if (m) { const t = JSON.stringify(m); if (t !== safeGet(k)) { if (safeSet(k, t)) n++; else ok = false; } }
         return;
       }
@@ -3952,7 +3998,7 @@
     ['weakExpressions', 'dailyCounts', 'grammarWeaknesses'].forEach(k => { r[k] = maxMerge(o(c[k]), o(i[k])); });
     ['xp', 'correct', 'bestStreak'].forEach(k => { if (c[k] !== undefined || i[k] !== undefined) r[k] = Math.max(Number(c[k]) || 0, Number(i[k]) || 0); });
     r.reviewSchedule = Object.assign({}, o(i.reviewSchedule), o(c.reviewSchedule));
-    Object.keys(o(i.reviewSchedule)).forEach(k => { const a = o(c.reviewSchedule)[k], b = i.reviewSchedule[k]; if (!isObj(a) || !isObj(b)) return; r.reviewSchedule[k] = Object.assign({}, String(a.dueDate || '9') <= String(b.dueDate || '9') ? a : b, { stage: Math.min(Number(a.stage) || 0, Number(b.stage) || 0) }); });
+    Object.keys(o(i.reviewSchedule)).forEach(k => { const a = o(c.reviewSchedule)[k], b = i.reviewSchedule[k]; if (!isObj(a) || !isObj(b)) return; if (String(b.lastReviewed || '') > String(a.lastReviewed || '')) r.reviewSchedule[k] = b; });
     const both = k => { const s = new Set(); return (Array.isArray(i[k]) ? i[k] : []).concat(Array.isArray(c[k]) ? c[k] : []).filter(x => { const t = isObj(x) && x.id ? 'id:' + x.id : JSON.stringify(x); return !s.has(t) && s.add(t); }); };
     // 同じ間違いの記録は、この端末のもの（済みの印）を使う
     r.mistakeReviews = both('mistakeReviews').map(x => (isObj(x) && x.id && (c.mistakeReviews || []).find(y => isObj(y) && y.id === x.id)) || x);
@@ -4037,9 +4083,10 @@
     });
     return out;
   }
+  // 回数も日付も残っていないので、両方にあれば、この端末のものをそのまま使う（まちがえて下がった段階を、古いバックアップで戻さない）
   function mergeSrs(a, b) {
     const out = Object.assign({}, a);
-    Object.keys(b || {}).forEach(k => { if (!out[k] || b[k].box > out[k].box || (b[k].box === out[k].box && b[k].due > out[k].due)) out[k] = b[k]; });
+    Object.keys(b || {}).forEach(k => { if (!out[k]) out[k] = b[k]; });
     return out;
   }
   function maxMerge(a, b) {
@@ -4297,7 +4344,7 @@
      ・単語ごとのカタカナ ＋ 弱く読む語（to / and / of など）＋ 音のつながり（子音で終わる語 ＋ 母音で始まる語）
      ・辞書にない語は英語のまま。あくまで「目安」 */
   const KANA_WEAK = { a: 'ア', an: 'アン', the: 'ザ', to: 'トゥ', of: 'アヴ', and: 'アン', or: 'オア', for: 'フォー', your: 'ユア', you: 'ユー', at: 'アット', can: 'キャン', are: 'アー', was: 'ワズ', is: 'イズ', i: 'アイ', am: 'アム', as: 'アズ', but: 'バット', from: 'フラム', them: 'ゼム', her: 'ハー', him: 'ヒム', some: 'サム', just: 'ジャスト' };
-  const KANA_EXTRA = { timeline: 'タイムライン', fitness: 'フィットネス', engineers: 'エンジニアズ', french: 'フレンチ', schedules: 'スケジュールズ', changing: 'チェインジング', jobs: 'ジャブズ', ken: 'ケン', ramen: 'ラーメン', onsen: 'オンセン', sushi: 'スーシ', kawaii: 'カワイイ', natto: 'ナットウ', osechi: 'オセチ', hakone: 'ハコネ', shibuya: 'シブヤ', osaka: 'オーサカ', tokyo: 'トウキョウ', kyoto: 'キョウト', ghibli: 'ジブリ', emoji: 'イモウジ', beanie: 'ビーニー', overthink: 'オウヴァースィンク', overthinking: 'オウヴァースィンキング', stomachache: 'スタマケイク', dont: 'ドウント', didnt: 'ディドゥント', thats: 'ザッツ', youre: 'ユア', ive: 'アイヴ', im: 'アイム', cant: 'キャント', wasnt: 'ワズント', isnt: 'イズント', heyy: 'ヘイ', aww: 'アウ', okay: 'オウケイ', ok: 'オウケイ', btw: 'ビーティーダブリュー', february: 'フェブルエリー', news: 'ヌーズ',
+  const KANA_EXTRA = { asks: 'アスクス', beans: 'ビーンズ', borrow: 'バロウ', bottle: 'バトゥル', drive: 'ドゥライヴ', favors: 'フェイヴァーズ', helping: 'ヘルピング', honey: 'ハニー', jacket: 'ジャキット', joking: 'ジョウキング', latest: 'レイティスト', noisy: 'ノイズィー', parking: 'パーキング', sell: 'セル', sends: 'センズ', shrimp: 'シュリンプ', signed: 'サインド', soaked: 'ソウクト', throat: 'スロウト', website: 'ウェブサイト', wet: 'ウェット', caf: 'キャフェイ', timeline: 'タイムライン', fitness: 'フィットネス', engineers: 'エンジニアズ', french: 'フレンチ', schedules: 'スケジュールズ', changing: 'チェインジング', jobs: 'ジャブズ', ken: 'ケン', ramen: 'ラーメン', onsen: 'オンセン', sushi: 'スーシ', kawaii: 'カワイイ', natto: 'ナットウ', osechi: 'オセチ', hakone: 'ハコネ', shibuya: 'シブヤ', osaka: 'オーサカ', tokyo: 'トウキョウ', kyoto: 'キョウト', ghibli: 'ジブリ', emoji: 'イモウジ', beanie: 'ビーニー', overthink: 'オウヴァースィンク', overthinking: 'オウヴァースィンキング', stomachache: 'スタマケイク', dont: 'ドウント', didnt: 'ディドゥント', thats: 'ザッツ', youre: 'ユア', ive: 'アイヴ', im: 'アイム', cant: 'キャント', wasnt: 'ワズント', isnt: 'イズント', heyy: 'ヘイ', aww: 'アウ', okay: 'オウケイ', ok: 'オウケイ', btw: 'ビーティーダブリュー', february: 'フェブルエリー', news: 'ヌーズ',
     // v195-p4：辞書の自動変換で分かりにくかった語（学習コース ユニット01 の598語を確認）
     usually: 'ユージュアリー', usual: 'ユージュアル', actually: 'アクチュアリー', document: 'ダキュメント', documents: 'ダキュメンツ', station: 'ステイション', ticket: 'ティケット', tickets: 'ティケッツ', message: 'メッセージ', messages: 'メッセージズ', email: 'イーメイル', emails: 'イーメイルズ',
     tonight: 'トゥナイト', today: 'トゥデイ', tomorrow: 'トゥマロウ', together: 'トゥゲザー', minute: 'ミニット', kitchen: 'キッチン', package: 'パッケージ', luggage: 'ラゲッジ', budget: 'バジェット', blanket: 'ブランケット', medicine: 'メディスン', family: 'ファミリー', problem: 'プラブレム',
@@ -5378,7 +5425,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v197-p2';
+  const APP_VERSION = 'v197-p3';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
