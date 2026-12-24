@@ -209,7 +209,7 @@ function loadItem(){
   order=L.shuffledWords(L.orderTiles(q));
  }
  if(isListen(item.kind)||item.kind==='mean'){
-  choices=L.shuffle([{id:0,ja:q.ja},...(q.distractors||[]).map((ja,i)=>({id:i+1,ja}))]);
+  choices=L.shuffle([{id:0,ja:q.word||q.ja},...(q.distractors||[]).map((ja,i)=>({id:i+1,ja}))]);
  }else if(item.kind==='contrast'){choices=L.shuffle(q.options);}
 
  askAt=null;if(!gate&&['build','contrast','mean'].includes(item.kind))askNow();
@@ -256,7 +256,7 @@ function render(){
   if(feedback)h+='<div class="lc-feedback"><h3>'+(lastResult?'正解':'意味を確認しよう')+'</h3><p class="lc-note">'+e(q.note)+'</p></div>';
   else h+='<div class="lc-actions">'+btn('skip','分からない・解説を見る',true)+'</div>';
  }else if(isListen(k)){
-  h+='<p class="lc-question">音声を聞いて、意味を選ぼう。</p>'+(k==='sound'?scene(q.scene):'')+(!feedback?audioLabel():'')+(!feedback&&!assisted?'<div class="lc-actions">'+btn('transcript','音声が使えない・文字で確認',true)+'</div>':'');
+  h+='<p class="lc-question">'+(q.cloze?'音声を聞いて、＿＿＿に入る語を選ぼう。':'音声を聞いて、意味を選ぼう。')+'</p>'+(k==='sound'?scene(q.scene):'')+(q.cloze&&!feedback?'<p class="lc-gap" lang="en">'+e(q.cloze)+'</p>':'')+(!feedback?audioLabel():'')+(!feedback&&!assisted?'<div class="lc-actions">'+btn('transcript','音声が使えない・文字で確認',true)+'</div>':'');
   if(feedback)h+=model(q.en,q.ja);else if(assisted)h+='<p class="lc-model" lang="en">'+e(q.en)+'</p>';
   h+='<div class="lc-actions">'+choices.map((x,i)=>'<button type="button" class="lc-choice'+(feedback?(x.id===0?' lc-correct':selection===i?' lc-wrong':''):'')+'" data-choice="'+i+'"'+((!heard&&!assisted)||playing||feedback?' disabled':'')+'>'+(feedback?(x.id===0?'✓ ':selection===i?'✕ ':''):'')+e(x.ja)+(feedback&&selection===i?'（あなたの回答）':'')+'</button>').join('')+'</div>';
   if(feedback)h+='<div class="lc-feedback"><h3>'+(selection===-1?'聞き取れなかった':choices[selection]?.id===0?'正解':'もう一度確認しよう')+'</h3><p class="lc-note">'+(k==='sound'?'<b>'+e(q.name)+'</b>　聞こえ方の目安：'+e(q.hear)+'<br>'+e(q.note):e(q.tip||t.note))+'</p>'+(k==='sound'?'<p class="lc-note">端末の声によっては、はっきり読まれて弱い音にならないことがあります。聞いたら、まねして1回言ってみよう。</p>':'')+'<p class="lc-note">'+(assisted?'文字で確認したので、明日の復習に音だけでもう一度出ます。':(plays>1||slowPlays>0)&&lastResult?'聞き直して正解。明日、1回で聞き取れるかもう一度確かめます。':'英語の細かな違いを確認し、音声を聞き直そう。')+'</p></div>';

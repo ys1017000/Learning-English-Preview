@@ -11,7 +11,7 @@ let x = 7; const rng = () => (x = (x * 1664525 + 1013904223) >>> 0) / 4294967296
 D.targets.forEach((t, i) => assert.deepStrictEqual(t.examples.slice(0, old[i].length).map(q => [q.id, q.en, q.ja]), old[i]));
 D.coreGroups.forEach((g, i) => assert(g.slots.join().startsWith(beforeSlots[i])));
 const added = u1.flatMap(t => t.examples.filter(q => q.added)), en = new Set(u1.flatMap(t => t.examples.map(q => D.normalise(q.en))));
-assert.strictEqual(added.length, 230); assert.strictEqual(en.size, u1.flatMap(t => t.examples).length, '同じ英文は無い');
+assert.strictEqual(added.length, 242); assert.strictEqual(en.size, u1.flatMap(t => t.examples).length, '同じ英文は無い');
 added.forEach(q => { assert(q.en && q.ja && q.scene, q.id); assert.strictEqual(u1.find(t => t.id === q.target).examples[q.slot], q); assert(q.en.split(' ').length <= 16 || q.points, q.en); });
 // コロケーション21個：基本文5・応用文10。チェック用に取っておく文は入れない
 const G = D.coreGroups.filter(g => g.applied); assert.strictEqual(G.length, 21);
@@ -21,9 +21,12 @@ G.forEach(g => {
   g.slots.forEach(s => { const q = t.examples[s]; assert(q.coreGap && q.en.includes(q.coreGap), q.en); });
 });
 // 意味・音：選択肢は全部ちがう。同じ問題だけにならないよう2問ずつ
-for (const [k, n] of [['means', 24], ['sounds', 24]]) { assert.strictEqual(D[k].length, n); D[k].forEach(q => { assert(q.scene && q.note); assert.strictEqual(new Set([q.ja, ...q.distractors]).size, 3, q.en); }); }
-u1.forEach(t => assert.strictEqual(D.means.filter(q => q.target === t.id).length, 2));
-const feats = [...new Set(D.sounds.map(q => q.feature))]; assert.strictEqual(feats.length, 12); feats.forEach(f => assert.strictEqual(D.sounds.filter(q => q.feature === f).length, 2));
+for (const [k, n] of [['means', 36], ['sounds', 36]]) { assert.strictEqual(D[k].length, n); D[k].forEach(q => { assert(q.scene && q.note); assert.strictEqual(new Set([q.word || q.ja, ...q.distractors]).size, 3, q.en); }); }
+u1.forEach(t => assert.strictEqual(D.means.filter(q => q.target === t.id).length, 3));
+// 習得の確認には「ちがう問題で3回」が要る（設計 13）。どの力も、表現ごとに3問以上ある
+u1.forEach(t => { const n = k => L.poolFor(L.empty(), t, k).length; assert(n('mean') >= 3 && n('listen') >= 3 && n('contrast') + n('nuance') >= 3 && n('build') >= 3 && n('fast') >= 3 && n('transfer') + n('react') >= 3, t.id); });
+assert(D.sounds.filter(q => q.cloze).every(q => q.cloze.includes('＿＿＿') && q.en.includes(q.word) && !q.en.includes('[')));
+const feats = [...new Set(D.sounds.map(q => q.feature))]; assert.strictEqual(feats.length, 12); feats.forEach(f => assert.strictEqual(D.sounds.filter(q => q.feature === f).length, 3));
 assert(D.sounds.filter(q => ['can', 'cant'].includes(q.feature)).every(q => q.note.includes('いつも聞き分けられるわけではない')));
 assert(D.means.find(q => q.target === 'bring' && q.en.includes('bring')).note.includes('これから会う場所'));
 // 出題・記録・復習
