@@ -28,6 +28,7 @@
 const A=window.LEARNING_AI,M=window.LEARNING_AI_MOCK,D=window.LEARNING_COURSE_DATA,V=window.COURSE_VOICE,K=window.LEARNING_AI_LINK,B=window.LEARNING_AI_RECORD,C=window.LEARNING_COURSE,P=window.LEARNING_PLAN,e=EA.esc,box=document.getElementById('atScreen'),T=D.targets.map(t=>t.id);
 const set={mode:'daily',level:'normal',min:5,text:true,ja:false},LV={easy:'やさしい',normal:'ふつう',hard:'深い話も'};
 let talk=null,step=0,draft='',err='',fail='',busy=false,openJa={},openEn={},hint=false,from=0,edit=null,mats=[],voiceUsed=false,run=0;
+const trial=new URLSearchParams(location.search).get('try')==='1'&&!!K.conf();if(trial)set.min=1;   // 「AIの確認」から来たとき：1分を選んでおく
 let use=!!K.conf(),lines=null,state='',muted=false,bill=null,kept=false,wait='',tell='',form={url:'',code:''},quiz=null;   // use＝本物のAI、lines＝つながっている会話
 const TG=D.units[0].targets.map(t=>({id:t.id,en:t.en})),isReal=()=>talk?.real===true;
 const btn=(a,t,sec,x)=>'<button type="button" class="btn'+(sec?' btn-secondary':'')+'" data-a="'+a+'"'+(x||'')+'>'+t+'</button>',seg=(k,o)=>'<div class="at-seg" role="group">'+Object.entries(o).map(([v,t])=>'<button type="button" data-set="'+k+'" data-v="'+v+'" class="'+(String(set[k])===v?'on':'')+'" aria-pressed="'+(String(set[k])===v)+'">'+t+'</button>').join('')+'</div>';
@@ -45,7 +46,7 @@ function linkBox(){
 function setup(){
  V.cancel();talk=null;lines=null;kept=false;wait='';quiz=null;document.getElementById('atNote').hidden=use;
  box.innerHTML=(err?'<div class="at-err" role="alert">'+e(err)+'</div>':'')+linkBox()+'<section class="card"><h2>どんな会話にする？</h2><div class="at-pick">'+Object.entries(M.MODES).map(([k,[t,d]])=>'<button type="button" data-set="mode" data-v="'+k+'" class="'+(set.mode===k?'on':'')+'" aria-pressed="'+(set.mode===k)+'"><b>'+t+'</b><small>'+d+'</small></button>').join('')+'</div></section>'+
- '<section class="card"><p class="at-lab">むずかしさ</p>'+seg('level',LV)+'<p class="at-lab">長さの目安</p>'+seg('min',use?{1:'1分（試し）',5:'5分',10:'10分'}:{5:'5分',10:'10分'})+'<p class="at-lab">相手の英文</p>'+seg('text',{true:'文字も出す',false:'音だけで始める'})+'<p class="at-note">考えている間は、待ちます。直してほしい所は、会話のあとにまとめて出します。'+(use?'':'模擬なので、むずかしさは変わりません。')+'</p>'+btn('start',use?'🎙 AIと話す':'会話を始める')+'</section>'+
+ '<section class="card"><p class="at-lab">むずかしさ</p>'+seg('level',LV)+'<p class="at-lab">長さの目安</p>'+seg('min',use?{1:'1分（試し）',5:'5分',10:'10分'}:{5:'5分',10:'10分'})+'<p class="at-lab">相手の英文</p>'+seg('text',{true:'文字も出す',false:'音だけで始める'})+'<p class="at-note">考えている間は、待ちます。直してほしい所は、会話のあとにまとめて出します。'+(use?'':'模擬なので、むずかしさは変わりません。')+'</p>'+btn('start',use?'🎙 AIと話す'+(set.min===1?'（1分）':''):'会話を始める')+'</section>'+
  (use?'':'<details class="card" id="atFail"><summary>うまくいかないときの画面を試す</summary><p class="at-note">選ぶと、次に話したときに起こります。</p><div class="at-seg">'+Object.entries({'':'なし',offline:'切れた',timeout:'返事が遅い',auth:'確認の期限切れ',budget:'今月の上限',shape:'添削の失敗'}).map(([k,t])=>'<button type="button" data-fail="'+k+'" class="'+(fail===k?'on':'')+'" aria-pressed="'+(fail===k)+'">'+t+'</button>').join('')+'</div></details>');
  err='';
 }
@@ -120,7 +121,7 @@ box.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.set&&d.v!==undefined){set[d.set]=d.set==='text'?d.v==='true':d.set==='min'?Number(d.v):d.v;const y=scrollY;setup();scrollTo(0,y);return;}
  if(d.fail!==undefined){fail=d.fail;setup();document.getElementById('atFail').open=true;return;}
- if(d.use!==undefined){use=d.use==='1';setup();return;}
+ if(d.use!==undefined){use=d.use==='1';if(!use&&set.min===1)set.min=5;setup();return;}
  if(d.del){K.remove(d.del);setup();return;}
  if(d.quiz!==undefined){quiz={i:Number(d.quiz),open:false};review();return;}
  const el=document.getElementById('atDraft');if(el)draft=el.value;

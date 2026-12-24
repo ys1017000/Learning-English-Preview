@@ -3,14 +3,14 @@
 **作業を始める前にこのファイルを読み、終わったら上書きして最新にする。** 1画面で読める長さを保つ（経過の記録は PREVIEW-CHANGES.md へ）。
 
 ## 基本
-- アプリ：**v197-p14**（common.js の APP_VERSION / sw.js の CACHE）。本番は v197。
+- アプリ：**v197-p15**（common.js の APP_VERSION / sw.js の CACHE）。本番は v197。
 - 作業ブランチ：`course-unit01-foundation`（公開は main。ここまでは両方同じ地点にそろえている）
 - 作業中：**なし**（作業を始めるとき「作業中：AI名（日時）」に書きかえて push。終わったら「なし」に戻す。同じファイルを2つのAIで同時に直さない）
 - 最後に作業したAI：Claude（2026-12-25）
 - 読む順：AGENTS.md → CLAUDE.md → この STATUS.md → DECISIONS.md → **設計書 v0.25（仕様の正本）→ 実装指示書 v1.12 → 要件確認表 v1.14（非公開のリポジトリ Learning-English-Docs の design/ にある。読めないときは作業を始めず、ユーザーに頼む）** → 以前の記録：COURSE-REQUIREMENTS.md → COURSE-REDESIGN.md → PREVIEW-CHANGES.md
 
 ## 承認の一覧（着手する前に必ず見る。設計 C-08）
-設計版 v0.25 / 指示書版 v1.12 / 要件確認表 v1.14 / main / v197-p14
+設計版 v0.25 / 指示書版 v1.12 / 要件確認表 v1.14 / main / v197-p15
 
 **ルール**：承認が必要な作業を、承認の前に実装しない。1つの作業への承認を、別の作業への承認と考えない。「検討」「調査」「提案」の依頼は、実装の承認ではない。作業中に新しい指示が届いたら、手を止めて照らし合わせる。
 
@@ -77,7 +77,7 @@
 | 5・7・8 | 未着手 |
 
 - 復習間隔（C-02）と29枚の最初の分類（C-04）は p11、コロケーション21枚への追加（C-10）は v196-p2 で実装済み
-- テスト：learning-flash-test.cjs / learning-course-test.cjs / curriculum-test.cjs / learning-ledger-test.cjs / learning-course-more-test.cjs / learning-plan-test.cjs / learning-ai-core-test.cjs / learning-next-test.cjs / voice-lab-test.cjs 合格（v197-p14）
+- テスト：learning-flash-test.cjs / learning-course-test.cjs / curriculum-test.cjs / learning-ledger-test.cjs / learning-course-more-test.cjs / learning-plan-test.cjs / learning-ai-core-test.cjs / learning-next-test.cjs / voice-lab-test.cjs 合格（v197-p15）
 - 次の1作業：本人が ai-check.html の1（文字）→ 2（1分の会話）→ 3（59文）を試した結果を受けて、指示文・AIの種類・費用を直す。1月上旬に共通記録の比較の結果 → 段階3・4の承認。サーバーを直すときは非公開の Learning-English-Server へ（main に入れると自動で置きかわる）
 - 解決（プレビュー v197-p3）：U-150 新しいコースと瞬発カードの記録の統合
 
