@@ -44,7 +44,7 @@ body.lc-practicing>header{display:none}
 <div id="lcScreen"><p>教材を読み込んでいます…</p></div>
 <p class="lc-warning" id="lcWarning" role="alert" hidden>学習記録を読み書きできませんでした。この練習の記録が残らない場合があります。</p>
 </main>
-<script src="common.js?v=109"></script><script src="course-voice.js"></script><script src="pattern-review-data.js"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-course-engine.js"></script><script src="learning-ledger.js"></script><script src="learning-plan.js"></script><script src="learning-next.js"></script>
+<script src="common.js?v=109"></script><script src="course-voice.js"></script><script src="pattern-review-data.js"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-course-engine.js"></script><script src="learning-ledger.js"></script><script src="learning-ai-record.js"></script><script src="learning-plan.js"></script><script src="learning-next.js"></script>
 <script>
 (function(){
 'use strict';
@@ -99,6 +99,8 @@ function stats(){
  const x=L.summary(state,mode==='review'?null:unitId),count=mode==='review'?D.targets.length:unit.targets.length,groups=mode==='review'?(D.coreGroups||[]):L.groupsFor(unitId);
  return '<div class="lc-meta"><span>練習した表現<b>'+x.targets+' / '+count+'</b></span><span>回答した回数<b>'+x.attempts+'</b></span><span>今日の復習<b>'+x.due+'件</b></span></div>'+(groups.length?'<p class="lc-note">よく使う組み合わせ：自力で言えた '+groups.filter(g=>L.coreStatus(state,g).spoken).length+' / '+groups.length+'（自己評価）</p>':'');
 }
+// AIとの会話で出た苦手のうち、教材にないもの（自分用の問題）
+function ownReview(){const R=window.LEARNING_AI_RECORD;if(!R)return '';const s=R.load(),n=R.dueOwn(s,L.today()).length;return Object.keys(s.weak).length?'<h3>会話で出た苦手</h3><p class="lc-note">'+(n?'自分用の問題が '+n+'問あります。':'自分用の問題は、今日はありません。')+'教材にある表現は、上の「今日の復習」に入ります。</p><div class="lc-actions">'+link('ai-review.html',n?'自分用の問題をする':'苦手と問題を見る・直す',!n)+'</div>':'';}
 // 苦手集中・ランダム（設計 11）。今日の復習と合わせて入口は3つ
 function reviewMore(){
  const weak=L.reviewRows(state,'weak'),all=L.reviewRows(state,'random'),go=(st,label,sec)=>{const o=state.sessions[L.sk('review',st)],on=o?.revision===L.revision&&!o.complete&&o.items?.length>o.pos;return link(url('review',st)+'&limit=12',(on?'続きから：':'')+label,sec);};
@@ -114,7 +116,7 @@ function stepRows(list,card){
  const st=L.stepsFor(mode,unitId);if(!st)return list.map(card).join('');
  const go=(href,name,desc)=>'<a class="lc-stage" href="'+e(href)+'"><span>→</span><span><strong>'+e(name)+'</strong><small>'+e(desc)+'</small></span><em></em></a>';
  const extra={expression:{'2　似た表現を比べる':prepHtml(),'3　よく使う組み合わせ・語順':go(url('related'),'関連表現トレーニング','組み合わせごと・ランダムの短い反復（いつでも）'),'4　聞き取り':go(url('speaking','listen'),'聞き取り（意味理解）','音声だけで意味を選ぶ')+go(url('speaking','sound'),'弱い音・つながる音を聞き取る','for・him・let me など'),'5　瞬発・発話':go('learning-flash.html','瞬発カード','1回6個・1〜2分')+go(url('speaking'),'発話力コースへ','型から始めて、ヒントを減らす'),'6　応用':go(url('speaking','transfer'),'初めての場面で応用','表現を自分で選んで話す')},
-  speaking:{'5　自由に話す（AIとの会話）':'<p class="lc-small">準備中です。ほかの練習は、これがなくても進められます。</p>'+go('ai-talk.html','画面の見本を試す','AIにはつながらない。記録もしない')+''}}[mode]||{};
+  speaking:{'5　自由に話す（AIとの会話）':''+go('ai-talk.html','AIと話す','つなぐ設定をするまでは、画面の見本')+go('ai-review.html','会話で出た苦手の復習','自分用の問題。取り消し・直しもここで')}}[mode]||{};
  return st.map(([head,ids])=>'<h3 class="lc-step">'+e(head)+'</h3>'+list.map((x,i)=>ids.includes(x[0])?card(x,i):'').join('')+(extra[head]||'')).join('');
 }
 function overview(){
@@ -124,7 +126,7 @@ function overview(){
   const summary=L.summary(state),ongoing=state.sessions[L.sk('review','due')],resume=ongoing?.revision===L.revision&&!ongoing.complete&&ongoing.items?.length>ongoing.pos;
   const defaultSize=L.reviewSize();
   const reviewActions=resume?'<div class="lc-actions">'+link(reviewUrl(defaultSize),'続きから（残り'+(ongoing.items.length-ongoing.pos)+'問）')+'</div>':summary.due?'<p class="lc-note">期限に達した復習 '+summary.due+'件。1セットの問題数を選ぼう。'+(defaultSize===24?'今日は週末。多めの復習がおすすめ。':'')+'</p><div class="lc-actions">'+L.reviewSizes.map(n=>link(reviewUrl(n),'最大'+n+'問'+(n===defaultSize?'（おすすめ）':''),n!==defaultSize)).join('')+'</div>':'<p class="lc-note">今日の予定はありません。'+(summary.next?'次回 '+L.dayLabel(summary.next):'まずはコースで練習しましょう。')+'</p>';
-  screen.innerHTML='<section class="card"><h2 class="lc-card-title">ユニット共通復習</h2>'+stats()+'<h3>今日の復習</h3>'+reviewActions+reviewMore()+'<p class="lc-small">聞けなかった、迷った、言えなかった表現を別の場面で再出題します。自力で答えられた表現も後日出題します。苦手と期限超過を優先し、残りの予定は保持します。同じ組み合わせは1セットにつき1回まで。週末は24問セットがおすすめです。</p></section><section class="card"><h2 class="lc-card-title">従来の教材の復習</h2><div id="speakingPlan"></div><div class="lc-actions">'+link('course.html','従来のユニット復習',true)+link('quiz.html?mode=due','従来の表現カードの復習',true)+'</div></section><div class="lc-actions">'+link(url('expression'),'表現力コース',true)+link(url('speaking'),'発話力コース',true)+'</div>';
+  screen.innerHTML='<section class="card"><h2 class="lc-card-title">ユニット共通復習</h2>'+stats()+'<h3>今日の復習</h3>'+reviewActions+ownReview()+reviewMore()+'<p class="lc-small">聞けなかった、迷った、言えなかった表現を別の場面で再出題します。自力で答えられた表現も後日出題します。苦手と期限超過を優先し、残りの予定は保持します。同じ組み合わせは1セットにつき1回まで。週末は24問セットがおすすめです。</p></section><section class="card"><h2 class="lc-card-title">従来の教材の復習</h2><div id="speakingPlan"></div><div class="lc-actions">'+link('course.html','従来のユニット復習',true)+link('quiz.html?mode=due','従来の表現カードの復習',true)+'</div></section><div class="lc-actions">'+link(url('expression'),'表現力コース',true)+link(url('speaking'),'発話力コース',true)+'</div>';
   window.SPEAKING_REVIEW.mount();warn();return;
  }
  if(mode==='related'){
@@ -198,7 +200,7 @@ function explain(t,legend=false){
 function progress(){
  const position=session.complete?session.items.length:session.results.length;
  const idx=phase==='feedback'||phase==='rated'?session.results.length+(phase==='feedback'&&!lastResult?1:0):session.pos+1;
- const source=item.source==='prior'?'既習ユニット'+L.unitOf(D.byId(item.target)).slice(1)+'の復習':item.source==='combined'?'既習表現と組み合わせる':item.source==='core'?'':item.source==='review'?'ユニット'+L.unitOf(D.byId(item.target)).slice(1)+'の定着復習':'';
+ const source=item.source==='prior'?'既習ユニット'+L.unitOf(D.byId(item.target)).slice(1)+'の復習':item.source==='combined'?'既習表現と組み合わせる':item.source==='core'?'':item.source==='ai'?'AIとの会話で出た苦手':item.source==='review'?'ユニット'+L.unitOf(D.byId(item.target)).slice(1)+'の定着復習':'';
  return '<div class="lc-count"><b>'+e(session.retry?'苦手だけ再挑戦':mode==='review'?'定着復習':L.stageInfo(mode,stage,unitId)[1])+'</b><span>'+Math.min(session.items.length,idx)+' / '+session.items.length+'</span></div><div class="lc-progress" role="progressbar" aria-label="練習の進行" aria-valuemin="0" aria-valuemax="'+session.items.length+'" aria-valuenow="'+position+'"><span style="width:'+(position/session.items.length*100)+'%"></span></div>'+(source?'<p class="lc-source">'+e(source)+'</p>':'')+(item.round&&!session.complete?'<span class="lc-round">'+['','1回目・1語だけ','2回目・かたまり','3回目・英文全体（さっきの表現）'][item.round]+'</span>':'')+(stage==='test'&&item.ab&&!session.complete?'<span class="lc-round">'+e(L.abilityNames[item.ab])+'</span>':'');
 }
 function completion(){
@@ -350,6 +352,8 @@ function rate(ok,method,outcome,advance=false){
  cause=causeGuess=causeId=null;if(isListen(was.kind)&&(!ok||plays>1||slowPlays>0))cause=causeGuess=NEXT?.guessCause(was,{correct:outcome==='correct',plays,slow:slowPlays})||null;
  // 記録帳（裏で記録）。保存できなくても練習は続く
  const logged=!!(mine&&LEDGER)&&LEDGER.log(U01,LEDGER.fromCourse(was,!!ok,session.results[session.results.length-1]?.assessment,{day:L.today(),earlier,retry:again,ms,applied:L.example(was)?.level==='applied'}),'c');
+ // AIとの会話で出た苦手：ここでの答えで、次の復習日を決める（成績は、上のいつもの記録だけに数える）
+ if(!again&&['build','transfer','fast','combine','extend','recall','related'].includes(was.kind))window.LEARNING_AI_RECORD?.answerTarget(was.target,!!ok&&!(assisted||guidedHint()),L.today());
  // 聞き取れなかった理由も、この答えに付けて残す（目安だけのときも。あとで本人が直せる）
  if(logged&&NEXT?.SAVE_CAUSE&&isListen(was.kind)){causeId=LEDGER.load()?.log.at(-1)?.id||null;if(causeId&&causeGuess)LEDGER.setCause(causeId,causeGuess,null);}
  // 学習した日：練習を終えた・反復練習の前半を終えた・答えながら合計3分（D13-159）

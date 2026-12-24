@@ -68,11 +68,11 @@
   // いまの記録から判定の材料を集める。復習の見込み：コース1問20秒・瞬発カード1枚12秒
   function gather(day, s) {
     const L = w.LEARNING_COURSE, F = w.LEARNING_FLASH, G = w.LEARNING_LEDGER, D = w.LEARNING_COURSE_DATA;
-    const cs = L && L.load() || null, course = cs ? L.dueRows(cs, day).length : 0, fs = F && F.load(), list = F && D ? F.cards(D) : [];
+    const R = w.LEARNING_AI_RECORD, cs = L && L.load() || null, rows0 = cs ? L.dueRows(cs, day) : [], own = R ? R.dueOwn(R.load(), day).length : 0, course = rows0.length + (L && L.extras ? L.extras(day, rows0).length : 0) + own, fs = F && F.load(), list = F && D ? F.cards(D) : [];
     const flash = fs ? list.filter(c => fs.cards[c.id] && fs.cards[c.id].due <= day).length : 0;
-    const g = G && G.load(), rows = g ? g.log.filter(x => x.d > day - 7 && x.d <= day && x.c === 1 && x.r !== null) : [], own = x => x.r === 1 && !x.h && !x.g && !x.x;
-    const sp = rows.filter(x => x.a === 'speed' && x.t !== undefined && own(x) && G.TARGET[x.f]);
-    return { course, flash, est: course * 20 + flash * 12, planned: (weekend(day) ? s.goal : WEEKDAY[s.goal][2]) * 60, n: rows.length, rate: rows.length ? rows.filter(own).length / rows.length : 0, sn: sp.length, srate: sp.length ? sp.filter(x => x.t <= G.TARGET[x.f]).length / sp.length : 0,
+    const g = G && G.load(), rows = g ? g.log.filter(x => x.d > day - 7 && x.d <= day && x.c === 1 && x.r !== null) : [], solo = x => x.r === 1 && !x.h && !x.g && !x.x;
+    const sp = rows.filter(x => x.a === 'speed' && x.t !== undefined && solo(x) && G.TARGET[x.f]);
+    return { course, own, flash, est: course * 20 + flash * 12, planned: (weekend(day) ? s.goal : WEEKDAY[s.goal][2]) * 60, n: rows.length, rate: rows.length ? rows.filter(solo).length / rows.length : 0, sn: sp.length, srate: sp.length ? sp.filter(x => x.t <= G.TARGET[x.f]).length / sp.length : 0,
       learned: fs ? list.filter(c => fs.cards[c.id]).length : 0, weak: cs && L.reviewRows ? L.reviewRows(cs, 'weak', day).length : 0 };
   }
   function quota(day = today()) { const s = load(), i = gather(day, s), r = newCount(s, day, i); if (!weekend(day) && Object.keys(s.days).length && keepRaw(s, day, rawNew(i).n)) save(s); return r; }
@@ -114,6 +114,7 @@
   const LONG = ['listen', 'longlisten'];                                                              // 聞き流しは、音が続く限り数える
   const pageContext = () => { const q = new URLSearchParams(w.location.search), m = q.get('mode');
     if (PAGE === 'quiz' && (m === 'due' || m === 'weak')) return { cat: m === 'due' ? 'review' : 'weak' };
+    if (PAGE === 'ai-review') return { cat: 'review' };
     return { cat: 'other', ab: LONG.concat('rephrase').includes(PAGE) ? 'listen' : undefined }; };
   let last = null, touched = 0, soundFrom = null, context = null, pend = [];
   function sounding() {
@@ -151,6 +152,8 @@
   }
   // 画面を離れるとき：最後の数秒も入れる
   function hiddenTick(now) { if (last === null) return; const c = context ? context() : pageContext(), ms = Math.min(now, touched + IDLE) - last; if (c && ms > 0 && now - last <= 60000) { pend.push([today(new Date(now)), c.cat, ms / 1000, c.ab, last, now]); flush(); } }
-  w.LEARNING_PLAN = { KEY, GOALS, WEEKDAY, today, weekend, weekOf, empty, valid, load, save, addTime, total, week, rawNew, newCount, keepRaw, gather, quota, plan, merge, restore, setGoal, setFresh, flashSet, tick, watch, sounding, isBroken: () => broken, setContext: f => { context = f; } };
+  // AIとの会話の時間：始めと終わりから1回だけ足す。ほかの画面で数えた分とは重ねない（呼ぶ側が、会話の番号で1回にする）
+  function span(from, to, cat, ab) { if (!(to > from)) return false; pend.push([today(new Date(to)), cat, (to - from) / 1000, ab, from, to]); return flush(); }
+  w.LEARNING_PLAN = { span, KEY, GOALS, WEEKDAY, today, weekend, weekOf, empty, valid, load, save, addTime, total, week, rawNew, newCount, keepRaw, gather, quota, plan, merge, restore, setGoal, setFresh, flashSet, tick, watch, sounding, isBroken: () => broken, setContext: f => { context = f; } };
   if (w.document && w.document.addEventListener) { if (w.document.readyState === 'loading') w.document.addEventListener('DOMContentLoaded', watch); else watch(); }
 })(typeof window !== 'undefined' ? window : globalThis);

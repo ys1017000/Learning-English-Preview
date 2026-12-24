@@ -282,10 +282,14 @@ function buildPlan(s,unit,rng){
 }
 // 共通の記録から今日の復習を作るときの差しこみ口（learning-next.js）。切り替える前は、いつも null が返る
 let reviewSource=null;
+// AIとの会話で出た苦手（learning-ai-record.js）。教材にあるものを、今日の復習に混ぜる。同じ表現がもう入っていれば足さない
+let extraSource=null;const FORM=['build','transfer','fast','combine','extend','recall','related'],extraKinds=['build','transfer','fast'];
+function extras(day=today(),rows=[]){const have=new Set(rows.filter(r=>FORM.includes(r.kind)&&!r.group).map(r=>r.target));return (extraSource?extraSource(day):[]).filter(id=>d.byId(id)&&!have.has(id));}
+function withExtras(items,s,rng,day,size){const add=[];for(const id of extras(day,items).slice(0,3)){for(let i=0;i<extraKinds.length;i++){const kind=extraKinds[(day+i)%extraKinds.length],slot=choose(s,d.byId(id),kind,rng,[],{});if(slot!==null){add.push({target:id,kind,slot,source:'ai'});break;}}}return add.length?add.concat(items).slice(0,size):items;}
 function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01',limit=12){
  const make=(t,kind,exclude=[],opts={},source='current')=>{const slot=choose(s,t,kind,rng,exclude,opts);return slot===null?null:{target:t.id,kind,slot,...(opts.group?{group:opts.group}:{}),...(opts.feature?{feature:opts.feature}:{}),...(source==='current'?{}:{source})};};
  if(mode==='review'){
-  const next=stage==='due'&&reviewSource&&reviewSource(s,day,reviewSize(limit,day),rng);if(next)return next.filter(valid);
+  const next=stage==='due'&&reviewSource&&reviewSource(s,day,reviewSize(limit,day),rng);if(next)return withExtras(next.filter(valid),s,rng,day,reviewSize(limit,day));
   const due=stage==='random'||stage?.startsWith('weak')?reviewRows(s,stage,day,rng):dueRows(s,day),used=new Set(),items=[];
   // 1セット内では同じ中核語句が3技能分重ならないようにする。他の期限は残す。
   for(const r of due){
@@ -296,7 +300,7 @@ function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01
    if(item){items.push(item);if(r.group)used.add(r.group);}
    if(items.length===reviewSize(limit,day))break;
   }
-  return items;
+  return stage==='due'?withExtras(items,s,rng,day,reviewSize(limit,day)):items;
  }
  if(!validStage(mode,stage))return [];
  unit=d.unit(unit).id;
@@ -495,7 +499,7 @@ function coreStatus(s,g,day=today()){
 }
 function summary(s=load()||empty(),unit=null){
  const records=Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&(!unit||unitOf(d.byId(r.target))===unit));
- return {due:dueRows(s).filter(r=>!unit||unitOf(d.byId(r.target))===unit).length,targets:new Set(records.map(r=>r.target)).size,attempts:records.reduce((n,r)=>n+(r.attempts||0),0),long:new Set(records.filter(r=>!r.group&&r.level>=2&&r.ok&&!['pattern','word'].includes(r.assessment?.hintLevel)&&['fast','react','transfer','nuance'].includes(r.kind)).map(r=>r.target)).size,next:records.filter(r=>r.due>today()).sort((a,b)=>a.due-b.due)[0]?.due};
+ const now=dueRows(s);return {due:now.filter(r=>!unit||unitOf(d.byId(r.target))===unit).length+extras(today(),now).filter(id=>!unit||unitOf(d.byId(id))===unit).length,targets:new Set(records.map(r=>r.target)).size,attempts:records.reduce((n,r)=>n+(r.attempts||0),0),long:new Set(records.filter(r=>!r.group&&r.level>=2&&r.ok&&!['pattern','word'].includes(r.assessment?.hintLevel)&&['fast','react','transfer','nuance'].includes(r.kind)).map(r=>r.target)).size,next:records.filter(r=>r.due>today()).sort((a,b)=>a.due-b.due)[0]?.due};
 }
-window.LEARNING_COURSE={setReviewSource:f=>{reviewSource=f;},valid,key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,compoundKind,wordTiles,orderTiles,orderResult,altOrders,stepsFor,reviewRows,reviewStage,abilityKinds,abilityNames,testScore,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint,patternHint,reviewSize,reviewSizes,drillGap,mergedStages};
+window.LEARNING_COURSE={setExtraSource:f=>{extraSource=f;},extras,setReviewSource:f=>{reviewSource=f;},valid,key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,compoundKind,wordTiles,orderTiles,orderResult,altOrders,stepsFor,reviewRows,reviewStage,abilityKinds,abilityNames,testScore,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint,patternHint,reviewSize,reviewSizes,drillGap,mergedStages};
 })();

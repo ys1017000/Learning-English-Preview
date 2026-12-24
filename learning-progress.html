@@ -16,7 +16,7 @@
 <body>
 <header><a href="index.html" class="logo">心をつなぐ英語表現 <span style="font-size:.65rem;font-weight:700;color:#fff;background:#b45309;padding:.2rem .45rem;border-radius:999px;">PREVIEW</span></a><span id="streakBadge" class="streak-badge">🔥 0日連続学習</span></header>
 <main class="container pg"><div class="pg-top"><h1>学習のようす<span class="pg-tag">見本</span></h1><a href="settings.html">設定へ</a></div><div id="pgBody"></div></main>
-<script src="common.js?v=109"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-engine.js"></script><script src="learning-ledger.js"></script><script src="learning-next.js"></script><script src="learning-ai-link.js"></script>
+<script src="common.js?v=109"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-engine.js"></script><script src="learning-ledger.js"></script><script src="learning-ai-record.js"></script><script src="learning-next.js"></script><script src="learning-ai-link.js"></script>
 <script>
 (function(){
 'use strict';
@@ -29,6 +29,8 @@ function sample(){
  Object.keys(form).forEach((ab,n)=>goal[ab].forEach((it,i)=>{if(i%6===n%6)return;[75,74,71,64,50,20,6,1].forEach((d,j)=>{if(j>7-(i%5))return;const ok=rnd()<(ab==='listen'?.55:.88);G.add(s,{day:day-d-(i%2),item:it,ab,form:form[ab],q:it.slice(4)+'-'+j,r:ok?1:0,first:true,ms:ab==='speed'?1500+Math.floor(rnd()*4500):undefined,src:'demo'});});}));
  return s;
 }
+// AIとの会話の結果。一部達成は、できた・まだ のどちらにも入れない
+function talkBox(){const R=window.LEARNING_AI_RECORD;if(!R||demo)return '';const r=R.results(R.load(),day-29,day),V={intent:'伝わったか',accuracy:'文の正しさ',natural:'自然さ',choice:'表現の選び方'};return !r.talks?'':'<section class="card"><h2>💬 AIとの会話（30日）</h2><p style="margin:0">'+r.talks+'回・'+Math.max(1,Math.round(r.sec/60))+'分</p>'+Object.entries(V).map(([k,t])=>{const [a,b,c,n]=r.s[k];return '<div class="pg-ab"><div><b>'+t+'</b><span>達成 '+a+'・一部達成 '+b+'・まだ '+c+'</span></div>'+(n?'<small>評価なし '+n+'（数えません）</small>':'')+'</div>';}).join('')+'<p class="pg-note">AIの目安です。会話の文と声は残していません。<a href="ai-review.html">会話で出た苦手を見る</a></p></section>';}
 // AIのまとめ：つなぐ設定をした端末で、押したときだけ。送るのは力ごとの数だけ
 let ai=null,aiMsg='';const K=window.LEARNING_AI_LINK;
 function aiBox(w){return !K.conf()||demo||!w.n?'':'<div class="lc-actions"><button type="button" class="btn btn-secondary" id="pgAi">AIにまとめてもらう</button></div><p class="pg-note">送るのは、力ごとの問題数と正解数だけです。英文や日記は送りません。</p>'+(aiMsg?'<p class="pg-note" role="status">'+e(aiMsg)+'</p>':'')+(ai?'<ul class="pg-list">'+ai.notes.map(t=>'<li>'+e(t)+'</li>').join('')+'</ul><p style="margin:.5rem 0 0">来週の重点：<b>'+e(ai.focus)+'</b></p>':'');}
@@ -50,7 +52,7 @@ function render(){
  Object.values(r).map(a=>'<div class="pg-ab"><div><b>'+e(a.name)+'</b><span>'+(a.total?Math.round(a.rate*100)+'%（'+a.done+' / '+a.total+'）':'対象外')+'</span></div>'+(a.total?'<div class="pg-bar" role="img" aria-label="'+e(a.name)+' 習得'+a.done+'、練習中'+(a.seen-a.done)+'、まだ'+(a.total-a.seen)+'"><i style="width:'+a.done/a.total*100+'%"></i><i style="width:'+Math.max(0,a.seen-a.done)/a.total*100+'%"></i></div><small>定着 '+a.stable+'・苦手 '+a.weak+'・まだ '+(a.total-a.seen)+'</small>':'<small>AIとの会話が使えるようになってから数えます</small>')+'</div>').join('')+
  '<p class="pg-note">習得の確認＝ちがう問題で3回、2日以上、自力でできたもの。定着＝30日あけてもできたもの。全体の英語力ではなく、ユニット01の教材のうちの割合です。瞬発力は、マイクで時間を計った回だけで確かめます。</p><p style="margin:.5rem 0 0">30日あけても言えた組み合わせ：<b>'+N.stablePhrases(s)+'</b> / '+D.coreGroups.filter(g=>g.basic).length+'</p></section>'+
  '<section class="card"><h2>🔁 今日の復習</h2>'+(q.length?'<p class="pg-note">期限の来たもの '+due+'件。切り替えると、この順番で出ます。</p><ol class="pg-list">'+q.map(x=>'<li><b lang="en">'+e(nameOf(x.k))+'</b>　'+e(N.NAMES[x.ab])+'・'+rank[x.rank]+'</li>').join('')+'</ol>':'<p style="margin:0">今日の分はありません。</p>')+'</section>'+
- '<section class="card"><h2>✅ 飛ばしてもよい所</h2>'+(sk.length?'<ul class="pg-list">'+sk.map(x=>'<li><b>'+e(st(x.stage))+'</b>：習得ずみの'+x.ok.length+'表現を除いて、残り'+x.left+'だけ練習できます'+(x.all?'（全部飛ばせます）':'')+'</li>').join('')+'</ul>':'<p style="margin:0">いまはありません。</p>')+'<p class="pg-note">飛ばすかどうかは、自分で決めます。意味が分かっていても、話す・聞く練習は残します。最近まちがえたもの、期限の来ているものは提案しません。</p>'+skipBox(s,sk,st)+'</section>'+why(s)+
+ '<section class="card"><h2>✅ 飛ばしてもよい所</h2>'+(sk.length?'<ul class="pg-list">'+sk.map(x=>'<li><b>'+e(st(x.stage))+'</b>：習得ずみの'+x.ok.length+'表現を除いて、残り'+x.left+'だけ練習できます'+(x.all?'（全部飛ばせます）':'')+'</li>').join('')+'</ul>':'<p style="margin:0">いまはありません。</p>')+'<p class="pg-note">飛ばすかどうかは、自分で決めます。意味が分かっていても、話す・聞く練習は残します。最近まちがえたもの、期限の来ているものは提案しません。</p>'+skipBox(s,sk,st)+'</section>'+why(s)+talkBox()+
  '<section class="card"><h2>📈 今週のまとめ</h2>'+(w.n?(w.changes.length?'<ul class="pg-list">'+w.changes.map(t=>'<li>'+e(t)+'</li>').join('')+'</ul>':'<p style="margin:0">先週と比べられるだけの数が、まだありません。</p>')+(w.focus?'<p style="margin:.6rem 0 0">次の重点：<b>'+e(w.focus.name)+'</b>（今週 '+Math.round(w.focus.rate*100)+'%'+(w.focus.weak?'・苦手 '+w.focus.weak+'件':'')+'）</p>':'')+(w.idle.length?'<p class="pg-note">今週まだ練習していない力：'+e(w.idle.join('・'))+'</p>':''):'<p style="margin:0">今週の記録は、まだありません。</p>')+'<p class="pg-note">同じ種類の問題どうしで、10問以上あるときだけ比べます。AIは使っていません。</p>'+aiBox(w)+'</section>';
  bind();
 }

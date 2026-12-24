@@ -4033,6 +4033,13 @@
     if (!P) { if (inc) throw new Error('学習時間の記録を読み込めない画面です。設定の画面から読み込んでください。'); return true; }
     return P.restore(inc, mode);
   }
+  // v16：AIとの会話の結果（learning-ai-record.js）
+  function getAiBackup() { try { const v = JSON.parse(safeGet('english_app_ai_v1')); return isObj(v) ? v : undefined; } catch (e) { return undefined; } }
+  function restoreAi(inc, mode) {
+    const R = typeof window !== 'undefined' && window.LEARNING_AI_RECORD;
+    if (!R) { if (inc) throw new Error('AIの結果の記録を読み込めない画面です。設定の画面から読み込んでください。'); return true; }
+    return R.restore(inc, mode);
+  }
   // 読み込みの前の控え。途中で失敗したら、これで全部を読み込む前の状態に戻す
   const BACKUP_KEY_RE = /^(english_app_|learning-english-preview\.|feelEnglishStore$)/;
   function backupKeysNow() { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (BACKUP_KEY_RE.test(k)) a.push(k); } return a; }
@@ -4047,7 +4054,7 @@
   function buildBackup() {
     return {
       app: BACKUP_APP_ID,
-      version: 15,   // v15: 学習記録(ledger)の中に、聞き取れなかった理由(y)と飛ばした理由(skip)を追加 / v14: 学習時間(study)を追加 / v13: 設定(settings)・復習ページ(review)・共通の学習記録(ledger)を追加 / v12: 練習ページごとの記録(practice)と旧コースの発話復習(courses内)を追加 / v11: 瞬発カードの記録(courses内)を追加 / v10: 学習コースの記録(courses)を追加 / v6: 英語日記に翻訳の参考(ref)を追加 / v7: DMノート(dmNotes)を追加 / v8: お題で話す(talks)を追加 / v9: 型練習の記録(patterns)を追加
+      version: 16,   // v16: AIとの会話の結果(ai)を追加 / v15: 学習記録(ledger)の中に、聞き取れなかった理由(y)と飛ばした理由(skip)を追加 / v14: 学習時間(study)を追加 / v13: 設定(settings)・復習ページ(review)・共通の学習記録(ledger)を追加 / v12: 練習ページごとの記録(practice)と旧コースの発話復習(courses内)を追加 / v11: 瞬発カードの記録(courses内)を追加 / v10: 学習コースの記録(courses)を追加 / v6: 英語日記に翻訳の参考(ref)を追加 / v7: DMノート(dmNotes)を追加 / v8: お題で話す(talks)を追加 / v9: 型練習の記録(patterns)を追加
       exportedAt: new Date().toISOString(),
       data: getStoreRaw(),
       customPhrases: getCustomPhrases(),
@@ -4070,7 +4077,8 @@
       settings: getSettingsBackup(),
       review: getReviewBackup(),
       ledger: getLedgerBackup(),
-      study: getStudyBackup()
+      study: getStudyBackup(),
+      ai: getAiBackup()
     };
   }
   function downloadBackup() {
@@ -4214,7 +4222,8 @@
     if (!restoreReview(obj.review, mode)) throw new Error('復習ページの記録の保存に失敗しました。ブラウザの保存領域を確認してください。');
     if (!restoreLedger(obj.ledger, mode)) throw new Error('学習記録（記録帳）の保存に失敗しました。ブラウザの保存領域を確認してください。');   // コースの記録を入れたあとに行う
     if (!restoreStudy(obj.study, mode)) throw new Error('学習時間の記録の保存に失敗しました。ブラウザの保存領域を確認してください。');
-    return { study: isObj(obj.study), settings: isObj(obj.settings), review: isObj(obj.review), ledger: isObj(obj.ledger), courses: crs.n, custom: custom.length, studied: getStore().studied.length, favorites: getStore().favorites.length, talk: talk.length, pins: pins.length, keeps: keeps.length, diary: diary.length, letters: letters.length, dm: dm.length, talks: talks.length };
+    if (!restoreAi(obj.ai, mode)) throw new Error('AIの結果の記録の保存に失敗しました。ブラウザの保存領域を確認してください。');
+    return { ai: isObj(obj.ai), study: isObj(obj.study), settings: isObj(obj.settings), review: isObj(obj.review), ledger: isObj(obj.ledger), courses: crs.n, custom: custom.length, studied: getStore().studied.length, favorites: getStore().favorites.length, talk: talk.length, pins: pins.length, keeps: keeps.length, diary: diary.length, letters: letters.length, dm: dm.length, talks: talks.length };
   }
 
 
@@ -5440,7 +5449,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v197-p11';
+  const APP_VERSION = 'v197-p12';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }

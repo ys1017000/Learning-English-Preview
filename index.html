@@ -149,7 +149,7 @@
   </div>
 
   <script src="common.js?v=109"></script>
-  <script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-engine.js"></script><script src="learning-flash.js"></script><script src="learning-ledger.js"></script><script src="learning-plan.js"></script>
+  <script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-engine.js"></script><script src="learning-flash.js"></script><script src="learning-ledger.js"></script><script src="learning-ai-record.js"></script><script src="learning-plan.js"></script>
   <script src="roadmap-data.js?v=22"></script>
   <script>
     if (location.hash === '#calendar') location.replace('menu.html#calendar');
@@ -192,6 +192,7 @@
       if (id === 'flash') return { href: 'learning-flash.html?go=1', name: '瞬発カード', on: !!F.openRound(F.cards(D), F.load()) };
       if (id === 'weak') return { href: url('review', 'weak') + '&practice=1', name: '苦手集中' };
       if (id === 'apply') return { href: url('review', 'random') + '&practice=1', name: 'ランダム復習' };
+      if (info.own && info.course === info.own) return { href: 'ai-review.html', name: '会話で出た苦手の復習' };
       if (info.course) return { href: url('review') + '&practice=1', name: '今日の復習' };
       return { href: 'learning-flash.html?go=1', name: '瞬発カードの復習' };
     }
@@ -207,7 +208,7 @@
     }
     function renderPractice() {
       const x = [['learning-flash.html', '⚡', '瞬発カード'], ['learning-course.html?mode=related&unit=u01', '🧩', '関連表現'], [url('speaking', 'listen'), '🎧', '聞き取り'], [url('review', 'weak') + '&practice=1', '🎯', '苦手集中'], [url('review', 'random') + '&practice=1', '🔀', 'ランダム復習']];
-      document.getElementById('practiceTiles').innerHTML = x.map(a => '<a class="hub-tile" href="' + EA.esc(a[0]) + '"><span class="hub-tic">' + a[1] + '</span><span class="hub-tl">' + a[2] + '</span></a>').join('') + '<div class="hub-tile home-off" aria-disabled="true"><span class="hub-tic">💬</span><span class="hub-tl">AI英会話<br>準備中</span></div>';
+      document.getElementById('practiceTiles').innerHTML = x.map(a => '<a class="hub-tile" href="' + EA.esc(a[0]) + '"><span class="hub-tic">' + a[1] + '</span><span class="hub-tl">' + a[2] + '</span></a>').join('') + '<a class="hub-tile" href="ai-talk.html"><span class="hub-tic">💬</span><span class="hub-tl">AI英会話' + (localStorage.getItem('learning-ai-link.v1') ? '' : '<br>見本') + '</span></a>';
       const c = L.summary(); document.getElementById('courseHomeDue').textContent = c.due ? '今日の復習 ' + c.due + '件・苦手集中・ランダム' : '今日の復習・苦手集中・ランダム';
     }
     function renderHome() { renderToday(); renderPractice(); renderHello(); }
