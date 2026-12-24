@@ -313,27 +313,28 @@ L.record(guidedState,secondGuided,true,day+1,{method:'self',outcome:'quick',hint
 assert.equal(guidedState.records[guidedKey].ok,true);
 assert.equal(guidedState.records[guidedKey].due,day+4);
 
-// TTS: first auto-play; failed start does not use a play; three successful starts max.
+// TTS: first auto-play; failed start does not use a play; replay is unlimited.
 L.save(L.empty());
 let audioView=view('?mode=speaking&stage=listen',{audio:true});
 assert.equal(audioView.tts.length,1);
 assert.equal(audioView.tts[0].rate,1);
 audioView.tts[0].onerror();
 assert(audioView.screen.innerHTML.includes('自動再生できませんでした'));
-assert(audioView.screen.innerHTML.includes('再生 0 / 3回'));
+assert(audioView.screen.innerHTML.includes('再生 0回'));
 audioView.act('play-slow');
 assert.equal(audioView.tts[1].rate,.75);
 audioView.tts[1].onstart();audioView.tts[1].onend();
-assert(audioView.screen.innerHTML.includes('再生 1 / 3回'));
+assert(audioView.screen.innerHTML.includes('再生 1回'));
 audioView.act('play');audioView.tts[2].onstart();audioView.tts[2].onend();
 audioView.act('play');audioView.tts[3].onstart();audioView.tts[3].onend();
-assert(audioView.screen.innerHTML.includes('再生 3 / 3回'));
-audioView.act('play');audioView.act('play-slow');assert.equal(audioView.tts.length,4);
+assert(audioView.screen.innerHTML.includes('再生 3回'));
+// 再生は何回でもできる（設計 8）
+audioView.act('play');assert.equal(audioView.tts.length,5);audioView.tts[4].onstart();audioView.tts[4].onend();
 audioView.act('',{choice:'0'});
 const audioAssessment=L.load().sessions['speaking:listen'].results[0].assessment;
-assert.equal(audioAssessment.audioPlays,3);assert.equal(audioAssessment.slowPlays,1);
-assert.equal(audioAssessment.replays,2);assert(audioAssessment.assisted);
-audioView.act('next');assert.equal(audioView.tts.length,5);
+assert.equal(audioAssessment.audioPlays,4);assert.equal(audioAssessment.slowPlays,1);
+assert.equal(audioAssessment.replays,3);assert(audioAssessment.assisted);
+audioView.act('next');assert.equal(audioView.tts.length,6);
 
 // Timer starts on microphone readiness, not on display, and does not stop recognition.
 L.save(L.empty());

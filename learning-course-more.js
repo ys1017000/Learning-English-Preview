@@ -322,6 +322,48 @@
     ["say","彼女の元気がない。自分が何か悪いことを言ったのかもしれない。","気づいたこと／聞いてみる／話を聞くつもりがあること","I'm fine. I'm just quiet today.","大丈夫。今日は静かなだけ。","Okay. You seemed a little quiet, so I was worried. Did I say something wrong? You can tell me anytime.","分かった。少し静かだったから、心配になったんだ。僕、何か悪いことを言ったかな？ いつでも話してね。","All right. I'm here if you want to talk later.","問いつめず、心配していることと、あとで話せることが伝わる。"],
     ["bring","友人の家に招かれた。何を持っていけばよいか知りたい。","お礼／持っていくものを聞く／食べられないものを伝える","Come over for dinner on Friday!","金曜に夕食に来てよ！","Thank you! I'd love to. What should I bring? I can buy some drinks. By the way, I can't eat shrimp.","ありがとう！ぜひ行きたい。何を持っていけばいい？ 飲み物を買えるよ。ところで、えびは食べられないんだ。","That sounds great. Can I bring anything? Just so you know, I don't eat shrimp.","行くことが先に伝わり、食べられないものが誤解なく伝わる。"]
   ];
+  // フレーズ単位の並び替え：[例文の番号, フレーズに分けた文, 正しいほかの順番（番号の並び）]
+  const ORDERS = [
+    ["make-food-32",["I'll make","some coffee","while","you get dressed."],[[2,3,0,1]]],
+    ["make-food-45",["Let's make dinner","together","and then","watch a movie."],[]],
+    ["make-food-50",["We need to","go shopping","before","we make dinner."],[[2,3,0,1]]],
+    ["make-person-34",["If your throat hurts,","I'll make you","some tea","with honey."],[[1,2,3,0]]],
+    ["make-person-36",["I can make you","a drink","without any alcohol","in it."],[]],
+    ["make-person-37",["My sister","made me some cocoa","when I got home","from work."],[[2,3,0,1]]],
+    ["buy-for-31",["You should","buy a ticket","before","they sell out."],[[2,3,0,1]]],
+    ["buy-for-42",["Let's buy","a drink","before the movie","starts."],[[2,3,0,1]]],
+    ["buy-for-48",["I brought a bottle","because","buying drinks every day","is expensive."],[[1,2,3,0]]],
+    ["give-hand-39",["I can help you","with your homework","if","it's Japanese."],[[2,3,0,1]]],
+    ["give-hand-43",["Can you help her","with her homework","while","I make dinner?"],[[2,3,0,1]]],
+    ["give-hand-45",["If you have time tonight,","could you","help me","with my English homework?"],[[1,2,3,0]]],
+    ["send-75",["I'll send you","the link","five minutes before","we start."],[[2,3,0,1]]],
+    ["send-86",["I'll send you the file","so you can","read it","before the meeting."],[]],
+    ["send-90",["Do you know","who I should","send","this file to?"],[]],
+    ["tell-39",["I'll let you know","as soon as","I finish","work."],[[1,2,3,0]]],
+    ["tell-40",["Let me know","when you get home","so","I don't worry."],[[1,0,2,3]]],
+    ["tell-44",["I wish","you had let me know","earlier","that you couldn't come."],[]],
+    ["say-39",["I'm sorry","to keep asking,","but could you","say it again?"],[]],
+    ["say-40",["I said it again","because","he didn't","hear me."],[[1,2,3,0]]],
+    ["ask-36",["If you're not busy,","can I","ask you","for a favor?"],[[1,2,3,0]]],
+    ["ask-41",["When I asked her","for a favor,","she said yes","right away."],[[2,3,0,1]]],
+    ["ask-44",["I wanted to","ask him for a favor,","but he","looked tired."],[]],
+    ["bring-36",["I'll bring","the document","when","I see you tomorrow."],[[2,3,0,1]]],
+    ["bring-41",["I brought all the documents","because I didn't know","which ones","I needed."],[[1,2,3,0]]],
+    ["bring-49",["If it's sunny,","we don't need to","take","an umbrella."],[[1,2,3,0]]],
+    ["pick-up-34",["I'll drop you off","by the entrance","so you","don't get wet."],[]],
+    ["pick-up-37",["Could you","drop me off","at the station","on your way to work?"],[[3,0,1,2]]],
+    ["pick-up-39",["I'm late","because I had to","drop my son off","at school."],[[1,2,3,0]]],
+    ["care-30",["If you're busy,","I can","take care of that","for you."],[[1,2,3,0]]],
+    ["care-39",["We should deal with","the problem","before","it gets bigger."],[[2,3,0,1]]],
+    ["care-43",["She stays calm","when","she has to deal with","a problem."],[[1,2,3,0]]]
+  ];
+  // 並び替えのために足した文：[表現, 場面, 和訳, フレーズに分けた文, ほかの順番]
+  const ORDERS_NEW = [
+    ["show","困っているが、急ぎではない。相手の都合に合わせたい。","時間があるときに、どれを押せばいいか見せてくれる？",["Can you show me","what to press","when","you have a minute?"],[[2,3,0,1]]],
+    ["show","おいしかった料理の話。作り方を教えてもらった。","彼女が作り方を見せてくれたから、今週末にやってみるよ。",["She showed me","how to make it,","so I'll try it","this weekend."],[]],
+    ["show","初めての街を、相手が一人で歩く。迷うのが心配。","道に迷ったら、地図で今いる場所を見せてあげるよ。",["If you get lost,","I'll show you","where we are","on the map."],[[1,2,3,0]]],
+    ["say","遅れてきた友人のことを話す。","彼は、なぜ遅れたかは言わなかったけど、ごめんとは言っていた。",["He didn't say","why he was late,","but he said","he was sorry."],[]]
+  ];
   const push = (t, q) => { q.slot = t.examples.length; q.target = t.id; q.id = t.id + '-' + q.slot; q.added = true; t.examples.push(q); D.addAnswerRef(q.en, t.id + ':example:' + q.slot); return q.slot; };
   PHRASES.forEach(([id, basic, applied, rows]) => {
     const g = D.coreById(id), t = D.byId(g.target);
@@ -331,6 +373,12 @@
       if (lv === 'b') { g.basic.push(slot); g.slots.push(slot); } else g.applied.push(slot);   // 穴埋め・語順には基本文だけを使う
     });
     g.all = [...new Set([...g.slots, ...g.basic, ...g.applied])];
+  });
+  ORDERS_NEW.forEach(([target, scene, ja, chunks, alts]) => push(D.byId(target), { role: 'related', level: 'applied', scene, ja, en: chunks.join(' '), focus: D.byId(target).en, chunks, alts }));
+  ORDERS.forEach(([id, chunks, alts]) => {
+    const i = id.lastIndexOf('-'), q = D.byId(id.slice(0, i)).examples[+id.slice(i + 1)];
+    if (!q || q.en !== chunks.join(' ')) throw Error('invalid order: ' + id);
+    q.chunks = chunks; q.alts = alts;
   });
   D.means = MEANS.map(([target, scene, en, ja, x, y, note]) => ({ target, scene, en, ja, note, distractors: [x, y] }));
   D.sounds = SOUNDS.flatMap(([feature, target, name, note, ...qs]) => qs.map(([scene, en, ja, x, y, hear]) => ({ target, feature, name, note, scene, en, ja, hear, distractors: [x, y] })));
