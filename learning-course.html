@@ -44,7 +44,7 @@ body.lc-practicing>header{display:none}
 <div id="lcScreen"><p>教材を読み込んでいます…</p></div>
 <p class="lc-warning" id="lcWarning" role="alert" hidden>学習記録を読み書きできませんでした。この練習の記録が残らない場合があります。</p>
 </main>
-<script src="common.js?v=109"></script><script src="course-voice.js"></script><script src="pattern-review-data.js"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-course-engine.js"></script><script src="learning-ledger.js"></script>
+<script src="common.js?v=109"></script><script src="course-voice.js"></script><script src="pattern-review-data.js"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-course-engine.js"></script><script src="learning-ledger.js"></script><script src="learning-plan.js"></script>
 <script>
 (function(){
 'use strict';
@@ -470,6 +470,12 @@ screen.addEventListener('click',ev=>{
  }
 });
 window.addEventListener('pagehide',speechStop);
+// 学習時間：どの練習を、どの力でしたか（一覧の画面は数えない）
+window.LEARNING_PLAN?.setContext(()=>{
+ if(!active||!session?.items?.length)return null;
+ const k=item?.kind,ab=k==='learn'?'mean':Object.keys(L.abilityKinds).find(a=>L.abilityKinds[a].includes(k));
+ return {cat:mode==='review'?(stage==='random'?'random':/^weak/.test(stage)?'weak':'review'):mode==='speaking'&&!['listen','sound'].includes(stage)?'speak':'expr',ab};
+});
 if(active)start();else overview();
 EA.updateStreakBadge();
 })();

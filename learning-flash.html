@@ -37,40 +37,40 @@ body.fl-practicing>header{display:none}
 <main class="container">
 <div id="flScreen" class="no-wt"></div>
 </main>
-<script src="common.js?v=109"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-flash.js"></script><script src="learning-ledger.js"></script>
+<script src="common.js?v=109"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-course-engine.js"></script><script src="learning-flash.js"></script><script src="learning-ledger.js"></script><script src="learning-plan.js"></script>
 <script>
 'use strict';
 (function(){
 const F=window.LEARNING_FLASH,D=window.LEARNING_COURSE_DATA,X=window.LEARNING_COURSE_EXPLAIN||{},e=EA.esc,screen=document.getElementById('flScreen');
 const list=F.cards(D),byId=id=>list.find(c=>c.id===id);
 const today=()=>{const x=new Date();return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/86400000;};
-let state=F.load(),round=null,order=null,timer=0,saveFailed=false;
+const P=window.LEARNING_PLAN;
+let state=F.load(),round=null,rest=0,order=null,timer=0,saveFailed=false;
 const btn=(act,label,sec,extra)=>'<button type="button" class="btn'+(sec?' btn-secondary':'')+'" data-act="'+act+'"'+(extra||'')+'>'+label+'</button>';
 const back='<a class="btn btn-secondary" href="learning-course.html">学習コースに戻る</a>';
 function practicing(on){document.body.classList.toggle('fl-practicing',on);window.scrollTo(0,0);}
 function stop(){clearTimeout(timer);timer=0;}
+const newLeft=()=>{const q=P?P.quota(today()):{n:3,why:''};return {...q,left:Math.max(0,q.n-F.startedOn(state,today()))};};
 function home(){
  stop();round=null;order=null;practicing(false);state=F.load();
- const s=F.summary(list,state,today());
- screen.innerHTML='<section class="card"><h2>⚡ 瞬発カード（お試し）</h2><p class="fl-note">日本語を見たら、<b>答えが出る前に声に出す</b>。出たらまねして、もう1回言う。1回 '+F.SIZE+'個、1〜2分。</p>'+
-  '<p class="fl-note">始めた組み合わせ <b>'+s.started+' / '+s.total+'</b><br>短い文まで進んだ <b>'+s.sentence+'</b>　自分で言う段階 <b>'+s.own+'</b><br>今日の復習 <b>'+s.due+'</b></p>'+
-  '<div class="fl-actions">'+btn('start','はじめる（'+F.SIZE+'個）')+(s.weak?btn('weak','「まだ」だけ（'+Math.min(F.SIZE,s.weak)+'個）',true):'')+btn('order','並び替え（5問）',true)+back+'</div></section>';
+ const s=F.summary(list,state,today()),old=F.openRound(list,state),q=newLeft(),left=old?old.queue.length-old.pos:0;
+ screen.innerHTML='<section class="card"><h2>⚡ 瞬発カード</h2><p class="fl-note">日本語を見たら、<b>答えが出る前に声に出す</b>。出たらまねして、もう1回言う。1回 '+F.SIZE+'個、1〜2分。</p>'+
+  '<div class="fl-actions">'+(old?btn('resume','続きから（あと'+left+'問）')+btn('start','新しくはじめる',true):btn('start','はじめる（'+F.SIZE+'個）'))+(s.weak?btn('weak','「まだ」だけ（'+Math.min(F.SIZE,s.weak)+'個）',true):'')+btn('order','並び替え（5問）',true)+back+'</div>'+
+  '<p class="fl-note">始めた組み合わせ <b>'+s.started+' / '+s.total+'</b><br>かたまりが言えた <b>'+s.sentence+'</b>　基本文まで <b>'+s.own+'</b>　応用文まで <b>'+s.done+'</b><br>30日あけても言えた <b>'+s.stable+'</b>　今日の復習 <b>'+s.due+'</b></p>'+
+  (s.started<s.total?'<p class="fl-note">今日の新しい組み合わせ：あと <b>'+Math.min(q.left,s.total-s.started)+'</b>（'+e(q.why)+'）</p>':'')+
+  '<details class="fl-more"><summary>進み方</summary><p>かたまり → 基本文（5つのうち4つ）→ 応用文（10のうち8つ）。その回で最初に自力で言えたものだけ数えます。言えていない文は、進んだあとも出ます。</p><p>「まだ」は、ほかのカードのあとに、言えるまで出ます。次の日にもう一度出て、別の日にも言えたら「まだ」から外れます。</p></details></section>';
 }
 function start(weakOnly){
  state=F.load();
- const picked=F.pickRound(list,state,today(),weakOnly);
+ const picked=F.pickRound(list,state,today(),weakOnly,newLeft().left);
  if(!picked.length){home();return;}
- round={queue:picked.map(c=>({id:c.id,again:0})),pos:0,first:{},total:picked.length};
- show();
+ round={day:today(),weakOnly,queue:picked.map(c=>({id:c.id,key:F.nextKey(c,state.cards[c.id]),again:0})),pos:0,first:{},total:picked.length};rest=Date.now();
+ F.saveRound(state,round);F.save(state);show();
 }
-function current(){
- const it=round.queue[round.pos],card=byId(it.id),r=state.cards[it.id];
- // 出し直しは、さっきと同じ問題
- if(!it.q)it.q=F.question(card,r?r.lv:1,r?r.n:0);
- return {it,card,q:it.q};
-}
+function resume(){state=F.load();round=F.openRound(list,state);if(!round){home();return;}rest=Date.now();show();}
+function current(){const it=round.queue[round.pos],card=byId(it.id);return {it,card,q:F.byKey(card,it.key)};}
 function top(){
- return '<div class="fl-top"><span>'+(round.pos+1)+' / '+round.queue.length+(current().it.again?'　🔁 もう一度':'')+'</span>'+btn('quit','やめる',true)+'</div>';
+ return '<div class="fl-top"><span>'+(round.pos+1)+' / '+round.queue.length+(current().it.again?'　🔁 もう一度':'')+'</span>'+btn('quit','休む',true)+'</div>'+(Date.now()-rest>180000?'<p class="fl-note">3分たちました。「休む」を押すと、残りは次に続きからできます。</p>':'');
 }
 function show(){
  stop();practicing(true);
@@ -92,19 +92,17 @@ function reveal(){
  EA.speak(q.en,'en-US');
 }
 function judge(ok){
- const {it,q}=current();let first=true;
- if(!(it.id in round.first)){
-  round.first[it.id]=ok;
-  F.answer(state,it.id,ok,today());
- }else{first=false;if(ok)state.cards[it.id].weak=false;}
+ const {it,card,q}=current(),first=!(it.id in round.first);
+ if(first){round.first[it.id]=ok;F.answer(state,it.id,ok,today(),it.key,card);}
+ // 「まだ」は、ほかのカードのあとに、言えるまで出す
+ if(!ok)round.queue.splice(Math.min(round.queue.length,round.pos+3),0,{id:it.id,key:it.key,again:it.again+1});
+ round.pos++;const end=round.pos>=round.queue.length;
+ F.saveRound(state,end?null:round);
  // 記録帳（裏で記録）：いまの記録を写してから、この答えを入れる。時間は計っていないので「未計測」
  const U=D.units[0].targets.map(t=>t.id),G=window.LEARNING_LEDGER;G?.open(U,today());
  if(!F.save(state))saveFailed=true;else G?.log(U,G.fromFlash(it.id,q.lv,q.id,ok,first,today()),'f');
  EA.countSpeak();EA.updateStreakBadge();
- // 「まだ」は少しあとでもう一度（1つにつき2回まで）
- if(!ok&&it.again<2)round.queue.splice(Math.min(round.queue.length,round.pos+3),0,{id:it.id,again:it.again+1,q:it.q});
- round.pos++;
- if(round.pos>=round.queue.length)result();else show();
+ if(end){P?.flashSet();EA.courseStudy?.(true);result();}else show();
 }
 function result(){
  stop();practicing(false);
@@ -144,6 +142,7 @@ screen.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='start')start(false);
  else if(a==='weak')start(true);
+ else if(a==='resume')resume();
  else if(a==='quit'||a==='home')home();
  else if(a==='reveal')reveal();
  else if(a==='say'&&round)EA.speak(current().q.en,'en-US');
@@ -158,7 +157,8 @@ screen.addEventListener('click',ev=>{
  else if(a==='say-order'&&order)EA.speak(order.rows[order.pos].en,'en-US');
  else if(a==='next-order'&&order)nextOrder();
 });
-home();
+P?.setContext(()=>round||order?{cat:'flash',ab:order?'form':'speed'}:null);
+home();if(new URLSearchParams(location.search).get('go')==='1')(F.openRound(list,state)?resume:()=>start(false))();
 EA.updateStreakBadge();
 })();
 </script>

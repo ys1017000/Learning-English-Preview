@@ -3729,6 +3729,7 @@
     voiceNoticeOk = true; try { sessionStorage.setItem('course_voice_notice', '1'); } catch (e) {}
     return true;
   }
+  let micCount = 0; const micOn = () => micCount > 0;   // マイクが動いているか（学習時間に入れるため）
   function createRecognizer(opts) {
     if (!recognitionSupported) return null;
     const rec = new SpeechRecognitionCtor();
@@ -3738,7 +3739,7 @@
     rec.maxAlternatives = 3;
     let listening = false, segments = [], errorCode = null;
 
-    rec.onstart = () => { listening = true; opts.onState && opts.onState(true); };
+    rec.onstart = () => { if (!listening) micCount++; listening = true; opts.onState && opts.onState(true); };
     if (opts.onSpeechStart) rec.onspeechstart = () => opts.onSpeechStart();
     rec.onresult = (e) => {
       let interim = '';
@@ -3755,6 +3756,7 @@
     };
     rec.onerror = (e) => { errorCode = e.error; };
     rec.onend = () => {
+      if (listening) micCount = Math.max(0, micCount - 1);
       listening = false;
       opts.onState && opts.onState(false);
       if (errorCode && errorCode !== 'aborted') {
@@ -3912,8 +3914,12 @@
       const x = c.cards[id], y = i.cards[id]; if (!flashRecOk(y)) return;
       if (x === undefined) { r.cards[id] = y; return; }
       if (!flashRecOk(x) || same(x, y)) return;
-      if (countOf(y.n) > countOf(x.n)) r.cards[id] = y;
+      if (countOf(y.n) > countOf(x.n)) r.cards[id] = Object.assign({}, y);
       else if (countOf(y.n) === countOf(x.n)) r.cards[id] = Object.assign({}, x, { due: Math.min(x.due, y.due), weak: x.weak === true || y.weak === true });
+      // 言えた文は両方を合わせる。始めた日は早いほう
+      const z = r.cards[id], ok = Array.from(new Set((Array.isArray(x.ok) ? x.ok : []).concat(Array.isArray(y.ok) ? y.ok : []).filter(k => typeof k === 'string')));
+      if (ok.length > (Array.isArray(z.ok) ? z.ok.length : 0)) r.cards[id] = Object.assign({}, z, { ok });
+      const f = lowInt(x.first, y.first); if (f !== undefined && r.cards[id].first !== f) r.cards[id] = Object.assign({}, r.cards[id], { first: f });
     });
     return r;
   }
@@ -4020,6 +4026,13 @@
     if (!G) { if (inc) throw new Error('学習記録（記録帳）を読み込めない画面です。設定の画面から読み込んでください。'); return true; }
     return G.restore(inc, mode, Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
   }
+  // v14：学習時間と今日のプラン（learning-plan.js）
+  function getStudyBackup() { try { const v = JSON.parse(safeGet('english_app_study_v1')); return isObj(v) ? v : undefined; } catch (e) { return undefined; } }
+  function restoreStudy(inc, mode) {
+    const P = typeof window !== 'undefined' && window.LEARNING_PLAN;
+    if (!P) { if (inc) throw new Error('学習時間の記録を読み込めない画面です。設定の画面から読み込んでください。'); return true; }
+    return P.restore(inc, mode);
+  }
   // 読み込みの前の控え。途中で失敗したら、これで全部を読み込む前の状態に戻す
   const BACKUP_KEY_RE = /^(english_app_|learning-english-preview\.|feelEnglishStore$)/;
   function backupKeysNow() { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (BACKUP_KEY_RE.test(k)) a.push(k); } return a; }
@@ -4034,7 +4047,7 @@
   function buildBackup() {
     return {
       app: BACKUP_APP_ID,
-      version: 13,   // v13: 設定(settings)・復習ページ(review)・共通の学習記録(ledger)を追加 / v12: 練習ページごとの記録(practice)と旧コースの発話復習(courses内)を追加 / v11: 瞬発カードの記録(courses内)を追加 / v10: 学習コースの記録(courses)を追加 / v6: 英語日記に翻訳の参考(ref)を追加 / v7: DMノート(dmNotes)を追加 / v8: お題で話す(talks)を追加 / v9: 型練習の記録(patterns)を追加
+      version: 14,   // v14: 学習時間(study)を追加 / v13: 設定(settings)・復習ページ(review)・共通の学習記録(ledger)を追加 / v12: 練習ページごとの記録(practice)と旧コースの発話復習(courses内)を追加 / v11: 瞬発カードの記録(courses内)を追加 / v10: 学習コースの記録(courses)を追加 / v6: 英語日記に翻訳の参考(ref)を追加 / v7: DMノート(dmNotes)を追加 / v8: お題で話す(talks)を追加 / v9: 型練習の記録(patterns)を追加
       exportedAt: new Date().toISOString(),
       data: getStoreRaw(),
       customPhrases: getCustomPhrases(),
@@ -4056,7 +4069,8 @@
       practice: getPracticeBackup(),
       settings: getSettingsBackup(),
       review: getReviewBackup(),
-      ledger: getLedgerBackup()
+      ledger: getLedgerBackup(),
+      study: getStudyBackup()
     };
   }
   function downloadBackup() {
@@ -4199,7 +4213,8 @@
     applyTheme();
     if (!restoreReview(obj.review, mode)) throw new Error('復習ページの記録の保存に失敗しました。ブラウザの保存領域を確認してください。');
     if (!restoreLedger(obj.ledger, mode)) throw new Error('学習記録（記録帳）の保存に失敗しました。ブラウザの保存領域を確認してください。');   // コースの記録を入れたあとに行う
-    return { settings: isObj(obj.settings), review: isObj(obj.review), ledger: isObj(obj.ledger), courses: crs.n, custom: custom.length, studied: getStore().studied.length, favorites: getStore().favorites.length, talk: talk.length, pins: pins.length, keeps: keeps.length, diary: diary.length, letters: letters.length, dm: dm.length, talks: talks.length };
+    if (!restoreStudy(obj.study, mode)) throw new Error('学習時間の記録の保存に失敗しました。ブラウザの保存領域を確認してください。');
+    return { study: isObj(obj.study), settings: isObj(obj.settings), review: isObj(obj.review), ledger: isObj(obj.ledger), courses: crs.n, custom: custom.length, studied: getStore().studied.length, favorites: getStore().favorites.length, talk: talk.length, pins: pins.length, keeps: keeps.length, diary: diary.length, letters: letters.length, dm: dm.length, talks: talks.length };
   }
 
 
@@ -5425,7 +5440,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v197-p6';
+  const APP_VERSION = 'v197-p7';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
@@ -5457,7 +5472,7 @@
     esc, dateKey, getStore, saveStore, getCustomPhrases, saveCustomPhrases, getAllPhrases,
     isFavorite, toggleFavorite, getSavedQuotes, isQuoteSaved, toggleQuote, rankedVoices, voiceScore, getListenFav, isListenFav, toggleListenFav, isLlFav, toggleLlFav, touchToday, isResting, toggleResting, setResting, markStudied, recordResult, countSpeak, getWeakPhrases, calcStreak, updateStreakBadge,
     splitJa, usageFor, renderUsage, autoSpeak, setGenre, getPhrasesFor, populateGenreSelect, ensureNonEmpty,
-    speak, createRecognizer, voiceConsent, compareText, bestMatch,
+    speak, createRecognizer, micOn, voiceConsent, compareText, bestMatch,
     downloadBackup, importBackup, renameReport, courseStudy,
     getPrefs, setPref, hasPhrase, addCustomPhrase, updateCustomPhrase, joinJa, setJaEdit, addToReview, getPatStats, recordPattern,
     getTalkLog, saveTalkLog, addTalkEntry, kanaHints, renderKana,
@@ -5553,13 +5568,13 @@
     '🗣':'mic','🎙':'mic','🎤':'mic','✍':'write','✏':'write','📝':'checklist','📔':'diary','📓':'diary','📒':'diary',
     '🗺':'roadmap','🏠':'roadmap','🃏':'cards','🔍':'search','🔎':'search','📅':'calendar','🗓':'calendar',
     '📩':'message','📨':'message','✉':'message','💌':'message','💬':'conversation','🌐':'translate','🌍':'translate','🎭':'roleplay',
-    '⏰':'timer','⏱':'timer','⏳':'timer','⭐':'star','🌟':'star','★':'star','☆':'star','➕':'add','🎨':'palette',
+    '⚡':'instant','⏰':'timer','⏱':'timer','⏳':'timer','⭐':'star','🌟':'star','★':'star','☆':'star','➕':'add','🎨':'palette',
     '🧩':'puzzle','🔀':'shuffle','🛟':'rescue','🧱':'chunk','❓':'question','❔':'question','📰':'article',
     '🇯🇵':'japanese','🗒':'checklist','💭':'thought','🔊':'speaker','🔉':'speaker','▶':'play','⏵':'play',
     '📌':'pin','📍':'pin','💞':'conversation','🎲':'cards','💾':'diary','👂':'listen'
   };
   const UI_ICON_LABELS = {
-    pattern:'型練習',instant:'瞬間英作文',listen:'聞く',grammar:'文法',preposition:'前置詞',stats:'記録',trophy:'実績',fire:'連続学習',
+    pattern:'型練習',instant:'瞬発・瞬間英作文',listen:'聞く',grammar:'文法',preposition:'前置詞',stats:'記録',trophy:'実績',fire:'連続学習',
     settings:'設定',mic:'発音・発話',write:'書く',review:'復習',roadmap:'みちのり',cards:'カード',search:'検索',goal:'目標',
     calendar:'カレンダー',diary:'日記',message:'メッセージ',conversation:'会話',translate:'翻訳',roleplay:'ロールプレイ',timer:'時間',star:'お気に入り',
     books:'表現集',add:'追加',palette:'テーマ・ニュアンス',puzzle:'かたまり',shuffle:'言い換え',rescue:'会話の立て直し',chunk:'長い文',
@@ -5778,7 +5793,7 @@
         if(node.matches('select,[role="radiogroup"],#scenePick')) node.addEventListener('change',()=>queueMicrotask(()=>{if(node.isConnected)refresh(node);}));
       }
       const trigger=entry.trigger,label=describe(node),selected=items.find(o=>o.selected);
-      const prefix=page==='settings.html'?({'themeSeg':'🎨 ','optDrillSecs':'⏱️ ','optVoiceEn':'🔊 ','optVoiceEnB':'🔊 '})[node.id]||'':'';
+      const prefix=page==='settings.html'?({'themeSeg':'🎨 ','optDrillSecs':'⏱️ ','optGoal':'🎯 ','optFresh':'➕ ','optVoiceEn':'🔊 ','optVoiceEnB':'🔊 '})[node.id]||'':'';
       setText(trigger.querySelector('.ea-choice-label'),prefix+label);
       const current = multi(node)?(items.filter(o=>o.selected).length+'件選択中'):(selected?.label || (node.id==='moodChips'?'指定なし':'選択する'));
       setText(trigger.querySelector('.ea-choice-value'),current);
@@ -5845,4 +5860,9 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',initChoiceUI); else initChoiceUI();
 
+  // 学習時間を数える（learning-plan.js）。学習の画面なら、どのページでも読み込む
+  if (typeof document !== 'undefined' && document.addEventListener && document.createElement) document.addEventListener('DOMContentLoaded', () => {
+    if (window.LEARNING_PLAN || !document.head || !/\.html$/.test(location.pathname)) return;
+    const el = document.createElement('script'); el.src = 'learning-plan.js'; document.head.appendChild(el);
+  });
 })();

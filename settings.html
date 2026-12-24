@@ -33,6 +33,8 @@
     </div>
     <h2 class="ea-pref-group">学習</h2>
     <div class="card ea-pref-card">
+      <select id="optGoal" aria-label="1日の目標時間"><option value="20">20分</option><option value="30">30分</option><option value="40">40分</option><option value="50">50分（標準）</option><option value="60">60分</option></select>
+      <select id="optFresh" aria-label="平日の新しいフレーズの数"><option value="">自動（復習がたまると減る）</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
       <label class="ea-switch-row"><span>🔤 英文にカタカナ読みを付ける<small>発音の目安</small></span><input type="checkbox" id="optKanaHome"></label>
       <label class="ea-switch-row"><span>👆 英文の単語をタップして意味を出す<small>どの画面でも使う</small></span><input type="checkbox" id="optWordTapAll"></label>
       <select id="optDrillSecs" aria-label="声に出すカードの秒数">
@@ -94,7 +96,7 @@
     </section>
   <p class="muted ea-settings-version" id="appVersion"></p>
 </main>
-<script src="common.js?v=109"></script><script src="learning-ledger.js"></script>
+<script src="common.js?v=109"></script><script src="learning-ledger.js"></script><script src="learning-plan.js"></script>
 <script>
     function showBackupStatus(type, msg) {
       const el = document.getElementById('backupStatus');
@@ -108,6 +110,9 @@
         seg.addEventListener('click', e => { const b = e.target.closest('button[data-theme]'); if (!b) return; EA.setPref('theme', b.dataset.theme); draw(); });
         draw();
       }
+      { const P = window.LEARNING_PLAN, s = P.load(), g = document.getElementById('optGoal'), f = document.getElementById('optFresh'), say = ok => EA.toast(ok ? '変えました' : '保存できませんでした');
+        g.value = String(s.goal); f.value = Number.isInteger(s.fresh) ? String(s.fresh) : '';
+        g.addEventListener('change', () => say(P.setGoal(+g.value))); f.addEventListener('change', () => say(P.setFresh(f.value === '' ? null : +f.value))); }
       { const pr = EA.getPrefs();
         const as = document.getElementById('optAutoSpeak'), kn = document.getElementById('optKanaHome');
         as.checked = pr.autoSpeak !== false; kn.checked = pr.kana !== false;

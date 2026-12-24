@@ -5,8 +5,7 @@
   'use strict';
   const KEY = 'english_app_flash_v1';
   const SIZE = 6;
-  const SECONDS = { 1: 3, 2: 5, 3: 8 };
-  const LATER = [7, 14, 30, 60, 180]; // 段階3で言えたあとの間隔（日）。180日のあとは180日ごと。保存済みの復習日は書きかえない
+  const SECONDS = { 1: 3, 2: 5, 3: 7 };   // かたまり3・基本文5・応用文7秒（C-01）。学習の結果を見て後から調整する
   // かたまり：[英語, 日本語]
   const CHUNKS = {
     'make-food-coffee': ['make some coffee', 'コーヒーを淹れる'],
@@ -77,53 +76,101 @@
       // v195-p6〜p8 の記録（間隔の番号 s）を、この版の形（step）に直す。ほかの練習の記録も消さない
       Object.keys(s.cards).forEach(id => { const r = s.cards[id]; if (r.step === undefined) { r.step = r.lv >= 3 ? Math.max(0, (r.s || 1) - 1) : 0; delete r.s; } });
       delete s.sv;
+      Object.keys(s.cards).forEach(id => { const r = s.cards[id]; if (r.ok !== undefined && !Array.isArray(r.ok)) delete r.ok; });
       return s;
     } catch (e) { return empty(); }
   }
   function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; } }
   const isWeak = r => !!r && r.weak === true;
 
-  // 期限の来たもの → まだ見ていないもの（表現が偏らない順） → 次に近いもの
-  function pickRound(list, state, today, weakOnly) {
-    const rec = c => state.cards[c.id];
-    if (weakOnly) return list.filter(c => isWeak(rec(c))).slice(0, SIZE);
-    const byDue = (a, b) => rec(a).due - rec(b).due || a.order - b.order;
-    const due = list.filter(c => rec(c) && rec(c).due <= today).sort(byDue);
-    const fresh = list.filter(c => !rec(c)).sort((a, b) => a.order - b.order);
-    const rest = list.filter(c => rec(c) && rec(c).due > today).sort(byDue);
-    return due.concat(fresh, rest).slice(0, SIZE);
+  /* 1枚の記録（v197-p7。前からある欄 lv・step・due・n・weak はそのまま使う）
+     ok＝最初に自力で言えた文（c＝かたまり / b番号＝基本文 / a番号＝応用文）　iv＝いまの間隔の番号　back＝失敗する前の間隔
+     wk＝苦手になってから言えた [日, 文]　first＝始めた日　st＝30日の間隔で言えた日（定着）　sg＝この版が最後に書いた復習日 */
+  const GAPS = [1, 3, 7, 14, 30, 60, 180], STABLE = 4;
+  const isArr = Array.isArray, uniq = a => Array.from(new Set(a));
+  const slotKey = (lv, q) => lv === 1 ? 'c' : (lv === 2 ? 'b' : 'a') + q.slot;
+  const pools = card => ({ 1: ['c'], 2: card.sentences.map(q => 'b' + q.slot), 3: (card.applied || card.sentences).map(q => 'a' + q.slot) });
+  // 進級：1/1・4/5・8/10（文の数がちがうカードも、8割以上）
+  const need = n => Math.ceil(n * .8 - 1e-9);
+  const okOf = r => r && isArr(r.ok) ? r.ok : [];
+  const got = (card, r, lv) => { const o = okOf(r); return pools(card)[lv].filter(k => o.includes(k)).length; };
+  // 前の版の記録：すでに進んでいる段階は、そのまま認める
+  const passed = (card, r, lv) => !!r && (r.lv > lv || got(card, r, lv) >= need(pools(card)[lv].length));
+  const complete = (card, r) => !!r && r.lv >= 3 && passed(card, r, 3);
+  // いまの間隔。前の版（本番を含む）が書いた記録なら、段階と回数から求める
+  function gapOf(r) {
+    if (Number.isInteger(r.iv) && r.sg === r.due) return r.iv;
+    return r.lv >= 3 ? Math.min((r.step || 0) + 1, GAPS.length - 1) : r.lv === 2 ? 0 : -1;
   }
-  // その回の1回目の答えだけで段階を動かす。期限前にやり直して言えても、段階は先に進めない。
-  function answer(state, id, ok, today) {
-    const old = state.cards[id];
-    const r = old ? Object.assign({}, old) : { lv: 1, step: 0, due: today, n: 0, weak: false };
-    r.n = (r.n || 0) + 1;
-    if (!ok) { r.lv = Math.max(1, r.lv - 1); r.step = 0; r.due = today; r.weak = true; }
-    else {
-      r.weak = false;
-      if (!old || old.due <= today) {
-        if (r.lv < 3) { r.lv += 1; r.due = today + (r.lv === 2 ? 1 : 3); }
-        else { r.due = today + LATER[Math.min(r.step, LATER.length - 1)]; r.step += 1; }
+  // 1回の始めに出すカード：期限の来たもの → 進めている途中のもの → 新しいもの（newLeft 枚まで） → 次に近いもの
+  // 新しいものが無いときは、習ったものだけでそろえる
+  function pickRound(list, state, today, weakOnly, newLeft) {
+    const rec = c => state.cards[c.id];
+    if (weakOnly) return list.filter(c => isWeak(rec(c))).sort((a, b) => rec(a).due - rec(b).due || a.order - b.order).slice(0, SIZE);
+    const byDue = (a, b) => rec(a).due - rec(b).due || a.order - b.order, max = newLeft === undefined ? SIZE : Math.max(0, newLeft);
+    const due = list.filter(c => rec(c) && rec(c).due <= today).sort(byDue);
+    const fresh = list.filter(c => !rec(c)).sort((a, b) => a.order - b.order).slice(0, max);
+    const later = list.filter(c => rec(c) && rec(c).due > today), going = later.filter(c => !complete(c, rec(c))).sort((a, b) => (rec(a).at || 0) - (rec(b).at || 0) || byDue(a, b));
+    const rest = later.filter(c => complete(c, rec(c))).sort(byDue);
+    // 復習がたくさんあっても、新しいものを1〜2枚は混ぜる（その日に出してよい数のうち）
+    const keep = Math.min(fresh.length, 2), head = due.slice(0, SIZE - keep);
+    return uniq(head.concat(fresh.slice(0, SIZE - head.length), due.slice(SIZE - keep), going, rest)).slice(0, SIZE);
+  }
+  // 今日はじめたカードの数
+  const startedOn = (state, day) => Object.values(state.cards).filter(r => r && r.first === day).length;
+  // その回の1回目の答えだけで記録する。key＝どの文か
+  function answer(state, id, ok, today, key, card) {
+    const old = state.cards[id], r = old ? Object.assign({}, old) : { lv: 1, step: 0, due: today, n: 0, weak: false, first: today };
+    const due = !old || old.due <= today, iv = old ? gapOf(old) : -1;
+    r.n = (r.n || 0) + 1; r.at = today; r.ok = okOf(r).slice();
+    if (!ok) {
+      // 翌日にもう一度。言えたら、失敗する前の間隔に戻す。進んだ段階は下げない（進級と定着は別）
+      if (r.back === undefined) r.back = Math.max(iv, 0);
+      r.iv = iv; r.due = today + 1; r.weak = true; r.wk = []; if (r.st) { r.was = r.was || r.st; delete r.st; }
+    } else {
+      if (key && !r.ok.includes(key)) r.ok.push(key);
+      if (r.weak) {   // 苦手の解除：ちがう回に2回、うち1回は別の日
+        const wk = (isArr(r.wk) ? r.wk : []).concat([[today, key || '']]);
+        if (wk.length >= 2 && wk.some(x => x[0] !== wk[0][0])) { r.weak = false; delete r.wk; } else r.wk = wk.slice(-3);
       }
+      if (due) {
+        let k; if (r.back !== undefined) { k = r.back; delete r.back; } else { if (iv === STABLE && !r.st) r.st = today; k = Math.min(iv + 1, GAPS.length - 1); }
+        r.iv = k; r.due = today + GAPS[k];
+      } else r.iv = iv;   // 期限の前にできても、復習日は動かさない
+      if (card) while (r.lv < 3 && got(card, r, r.lv) >= need(pools(card)[r.lv].length)) r.lv++;
     }
-    state.cards[id] = r;
-    return r;
+    r.step = r.lv >= 3 ? Math.max(0, r.iv - 1) : 0;   // 前の版でも読めるように
+    r.sg = r.due; state.cards[id] = r; return r;
   }
   function summary(list, state, today) {
-    const rows = list.map(c => state.cards[c.id]).filter(Boolean);
-    return {
-      total: list.length, started: rows.length,
-      sentence: rows.filter(r => r.lv >= 2).length,
-      own: rows.filter(r => r.lv >= 3).length,
-      due: rows.filter(r => r.due <= today).length,
-      weak: rows.filter(isWeak).length
-    };
+    const rows = list.map(c => state.cards[c.id]).filter(Boolean), at = lv => list.filter(c => passed(c, state.cards[c.id], lv)).length;
+    return { total: list.length, started: rows.length, sentence: at(1), own: at(2), done: list.filter(c => complete(c, state.cards[c.id])).length, stable: rows.filter(r => r.st).length, due: rows.filter(r => r.due <= today).length, weak: rows.filter(isWeak).length };
   }
-  // 出す問題を作る（文は、その組み合わせの3文を順番に使う）
-  function question(card, lv, n) {
-    if (lv === 1) return { lv, ja: card.chunk[1], en: card.chunk[0], scene: '' };
-    const pool = lv === 3 && card.applied && card.applied.length ? card.applied : card.sentences, q = pool[(n || 0) % pool.length];
-    return { lv, ja: q.ja, en: q.en, scene: q.scene || '', id: q.id };
+  const find = (card, key) => key === 'c' ? null : (key[0] === 'b' ? card.sentences : card.applied || card.sentences).find(q => 'b' + q.slot === key || 'a' + q.slot === key);
+  function byKey(card, key) {
+    if (key === 'c') return { lv: 1, key, ja: card.chunk[1], en: card.chunk[0], scene: '' };
+    const q = find(card, key); return q ? { lv: key[0] === 'b' ? 2 : 3, key, ja: q.ja, en: q.en, scene: q.scene || '', id: q.id } : null;
   }
-  w.LEARNING_FLASH = { KEY, SIZE, SECONDS, CHUNKS, TAGS, cards, empty, load, save, pickRound, answer, summary, question };
+  // 出す文を選ぶ：いまの段階の、まだ言えていない文から順番に。4回に1回は前の段階（言えていない文が先）
+  function nextKey(card, r) {
+    if (!r) return 'c';
+    const P = pools(card), n = r.n || 0, o = okOf(r), turn = a => a[n % a.length], open = lv => P[lv].filter(k => !o.includes(k));
+    if (r.lv === 1) return 'c';
+    if (n % 4 === 3) { const low = r.lv === 2 ? ['c'] : open(2).length ? open(2) : P[2].concat('c'); return turn(low); }
+    const left = open(r.lv); if (left.length) return turn(left);
+    const all = open(2).concat(open(3)); return turn(all.length ? all : P[3]);
+  }
+  const question = (card, r) => byKey(card, nextKey(card, r));
+  /* ---- やりかけの回 ---- { d: 日, w: 「まだ」だけ, q: [[カード, 文, 出し直しの回数]], p: いまの場所, f: { カード: 1回目の結果 }, t: 枚数 } */
+  function saveRound(state, round) {
+    if (!round) { delete state.round; return; }
+    state.round = { d: round.day, w: round.weakOnly ? 1 : 0, q: round.queue.map(x => [x.id, x.key, x.again]), p: round.pos, f: round.first, t: round.total };
+  }
+  function openRound(list, state) {
+    const x = state.round, card = id => list.find(c => c.id === id);
+    if (!x || typeof x !== 'object' || !isArr(x.q) || !Number.isInteger(x.p) || x.p < 0 || x.p >= x.q.length || !x.f || typeof x.f !== 'object') return null;
+    if (!x.q.every(r => isArr(r) && card(r[0]) && typeof r[1] === 'string' && byKey(card(r[0]), r[1]))) return null;
+    return { day: x.d, weakOnly: !!x.w, queue: x.q.map(r => ({ id: r[0], key: r[1], again: r[2] || 0 })), pos: x.p, first: Object.assign({}, x.f), total: x.t || x.q.length };
+  }
+  w.LEARNING_FLASH = { KEY, SIZE, SECONDS, CHUNKS, TAGS, GAPS, cards, empty, load, save, pickRound, startedOn, answer, summary, question, byKey, nextKey, pools, need, passed, complete, saveRound, openRound };
 })(typeof window !== 'undefined' ? window : globalThis);

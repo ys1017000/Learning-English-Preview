@@ -95,6 +95,7 @@
         <p class="muted" id="reportWeekMsg" style="text-align:center;margin:0;"></p>
       </div>
 
+      <div class="card" id="timeCard"><h2>⏱️ 今週の学習時間</h2><div id="timeBody"></div></div>
       <div class="card">
       <h2>📈 学習のようす</h2>
       <div id="phraseProgress" style="margin-bottom:1rem;"></div>
@@ -102,7 +103,7 @@
       <div class="muted" style="margin-bottom:4px;">直近8週間の学習日数</div>
       <div id="weekBars" style="display:flex; align-items:flex-end; gap:6px; height:90px;"></div>
       <div id="weekLabels" style="display:flex; gap:6px; margin-top:2px;"></div>
-      <div style="margin-top:1rem;"><a class="tiny-btn" href="index.html#calendar" style="text-decoration:none;">📅 学習カレンダーを見る</a></div>
+      <div style="margin-top:1rem;"><a class="tiny-btn" href="menu.html#calendar" style="text-decoration:none;">📅 学習カレンダーを見る</a></div>
     </div>
 
     <div class="card next-step" id="heroCard"><h2>🏆 成果レポート</h2><div id="heroMsg"></div></div>
@@ -363,5 +364,16 @@
     });
 
   </script>
+<script src="learning-plan.js"></script>
+<script>
+// 今週の学習時間（月曜〜日曜）。学習コースなど、時間を数え始めた日からの分だけ
+document.addEventListener('DOMContentLoaded', () => {
+  const P = window.LEARNING_PLAN, box = document.getElementById('timeBody'); if (!P || !box) return;
+  const s = P.load(), t = P.today(), w = P.week(s, t), prev = P.week(s, t - 7), top = Math.max(s.goal * 60, ...w.days), m = x => Math.round(x / 60), names = ['月', '火', '水', '木', '金', '土', '日'];
+  if (!Object.keys(s.days).length) { box.innerHTML = '<p class="muted" style="margin:0;">まだ記録がありません。練習を始めると、自動で数えます。</p>'; return; }
+  box.innerHTML = '<p style="margin:0 0 .5rem;"><b style="font-size:1.4rem;">' + m(w.sec) + '</b>分 / ' + w.goal + '分' + (prev.sec ? '<span class="muted">　先週 ' + m(prev.sec) + '分</span>' : '') + '</p><div style="display:flex;gap:6px;align-items:flex-end;height:90px;" role="img" aria-label="曜日ごとの学習時間">' +
+    w.days.map((x, i) => '<div style="flex:1;text-align:center;font-size:.7rem;"><div class="muted">' + (x ? m(x) : '') + '</div><div style="height:' + Math.round(x / top * 55) + 'px;background:var(--primary);border-radius:5px 5px 0 0;"></div><div class="muted">' + names[i] + '</div></div>').join('') + '</div>';
+});
+</script>
 </body>
 </html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>その他の学習メニュー｜心をつなぐ英語表現</title>
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="英語表現 Preview">
+  <link rel="stylesheet" href="common.css?v=26">
+  <style>
+    /* テーマごとの背景と文字のコントラストを確保 */
+    .quote-card { background:var(--dk-surface) !important; border-color:var(--dk-line) !important; color:var(--text) !important; }
+    .quote-card .quote-label, .quote-card .quote-ja { color:var(--dk-muted) !important; }
+    .quote-card .quote-en, .quote-card .en-text { color:var(--text) !important; }
+    @media (max-width:420px) {
+      header { padding-left:0.8rem; padding-right:0.8rem; gap:0.35rem; }
+      .logo { font-size:0.94rem; }
+    }
+
+    /* ホームの「今日のメニュー」：タップでその枠へ */
+    .rm-home-slots { flex-wrap: wrap; }
+    .rm-home-slots a { flex: 1 1 28%; text-align: center; font-size: 0.8rem; padding: 0.45rem 0.2rem; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--text); text-decoration: none; }
+    .rm-home-slots a:active { background: #eef2ff; }
+    .rm-home-slots a.done { background: #dcfce7; border-color: #86efac; color: #166534; font-weight: 600; }
+  
+    /* ホーム：日本語アプリと同じタブ式レイアウト。英語アプリ独自の機能は各タブに残す */
+    .hub { display:flex; align-items:stretch; gap:0; margin:0.25rem 0 1rem; --hub-c:var(--primary); }
+    .hub-main { flex:1; min-width:0; min-height:470px; padding:1.1rem 1rem 1.2rem; background:var(--card-bg); border:1px solid var(--border); border-right:0; border-radius:26px 0 26px 26px; box-shadow:0 6px 24px rgba(0,0,0,0.2); background-image:linear-gradient(160deg, color-mix(in srgb, var(--hub-c) 16%, transparent), transparent 55%); }
+    .hub-panel[hidden], #fuuHello[hidden], #quoteCard[hidden] { display:none !important; }
+    .hub-tabs { width:58px; flex:0 0 58px; display:flex; flex-direction:column; gap:0; }
+    .hub-tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:68px; padding:5px 1px; margin-bottom:4px; border:1px solid var(--border); border-left:0; border-radius:0 16px 16px 0; background:rgba(255,255,255,0.04); color:var(--text-muted); font:inherit; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .hub-tab span { font-size:1.5rem; line-height:1; filter:grayscale(.6); opacity:.75; }
+    .hub-tab small { font-size:0.6rem; font-weight:800; }
+    .hub-tab.on { background:color-mix(in srgb, var(--hub-c) 28%, var(--dk-panel, #222)); color:var(--text); border-color:color-mix(in srgb, var(--hub-c) 60%, transparent); position:relative; }
+    .hub-tab.on span { transform:scale(1.04); filter:none; opacity:1; }
+    .hub-gear { min-height:52px; margin-top:auto; }
+    .hub-main .fuu-hello { align-items:center; gap:8px; padding:0 0 0.7rem; margin:0; }
+    .hub-main .fuu-hello .fuu { width:76px; height:auto; }
+    .hub-main .fuu-hello .fh-bubble { max-width:calc(100% - 82px); margin:0; padding:0.55rem 0.7rem; font-size:0.82rem; }
+    .hub-sub { color:var(--primary); font-size:0.8rem; font-weight:800; margin:0.1rem 0 0.25rem; }
+    .hub-row { display:flex; align-items:center; gap:0.6rem; margin:0.15rem 0 0.9rem; }
+    .hub-txt { flex:1; min-width:0; }
+    .hub-title { font-size:1.45rem; line-height:1.25; margin:0.1rem 0 0.25rem; }
+    .hub-desc { margin:0; font-size:0.86rem; line-height:1.45; }
+    .hub-ring { width:76px; height:76px; flex:0 0 76px; }
+    .hub-ring-bg { fill:none; stroke:rgba(255,255,255,0.12); stroke-width:8; }
+    .hub-ring-fg { fill:none; stroke:var(--hub-c); stroke-width:8; stroke-linecap:round; }
+    .hub-ring text { fill:var(--text); font-size:17px; font-weight:900; }
+    .hub-btn { display:block; width:100%; text-align:center; padding:0.9rem 0.7rem; border-radius:999px; background:var(--dk-selected, var(--primary)) !important; color:var(--on-primary, #fff) !important; box-shadow:none !important; font-size:1.05rem; }
+    .hub-th { margin:1rem 0 0.15rem; color:var(--text-muted); font-size:0.78rem; font-weight:800; }
+    .hub-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 5px; margin-top:0.7rem; }
+    .hub-tile { display:flex; min-width:0; flex-direction:column; align-items:center; gap:6px; color:var(--text); text-align:center; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+    .hub-tic { display:grid; width:60px; height:60px; place-items:center; border:2px solid color-mix(in srgb, var(--hub-c) 55%, transparent); border-radius:50%; background:color-mix(in srgb, var(--hub-c) 22%, rgba(0,0,0,0.2)); font-size:1.7rem; transition:transform .15s; }
+    .hub-tl { font-size:0.74rem; font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+    .hub-tile:active .hub-tic { transform:scale(.94); }
+    .hub-th { margin:1.1rem 0 0.2rem; font-size:0.8rem; color:var(--text-muted); }
+    .hub-th + .hub-tiles { margin-top:0.4rem; }
+    .hub-panel .card { margin:0.85rem 0 0; padding:0.85rem; }
+    .hub-panel .card h3 { font-size:0.95rem; margin-bottom:0.55rem; }
+    .hub-review-actions { display:flex; gap:7px; margin-top:0.45rem; }
+    .hub-review-actions .btn { flex:1; min-width:0; padding:0.7rem 0.35rem; font-size:0.78rem; }
+    .hub-review-actions .weak-cta { margin-top:0; }
+    .hub-review-block { margin-top:0.75rem; }
+    @media (max-width:420px) {
+      .container { padding:1rem; }
+      .hub-main { padding:0.8rem; min-height:440px; }
+      .hub-tabs { width:54px; flex-basis:54px; }
+      .hub-tab { min-height:62px; }
+      .hub-title { font-size:1.25rem; }
+      .hub-ring { width:68px; height:68px; flex-basis:68px; }
+      .hub-tic { width:52px; height:52px; font-size:1.45rem; }
+      .hub-tl { font-size:0.68rem; }
+      .hub-main .fuu-hello .fuu { width:72px; }
+      .hub-main .fuu-hello .fh-bubble { max-width:calc(100% - 78px); font-size:0.76rem; }
+    }
+    #learningCalendarCard { scroll-margin-top:1rem; }
+    .quote-card { padding:0.65rem 0.85rem; margin-bottom:0.75rem; border-color:var(--border) !important; background:rgba(255,255,255,0.035) !important; box-shadow:none !important; }
+    .quote-label { font-size:0.72rem; font-weight:800; color:var(--text-muted); }
+    .quote-en { display:block; font-size:0.94rem; line-height:1.35; font-weight:700; margin-top:0.18rem; }
+    .quote-ja { font-size:0.78rem; line-height:1.35; margin-top:0.12rem; }
+    .quote-card #quoteWho { font-size:0.7rem !important; }
+    .quote-card .icon-btn { min-width:34px; min-height:34px; font-size:1rem; padding:2px 5px; }
+    .quote-card .tiny-btn { font-size:0.72rem; padding:4px 10px; }
+    .quote-card > div[style*="margin-top:0.5rem"] { margin-top:0.25rem !important; }
+    .theme-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.55rem; margin-bottom:0.8rem; padding:0.65rem 0; border-bottom:1px solid var(--border); }
+    .theme-seg { display:flex; flex-wrap:wrap; gap:6px; }
+    .theme-seg button { border:1px solid var(--border); border-radius:999px; background:rgba(255,255,255,0.08); color:var(--text); padding:0.45rem 0.7rem; font:inherit; font-size:0.78rem; cursor:pointer; }
+    .theme-seg button.active { background:var(--primary); border-color:var(--primary); color:var(--on-primary); font-weight:800; }
+    @media (prefers-reduced-motion:reduce) { .hub-tab span, .hub-tic { transition:none; } }
+
+    .course-home-link{display:flex;align-items:center;gap:.65rem;min-width:0;padding:.72rem;border:1px solid var(--border);border-radius:12px;text-decoration:none;color:var(--text);background:var(--card-bg)}.course-home-link>span:first-child{font-size:1.35rem;flex:0 0 1.65rem}.course-home-link>span:nth-child(2){flex:1;min-width:0}.course-home-link>span:last-child{font-size:1.45rem;color:var(--primary)}.course-home-link strong,.course-home-link small{display:block;line-height:1.45}.course-home-link small{font-size:.77rem;color:var(--text-muted);margin:.15rem 0 0}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">心をつなぐ英語表現</a>
+    <span style="font-size:.65rem;font-weight:700;color:#fff;background:#b45309;padding:.2rem .45rem;border-radius:999px;">PREVIEW</span>
+    <a id="streakBadge" class="streak-badge" href="report.html" aria-label="学習実績を開く">🔥 0日連続学習</a>
+  </header>
+  <div class="container">
+    <div id="homeView">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:0 0 .7rem"><h1 style="font-size:1.2rem;margin:0">その他の学習メニュー</h1><a href="index.html" style="font-size:.85rem;color:var(--primary)">ホームへ</a></div>
+    <div class="hub" id="hub">
+      <div class="hub-main">
+        
+        <section class="hub-panel" data-pane="learn" id="homeLearn" role="tabpanel"></section>
+        <section class="hub-panel" data-pane="speak" id="homeSpeak" role="tabpanel" hidden></section>
+        <section class="hub-panel" data-pane="listen" id="homeListen" role="tabpanel" hidden></section>
+        <section class="hub-panel" data-pane="write" id="homeWrite" role="tabpanel" hidden></section>
+        <section class="hub-panel" data-pane="review" id="homeReview" role="tabpanel" hidden></section>
+        <section class="hub-panel" data-pane="roadmap" id="homeRoadmap" role="tabpanel" hidden></section>
+
+
+      </div>
+      <div class="hub-tabs" role="tablist" aria-label="ホームの学習カテゴリ">
+        <button type="button" role="tab" class="hub-tab on" data-tab="learn" aria-selected="true" style="--tc:#6366f1"><span>📚</span><small>学ぶ</small></button>
+        <button type="button" role="tab" class="hub-tab" data-tab="speak" aria-selected="false" style="--tc:#f59e0b"><span>🗣️</span><small>話す</small></button>
+        <button type="button" role="tab" class="hub-tab" data-tab="listen" aria-selected="false" style="--tc:#0ea5e9"><span>🎧</span><small>聞く</small></button>
+        <button type="button" role="tab" class="hub-tab" data-tab="write" aria-selected="false" style="--tc:#ec4899"><span>✍️</span><small>書く</small></button>
+        <button type="button" role="tab" class="hub-tab" data-tab="review" aria-selected="false" style="--tc:#22c55e"><span>🔁</span><small>復習</small></button>
+        <button type="button" role="tab" class="hub-tab" data-tab="roadmap" aria-selected="false" style="--tc:#8b5cf6"><span>🗺️</span><small>みちのり</small></button>
+      </div>
+    </div>
+    </div>
+    <p class="muted" id="appVersion" style="text-align:center; font-size:0.75rem; margin-top:-0.5rem;"></p>
+
+  </div>
+
+  <script src="common.js?v=109"></script>
+  <script src="roadmap-data.js?v=22"></script>
+  <script>
+    let viewDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1); // 月初固定（31日からの月送りで飛ぶのを防ぐ）
+
+
+    function homeRing(pct) {
+      const r = 34, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct));
+      return '<svg class="hub-ring" viewBox="0 0 80 80" role="img" aria-label="収録表現の学習率 ' + p + '%">' +
+        '<circle class="hub-ring-bg" cx="40" cy="40" r="' + r + '"/>' +
+        '<circle class="hub-ring-fg" cx="40" cy="40" r="' + r + '" stroke-dasharray="' + (c * p / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 40 40)"/>' +
+        '<text x="40" y="45" text-anchor="middle">' + p + '%</text></svg>';
+    }
+    function homeTiles(items, heading) {
+      return '<div class="hub-th">' + heading + '</div><div class="hub-tiles">' + items.map(x =>
+        '<a class="hub-tile" href="' + x[0] + '"><span class="hub-tic">' + x[1] + '</span><span class="hub-tl">' + EA.esc(x[2]) + '</span></a>'
+      ).join('') + '</div>';
+    }
+    function homePanel(o, pct, learned, total) {
+      return '<div class="hub-sub">📈 収録表現の学習 ' + learned + ' / ' + total + '</div>' +
+        '<div class="hub-row"><div class="hub-txt"><h2 class="hub-title">' + o.title + '</h2><p class="muted hub-desc">' + o.desc + '</p></div>' + homeRing(pct) + '</div>' +
+        '<a class="btn hub-btn"' + (o.btnId ? ' id="' + o.btnId + '"' : '') + ' href="' + o.href + '">' + o.cta + '</a>' + (o.extra || '') +
+        homeTiles(o.tiles, o.heading || 'すぐ使えるメニュー');
+    }
+    function setHomeTab(tab) {
+      const valid = ['learn', 'speak', 'listen', 'write', 'review', 'roadmap'];
+      if (!valid.includes(tab)) tab = 'learn';
+      document.querySelectorAll('.hub-panel').forEach(p => { p.hidden = p.dataset.pane !== tab; });
+      document.querySelectorAll('.hub-tab[data-tab]').forEach(b => {
+        const on = b.dataset.tab === tab;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      const active = document.querySelector('.hub-tab[data-tab="' + tab + '"]');
+      const hub = document.getElementById('hub');
+      if (hub && active) hub.style.setProperty('--hub-c', active.style.getPropertyValue('--tc') || '#4f46e5');
+    }
+    function renderHub() {
+      const store = EA.getStore(), total = EA.getAllPhrases().length, learned = store.studied.length;
+      const pct = total ? Math.round(Math.min(learned, total) / total * 100) : 0;
+      const reviewExtra =
+        '<div class="hub-review-block">' +
+          '<p class="muted" id="dueSummary" style="margin-bottom:0.5rem;"></p>' +
+          '<p class="muted" id="weakSummary">間違えたフレーズを自動で集めて、そこだけを復習できます。</p>' +
+          '<div class="hub-review-actions"><a href="quiz.html?mode=weak" class="btn weak-cta" id="weakQuizBtn">🎯 苦手クイズ</a><a href="writing.html?mode=weak" class="btn btn-secondary" id="weakWritingBtn">✍️ 英作文で復習</a></div>' +
+        '</div>' +
+        '<div class="card"><h3>⚠️ 苦手ジャンル分析</h3><ul class="weakness-list" id="weaknessList"></ul></div>' +
+        '<div class="card" id="learningCalendarCard"><h3>📅 学習カレンダー</h3><div style="display:flex;justify-content:space-between;align-items:center;"><button class="cal-nav-btn" id="prevMonthBtn" aria-label="前の月">◀</button><span id="calMonthTitle" style="font-weight:bold;"></span><button class="cal-nav-btn" id="nextMonthBtn" aria-label="次の月">▶</button></div><div class="calendar-grid" id="calendarGrid"></div></div>';
+      const roadExtra =
+        '<div class="card" id="roadCard"><h3>🗺 今日の学習メニュー</h3><div id="roadBody"></div></div>' +
+        '<div class="card next-step" id="nextCard"><h3>📅 次に会う日</h3><div id="nextBody"></div></div>';
+      const panels = {
+        learn: { title: '📚 学ぶ', desc: '表現・単語・文法を見ながら、クイズで使い方を身につけよう。', href: 'quiz.html', cta: '▶ クイズを始める', tiles: [
+          ['course.html','🎓','従来のユニット教材'], ['phrases.html','📚','表現集'], ['grammar.html','📖','文法ノート'], ['search.html','🔍','表現を検索'],
+          ['addword.html','➕','単語を追加'], ['nuancequiz.html','🎨','ニュアンスクイズ'], ['pattern.html','🔁','型練習']
+        ]},
+        speak: { title: '🗣️ 話す', desc: '声に出す練習や、会話で使える表現を練習しよう。', href: 'speaking.html', cta: '▶ 発音チェックを始める', heading: '会話・声に出す練習', tiles: [
+          ['pattern.html','🔁','型練習'], ['katamari.html','🧩','かたまりで言う'], ['iikae.html','🔀','言い換えチャレンジ'],
+          ['tatenaoshi.html','🛟','会話の立て直し'], ['chunk.html','🧱','長い文の練習'], ['kudaki.html','🔄','かみくだき英語'],
+          ['answer.html','💬','質問への答え方'], ['roleplay.html','🎭','ロールプレイ'], ['translator.html','🌐','翻訳会話'],
+          ['topics.html','🎲','話題カード'], ['nihongo.html','🇯🇵','日本語を教える'], ['mylist.html','🗒️','言いたいこと'],
+          ['scenes.html','💭','気持ちから探す']
+        ]},
+        listen: { title: '🎧 聞く', desc: '自然なスピードの英語を聞いて、耳と理解力を鍛えよう。', href: 'listen.html', cta: '▶ リスニングを始める', tiles: [
+          ['listen.html','🎧','聞き流し'], ['longlisten.html','🎙️','長文リスニング'], ['rephrase.html','👂','聞いて言い直す'], ['reading.html','📰','長文を読む']
+        ]},
+        write: { title: '✍️ 書く', desc: '自分の考えを、短い英語から少しずつ文章にしてみよう。', href: 'writing.html', cta: '▶ 英作文を始める', tiles: [
+          ['writing.html','✍️','英作文'], ['diary.html','📔','英語日記'], ['letter.html','💌','手紙を書く'], ['dmnote.html','📩','DMノート']
+        ]},
+        review: { title: '🔁 復習', desc: '忘れかけた表現や、間違えたフレーズをもう一度練習しよう。', href: 'quiz.html?mode=due', cta: '⏰ 今日の復習クイズ', btnId: 'dueQuizBtn', heading: '復習・ふり返り', extra: reviewExtra, tiles: [
+          ['sukima.html','⏱️','すきま復習'], ['quiz.html?mode=weak','🎯','苦手クイズ'], ['recap.html','📝','会話ふり返り'], ['report.html','🏆','成果レポート'], ['quiz.html?mode=due','⏰','今日の復習']
+        ]},
+        roadmap: { title: '🗺️ みちのり', desc: '12週間の学習メニューと、会う前の予習プランを確認しよう。', href: 'roadmap.html', cta: '▶ ロードマップ全体を見る', heading: '予定に合わせた練習', extra: roadExtra, tiles: [
+          ['plan.html','📅','予習プラン'], ['quiz.html?format=drill&genre=PREMEET','🗓️','会う前のカード練習']
+        ]}
+      };
+      Object.keys(panels).forEach(id => { document.getElementById('home' + id.charAt(0).toUpperCase() + id.slice(1)).innerHTML = homePanel(panels[id], pct, learned, total); });
+      const tabs = document.querySelector('.hub-tabs');
+      if (tabs && !tabs.dataset.bound) {
+        tabs.dataset.bound = '1';
+        tabs.addEventListener('click', e => {
+          const b = e.target.closest('.hub-tab[data-tab]');
+          if (!b) return;
+          EA.setPref('homeTab', b.dataset.tab);
+          setHomeTab(b.dataset.tab);
+        });
+      }
+      if (EA.getPrefs().homeTab === 'settings') EA.setPref('homeTab', 'learn');
+      setHomeTab(new URLSearchParams(location.search).get('tab') || EA.getPrefs().homeTab || 'learn');
+      if (location.hash === '#calendar') { setHomeTab('review'); document.getElementById('learningCalendarCard').scrollIntoView(); }
+    }
+
+    function renderDashboard() {
+      const store = EA.getStore();
+      renderHub();
+      renderCalendar(store.history);
+      renderWeaknesses();
+      renderDue();
+      renderNext();
+      renderRoad();
+    }
+
+    function renderCalendar(history) {
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+      const year = viewDate.getFullYear(), month = viewDate.getMonth();
+      document.getElementById('calMonthTitle').textContent = year + '年' + (month + 1) + '月';
+      ['日', '月', '火', '水', '木', '金', '土'].forEach(d => {
+        const h = document.createElement('div');
+        h.className = 'cal-day-header';
+        h.textContent = d;
+        grid.appendChild(h);
+      });
+      const firstDay = new Date(year, month, 1).getDay();
+      const lastDate = new Date(year, month + 1, 0).getDate();
+      for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
+      const todayStr = EA.dateKey();
+      for (let day = 1; day <= lastDate; day++) {
+        const el = document.createElement('div');
+        el.className = 'cal-day';
+        const key = EA.dateKey(new Date(year, month, day));
+        el.textContent = day;
+        if (history[key]) el.classList.add('active');
+        if (key === todayStr) el.classList.add('today');
+        grid.appendChild(el);
+      }
+    }
+
+    function renderWeaknesses() {
+      const store = EA.getStore();
+      const weak = EA.getWeakPhrases();
+      const list = document.getElementById('weaknessList');
+      list.innerHTML = '';
+
+      // 弱点復習ボタンの状態
+      const summary = document.getElementById('weakSummary');
+      ['weakQuizBtn', 'weakWritingBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.opacity = weak.length ? '1' : '0.45';
+        el.style.pointerEvents = weak.length ? 'auto' : 'none';
+        el.setAttribute('aria-disabled', weak.length ? 'false' : 'true');
+      });
+      summary.textContent = weak.length
+        ? '復習が必要なフレーズが ' + weak.length + ' 件あります。復習で正解すると自動的に減っていきます。'
+        : 'まだ苦手フレーズはありません。クイズ・英作文・発音チェックで間違えたものがここに溜まります。';
+
+      // ジャンルごとの「要復習」件数
+      const byCat = {};
+      weak.forEach(p => { byCat[p[0]] = (byCat[p[0]] || 0) + 1; });
+      const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      if (entries.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'weakness-item';
+        li.innerHTML = '<span>データの蓄積をお待ちしています...</span>';
+        list.appendChild(li);
+        return;
+      }
+      entries.forEach(([cat, count]) => {
+        const miss = Number(store.weaknesses[cat]) || 0;
+        const li = document.createElement('li');
+        li.className = 'weakness-item';
+        li.innerHTML = '<span>' + EA.esc(cat) + '<br><span class="muted">累計ミス ' + miss + '回</span></span>' +
+          '<span style="color:#ef4444; font-weight:bold;">要復習 ' + count + '件</span>' +
+          '<a href="quiz.html?genre=' + encodeURIComponent(cat) + '">復習 ▶</a>';
+        list.appendChild(li);
+      });
+    }
+
+    function renderDue() {
+      const n = EA.getDuePhrases().length;
+      const btn = document.getElementById('dueQuizBtn');
+      btn.style.opacity = n ? '1' : '0.45'; btn.style.pointerEvents = n ? 'auto' : 'none'; btn.setAttribute('aria-disabled', n ? 'false' : 'true');
+      document.getElementById('dueSummary').textContent = n
+        ? '復習の時期が来たフレーズが ' + n + ' 件あります。正解するほど次の出題までの間隔が延びていきます。'
+        : '今日復習するフレーズはありません。練習したフレーズは、忘れかけたころにここへ戻ってきます。';
+    }
+
+    // 🗺 今日のみちのり：メインの枠を道でつないで、左右ジグザグに並べる（終わった＝緑のチェック、次＝大きい紫＋はじめる、まだ＝グレー）。
+    // おまけの枠（＋）は下に小さいチップで。タップ先は今までと同じ（カードの枠はすぐ始まる）
+    function slotHref(s) { return 'roadmap.html?' + (s.deck ? 'start=' + encodeURIComponent(s.deck) + '&' : '') + 'slot=' + encodeURIComponent(s.id); }
+    function renderRoad() {
+      const box = document.getElementById('roadBody');
+      const rd = EA.getRoadmap(), today = EA.dateKey(), p = RM.position(rd.start, today);
+      if (!rd.start) {
+        box.innerHTML = '<p class="muted" style="margin-bottom:0.75rem;">12週間の学習メニューを、毎日の「朝・昼・夜」に分けて出します。</p><a href="roadmap.html" class="btn">🗺 ロードマップをはじめる</a>';
+      } else if (p.state === 'before') {
+        box.innerHTML = '<p class="muted" style="margin-bottom:0.75rem;">開始まであと ' + p.daysUntil + ' 日です。</p><a href="roadmap.html" class="btn">🗺 ロードマップを開く</a>';
+      } else if (p.state === 'done') {
+        box.innerHTML = '<p class="muted" style="margin-bottom:0.75rem;">12週間おつかれさまでした！</p><a href="roadmap.html" class="btn">🗓 記録を見る</a>';
+      } else {
+        const W = RM.WEEKS[p.week - 1], slots = RM.planFor(p, RM.cardsByWeek(EA.getCustomPhrases()), rd.start), done = rd.done[today] || [];
+        box.innerHTML = '<div class="muted">第' + p.week + '週 / 12 ・ ' + EA.esc(W.theme) + '</div>' +
+          EA.roadPath(slots, done, slotHref) +
+          '<a href="roadmap.html" class="btn">▶ 今日のメニューを開く</a>';
+      }
+    }
+
+    function renderNext() {
+      const box = document.getElementById('nextBody');
+      const plan = EA.getPlan();
+      box.innerHTML = '';
+      if (!plan) {
+        box.innerHTML = '<p class="muted" style="margin-bottom:0.75rem;">会う日を決めると、毎日3フレーズの予習とカウントダウンがはじまります。</p><a href="plan.html" class="btn">📅 予習プランを作る</a>';
+        return;
+      }
+      const d = EA.daysUntil(plan.date);
+      const today = EA.dateKey(), done = (plan.practiced[today] || []).length;
+      const dt = EA.parseKey(plan.date), label = (dt.getMonth() + 1) + '月' + dt.getDate() + '日';
+      if (d >= 0) {
+        box.innerHTML = '<div class="countdown"><div class="lbl">' + EA.esc(label) + (d === 0 ? ' ＝ 今日！' : ' まで あと') + '</div>' + (d === 0 ? '' : '<div class="num">' + d + '日</div>') + '</div>' +
+          '<p class="muted" style="text-align:center; margin-bottom:0.75rem;">今日の予習：' + done + ' フレーズ練習済み</p>' +
+          '<a href="' + (d === 0 ? 'translator.html' : 'quiz.html?format=drill&genre=PREMEET') + '" class="btn">' + (d === 0 ? '💬 会話をはじめる' : '📅 会う前のカード練習') + '</a>';
+      } else {
+        box.innerHTML = '<p class="muted" style="margin-bottom:0.75rem;">' + EA.esc(label) + ' のデートおつかれさま！ピン留めしたフレーズが使えたか、ふり返りましょう。</p><a href="recap.html" class="btn">📝 ふり返りをする</a>';
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderDashboard();
+      document.getElementById('prevMonthBtn').addEventListener('click', () => { viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1); renderCalendar(EA.getStore().history); });
+      document.getElementById('nextMonthBtn').addEventListener('click', () => { viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1); renderCalendar(EA.getStore().history); });
+
+    });
+
+  </script>
+  <script>
+    // ⚙️ 設定は歯車から明示的に表示し、タブメニューは常に残す。
+    // 📅 レポートなどから #calendar で開いた場合は復習タブの学習カレンダーを表示する。
+    (function () {
+      function showCalendar() {
+        EA.setPref('homeTab', 'review');
+        setHomeTab('review');
+        history.replaceState(null, '', '#calendar');
+        setTimeout(() => {
+          const card = document.getElementById('learningCalendarCard');
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+      }
+      // 旧ブックマークは専用ページに引き継ぐ。
+      function followHash() {
+        if (/^#settings/.test(location.hash)) location.replace('settings.html');
+      }
+      followHash();
+      if (location.hash === '#calendar') showCalendar();
+      window.addEventListener('hashchange', followHash);
+      try { const b = document.getElementById('streakBadge'), l = document.getElementById('streakLine'); if (b && l) l.textContent = b.textContent; } catch (e) {}
+    })();
+  </script>
+
+  <script>try { document.getElementById('appVersion').textContent = 'version ' + EA.APP_VERSION; } catch (e) {}</script>
+</body>
+</html>

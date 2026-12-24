@@ -68,5 +68,5 @@ ch.forEach(q => {
   L.record(st, n[0], true, day, { method: 'objective', outcome: 'correct' }); assert.deepStrictEqual([st.records['tell:contrast'].ok, st.records['tell:contrast'].due], [false, day + 1]); assert.strictEqual(L.reviewStage('weak-x'), 'due'); assert.strictEqual(L.reviewStage('weak-form'), 'weak-form'); }
 // 瞬発カード
 const cs = F.cards(D); assert.strictEqual(cs.length, 29); assert.strictEqual(cs.filter(c => c.sentences.length === 5 && c.applied.length === 10).length, 21);
-const c = cs.find(k => k.id === 'send-photo'); assert.strictEqual(new Set([...Array(10).keys()].map(n => F.question(c, 3, n).en)).size, 10); cs.forEach(k => k.applied.forEach(q => assert(q.scene && q.en, k.id)));
+const c = cs.find(k => k.id === 'send-photo'); assert.strictEqual(new Set(F.pools(c)[3].map(k => F.byKey(c, k).en)).size, 10); cs.forEach(k => k.applied.forEach(q => assert(q.scene && q.en, k.id)));
 console.log('learning-course-more OK：文 ' + added.length + '・意味 ' + D.means.length + '・音 ' + D.sounds.length);
