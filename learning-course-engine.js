@@ -74,7 +74,8 @@ function speechHint(mode,stage,session,item,s=empty()){
  return patternHint(item,attempts?'word':'pattern');
 }
 const labels={recall:'語句の想起',contrast:'似た表現の選択',listen:'聞き取り',build:'語順',fast:'瞬間発話',nuance:'ニュアンス',react:'会話反応',transfer:'応用',combine:'短文の組み合わせ',extend:'理由・条件の発話',related:'関連表現の発話'};
-const intervals=[1,3,7,14,30,60,90,120,180];
+// 180日に届いたあとは180日ごと。間隔を変えても、保存済みの復習日（due）は書きかえない
+const intervals=[1,3,7,14,30,60,180];
 const reviewSizes=[6,12,24];
 const reviewSize=(n,day=today())=>reviewSizes.includes(n)?n:[0,6].includes(new Date(day*86400000).getUTCDay())?24:12;
 const today=()=>{const x=new Date();return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/86400000;};

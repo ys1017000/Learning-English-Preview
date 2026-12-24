@@ -5,7 +5,7 @@
   const KEY = 'english_app_flash_v1';
   const SIZE = 6;
   const SECONDS = { 1: 3, 2: 5, 3: 8 };
-  const LATER = [7, 14, 30, 60, 90, 120, 180]; // 段階3で言えたあとの間隔（日）
+  const LATER = [7, 14, 30, 60, 180]; // 段階3で言えたあとの間隔（日）。180日のあとは180日ごと。保存済みの復習日は書きかえない
   // かたまり：[英語, 日本語]
   const CHUNKS = {
     'make-food-coffee': ['make some coffee', 'コーヒーを淹れる'],
@@ -39,6 +39,23 @@
     'care-deal-with': ['deal with the problem', 'その問題に対応する']
   };
 
+  // 教材の分類（1枚に複数つけてよい）：collocation＝コロケーション / pattern＝文型 / preposition＝前置詞 / nuance＝ニュアンス（語の選び方）
+  // 集計と教材づくりのための目じるし。出題の順番・画面・記録には使っていない
+  const TAGS = {
+    'make-food-coffee': ['collocation'], 'make-food-dinner': ['collocation'],
+    'make-person-drink': ['collocation', 'pattern'], 'make-person-for': ['pattern', 'preposition'],
+    'buy-for-ticket': ['pattern'], 'buy-for-drink': ['pattern'],
+    'give-hand-hand': ['collocation', 'pattern'], 'give-hand-help-with': ['pattern', 'preposition'],
+    'send-message': ['collocation', 'pattern'], 'send-email': ['collocation', 'pattern'], 'send-photo': ['collocation', 'pattern'],
+    'send-link': ['collocation', 'pattern'], 'send-file': ['collocation', 'pattern'],
+    'tell-what': ['pattern'], 'tell-how': ['pattern'], 'tell-let-know': ['collocation', 'pattern'],
+    'say-again': ['collocation'], 'ask-for': ['collocation', 'pattern', 'preposition'], 'ask-about': ['pattern', 'preposition'], 'ask-to': ['pattern'],
+    'show-how-to': ['pattern'], 'show-what-to': ['pattern'], 'show-where-to': ['pattern'],
+    'bring-document': ['nuance'], 'bring-umbrella': ['nuance'],
+    'pick-up-person': ['collocation', 'pattern'], 'pick-up-drop-off': ['collocation', 'pattern'],
+    'care-person': ['collocation', 'preposition'], 'care-deal-with': ['collocation', 'preposition']
+  };
+
   function cards(D) {
     const perTarget = {};
     return (D.coreGroups || []).filter(g => CHUNKS[g.id]).map((g, i) => {
@@ -46,7 +63,7 @@
       perTarget[g.target] = (perTarget[g.target] || 0) + 1;
       return {
         id: g.id, target: g.target, pattern: g.en, order: perTarget[g.target] * 100 + i,
-        chunk: CHUNKS[g.id], sentences: g.slots.map(s => t.examples[s]).filter(Boolean)
+        chunk: CHUNKS[g.id], tags: TAGS[g.id] || [], sentences: g.slots.map(s => t.examples[s]).filter(Boolean)
       };
     });
   }
@@ -106,5 +123,5 @@
     const q = card.sentences[(n || 0) % card.sentences.length];
     return { lv, ja: q.ja, en: q.en, scene: q.scene || '' };
   }
-  w.LEARNING_FLASH = { KEY, SIZE, SECONDS, CHUNKS, cards, empty, load, save, pickRound, answer, summary, question };
+  w.LEARNING_FLASH = { KEY, SIZE, SECONDS, CHUNKS, TAGS, cards, empty, load, save, pickRound, answer, summary, question };
 })(typeof window !== 'undefined' ? window : globalThis);

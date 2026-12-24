@@ -28,4 +28,17 @@ const mem = {}; global.localStorage = { getItem: k => mem[k] || null, setItem: (
 mem[F.KEY] = JSON.stringify({ v: 1, sv: 2, cards: { [id]: { lv: 3, s: 2, due: 50, n: 3, weak: false }, 'pt-tell-about': { lv: 2, s: 0, due: 50, n: 0 } } });
 const got = F.load(); assert.strictEqual(got.cards[id].step, 1); assert(got.cards['pt-tell-about'], 'ほかの練習の記録も残る');
 assert.strictEqual(F.answer(got, id, true, 50).due, 64); F.save(got); assert.strictEqual(F.load().cards[id].step, 2);
+// 分類：29枚すべてに1つ以上。複数つけてよい
+const KINDS = ['collocation', 'pattern', 'preposition', 'nuance'];
+assert(list.every(c => c.tags.length && new Set(c.tags).size === c.tags.length && c.tags.every(t => KINDS.includes(t))));
+assert.deepStrictEqual(Object.keys(F.TAGS).sort(), Object.keys(F.CHUNKS).sort());
+assert(list.some(c => c.tags.length > 1));
+// 間隔 1/3/7/14/30/60/180、その後は180日ごと。前の間隔（90・120日）で決まった復習日は、そのまま
+const seq = F.empty(); let dd = 0; const gaps = [];
+for (let i = 0; i < 9; i++) { F.answer(seq, 'x', true, dd); gaps.push(seq.cards.x.due - dd); dd = seq.cards.x.due; }
+assert.deepStrictEqual(gaps, [1, 3, 7, 14, 30, 60, 180, 180, 180]);
+mem[F.KEY] = JSON.stringify({ v: 1, cards: { x: { lv: 3, step: 5, due: 500, n: 8, weak: false } } });
+const keep = F.load(); assert.strictEqual(keep.cards.x.due, 500, '保存済みの復習日は変えない');
+F.answer(keep, 'x', true, 490); assert.strictEqual(keep.cards.x.due, 500);
+F.answer(keep, 'x', true, 500); assert.strictEqual(keep.cards.x.due, 680);
 console.log('learning-flash OK');

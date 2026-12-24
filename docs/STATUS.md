@@ -3,18 +3,18 @@
 **作業を始める前にこのファイルを読み、終わったら上書きして最新にする。** 1画面で読める長さを保つ（経過の記録は PREVIEW-CHANGES.md へ）。
 
 ## 基本
-- アプリ：**v195-p10**（common.js の APP_VERSION / sw.js の CACHE）。本番は v195。
+- アプリ：**v195-p11**（common.js の APP_VERSION / sw.js の CACHE）。本番は v195。
 - 作業ブランチ：`course-unit01-foundation`（公開は main。ここまでは両方同じ地点にそろえている）
 - 作業中：**なし**（作業を始めるとき「作業中：AI名（日時）」に書きかえて push。終わったら「なし」に戻す。同じファイルを2つのAIで同時に直さない）
 - 最後に作業したAI：Claude（2026-12-24）
-- 読む順：AGENTS.md → CLAUDE.md → この STATUS.md → DECISIONS.md → **Learning-English-DESIGN-v0.14.md（仕様の正本）→ Learning-English-IMPLEMENTATION-GUIDE-v1.0.md（手順。文中の v0.13 は v0.14 と読む）→ Learning-English-REQUIREMENTS-v1.2.csv（管理表）** → 以前の記録：COURSE-REQUIREMENTS.md → COURSE-REDESIGN.md → PREVIEW-CHANGES.md
+- 読む順：AGENTS.md → CLAUDE.md → この STATUS.md → DECISIONS.md → **設計書 v0.15（仕様の正本）→ 実装指示書 v1.1 → 要件確認表 v1.3（いまは非公開。ユーザーから受け取る。無いときは作業を始めず、ユーザーに頼む）** → 以前の記録：COURSE-REQUIREMENTS.md → COURSE-REDESIGN.md → PREVIEW-CHANGES.md
 
 ## 大規模改修（いまはこちらが優先）
-- 設計版 v0.14 / 指示書版 v1.0 / 要件確認表 v1.2 / main / v195-p10
-- 現在Phase：**0（調査は完了）**。調査で見つかった3つの問題は v195-p10 で対処（D13-159・D13-180・D15-179）
+- 設計版 v0.15 / 指示書版 v1.1 / 要件確認表 v1.3 / main / v195-p11
+- 現在Phase：**0（調査は完了）**。調査で見つかった問題は v195-p10 で対処（D13-159・D13-180・D15-179）。**バックアップと復元の修正は、ユーザーに計画を確認してもらっている途中。答えが出るまで、これ以上変えない**
 - 承認状況：Phase 1以降、外部接続・契約、共通記録への移行（データ構造変更）は**未承認**
 - テスト：learning-flash-test.cjs / learning-course-test.cjs / curriculum-test.cjs 合格。実機は未実施
-- 本人への質問：瞬発カード29枚のうち14枚（tell me what happened など）を、記録と集計のうえで「文型」に分けてよいか。画面とカードは変えない
+- 本人への質問：①バックアップと復元の修正（p10）を残してよいか ②公開用資料の内容と、Gitの履歴に残っている分の扱い ③29枚の分類の内容
 - 次の1作業：Phase 1 のうち、契約もAI接続もいらない部分（実機確認の準備、公式情報の調査）。承認後に始める
 
 ## 以前の進め方（2026-12-23 ユーザー承認）

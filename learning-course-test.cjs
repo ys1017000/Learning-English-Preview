@@ -496,10 +496,16 @@ assert.deepEqual(Array.from(L.load().sessions['expression:recall'].results,x=>x.
 // Long intervals only grow after due-date independent retrieval, preserving existing due dates.
 const lt=L.empty(),li={target:'send',kind:'fast',slot:0};let date=day;
 L.record(lt,li,true,date,{method:'self',outcome:'quick',hintLevel:'none'});
-for(const [level,interval] of [3,7,14,30,60,90,120,180,180].entries()){
+for(const [level,interval] of [3,7,14,30,60,180,180,180,180].entries()){
  const prev=lt.records['send:fast'];date=prev.due;
  L.record(lt,{...li,slot:prev.slot===0?1:0},true,date,{method:'self',outcome:'quick',hintLevel:'none'});
- assert.equal(lt.records['send:fast'].due,date+interval);assert.equal(lt.records['send:fast'].level,Math.min(level+1,8));
+ assert.equal(lt.records['send:fast'].due,date+interval);assert.equal(lt.records['send:fast'].level,Math.min(level+1,6));
+}
+// v195-p11：前の間隔（90・120・180日）で決まった復習日は変えず、その次から180日ごと
+for(const oldLevel of [6,7,8]){
+ const kept=L.empty();kept.records['send:fast']={target:'send',kind:'fast',slot:0,level:oldLevel,due:day+77,ok:true,attempts:9};
+ L.record(kept,{...li,slot:1},true,day+70,{method:'self',outcome:'quick',hintLevel:'none'});assert.equal(kept.records['send:fast'].due,day+77);
+ L.record(kept,{...li,slot:2},true,day+77,{method:'self',outcome:'quick',hintLevel:'none'});assert.equal(kept.records['send:fast'].due,day+77+180);
 }
 const oldDue=lt.records['send:fast'].due;
 L.record(lt,li,true,date,{method:'self',outcome:'assisted',hintLevel:'pattern'});
