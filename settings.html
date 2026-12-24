@@ -81,6 +81,11 @@
         <div style="display:grid; gap:0.5rem;" id="safeBtns"></div>
       </div>
       <div class="status-msg" id="backupStatus" role="status"></div>
+      <div id="renameBox" style="display:none; margin-top:0.75rem;">
+        <b>英文が変わった文（日本語を直していたもの）</b>
+        <p class="muted" style="margin:0.35rem 0;">前に直した日本語は、新しい英文と意味がちがうので使っていません。必要なら、フレーズの画面で直してください。</p>
+        <div id="renameList"></div>
+      </div>
     </div>
     </section>
   <p class="muted ea-settings-version" id="appVersion"></p>
@@ -160,11 +165,23 @@
         showBackupStatus('', '');
         show('読み込む前に、いまのデータを保存しておこう', '途中でアプリが閉じても、このファイルがあれば元に戻せます。', [['いまのデータを保存する', false, save], ['保存せずに進む', true, () => { close(); go(); }], quit]);
       }
+      // 英文が変わった文のうち、自分で日本語を直していたもの。新しい英文とは意味がちがうので使わず、前の日本語を見せるだけ
+      function drawRenames() {
+        const list = EA.renameReport().edits, box = document.getElementById('renameBox'); box.style.display = list.length ? 'block' : 'none';
+        const body = document.getElementById('renameList'); body.innerHTML = '';
+        list.forEach(x => { const d = document.createElement('div'); d.style.margin = '0.6rem 0'; [['en-text', x.en], ['', x.ja], ['muted', '前に直した日本語：' + x.before]].forEach(([c, t]) => { const p = document.createElement('div'); p.className = c; p.textContent = t; d.appendChild(p); }); body.appendChild(d); });
+      }
+      drawRenames();
       function readBackup(file, mode) {
         const reader = new FileReader();
         reader.onload = () => {
           try {
             const r = EA.importBackup(String(reader.result), mode);
+            if (r.renames) {
+              const n = r.renames;
+              showBackupStatus('ok', n.again ? '✅ この引き継ぎは、もう終わっています。データは変えていません。' : '✅ 記録を引き継ぎました（英文が変わった ' + n.total + '文のうち、記録があった ' + n.moved + '文）');
+              drawRenames(); fileInput.value = ''; return;
+            }
             showBackupStatus('ok', '✅ 読み込みました（マイ単語 ' + r.custom + '件 / 学習済み ' + r.studied + '件 / お気に入り ' + r.favorites + '件 / 会話 ' + r.talk + '件' + (r.dm ? ' / DM ' + r.dm + '通' : '') + (r.talks ? ' / お題 ' + r.talks + '件' : '') + (r.courses ? ' / 学習コース ' + r.courses + '種類' : '') + '）');
             EA.updateStreakBadge();
             window.dispatchEvent(new Event("ea:backup-imported"));
