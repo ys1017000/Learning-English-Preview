@@ -4225,7 +4225,7 @@
      ・単語ごとのカタカナ ＋ 弱く読む語（to / and / of など）＋ 音のつながり（子音で終わる語 ＋ 母音で始まる語）
      ・辞書にない語は英語のまま。あくまで「目安」 */
   const KANA_WEAK = { a: 'ア', an: 'アン', the: 'ザ', to: 'トゥ', of: 'アヴ', and: 'アン', or: 'オア', for: 'フォー', your: 'ユア', you: 'ユー', at: 'アット', can: 'キャン', are: 'アー', was: 'ワズ', is: 'イズ', i: 'アイ', am: 'アム', as: 'アズ', but: 'バット', from: 'フラム', them: 'ゼム', her: 'ハー', him: 'ヒム', some: 'サム', just: 'ジャスト' };
-  const KANA_EXTRA = { ramen: 'ラーメン', onsen: 'オンセン', sushi: 'スーシ', kawaii: 'カワイイ', natto: 'ナットウ', osechi: 'オセチ', hakone: 'ハコネ', shibuya: 'シブヤ', osaka: 'オーサカ', tokyo: 'トウキョウ', kyoto: 'キョウト', ghibli: 'ジブリ', emoji: 'イモウジ', beanie: 'ビーニー', overthink: 'オウヴァースィンク', overthinking: 'オウヴァースィンキング', stomachache: 'スタマケイク', dont: 'ドウント', didnt: 'ディドゥント', thats: 'ザッツ', youre: 'ユア', ive: 'アイヴ', im: 'アイム', cant: 'キャント', wasnt: 'ワズント', isnt: 'イズント', heyy: 'ヘイ', aww: 'アウ', okay: 'オウケイ', ok: 'オウケイ', btw: 'ビーティーダブリュー', february: 'フェブルエリー', news: 'ヌーズ',
+  const KANA_EXTRA = { french: 'フレンチ', schedules: 'スケジュールズ', changing: 'チェインジング', jobs: 'ジャブズ', ken: 'ケン', ramen: 'ラーメン', onsen: 'オンセン', sushi: 'スーシ', kawaii: 'カワイイ', natto: 'ナットウ', osechi: 'オセチ', hakone: 'ハコネ', shibuya: 'シブヤ', osaka: 'オーサカ', tokyo: 'トウキョウ', kyoto: 'キョウト', ghibli: 'ジブリ', emoji: 'イモウジ', beanie: 'ビーニー', overthink: 'オウヴァースィンク', overthinking: 'オウヴァースィンキング', stomachache: 'スタマケイク', dont: 'ドウント', didnt: 'ディドゥント', thats: 'ザッツ', youre: 'ユア', ive: 'アイヴ', im: 'アイム', cant: 'キャント', wasnt: 'ワズント', isnt: 'イズント', heyy: 'ヘイ', aww: 'アウ', okay: 'オウケイ', ok: 'オウケイ', btw: 'ビーティーダブリュー', february: 'フェブルエリー', news: 'ヌーズ',
     // v195-p4：辞書の自動変換で分かりにくかった語（学習コース ユニット01 の598語を確認）
     usually: 'ユージュアリー', usual: 'ユージュアル', actually: 'アクチュアリー', document: 'ダキュメント', documents: 'ダキュメンツ', station: 'ステイション', ticket: 'ティケット', tickets: 'ティケッツ', message: 'メッセージ', messages: 'メッセージズ', email: 'イーメイル', emails: 'イーメイルズ',
     tonight: 'トゥナイト', today: 'トゥデイ', tomorrow: 'トゥマロウ', together: 'トゥゲザー', minute: 'ミニット', kitchen: 'キッチン', package: 'パッケージ', luggage: 'ラゲッジ', budget: 'バジェット', blanket: 'ブランケット', medicine: 'メディスン', family: 'ファミリー', problem: 'プラブレム',
@@ -5306,7 +5306,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v196-p4';
+  const APP_VERSION = 'v196-p5';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
