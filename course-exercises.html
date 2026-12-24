@@ -101,7 +101,7 @@
     }
     screen.innerHTML=html;
   }
-  function advance(r){results.push(r);pos++;initQuestion();render();if(typeof window.scrollTo==='function')window.scrollTo(0,0);}
+  function advance(r){results.push(r);pos++;EA.courseStudy?.(pos>=queue.length);initQuestion();render();if(typeof window.scrollTo==='function')window.scrollTo(0,0);}
   function renderResult(){
     const objective=results.filter(r=>r.kind!=='P'), correct=objective.filter(r=>r.correct), help=objective.filter(r=>r.assisted), p=results.find(r=>r.kind==='P');
     const retry=results.filter(r=>r.kind==='P'?r.self==='review':!r.correct||r.assisted).map(r=>original.find(q=>q.id===r.id)).filter(Boolean);

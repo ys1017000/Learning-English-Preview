@@ -293,6 +293,8 @@ function rate(ok,method,outcome,advance=false){
   notice='記録を保存できませんでした。学習記録は進めていません。もう一度評価してください。';render();return;
  }
  notice='';lastResult=!!ok;phase='rated';
+ // 学習した日：練習を終えた・反復練習の前半を終えた・答えながら合計3分（D13-159）
+ EA.courseStudy?.(session.complete||(session.items[session.pos]?.half===2&&session.items[session.pos-1]?.half===1));
  if(advance&&!session.complete)loadItem();else{if(advance)showDone=true;render();}
 }
 function play(text,speed=1,automatic=false){

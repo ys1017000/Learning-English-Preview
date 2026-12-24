@@ -2751,6 +2751,23 @@
     return getAllPhrases().filter(p => !rest.has(p[1]) && wp[p[1]] > 0);
   }
 
+  // 学習コース（新旧）の学習日：練習を1つ終えたとき、または答えながら進めた時間が合計3分になったときに「学習した日」にする。
+  // 時間は答えと答えの間を足す（1回は最長2分まで＝長い放置は数えない）。このタブの中だけで数え、端末の記録には残さない
+  const COURSE_TIME_KEY = 'english_app_course_time', COURSE_DAY_MS = 3 * 60 * 1000, COURSE_GAP_MS = 2 * 60 * 1000;
+  let courseTime = null;
+  function courseStudy(done) {
+    const d = dateKey(), now = Date.now();
+    if (!courseTime) { try { courseTime = JSON.parse(sessionStorage.getItem(COURSE_TIME_KEY)); } catch (e) {} }
+    if (!courseTime || courseTime.d !== d || !(courseTime.ms >= 0) || !(courseTime.t > 0)) courseTime = { d, ms: 0, t: now };
+    courseTime.ms += Math.max(0, Math.min(COURSE_GAP_MS, now - courseTime.t)); courseTime.t = now;
+    try { sessionStorage.setItem(COURSE_TIME_KEY, JSON.stringify(courseTime)); } catch (e) {}
+    if (!done && courseTime.ms < COURSE_DAY_MS) return false;
+    const s = getStore();
+    if (!s.history[d]) { touchToday(s); if (!saveStore(s)) return false; }
+    updateStreakBadge();
+    return true;
+  }
+
   // 連続学習日数（今日まだなら昨日までの連続を数える）
   function calcStreak(history) {
     const d = new Date();
@@ -3729,7 +3746,7 @@
 
   /* ---------- バックアップ（書き出し・読み込み） ---------- */
   // v10：学習コース（表現力・発話力）の記録。中身の形はコース側が決めるので、キーごとにそのまま入れる
-  const COURSE_BACKUP_KEYS = ['learning-english-preview.learning-course.v1', 'english_app_course_steps_v1', 'english_app_course_cursor_v1', 'english_app_course_review_v1', 'english_app_flash_v1'];
+  const COURSE_BACKUP_KEYS = ['learning-english-preview.learning-course.v1', 'english_app_course_steps_v1', 'english_app_course_cursor_v1', 'english_app_course_review_v1', 'english_app_flash_v1', 'learning-english-preview.speaking.v1'];
   function getCourseBackup() {
     const out = {};
     COURSE_BACKUP_KEYS.forEach(k => { const raw = safeGet(k); if (!raw) return; try { out[k] = JSON.parse(raw); } catch (e) {} });
@@ -3746,10 +3763,48 @@
     });
     return { n, ok };
   }
+  // v12：練習ページごとの記録（言い換え・会話の立て直し・かたまり・かみくだき・長い文・長文リスニング・ニュアンスクイズ・長文を読む・聞いて言い直す）
+  const PRACTICE_BACKUP_KEYS = ['iikae', 'tatenaoshi', 'katamari', 'kudaki', 'chunk', 'longlisten', 'nuanceq', 'reading', 'rephrase'].map(k => 'english_app_' + k);
+  const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  function getPracticeBackup() {
+    const out = {};
+    PRACTICE_BACKUP_KEYS.forEach(k => { const raw = safeGet(k); if (!raw) return; try { const v = JSON.parse(raw); if (isObj(v)) out[k] = v; } catch (e) {} });
+    return out;
+  }
+  // 読み込み：置き換え＝バックアップの記録で上書き／統合＝この端末に無い問題の記録だけ足す（ある記録はそのまま）
+  function restorePracticeBackup(inc, mode) {
+    let ok = true;
+    if (!isObj(inc)) return ok;
+    PRACTICE_BACKUP_KEYS.forEach(k => {
+      if (!isObj(inc[k])) return;
+      let v = inc[k];
+      if (mode !== 'replace') {
+        let cur = null; try { cur = JSON.parse(safeGet(k)); } catch (e) {}
+        if (isObj(cur)) {
+          v = Object.assign({}, inc[k], cur);
+          // 長文リスニングは { p: 話ごと, miss: 聞き逃した語 } の2段なので、それぞれの中で足す
+          if (k === 'english_app_longlisten') ['p', 'miss'].forEach(x => { v[x] = Object.assign({}, isObj(inc[k][x]) ? inc[k][x] : {}, isObj(cur[x]) ? cur[x] : {}); });
+        }
+      }
+      if (!safeSet(k, JSON.stringify(v))) ok = false;
+    });
+    return ok;
+  }
+  // 読み込みの前の控え。途中で失敗したら、これで全部を読み込む前の状態に戻す
+  const BACKUP_KEY_RE = /^(english_app_|learning-english-preview\.)/;
+  function backupKeysNow() { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (BACKUP_KEY_RE.test(k)) a.push(k); } return a; }
+  function takeSnapshot() { const m = new Map(); backupKeysNow().forEach(k => m.set(k, localStorage.getItem(k))); return m; }
+  function restoreSnapshot(m) {
+    const changed = [...m.keys()].filter(k => safeGet(k) !== m.get(k));
+    // 先に消して空きを作ってから、元の内容を書き戻す
+    backupKeysNow().forEach(k => { if (!m.has(k) || changed.includes(k)) localStorage.removeItem(k); });
+    changed.forEach(k => safeSet(k, m.get(k)));
+    return [...m.keys()].every(k => safeGet(k) === m.get(k));
+  }
   function buildBackup() {
     return {
       app: BACKUP_APP_ID,
-      version: 11,   // v11: 瞬発カードの記録(courses内)を追加 / v10: 学習コースの記録(courses)を追加 / v6: 英語日記に翻訳の参考(ref)を追加 / v7: DMノート(dmNotes)を追加 / v8: お題で話す(talks)を追加 / v9: 型練習の記録(patterns)を追加
+      version: 12,   // v12: 練習ページごとの記録(practice)と旧コースの発話復習(courses内)を追加 / v11: 瞬発カードの記録(courses内)を追加 / v10: 学習コースの記録(courses)を追加 / v6: 英語日記に翻訳の参考(ref)を追加 / v7: DMノート(dmNotes)を追加 / v8: お題で話す(talks)を追加 / v9: 型練習の記録(patterns)を追加
       exportedAt: new Date().toISOString(),
       data: getStore(),
       customPhrases: getCustomPhrases(),
@@ -3767,7 +3822,8 @@
       dmNotes: getDmNotes(),
       talks: getTalks(),
       patterns: getPatStats(),
-      courses: getCourseBackup()
+      courses: getCourseBackup(),
+      practice: getPracticeBackup()
     };
   }
   function downloadBackup() {
@@ -3806,7 +3862,17 @@
   }
 
   // mode: 'merge'（今のデータを残して統合）/ 'replace'（バックアップの内容で置き換え）
+  // 途中で保存に失敗したら、読み込む前の状態に全部戻してからエラーを出す
   function importBackup(text, mode) {
+    let snap;
+    try { snap = takeSnapshot(); } catch (e) { throw new Error('今のデータの控えを取れなかったので、読み込みを中止しました。データは変わっていません。'); }
+    try { return importBackupBody(text, mode); }
+    catch (e) {
+      let back = false; try { back = restoreSnapshot(snap); } catch (e2) {}
+      throw new Error((e && e.message || '読み込みに失敗しました。') + (back ? '（データは読み込む前のままです）' : '（一部のデータを元に戻せませんでした。ページを閉じずに、もう一度読み込んでください）'));
+    }
+  }
+  function importBackupBody(text, mode) {
     let obj;
     try { obj = JSON.parse(text); } catch (e) { throw new Error('JSONファイルとして読み込めませんでした。'); }
     if (!obj || obj.app !== BACKUP_APP_ID || typeof obj.data !== 'object') {
@@ -3892,6 +3958,7 @@
     if (!okAll) throw new Error('保存に失敗しました。ブラウザの保存領域を確認してください。');
     const crs = restoreCourseBackup(obj.courses, mode);   // v9以前には無いので、今のコースの記録をそのまま残す
     if (!crs.ok) throw new Error('学習コースの記録の保存に失敗しました。ブラウザの保存領域を確認してください。');
+    if (!restorePracticeBackup(obj.practice, mode)) throw new Error('練習の記録の保存に失敗しました。ブラウザの保存領域を確認してください。');   // v11以前には無いので、今の記録をそのまま残す
     return { courses: crs.n, custom: custom.length, studied: store.studied.length, favorites: store.favorites.length, talk: talk.length, pins: pins.length, keeps: keeps.length, diary: diary.length, letters: letters.length, dm: dm.length, talks: talks.length };
   }
 
@@ -5118,7 +5185,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v195-p9';
+  const APP_VERSION = 'v195-p10';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }
@@ -5151,7 +5218,7 @@
     isFavorite, toggleFavorite, getSavedQuotes, isQuoteSaved, toggleQuote, rankedVoices, voiceScore, getListenFav, isListenFav, toggleListenFav, isLlFav, toggleLlFav, touchToday, isResting, toggleResting, setResting, markStudied, recordResult, countSpeak, getWeakPhrases, calcStreak, updateStreakBadge,
     splitJa, usageFor, renderUsage, autoSpeak, setGenre, getPhrasesFor, populateGenreSelect, ensureNonEmpty,
     speak, createRecognizer, compareText, bestMatch,
-    downloadBackup, importBackup,
+    downloadBackup, importBackup, courseStudy,
     getPrefs, setPref, hasPhrase, addCustomPhrase, updateCustomPhrase, joinJa, setJaEdit, addToReview, getPatStats, recordPattern,
     getTalkLog, saveTalkLog, addTalkEntry, kanaHints, renderKana,
     nuanceFor, nuanceHtml, swapFor, swapHtml, cardChunks, chunkBtnHtml, moreBoxHtml, moreBoxFor, fuu, cheer, completionHtml, resultSheet, closeSheet, drillTop, drillFocus, roadPath, noteSplit, noteHead, spokenOf, writtenOf, styleHtml, grammarFor, grammarHtml, getDuePhrases, daysUntil, parseKey, toast, translate, wordTap, chunkSplit, soundNotes, kanaOf, kanaScan, decodeEntities, normJa,

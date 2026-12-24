@@ -91,8 +91,11 @@ function renderFast(){
  scheduleFast();
 }
 function fastAdvance(weak,ok=false){stopClock();const q=fastQueue[fastPos];if(!q)return;if(weak||forcedWeak||ok)review.record('frame',q.group,q.slot,ok&&!forcedWeak&&!weak);
+ if(weak||forcedWeak||ok)EA.courseStudy?.(false);
  fastRatings.push({q,weak:weak||forcedWeak,ok:ok&&!forcedWeak});fastPos++;fastRevealed=false;forcedWeak=false;renderFast();}
 function fastFinish(){
+ // 自動で流れただけ（一度も評価していない）なら学習日にしない
+ if(fastRatings.some(x=>x.ok||x.weak))EA.courseStudy?.(true);
  if(flow)cp.remember(unit.id,'transform');
  showPlan(true);stopClock();phase='fast-result';const weak=fastRatings.filter(x=>x.weak), ok=fastRatings.filter(x=>x.ok).length;
  screen.innerHTML='<h2>高速反復の結果</h2><p class="fl-model">'+fastRatings.length+'回の発話機会</p><p>'+fastSource+'種類の問題から出題。言えた（自己確認）：'+ok+'回 ／ 要復習：'+weak.length+'回 ／ 自動進行・未評価：'+(fastRatings.length-ok-weak.length)+'回</p><p class="fl-note">時間切れは発話できたと判定しません。苦手な問題は自分で記録できます。</p>'+
@@ -162,9 +165,11 @@ function advance(r){
   review.record('frame',q.group,q.slot,r==='quick');
   results.push({q,rating:r});
  }
+ EA.courseStudy?.(false);
  pos++;resetQuestion();render();
 }
 function endRound(){
+ EA.courseStudy?.(true);
  if(phase==='guided'){
   phase='bridge';
   screen.innerHTML='<h2>次は、型を見ずに</h2><p>いまの2つの型を使って、自分の生活や考えに合う英文をそれぞれ1つ声に出してみよう。その後、順番を変えた8問に挑戦します。</p>'+frames.map(f=>'<div class="fl-model" lang="en">'+esc(frameText(f))+'</div>').join('')+'<div class="fl-actions">'+button('second','ヒントなしの8問へ')+'</div>';

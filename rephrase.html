@@ -48,7 +48,7 @@
     const $ = id => document.getElementById(id);
     const esc = EA.esc;
     const DATA = window.REPHRASE || [], SC = window.REPHRASE_SCENES || {}, FORMS = window.REPHRASE_FORMS || [];
-    // 記録（この端末だけ）{ id: { n: やった回数, ok: 最後に伝わりそうだったか, d: 日付 } }
+    // 記録（この端末に保存・バックアップ対象）{ id: { n: やった回数, ok: 最後に伝わりそうだったか, d: 日付 } }
     const KEY = 'english_app_rephrase';
     const getRec = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
     const saveRec = r => { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} };

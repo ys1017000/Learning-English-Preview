@@ -80,7 +80,7 @@
     const esc = EA.esc;
     const DATA = window.LISTEN_LONG || [], W = window.LISTEN_WORDS || {};
     const TYPE = { adj: '形容詞', adv: '副詞', verb: '動詞' };
-    // 記録（この端末だけ・バックアップ対象外）{ p: { id: { n: 聞いた回数, hit: '5/7', d } }, miss: { 語: 聞き逃した回数 } }
+    // 記録（この端末に保存・v195-p10 からバックアップ対象）{ p: { id: { n: 聞いた回数, hit: '5/7', d } }, miss: { 語: 聞き逃した回数 } }
     const KEY = 'english_app_longlisten';
     const getRec = () => { try { const r = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; r.p = r.p || {}; r.miss = r.miss || {}; return r; } catch (e) { return { p: {}, miss: {} }; } };
     const saveRec = r => { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} };

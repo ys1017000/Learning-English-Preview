@@ -69,7 +69,7 @@
     const esc = EA.esc;
     const DATA = window.KUDAKI || [], CATS = window.KUDAKI_CATS || [], EXP = window.KUDAKI_EXPLAIN || [], CMP = window.KUDAKI_COMPARE || [];
     const EASY = new Set(window.KUDAKI_EASY || []), STIFF = new Set(window.KUDAKI_STIFF || []);
-    // 記録（この端末だけ）：{ 記録ID: { n: 回数, best: 'ok'|'so'|'ng', d: 最後の日, due: 次の復習日, st: 連続で言えた回数 } }
+    // 記録（この端末に保存・バックアップ対象）：{ 記録ID: { n: 回数, best: 'ok'|'so'|'ng', d: 最後の日, due: 次の復習日, st: 連続で言えた回数 } }
     //   記録ID：ニュアンス変換＝お題の id、言い換え＝'r:'＋id、説明チャレンジ＝'x-…'、表現比較＝'c-…'
     const KEY = 'english_app_kudaki';
     const getRec = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };

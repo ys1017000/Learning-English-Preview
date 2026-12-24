@@ -230,6 +230,7 @@ function advance(rating){
  const q=queue[pos];silence();
  review.record(mode,q.id,q.slot??0,!forced&&rating==='quick'&&!assisted&&(!isReact||played===1));
  entries.push({q,rating:forced?'weak':rating,assisted,played});
+ EA.courseStudy?.(pos===queue.length-1);
  if(pos===queue.length-1){finish();return;}
  pos++;reset();render();top();
 }

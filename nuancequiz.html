@@ -49,7 +49,7 @@
     const unit = new URLSearchParams(location.search).get('unit');
     const related = unit && window.CURRICULUM_MAP ? ALL.filter(x=>window.CURRICULUM_MAP.quizUnit(x[0])===unit) : [];
     const DATA = related.length ? related : ALL;
-    // 記録（この端末だけ）{ id: { n: やった回数, ok: 最後に正解したか, d: 日付 } }
+    // 記録（この端末に保存・バックアップ対象）{ id: { n: やった回数, ok: 最後に正解したか, d: 日付 } }
     const KEY = 'english_app_nuanceq';
     const getRec = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
     const saveRec = r => { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} };

@@ -54,7 +54,7 @@
   /* 🧩 かたまりで言う
      カードの文を意味のかたまりに分けて「日本語のかたまり → 英語のかたまり」を1つずつ言い、最後に全部つなげて言う。
      毎日のメニュー（ロードマップの「🧩 かたまりで言う」）からは ?daily=1 で開き、今日のカードから5文。終わるとその枠を完了にする。
-     記録：localStorage english_app_katamari ＝ { 英文: { n: 回数, ok: 最後につなげて言えたか, d: 日付 } }（この端末だけ） */
+     記録：localStorage english_app_katamari ＝ { 英文: { n: 回数, ok: 最後につなげて言えたか, d: 日付 } }（この端末に保存・バックアップ対象） */
   (function () {
     const $ = id => document.getElementById(id), esc = EA.esc;
     const KEY = 'english_app_katamari', N = 5, today = EA.dateKey();

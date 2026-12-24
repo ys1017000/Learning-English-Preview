@@ -71,7 +71,7 @@
     const $ = id => document.getElementById(id);
     const esc = EA.esc;
     const DATA = window.READING || [];
-    // 読んだ記録（この端末だけ・バックアップ対象外。🧩 長い文の練習と同じ扱い）
+    // 読んだ記録（この端末に保存・v195-p10 からバックアップ対象。🧩 長い文の練習と同じ扱い）
     // { key: { n: 読んだ回数, best: いちばん速いwpm, w: 前回のwpm, q: '2/3', self: 'ok'|'mid'|'ng', d: 最後の日 } }
     const KEY = 'english_app_reading';
     const getRec = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };

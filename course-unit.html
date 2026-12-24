@@ -190,9 +190,9 @@ function render(){
  }
  screen.innerHTML=h;
 }
-function advance(r){if(completed)return;results.push(r);if(pos===queue.length-1){finish();return;}pos++;init();render();if(typeof window.scrollTo==='function')window.scrollTo(0,0);}
+function advance(r){if(completed)return;results.push(r);EA.courseStudy?.(false);if(pos===queue.length-1){finish();return;}pos++;init();render();if(typeof window.scrollTo==='function')window.scrollTo(0,0);}
 function finish(){
- if(completed)return;completed=true;
+ if(completed)return;completed=true;EA.courseStudy?.(true);
  const pass=step===1||results.length===queue.length&&results.every(r=>r.ok&&!r.assisted);
  const check=test?review.record(unit.id,testSet,results.map((r,i)=>({...r,kind:queue[i].kind}))):null;
  const saved=test&&!check?false:cp.record(unit.id,step,(test?check?.passes===2&&pass:pass)?'done':'review'), state=cp.state(unit.id);
