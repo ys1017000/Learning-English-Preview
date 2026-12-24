@@ -29,6 +29,9 @@ assert(D.sounds.filter(q => q.cloze).every(q => q.cloze.includes('＿＿＿') &&
 const feats = [...new Set(D.sounds.map(q => q.feature))]; assert.strictEqual(feats.length, 12); feats.forEach(f => assert.strictEqual(D.sounds.filter(q => q.feature === f).length, 3));
 assert(D.sounds.filter(q => ['can', 'cant'].includes(q.feature)).every(q => q.note.includes('いつも聞き分けられるわけではない')));
 assert(D.means.find(q => q.target === 'bring' && q.en.includes('bring')).note.includes('これから会う場所'));
+// 前置詞・似た表現：表現ごとに3問。正解も不正解もあり、理由がある
+u1.forEach(t => { const c = D.contrasts.filter(q => q.target === t.id); assert.strictEqual(c.length, 3); c.forEach((q, i) => { assert.strictEqual(q.slot, i); assert(q.scene && q.goal && q.options.length === 3 && q.options.every(o => o.en && o.ja && o.note)); const n = q.options.filter(o => o.correct).length; assert(n >= 1 && n <= 3); }); });
+assert.deepStrictEqual(D.preps.map(x => x.word), ['to', 'for', 'from', 'with', 'about', 'of']); D.preps.forEach(x => assert(x.image && x.ex && x.care));
 // 出題・記録・復習
 assert.deepStrictEqual(L.stagesFor('expression', 'u01').map(s => s[0]), ['learn', 'mean', 'contrast', 'recall', 'build', 'test']);
 assert.deepStrictEqual(L.stagesFor('speaking', 'u01').map(s => s[0]), ['fast', 'combine', 'extend', 'core-speak', 'nuance', 'react', 'transfer', 'listen', 'sound', 'check']);

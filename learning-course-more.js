@@ -337,6 +337,30 @@
     ["pick-up","車の中で。","I'll drop you off and pick up the kids.","君を降ろしてから、子どもたちを迎えに行く。","子どもたちを降ろしてから、君を迎えに行く。","君と子どもたちを、いっしょに迎えに行く。","drop off は降ろす、pick up は迎える。だれがどちらかを聞き分ける。"],
     ["care","旅行の前に。","My brother is taking care of the tickets.","チケットは、弟が用意してくれる。","弟は、チケットをなくさないように気をつけている。","チケットは、弟の分だけある。","take care of は「引き受けて済ませる」。気をつけるだけなら be careful with。"]
   ];
+  // 似た表現・前置詞を比べる問題の追加：[表現, 場面, 伝えたいこと, [英文, 和訳, 理由, 正解なら1]×3]
+  const CONTRASTS = [
+    ["make-food","家族が起きてくる前に、キッチンに立った。","みんなの分の朝食を作った、と伝える。",[["I made breakfast for everyone.","みんなのために朝食を作った。","for は「だれのためか」。",1],["I made everyone breakfast.","みんなに朝食を作った。","受け取る人を先に置く形。意味はほとんど同じ。",1],["I had breakfast with everyone.","みんなと朝食を食べた。","with は「いっしょに」。have は食べること。",0]]],
+    ["make-person","友人と二人で台所に立った日のことを話す。","二人で作った、と伝える。",[["I made dinner with her.","彼女といっしょに夕食を作った。","with は「いっしょに」。作ったのは二人。",1],["I made dinner for her.","彼女のために夕食を作った。","for は「〜のために」。作ったのは自分。",0],["I made her dinner.","彼女に夕食を作った。","for her と同じで、受け取る人が彼女。",0]]],
+    ["buy-for","妹の誕生日のあとで、何をしたか聞かれた。","妹にあげるために買った、と伝える。",[["I bought a bag for my sister.","妹のためにバッグを買った。","for は受け取る人。",1],["I bought my sister a bag.","妹にバッグを買った。","人を先に置く形。意味はほとんど同じ。",1],["I borrowed a bag from my sister.","妹からバッグを借りた。","from は「〜から」。物が来た元。",0]]],
+    ["give-hand","重い袋をいくつも持っている。","袋を運ぶのを手伝ってほしい、と頼む。",[["Could you give me a hand with these bags?","この袋、手伝ってくれる？","with の後ろは、手伝ってほしいこと。",1],["Could you help me carry these bags?","この袋を運ぶのを手伝ってくれる？","help 人 の後ろに、すること（carry）をそのまま置ける。",1],["Could you give me these bags?","この袋をもらえる？","give me 物 は「物をちょうだい」。",0]]],
+    ["send","「あのファイル、だれに送った？」と聞かれた。","彼あてに送った、と伝える。",[["I sent it to him.","彼に送った。","to は届く先。",1],["I sent it for him.","彼のかわりに（彼のために）送った。","for だと、届く先ではなく「だれのためか」。",0],["I got it from him.","彼からもらった。","from は出どころ。向きが反対。",0]]],
+    ["tell","友人の旅行の話を、もう聞いている。","旅行がどうだったか聞いた、と伝える。",[["She told me about the trip.","彼女が旅行のことを話してくれた。","about は話題。",1],["She told me to take a trip.","彼女に、旅行をするように言われた。","tell 人 to do は「〜するように言う」。",0],["She told me during the trip.","旅行の間に、彼女が話してくれた。","during は「いつ」。話の中身ではない。",0]]],
+    ["say","約束に遅れて、友人を待たせてしまった。","彼に謝った、と伝える。",[["I said sorry to him.","彼にごめんと言った。","say の相手は to で足す。",1],["I told him I was sorry.","彼に、悪かったと伝えた。","tell は、すぐ後ろに相手を置く。",1],["I felt sorry for him.","彼を気の毒に思った。","feel sorry for は、謝るのではなく「かわいそうに思う」。",0]]],
+    ["ask","仕事が終わらず、同僚に声をかけた。","手伝ってほしいと頼んだ、と伝える。",[["I asked her for help.","彼女に助けを求めた。","ask 人 for 物 は「〜を求める」。",1],["I asked her to help me.","彼女に、手伝ってくれるよう頼んだ。","ask 人 to do は「〜するよう頼む」。",1],["I asked her if she needed help.","彼女に、手伝いがいるか聞いた。","if は「〜かどうか」。手伝うのは自分のほう。",0]]],
+    ["show","旅行のあとで、両親に会った。","写真を両親に見せた、と伝える。",[["I showed the photos to them.","写真を両親に見せた。","to は見せる相手。",1],["I showed them the photos.","両親に写真を見せた。","相手を先に置く形。意味はほとんど同じ。",1],["I showed her some photos of them.","彼女に、両親の写真を見せた。","of them は「両親が写っている」。見せた相手は her。",0]]],
+    ["bring","友人の家に行く前に、その友人と電話している。","ケーキを持っていく、と伝える。",[["I'll bring some cake to your place.","君の家にケーキを持っていくね。","相手のいる所へ行くので bring。日本語は「持っていく」でも take ではない。",1],["I'll bring some cake.","ケーキを持っていくね。","行き先が分かっていれば、to your place は言わなくていい。",1],["I'll take some cake home.","ケーキを家に持って帰るね。","take 〜 home は「持って帰る」。",0]]],
+    ["pick-up","友人が、大きな荷物を持って駅に着く。","車で迎えに行く、と伝える。",[["I'll pick you up at the station.","駅に迎えに行くね。","pick 人 up は、迎えに行って乗せること。at は待ち合わせの場所。",1],["I'll drop you off at the station.","駅で降ろすね。","drop off は、送って降ろすこと。向きが反対。",0],["I'll meet you at the station.","駅で会おう。","会うことだけ。車で迎えに行くとは限らない。",0]]],
+    ["care","友人が旅行に行く間、猫を預かる。","猫の世話をする、と伝える。",[["I'll take care of your cat.","猫の世話をするよ。","take care of は、世話を引き受けること。of の後ろが世話をする相手。",1],["I'll look after your cat.","猫のめんどうを見るよ。","look after も自然。どちらでもよい。",1],["I'll be careful with your cat.","猫をそっと扱うよ。","be careful with は「気をつけて扱う」。世話をするとは限らない。",0]]]
+  ];
+  // 前置詞の基本イメージ：[語, イメージ, 例, 気をつけること]。代表的なイメージで、全部の使い方を説明する決まりではない
+  const PREPS = [
+    ["to","届く先・向かう先","send it to him（彼に届く）／say sorry to him（彼に向けて言う）","「〜に」がいつも to になるわけではない。send him the file のように、人を先に置くと to は要らない。"],
+    ["for","だれかのため・目的","buy a bag for my sister（妹のため）／ask for help（助けがほしくて頼む）","send it for him は「彼のかわりに・彼のために送る」。届く先は to。"],
+    ["from","出どころ・来た元","buy it from my friend（友達から買う）／a message from her（彼女からのメッセージ）","to と向きが反対。"],
+    ["with","いっしょに・ともなって","make dinner with her（いっしょに作る）／a hand with these bags（この袋のことで手伝う）","for her（彼女のため）と、作る人が変わる。"],
+    ["about","話や気持ちのまわり＝話題","tell me about the trip（旅行のことを話す）／ask him about his job（仕事のことを聞く）","ask for は「ほしい」、ask about は「知りたい」。"],
+    ["of","つながっているもの・その一部","take care of the cat（猫の世話）／a photo of them（彼らが写っている写真）","take care of は、まとまりで覚えるのが早い。"]
+  ];
   // [表現, 場面, 伝えること, 相手の英文, 相手の和訳, 回答例, 和訳, 別の答え方, 確認点]
   const MULTI = [
     ["pick-up","友人を駅に迎えに行く約束。道が混んでいて遅れそう。","遅れること／理由／どうしてほしいか","Hey, I'm at the station. Are you close?","駅に着いたよ。近くまで来てる？","Sorry, I'm going to be about ten minutes late. The traffic is really bad. Could you wait inside? I'll pick you up at the main entrance.","ごめん、十分くらい遅れそう。道がすごく混んでるんだ。中で待っててくれる？ 正面の入口に迎えに行くよ。","I'm stuck in traffic, so I'll be a little late. Please wait somewhere warm.","遅れる時間か理由があり、相手が次にどうすればよいか分かる。"],
@@ -408,6 +432,12 @@
     if (!q || q.en !== chunks.join(' ')) throw Error('invalid order: ' + id);
     q.chunks = chunks; q.alts = alts;
   });
+  CONTRASTS.forEach(([target, scene, goal, options]) => {
+    const slot = D.contrasts.filter(q => q.target === target).length;
+    D.contrasts.push({ id: target + '-contrast-' + slot, target, slot, scene, goal, options: options.map(([en, ja, note, ok]) => ({ en, ja, note, correct: !!ok })) });
+    options.filter(o => o[3]).forEach(o => D.addAnswerRef(o[0], target + ':contrast:' + slot));
+  });
+  D.preps = PREPS.map(([word, image, ex, care]) => ({ word, image, ex, care }));
   D.means = MEANS.map(([target, scene, en, ja, x, y, note]) => ({ target, scene, en, ja, note, distractors: [x, y] }));
   D.sounds = SOUNDS.flatMap(([feature, target, name, note, ...qs]) => qs.map(([scene, text, ja, x, y, hear]) => {
     const m = text.match(/\[(.+?)\]/);   // [ ] があれば穴うめ
