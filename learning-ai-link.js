@@ -34,9 +34,14 @@
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', hold);
   const newId = p => p + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
   // 通信が切れたときは、同じ番号でもう一度だけ聞く（二重に課金されない）
-  async function run(job, input) { await login(); const id = newId(job), url = conf().url; try { return (await send(url, '/run', { job, id, input })).value; } catch (e) { if (e.code !== 'offline') throw e; await new Promise(r => setTimeout(r, 1500)); return (await send(url, '/run', { job, id, input })).value; } }
+  async function run(job, input) {
+    await login(); const id = newId(job), url = conf().url; let cut = false;
+    for (let n = 0; ; n++) try { return (await send(url, '/run', { job, id, input })).value; } catch (e) {   // running＝切れた1回目を、サーバーがまだ処理している
+      if (!(e.code === 'offline' && !cut || cut && e.code === 'running' && n < 9)) throw e; cut = true; await new Promise(r => setTimeout(r, n ? 4000 : 1500)); }
+  }
   async function usage() { await login(); return send(conf().url, '/usage'); }
   async function evalset() { await login(); return (await send(conf().url, '/evalset')).list; }
+  async function evaltalk() { await login(); return (await send(conf().url, '/evalset')).talk || []; }
   /* 音声の会話。h = { state(文字), turn(すべての発言), end(理由) }。声はスマホとOpenAIの間を直接流れる。録音はしない */
   async function talk(o, h) {
     await login(); const url = conf().url, id = newId('talk'); let mic, pc = null, dc = null, au = null, done = false, timer = 0, started = false; const turns = [];
@@ -64,6 +69,6 @@
     return { id, stop: () => stop('me'), mute: on => { mic.getTracks().forEach(t => { t.enabled = !on; }); }, get turns() { return turns; } };
   }
   const saved = () => { const a = read(TALKS); return Array.isArray(a) ? a.filter(t => t && Array.isArray(t.turns)) : []; };
-  w.LEARNING_AI_LINK = { KEY, TALKS, WHY, conf, clean, register, login, run, usage, evalset, stay, talk, saved,
+  w.LEARNING_AI_LINK = { KEY, TALKS, WHY, conf, clean, register, login, run, usage, evalset, evaltalk, stay, talk, saved,
     save: t => write(TALKS, saved().filter(x => x.id !== t.id).concat([{ id: t.id, at: Date.now(), mode: t.mode, turns: t.turns, evals: t.evals }]).slice(-KEEP)), remove: id => write(TALKS, saved().filter(x => x.id !== id)), unlink: () => { pass = null; try { w.localStorage.removeItem(KEY); } catch (e) {} } };
 })(window);
