@@ -78,7 +78,7 @@ const raw=[
 ['空港へ移動','空港で彼女を迎えた。','I picked her up at the airport.','How did she get to your house?','彼女はどうやって君の家に来たの？'],
 ['仕事終わり','7時に迎えに来てくれる？','Could you pick me up at seven?','What time do you finish work?','何時に仕事が終わるの？'],
 ['友人と外出','彼を家の前で迎えに行くよ。',"I'll pick him up outside his house.",'How is he getting to the party?','彼はどうやってパーティーに来るの？'],
-['家族の予定','学校で子どもたちを迎えた。','I picked the kids up at school.','What did you do after work?','仕事の後は何をしたの？'],
+['家族の予定','学校へ子どもたちを迎えに行った。','I picked the kids up from school.','What did you do after work?','仕事の後は何をしたの？'],
 ]],
 ['care','take care of 人・物','世話をする・対応する','人やペットなら世話をする、問題や用事なら対応する。look after は世話の意味が中心。',[
 ['友人の旅行','君の猫の世話をするよ。',"I'll take care of your cat.",'Who’s going to look after my cat?','誰が私の猫の世話をするの？'],
@@ -97,9 +97,9 @@ const contrast=[
 ['send','同僚に資料の状況を説明する。送った事実を伝えたい。','彼女に資料を送った。','I sent her the document.','彼女に資料を送った。','She sent me the document.','彼女が私に資料を送った。','文の最初に置く主語が送り手。目的語の人は受け手。'],
 ['tell','同僚に会議の詳細を伝えたことを強調したい。','彼に会議について話した。','I told him about the meeting.','彼に会議について話した。','I mentioned the meeting to him.','彼に会議のことに触れた。','tell about は情報を伝える。mention は話題に触れる（詳しさは文脈による）。'],
 ['say','友人の言葉をそのまま伝える。','彼女が「大丈夫」と言った。','She said, “It’s okay.”','彼女は「大丈夫」と言った。','She told me it was okay.','彼女は私に大丈夫だと伝えた。','say で言葉そのものを引用できる。tell は伝えた相手にも焦点を置く。'],
-['ask','友人の意見を聞きたい。行動を頼むのではない。','彼に計画について聞いた。','I asked him about the plan.','彼に計画について聞いた。','I asked him to make a plan.','彼に計画を立てるよう頼んだ。','ask about は情報を尋ね、ask 人 to は行動を頼む。'],
+['ask','彼が計画をどう思っているか、質問した。何かを頼んだのではない。','彼に計画について聞いた。','I asked him about the plan.','彼に計画について聞いた。','I asked him to make a plan.','彼に計画を立てるよう頼んだ。','ask about は情報を尋ね、ask 人 to は行動を頼む。'],
 ['show','料理の方法を実演してほしい。説明だけでなく見せてほしい。','どうやって作るか見せてくれる？','Could you show me how to make it?','どうやって作るか見せてくれる？','Could you tell me how to make it?','どうやって作るか教えてくれる？','show は実演・視覚的な提示、tell は言葉で説明する意味合い。'],
-['bring','家で待つ友人に自分の方へ飲み物を届けてほしい。','水を持ってきてくれる？','Could you bring me some water?','水を持ってきてくれる？','Could you take some water to him?','彼のところに水を持っていってくれる？','bring は話題の到着点への移動、take は別の場所への移動。'],
+['bring','ソファで休んでいる。台所にいる家族に、ここまで届けてほしい。','水を持ってきてくれる？','Could you bring me some water?','水を持ってきてくれる？','Could you take some water to him?','彼のところに水を持っていってくれる？','bring は話題の到着点への移動、take は別の場所への移動。'],
 ['pick-up','駅で待つ友人。車で迎えに行くと伝えたい。','駅まで車で迎えに行くよ。',"I'll pick you up at the station.",'駅まで迎えに行くよ。',"I'll meet you at the station.",'駅で会おう。','pick up は迎えて連れて行く含み。meet は会うだけでもよい。'],
 ['care','職場で問題の対応を引き受けたい。','この問題は私が対応するよ。',"I'll take care of this.",'これはこちらで対応するよ。',"I'll look into this.",'これについて調べてみるよ。','take care of は対応を引き受ける。look into は調査するところに焦点。']
 ];
