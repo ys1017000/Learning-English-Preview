@@ -41,7 +41,7 @@
   }
   async function usage() { await login(); return send(conf().url, '/usage'); }
   async function evalset() { await login(); return (await send(conf().url, '/evalset')).list; }
-  async function evaltalk() { await login(); return (await send(conf().url, '/evalset')).talk || []; }
+  async function evaltalk() { await login(); const r = await send(conf().url, '/evalset'); return { talk: r.talk ? [r.talk] : [], fresh: r.fresh || [] }; }
   /* 音声の会話。h = { state(文字), turn(すべての発言), end(理由) }。声はスマホとOpenAIの間を直接流れる。録音はしない */
   async function talk(o, h) {
     await login(); const url = conf().url, id = newId('talk'); let mic, pc = null, dc = null, au = null, done = false, timer = 0, started = false; const turns = [];

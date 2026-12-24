@@ -25,7 +25,7 @@
       if (norm(p.quote) === norm(p.better)) continue;                             // 直しになっていない
       if (sound(p.quote) === sound(p.better)) { same++; continue; }               // 音が同じ
       // 「文は正しい」とした文に「誤り」は付けない。意味のちがいは、別の言い方の提案として見せる（復習には入れない）
-      const kind = p.kind !== 'error' ? p.kind : states.accuracy === 'ok' ? 'suggest' : states.accuracy === 'na' ? 'unsure' : 'error';
+      const kind = p.kind !== 'error' ? p.kind : states.accuracy === 'ok' ? 'suggest' : states.accuracy === 'na' || states.intent === 'na' ? 'unsure' : 'error';
       points.push({ kind, quote: p.quote, better: p.better, why: p.why, sure: p.sure, target: targets.includes(p.target) ? p.target : null });
     }
     if (same && !points.some(p => p.kind === 'error')) ['accuracy', 'natural'].forEach(k => { if (states[k] === 'part' || states[k] === 'no') states[k] = 'ok'; });

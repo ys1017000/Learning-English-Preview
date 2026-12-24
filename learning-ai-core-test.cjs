@@ -16,5 +16,6 @@ const mt = { en: 'I can speak more clearly now.', ja: '前よりはっきり話�
 // 実際の試験（2026-12-25）で見つかった形：文は正しい → 提案 / 判断できない → 不明 / 同じ音 → 誤りにしない / 本当の誤り → 誤りのまま
 { const k = (a, s, q, b) => { const r = A.checkEval(ev('z', { accuracy: a, natural: a }, [pt({ quote: q, better: b })]), s, T).value; return [r.states.accuracy, r.points.map(p => p.kind)]; };
   eq(k('ok', 'I can go today.', 'I can go today.', "I can't go today."), ['ok', ['suggest']]); eq(k('na', 'I bought some copy.', 'copy', 'coffee'), ['na', ['unsure']]); eq(k('part', 'Let me no.', 'Let me no.', 'Let me know.'), ['ok', []]); eq(k('part', 'I visit my sister place.', 'my sister place', "my sister's place"), ['part', ['error']]); eq(k('part', "I didn't went.", 'went', 'go'), ['part', ['error']]);
+  { const r = A.checkEval(ev('z', { intent: 'na', accuracy: 'no' }, [pt({ quote: 'Blue the', better: 'The blue' })]), 'Blue the seven.', T).value; eq(r.points[0].kind, 'unsure', '意味が読めない文は、苦手の候補にしない'); eq(A.candidates([A.wrap(r, 'Blue the seven.')]), []); }
   const r = A.checkEval(ev('z', { accuracy: 'part' }, [pt({ quote: 'no', better: 'know' }), pt({ quote: 'I goes', better: 'I go' })]), 'Let me no when I goes', T).value; eq([r.states.accuracy, r.points.length], ['part', 1], 'ほかの誤りがあれば、評価は変えない'); }
 console.log('learning-ai-core ' + n + ' OK（通信なし・模擬）');

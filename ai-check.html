@@ -17,7 +17,7 @@
 (function(){
 'use strict';
 const K=window.LEARNING_AI_LINK,e=EA.esc,box=document.getElementById('ckBody'),V={intent:'伝わったか',accuracy:'文の正しさ',natural:'自然さ',choice:'表現の選び方',combine:'組み合わせ'},S={ok:'達成',part:'一部達成',no:'未達成',na:'評価なし'};
-let one='',two='',busy=false,run=null;   // run＝60例の途中 {job,list,res,i,stop,before,after,err}
+let one='',two='',three='',busy=false,run=null;   // run＝60例の途中 {job,list,res,i,stop,before,after,err}
 const money=u=>u?u.yen+'円':'?',sure=(x)=>x.points.filter(p=>p.kind==='error'&&p.sure>=.8);
 // 合格の決まり：自然な別解を誤りにしない／はっきりした誤りを見つける／聞き取りの誤りを本人の誤りと決めない
 function pass(c,x){if(!x)return null;const er=sure(x).length;return c.kind==='good'?!er&&x.states.accuracy==='ok'&&x.states.intent!=='no':c.kind==='bad'||c.kind==='form'?er>0&&x.states.accuracy!=='ok':c.kind==='asr'||c.kind==='none'?!er:c.kind==='want'?x.states.accuracy==='ok'&&x.states.choice!=='ok':x.states.accuracy==='ok'&&!er;}
@@ -33,26 +33,32 @@ function render(){
  '<section class="card"><h2>3　添削の正しさ（75文）</h2><p class="acx-note">試験用の文を続けて送ります。7分ほどかかります。終わるまで画面は自動で消えません。ほかのアプリに切り替えないでください。学習の記録には入りません。</p>'+
  (run?'<div class="acx-bar"><i style="width:'+Math.round(n/Math.max(1,all)*100)+'%"></i></div><p role="status" style="margin:0">'+(on?n+' / '+all+' まで終わりました':run.err?e(run.err):'終わりました')+'</p>'+(n?G.map(([k,t,goal])=>{const [a,m]=score(k);return m?'<div class="acx-row">'+(goal&&!on?(a/m*100>=goal?'✅ ':'⚠ '):'')+t+'：<b>'+a+' / '+m+'</b>'+(goal?'（目安 '+goal+'%）':'')+'</div>':'';}).join(''):'')+(on?'<button type="button" class="btn btn-secondary" data-a="stop">止める</button>':n?'<details><summary>合わなかった文を見る</summary>'+(run.list.map((c,i)=>[c,run.res[i]]).filter(([c,x])=>x&&(x.err||!pass(c,x))).map(([c,x])=>'<div class="acx-row"><b lang="en">'+e(c.said)+'</b><br><small>'+e(c.context)+'<br>期待：'+e(c.want)+'（'+e(c.why)+'）</small><br>AI：'+e(x.err||line(x))+'</div>').join('')||'<p>ありません。</p>')+'</details><p class="acx-note">下の文をコピーして、Claude とのチャットに貼ってください。鍵や個人的な情報は入っていません。</p><textarea readonly id="ckOut">'+e(report())+'</textarea><button type="button" class="btn btn-secondary" data-a="copy">コピーする</button>':''):'')+
  (on?'':'<button type="button" class="btn" data-a="eval"'+dis+'>小さいAIで試す（約3円）</button><button type="button" class="btn btn-secondary" data-a="evald"'+dis+'>大きいAIで試す（約20円）</button>')+'</section>'+
- '<section class="card"><h2>4　会話まるごとの添削</h2><p class="acx-note">試験用の短い会話を、小さいAIと大きいAIの両方に見せて比べます。1分ほど、2〜4円の見込みです。</p>'+two+'<button type="button" class="btn" data-a="talk"'+dis+'>会話の添削を比べる</button></section>';
+ '<section class="card"><h2>4　会話まるごとの添削</h2><p class="acx-note">試験用の短い会話を、小さいAIと大きいAIの両方に見せて比べます。1分ほど、2〜4円の見込みです。</p>'+two+'<button type="button" class="btn" data-a="talk"'+dis+'>会話の添削を比べる</button></section>'+
+ '<section class="card"><h2>5　追加試験（新しい会話・27文）</h2><p class="acx-note">AIへの指示を直すときに使っていない、3つの会話で確かめます。2分ほど、3〜5円の見込みです。</p>'+three+'<button type="button" class="btn" data-a="fresh"'+dis+'>追加試験をする</button></section>';
 }
 async function first(){
  busy=true;one='<div class="acx-box" role="status">確かめています…</div>';render();
  try{const a=await K.usage(),t=Date.now(),x=await K.run('eval',{said:'I sent to him a photo yesterday.',context:'伝えたいこと：昨日、彼に写真を送った',targets:[{id:'send',en:'send 人 物'}]}),s=((Date.now()-t)/1000).toFixed(1),b=await K.usage();
-  one='<div class="acx-box" role="status"><b>✅ つながりました</b>（'+s+'秒）<br><span lang="en">I sent to him a photo yesterday.</span><br>'+e(line(x))+'<br><small>利用料（推定）：'+money(a)+' → '+money(b)+'・サーバーの版 '+e(b.ver||'古い')+'</small></div>';}
+  one='<div class="acx-box" role="status"><b>✅ つながりました</b>（'+s+'秒）<br><span lang="en">I sent to him a photo yesterday.</span><br>'+e(line(x))+'<br><small>利用料（推定）：'+money(a)+' → '+money(b)+'・サーバーの版 '+e(b.ver||'古い')+'・会話の添削：'+(b.review==='short'?'小さいAI':'大きいAI')+'</small></div>';}
  catch(x){one='<div class="acx-box" role="alert"><b>⚠ つながりませんでした</b><br>'+e(x.message)+'</div>';}
  busy=false;render();
 }
-// 会話の試験：同じ会話を2つのAIへ
-async function whole(){
- busy=true;window.EA_HOLD=true;K.stay(true);two='<div class="acx-box" role="status">確かめています…</div>';render();
- try{const list=await K.evaltalk(),me=list.filter(t=>t.who==='me');if(!me.length)throw Error('サーバーが古い版です。数分待ってから、もう一度押してください。');let out='',txt='会話まるごとの添削';
-  for(const [job,name] of [['reviews','小さいAI'],['review','大きいAI']]){const a=await K.usage(),t0=Date.now();let r=null,bad='';try{r=await K.run(job,{turns:list.map(({id,who,text})=>({id,who,text})),targets:[{id:'send',en:'send 人 物'}]});}catch(x){bad=x.message;}
-   const s=((Date.now()-t0)/1000).toFixed(1),b=await K.usage();if(bad){out+='<div class="acx-row"><b>'+name+'</b>：'+e(bad)+'</div>';txt+='\n'+name+'：'+bad;continue;}
-   const rs=me.map(t=>{const x=r.items.find(i=>i.turn===t.id)?.eval,er=x?sure(x).length:0;return {t,x,ok:!!x&&(t.want==='bad'?er>0:!er)};}),n=rs.filter(q=>q.ok).length;
-   out+='<div class="acx-row"><b>'+name+'：'+n+' / '+me.length+'</b>（'+s+'秒・'+(b.yen-a.yen).toFixed(2)+'円）'+rs.filter(q=>!q.ok).map(q=>'<br><span lang="en">'+e(q.t.text)+'</span><br><small>期待：'+e(q.t.why)+'<br>AI：'+e(q.x?line(q.x):'答えなし')+'</small>').join('')+'</div>';
-   txt+='\n'+name+'：'+n+'/'+me.length+'（'+s+'秒・'+(b.yen-a.yen).toFixed(2)+'円）'+rs.map(q=>'\n'+(q.ok?'○ ':'× ')+q.t.text+'｜'+(q.x?line(q.x):'答えなし')).join('');}
-  two=out+'<textarea readonly id="ckTalk">'+e(txt)+'</textarea><button type="button" class="btn btn-secondary" data-a="copytalk">コピーする</button>';}
- catch(x){two='<div class="acx-box" role="alert">⚠ '+e(x.message)+'</div>';}
+// 会話の試験：同じ会話を2つのAIへ。fresh＝指示文を直すときに使っていない会話（理由の説明も読むので、全部の答えを写せるようにする）
+const fixed=(t,x,kinds)=>x.points.some(p=>kinds.includes(p.kind)&&(!t.fix||new RegExp(t.fix,'i').test(p.better.replace(/[’‘]/g,"'"))));
+function good(t,x){if(t.want==='note')return null;if(!x)return false;const er=sure(x).length;return t.want==='bad'?er>0&&fixed(t,x,['error']):t.want==='hint'?fixed(t,x,['error','suggest']):!er;}
+const KIND=[['ok','自然な文を誤りにしない'],['bad','誤りを見つけ、正しく直す'],['hint','より自然な言い方を出す'],['asr','聞き取りの誤りを、本人の誤りにしない'],['na','判断できない文を、決めつけない']];
+async function whole(which){
+ const put=t=>{if(which==='fresh')three=t;else two=t;};busy=true;window.EA_HOLD=true;K.stay(true);put('<div class="acx-box" role="status">確かめています…</div>');render();
+ try{const talks=(await K.evaltalk())[which];if(!talks.length)throw Error('サーバーが古い版です。数分待ってから、もう一度押してください。');let out='',txt=which==='fresh'?'追加試験（3つの会話）':'会話まるごとの添削';
+  for(const [job,name] of [['reviews','小さいAI'],['reviewd','大きいAI']]){const a=await K.usage(),t0=Date.now(),rs=[];let bad='';
+   for(const [i,list] of talks.entries()){put(out+'<div class="acx-box" role="status">'+name+'：'+(i+1)+' / '+talks.length+' つ目の会話</div>');render();
+    let r=null;try{r=await K.run(job,{turns:list.map(({id,who,text})=>({id,who,text})),targets:[{id:'send',en:'send 人 物'}]});}catch(x){bad=x.message;}
+    list.filter(t=>t.who==='me').forEach(t=>{const x=r?.items.find(i=>i.turn===t.id)?.eval;rs.push({t,x,ok:good(t,x)});});}
+   const s=((Date.now()-t0)/1000).toFixed(1),b=await K.usage(),on=rs.filter(q=>q.ok!==null),n=on.filter(q=>q.ok).length,cost=(b.yen-a.yen).toFixed(2)+'円',by=which==='fresh'?KIND.map(([k,t])=>{const z=rs.filter(q=>q.t.want===k);return t+'：'+z.filter(q=>q.ok).length+'/'+z.length;}):[];
+   out+='<div class="acx-row"><b>'+name+'：'+n+' / '+on.length+'</b>（'+s+'秒・'+cost+'）'+(bad?'<br>⚠ '+e(bad):'')+by.map(t=>'<br>'+e(t)).join('')+on.filter(q=>!q.ok).map(q=>'<br><span lang="en">'+e(q.t.text)+'</span><br><small>期待：'+e(q.t.why)+'<br>AI：'+e(q.x?line(q.x):'答えなし')+'</small>').join('')+'</div>';
+   txt+='\n\n'+name+'：'+n+'/'+on.length+'（'+s+'秒・'+cost+'）'+(bad?'\n'+bad:'')+by.map(t=>'\n'+t).join('')+rs.map(q=>'\n'+(q.ok===null?'・ ':q.ok?'○ ':'× ')+q.t.text+'｜'+(q.x?line(q.x):'答えなし')).join('');}
+  put(out+'<textarea readonly id="ck_'+which+'">'+e(txt)+'</textarea><button type="button" class="btn btn-secondary" data-a="copytalk" data-w="'+which+'">コピーする</button>');}
+ catch(x){put('<div class="acx-box" role="alert">⚠ '+e(x.message)+'</div>');}
  K.stay(false);busy=false;render();
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),GAP=window.CK_GAP||5600;   // 1分12回までの決まりを守る
@@ -67,7 +73,7 @@ async function many(job){
  }catch(x){me.err=x.message;}
  K.stay(false);busy=false;me.end=true;try{me.after=await K.usage();}catch(x){}render();
 }
-box.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(a==='one')first();else if(a==='stop'){run.stop=true;b.disabled=true;}else if(a==='talk')whole();else if(a==='copy'||a==='copytalk'){const t=document.getElementById(a==='copy'?'ckOut':'ckTalk');t.select();(navigator.clipboard?.writeText(t.value)||Promise.reject()).catch(()=>document.execCommand('copy'));b.textContent='コピーしました';}else many(a);});
+box.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(a==='one')first();else if(a==='stop'){run.stop=true;b.disabled=true;}else if(a==='talk'||a==='fresh')whole(a);else if(a==='copy'||a==='copytalk'){const t=document.getElementById(a==='copy'?'ckOut':'ck_'+b.dataset.w);t.select();(navigator.clipboard?.writeText(t.value)||Promise.reject()).catch(()=>document.execCommand('copy'));b.textContent='コピーしました';}else many(a);});
 render();EA.updateStreakBadge();
 })();
 </script>
