@@ -53,7 +53,7 @@ function stageList(mode,unit='u01'){
 const coreStageValid=(m,s)=>Object.hasOwn(coreKinds,s)&&(m==='expression'?s!=='core-speak':m==='speaking'&&s==='core-speak');
 const oldListen=['listen','聞いて分かる（旧練習）','音声の聞き分け'];
 const relatedSpec=s=>{
- const match=typeof s==='string'&&s.match(/^(all|learned|[a-z-]+)-(10|20|30)$/);
+ const match=typeof s==='string'&&s.match(/^(all|learned|[a-z-]+)-(5|10|20|30)$/);
  return match&&(match[1]==='all'||match[1]==='learned'||d.byId(match[1])||d.coreById?.(match[1]))?{target:match[1],count:Number(match[2])}:null;
 };
 const validStage=(m,s)=>!!((m==='related'&&relatedSpec(s))||coreStageValid(m,s)||(m==='speaking'&&compoundKind(s))||hasExtra(m,s)||stages[m]?.some(x=>x[0]===s)||(m==='expression'&&s==='listen'));

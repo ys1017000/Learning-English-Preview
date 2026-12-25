@@ -465,7 +465,11 @@ coreSpeak.act('reveal');assert(coreSpeak.screen.innerHTML.includes('今回の練
 assert.equal(L.load().sessions['speaking:core-speak'].pos,1);
 assert(L.load().records[L.recordKey(speakItem)].ok);assert(!L.coreStatus(L.load(),D.coreById(speakItem.group)).spoken);
 const focusMenu=view('?mode=related&unit=u01');assert(focusMenu.screen.innerHTML.includes('よく使う組み合わせごとの集中練習（30語句）'));
-assert(focusMenu.screen.innerHTML.includes('stage=send-message-10'));
+assert(focusMenu.screen.innerHTML.includes('stage=send-message-5'));
+// R-10：5問の短い練習。10・20・30も残る
+assert(['all','send','send-message','learned'].every(x=>[5,10,20,30].every(n=>L.validStage('related',x+'-'+n)))&&!L.validStage('related','all-7')&&!L.validStage('related','nothing-5'));
+assert(['all-5','all-10','all-20','all-30','stage=send-5','stage=send-10'].every(x=>focusMenu.screen.innerHTML.includes(x)));
+{const p=L.plan('related','all-5',L.empty(),rng,day,'u01');assert.equal(p.length,5);assert.equal(new Set(p.map(i=>i.target)).size,5);assert.equal(L.plan('related','send-5',L.empty(),rng,day,'u01').length,5);const s5=L.empty();const a=L.session('related','all-5',s5,true,rng,day,'u01');assert(L.commit(s5,'related','all-5',a,true,day,'u01',{method:'self',outcome:'quick'}));assert.equal(L.session('related','all-5',L.load(),false,rng,day,'u01').pos,1);}
 console.log('p44: 30 core groups, 90 different role opportunities, 53 reused / 37 added exemplars; existing records preserved, same-group alternate/due/retry, independent word and speech skills, focused practice & UI OK');
 
 // p45: both recall screens and core speech start guided; attempts persist across sessions.

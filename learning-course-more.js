@@ -25,7 +25,7 @@
       ["b","電話に出られなかった理由を、今の様子で伝える。","今、夕食を作っているところ。","I'm making dinner right now.","making dinner"],
       ["b","今夜の予定を聞かれた。","今夜は僕が夕食を作るよ。","I'm making dinner tonight.","making dinner"],
       ["a","仕事帰りの相手に、着いたらすぐ食べられると伝える。","君が着くまでに夕食を作っておくね。","I'll make dinner before you get here."],
-      ["a","家事を分けたい。自分が作る代わりに頼む。","僕が夕食を作るから、お皿を洗ってくれる？","I'll make dinner if you do the dishes."],
+      ["a","家事を分けたい。自分が作る代わりに頼む。","お皿を洗ってくれるなら、僕が夕食を作るよ。","I'll make dinner if you do the dishes."],
       ["a","二人とも疲れている。作らない提案をする。","疲れすぎて夕食を作れないよ。何か頼もう。","I'm too tired to make dinner. Let's order something."],
       ["a","家での時間の過ごし方を提案する。","一緒に夕食を作って、そのあと映画を見よう。","Let's make dinner together and then watch a movie."],
       ["a","帰りが遅くなり、相手が作ってくれていた。","夕食を作ってくれてありがとう。すごくおなかがすいていたんだ。","Thank you for making dinner. I was so hungry."],
@@ -68,7 +68,7 @@
       ["a","財布を忘れたことに気づいた。","財布を忘れたんだ。飲み物を買ってもらってもいい？","I forgot my wallet. Could you buy me a drink?"],
       ["a","散歩の途中。相手が疲れてきた様子。","飲み物を買って、あそこに座ろうよ。","Let's buy some drinks and sit over there."],
       ["a","飲み物を買いに行くが、相手の好みが分からない。","飲み物を買ってくるね。冷たいのと温かいの、どっちがいい？","I'm going to buy some drinks. Do you want something hot or cold?"],
-      ["a","水筒を持ってきた理由を話す。","いつも飲み物を買うとお金がかかるから、水筒を持ってきた。","I brought a bottle because buying drinks every day is expensive."],
+      ["a","水筒を持ってきた理由を話す。","いつも飲み物を買うとお金がかかるから、水筒を持ってきた。","I brought a water bottle because buying drinks every day is expensive."],
       ["a","会場の中は高いと知っている。","中は高いから、ここで飲み物を買ったほうがいいよ。","We should buy our drinks here because they're expensive inside."]
     ]],
     ["give-hand-hand", [0,1,2,3,5], [13,14,26,28,29], [
@@ -180,7 +180,7 @@
       ["a","まわりがうるさい店の中で。","ここはうるさいね。もう一度言ってくれる？","It's really noisy in here. Can you say that again?"],
       ["a","発音をまねしたい。","その言葉をもう一度言ってくれる？ 発音を練習したいんだ。","Can you say that word again? I want to practice it."],
       ["a","うれしいことを言われた。もう一度聞きたい。","もう一度言って。うれしかったから。","Say that again. It made me happy."],
-      ["a","電話の声がとぎれた。","音が切れちゃった。最後に言ったことをもう一度言って。","You cut out for a second. Can you say the last thing again?"],
+      ["a","電話の声がとぎれた。","音が切れちゃった。最後に言ったことを、もう一度言ってくれる？","You cut out for a second. Can you say the last thing again?"],
       ["a","何回も聞き返して、申し訳なく思っている。","何度もごめんね。もう一度言ってもらえる？","I'm sorry to keep asking, but could you say it again?"],
       ["a","相手が気づくまで、くり返した話。","彼に聞こえていなかったから、もう一度言った。","I said it again because he didn't hear me."],
       ["a","約束を守ってほしいと、前にも伝えた。","前にも言ったけど、もう一度言うね。無理しないで。","I've said this before, but I'll say it again. Don't push yourself too hard."],
@@ -215,7 +215,7 @@
       ["a","会議で、同僚が助けてくれた。","僕が忘れたから、同僚が書類を持ってきてくれた。","I forgot, so my coworker brought the document for me."],
       ["a","何を持っていくか、念のため多めにする。","どれが必要か分からなかったから、書類を全部持ってきた。","I brought all the documents because I didn't know which ones I needed."],
       ["a","会ってすぐ。持ってきた書類に、相手のサインがほしい。","書類を持ってきたよ。ここにサインしてくれる？","I brought the document. Could you sign here?"],
-      ["a","サインをもらった書類を返しに行く。","サインが終わったら、書類を持ってきてもらえますか？","Could you bring me the document when you've signed it?"]
+      ["a","相手に、サインをしてもらう書類をわたした。終わったら持ってきてほしい。","サインが終わったら、書類を持ってきてもらえますか？","Could you bring me the document when you've signed it?"]
     ]],
     ["bring-umbrella", [26], [17,27], [
       ["b","空がくもってきた。出かける相手に。","傘を持っていったほうがいいよ。","You should take an umbrella.","take an umbrella"],
@@ -252,7 +252,7 @@
       ["a","忙しそうな相手。仕事を一つ引き受ける。","忙しいなら、それは僕がやっておくよ。","If you're busy, I can take care of that for you."],
       ["a","かぜをひいたとき、相手がそばにいてくれた。","病気のとき、世話をしてくれてありがとう。","Thank you for taking care of me when I was sick."],
       ["a","働きすぎの相手が心配。","仕事も大事だけど、自分のことも大切にしてね。","Work is important, but you need to take care of yourself too."],
-      ["a","旅行の準備を分けたい。","僕がホテルをやるから、電車は君にお願いしてもいい？","I'll take care of the hotel. Can you take care of the trains?"]
+      ["a","旅行の準備を分けたい。","僕がホテルをやるから、電車の切符は君にお願いしてもいい？","I'll take care of the hotel. Can you take care of the train tickets?"]
     ]],
     ["care-deal-with", [17,24], [22,26,28], [
       ["b","今、手がはなせない理由。","今、仕事の問題に対応しているところ。","I'm dealing with a problem at work.","dealing with a problem"],
@@ -261,7 +261,7 @@
       ["a","つかれていて、今は考えられない。","今日はつかれたから、この問題は明日やろう。","I'm tired, so let's deal with this problem tomorrow."],
       ["a","相手が一人で悩んでいる。","一人でかかえないで。一緒にその問題に向き合おう。","You're not alone. We can deal with this problem together."],
       ["a","小さいうちに、手を打ちたい。","大きくなる前に、その問題に対処したほうがいい。","We should deal with the problem before it gets bigger."],
-      ["a","返事が遅れた理由を話す。","返事が遅くてごめん。仕事で問題に対応していたんだ。","Sorry I didn't reply. I was dealing with a problem at work."],
+      ["a","返事が遅れた理由を話す。","返事が遅くてごめん。仕事で問題に対応していたんだ。","Sorry I didn't reply sooner. I was dealing with a problem at work."],
       ["a","同じような問題を前にも経験した。","前にも同じような問題に対処したことがあるから、心配しないで。","I've dealt with this kind of problem before, so don't worry."],
       ["a","だれに言えばよいか分からない。","この問題にはだれが対応してくれるのか、知ってる？","Do you know who can deal with this problem?"],
       ["a","友人のよいところを話す。","彼女は問題が起きても、落ち着いて対処する。","She stays calm when she has to deal with a problem."]
@@ -272,7 +272,7 @@
     ["make-food","「夕食はどうしたの？」と聞かれた相手の返事。","I made dinner.","自分で夕食を作った","夕食を食べた","夕食を買ってきた","make は「作って用意する」。食べたなら had、買ってきたなら got / bought を使う。"],
     ["make-person","帰宅した相手が、テーブルを指して言う。","I made you some soup.","あなたのためにスープを作った","あなたにスープを作らせた","あなたとスープを作った","make の後が「人＋物」なら、その人のために作るという意味。「作らせた」は I made you cook. のように、人のあとに動詞が来る。"],
     ["buy-for","友人が、手に持った花について話す。","I bought these for my mom.","母にあげるために買った","母といっしょに買った","母から買った","for は、受け取る人やだれのためかを表す。いっしょに買ったなら with、売った人なら from。"],
-    ["give-hand","荷物を運んでいると、同僚が近づいてきた。","Need me to give you a hand?","手伝おうか？","握手しようか？","手をつなごうか？","give 人 a hand は「手伝う」。握手は shake hands、手をつなぐは hold hands。"],
+    ["give-hand","荷物を運んでいると、同僚が近づいてきた。","Need me to give you a hand?","手伝おうか？","手伝ってくれる？","もう手伝いは終わった？","give 人 a hand は「人を手伝う」。you が手伝ってもらう人なので、これは申し出。自分を手伝ってほしいなら give me a hand。"],
     ["send","友人と、昨日の写真の話をしている。","Did you send her the photos?","あなたが、彼女に写真を送った？","彼女が、あなたに写真を送った？","彼女の写真を送った？","send のすぐ後の her が受け取る人。「彼女が写っている写真」なら the photos of her。"],
     ["tell","相手が、友人の反応を心配している。","I haven't told him yet.","彼に、まだ話していない","彼から、まだ聞いていない","彼とは、もう話さない","tell 人 は「その人に情報を伝える」。彼から聞くほうなら heard from him。"],
     ["say","パーティーから帰る途中で聞かれた。","Did you say goodbye to them?","彼らに、さよならを言った？","彼らは、さよならを言った？","彼らのことを話した？","say の後は口にした言葉。だれに向けたかは to で足す。「〜について話す」なら talk about。"],
@@ -284,7 +284,7 @@
     ["make-food","朝、家族がキッチンから声をかける。","I'm making breakfast. Are you hungry?","今、朝食を作っている","今、朝食を食べている","もう朝食を食べ終わった","make breakfast は朝食を作ること。食べているなら I'm having breakfast."],
     ["make-person","友人が、週末の話をしている。","My sister made me a cake.","姉が、私にケーキを作ってくれた","姉が、私にケーキを作らせた","私が、姉にケーキを作った","made のすぐ後の me が受け取る人。作ったのは、文の最初の My sister。"],
     ["buy-for","買い物から帰った家族が言う。","I bought your dad a shirt.","あなたのお父さんに、シャツを買った","あなたのお父さんから、シャツを買った","あなたのお父さんのシャツを売った","buy 人 物 でも「人に物を買ってあげる」。I bought a shirt for your dad. とほぼ同じ意味。"],
-    ["give-hand","同僚が、忙しそうに言う。","Can you give me a hand with this?","これを手伝ってくれる？","これを手で持って見せてくれる？","これを私にゆずってくれる？","with の後ろは、手伝ってほしいこと。give me this なら「これをちょうだい」。"],
+    ["give-hand","同僚が、忙しそうに言う。","Can you give me a hand with this?","これを手伝ってくれる？","これを持っていてくれる？","これを私にゆずってくれる？","with の後ろは、手伝ってほしいこと。「持っていて」なら hold this、「ちょうだい」なら give me this。"],
     ["send","待ち合わせの前に、友人から連絡が来た。","Can you send me the address again?","住所を、もう一度送ってほしい","住所を、もう一度送った","住所が変わったので、送りたい","Can you 〜? は相手に頼む言い方。me が受け取る人なので、送るのは「あなた」。"],
     ["tell","相手が、昨日の出来事を話している。","She told me to wait outside.","外で待つように、彼女に言われた","外で待っていると、彼女に言われた","外で待つように、彼女に言った","tell 人 to do は「〜するように言う」。待つのは me。「彼女が外で待っている」なら She told me she was waiting outside."],
     ["say","友人が、会議のあとで言う。","He didn't say anything to me.","彼は、私に何も言わなかった","彼は、私のことを何も言わなかった","私は、彼に何も言わなかった","to me は「私に向かって」。私についてなら about me。"],
@@ -295,7 +295,7 @@
     ["care","別れぎわに、友人が言う。","Take care of yourself.","体に気をつけてね","自分のことは自分でやって","私の世話をしてね","別れぎわや、相手がつかれている時に言う、気づかいの言葉。Take care. だけでもよく使う。"],
     ["make-food","仕事のあとで、家族から電話が来た。","Can you make dinner tonight?","今夜、夕食を作ってくれる？","今夜、夕食を食べに来てくれる？","今夜の夕食を、もう作った？","Can you 〜? は相手に頼む言い方。食べに来てほしいなら Can you come for dinner?"],
     ["make-person","寒そうにしていると、友人が言う。","Let me make you a hot drink.","あなたに温かい飲み物を作ってあげる","私に温かい飲み物を作って","温かい飲み物を、いっしょに作ろう","Let me 〜 は「私にさせて」という申し出。いっしょに作るなら Let's make 〜 together."],
-    ["buy-for","会計のとき、友人が言う。","This one's on me. You can buy the next one for me.","ここは自分が払うから、次はおごって","ここはあなたが払って、次は自分が払う","ここも次も、自分が払う","on me は「私のおごり」。for me は「私のために」。だから、次に払うのは「あなた」。"],
+    ["buy-for","会計のとき、友人が言う。","This one's on me. You can buy me one next time.","ここは自分が払うから、次はおごって","ここはあなたが払って、次は自分が払う","ここも次も、自分が払う","on me は「私のおごり」。buy me one は「私に一つ買う・おごる」。だから、次に払うのは「あなた」。"],
     ["give-hand","友人が、引っ越しの話をしている。","Everyone gave us a hand, so it only took an hour.","みんなが手伝ってくれたので、早く終わった","みんなを手伝ったので、遅くなった","みんなが荷物をくれたので、早く終わった","gave のすぐ後の us が、手伝ってもらった人。"],
     ["send","家族が、荷物の話をしている。","I sent it to your office.","あなたの職場あてに送った","あなたの職場から送った","あなたの職場で受け取った","to は届く先。職場から送ったなら from your office。"],
     ["tell","友人が、小さな声で言う。","Please don't tell anyone.","だれにも言わないでほしい","だれにも聞かれたくない","だれかに伝えてほしい","tell anyone は「だれかに伝える」。don't があるので「だれにも言わないで」。"],
@@ -309,48 +309,53 @@
   // [音のID, 使う表現, 音の名前, 説明, 1問目, 2問目, 3問目]　1・2問目＝[状況, 英文, 正解, ほか1, ほか2, 聞こえ方の目安]
   // 3問目は聞こえた語を選ぶ穴うめ＝[状況, 英文（[ ] の所を聞き取る）, 和訳, ほかの語1, ほかの語2, 聞こえ方の目安]
   const SOUNDS = [
-    ["for","buy-for","for の弱形","for は弱く「ファ」に近い音。from は m の音が残る。",["旅行のおみやげを見せながら。","I got this for you.","これ、君に買ってきたよ。","これ、君からもらったよ。","これ、君といっしょに買ったよ。","ファ"],["手作りの物を見せながら。","I made it for her.","彼女のために作った。","彼女といっしょに作った。","彼女が作ってくれた。","ファ(ル) ハー"],["プレゼントの話。","I bought this [for] her.","彼女のためにこれを買った。","from","with","ファ(ル)"]],
-    ["to","send","to の弱形","to は弱く「タ」や「ダ」。t のあとでは、前の音とくっついて聞こえる。",["帰り道の電話。","I sent it to him.","彼に送ったよ。","彼から送られてきたよ。","彼のかわりに送ったよ。","タ"],["荷物をどうしたか聞かれて。","I gave it to them.","彼らにわたした。","彼らからもらった。","彼らのために買った。","ギヴィッ タ ゼム"],["荷物の話。","She sent a package [to] us.","彼女が私たちに荷物を送った。","for","from","タ"]],
-    ["him","tell","him の h が落ちる","弱い him は h が落ちて前の音につながる。them は「ゼム」や「エム」。区別しにくいときは話の流れで判断する。",["友人の誕生日の話。","What did you give him?","彼に何をあげたの？","彼らに何をあげたの？","彼女に何をあげたの？","ギヴィム"],["予定が変わったあとで。","Did you tell him?","彼に話した？","彼女に話した？","彼らに話した？","テリム"],["予定の話。","I'll ask [him] later.","あとで彼に聞くよ。","them","her","アスキム"]],
-    ["her","pick-up","her の h が落ちる","her の h が落ち、pick・her・up が一つにつながる。",["駅へ行く前に。","I'll pick her up at six.","六時に彼女を迎えに行く。","六時に彼を迎えに行く。","六時に君を迎えに行く。","ピカラップ"],["車で出かける前に。","I'll drop her off.","彼女を降ろしてくるよ。","彼を降ろしてくるよ。","君を降ろしてあげるよ。","ドゥラッパロフ"],["駅での話。","Can you pick [her] up?","彼女を迎えに行ける？","him","them","ピカラップ"]],
-    ["can","give-hand","can の弱形","文の途中の can は、弱く「クン」と言うことが多い。can't は強めの「キャン(ト)」になりやすく、t が聞こえないこともある。強さや長さだけで、いつも聞き分けられるわけではない。前後の話でも確かめ、迷ったら Can or can't? と聞き返そう。",["手伝いを頼んだ返事。","I can give you a hand tomorrow.","明日なら手伝える。","明日は手伝えない。","明日、手伝ってほしい。","クン"],["仕事の相談中に。","I can take care of it.","それは僕がやれるよ。","それは僕にはできない。","それは君がやって。","アイ クン"],["週末の話。","I [can] help you tomorrow.","明日なら手伝えるよ。","can't","could","クン"]],
-    ["cant","pick-up","can't の t が弱い","can't は「キャン(ト)」と強めに言うことが多いが、t は聞こえないこともある。強さや長さだけで、いつも聞き分けられるわけではない。前後の話でも確かめ、迷ったら Can or can't? と聞き返そう。",["迎えを頼んだ返事。","I can't pick you up tonight.","今夜は迎えに行けない。","今夜は迎えに行ける。","今夜は迎えに来ないで。","キャン(ト)"],["外にいる時の電話。","I can't send it now.","今は送れない。","今、送れるよ。","今、送ったよ。","キャン(ト) セン(ド)"],["仕事中の電話。","I [can't] talk right now.","今は話せない。","can","could","キャン(ト)"]],
-    ["a","give-hand","a の弱形","give me は「ギミー」に近くなり、a は短い「ア」。まとまりで「手伝って」。",["キッチンからの声。","Can you give me a hand?","手伝ってくれる？","手を見せてくれる？","手をはなしてくれる？","ギミー ア ハンド"],["みんなで片づけている時に。","Could you give us a hand?","僕たちを手伝ってくれる？","僕たちに手を見せてくれる？","僕たちが手伝おうか？","ギヴァサ ハンド"],["料理中に。","I'll make you [a] drink.","飲み物を作ってあげる。","the","another","ア"]],
-    ["letme","tell","let me の連結","let me は t が消えて「レミ」。Let me know で「教えて」。",["予定を聞いた返事。","Let me know when you're free.","空いている時を教えて。","空いている時を教えてあげる。","空いているか分からない。","レミ ノウ"],["時間を提案したあとで。","Let me know if it works.","それで大丈夫か教えて。","それで大丈夫だと教えてあげる。","それが動くか分からない。","レミ ノウ"],["道に迷った人に。","[Let me] show you.","見せてあげる。","Let him","Let them","レミ"]],
-    ["didyou","bring","did you の変化","did you は「ディジュ」や「ジュ」。過去のことを聞いている合図。Do you は「ドゥユ」。",["荷物を見ながら。","Did you bring the document?","書類を持ってきた？","書類を持ってくる？","書類を持ってきて。","ディジュ"],["雨の日。帰ってきた相手に。","Did you take an umbrella?","傘を持っていった？","傘を持っていく？","傘を持っていって。","ディジュ"],["帰ってきた家族に。","[Did you] make dinner?","夕食を作った？","Do you","Will you","ディジュ"]],
-    ["and","make-food","and の弱形","and は「ン」だけになることが多い。or は「オア／ア」で、どちらかを選ぶ意味。",["買い物の相談。","I'll get some bread and cheese.","パンとチーズを買うよ。","パンかチーズを買うよ。","チーズパンを買うよ。","ン"],["待ち合わせの相談。","Can you send me the time and place?","時間と場所を送ってくれる？","時間か場所を送ってくれる？","時間どおりに場所を送ってくれる？","タイマン(ド) プレイス"],["買い物の話。","I'll get coffee [and] tea.","コーヒーとお茶を買うよ。","or","but not","ン"]],
-    ["of","care","of の弱形","of は弱い「アヴ」。care of it が一つにつながる。",["旅行の準備中。","I'll take care of it.","それは僕がやっておくよ。","気をつけるよ。","それを持っていくよ。","テイケアラヴィッ(ト)"],["旅行先でお世話になった人の話。","She took care of us.","彼女が世話をしてくれた。","彼女の世話をした。","彼女は僕たちに気をつけた。","ケアラヴァス"],["お店で。","Can I have a cup [of] tea?","お茶を一杯もらえますか？","and","for","カッパ ティー"]],
-    ["told","tell","told him / her の連結","told him は d に him がつながって「トウルディム」。これから話すなら I'll tell him。",["相談の途中で。","I told him about it.","彼に、そのことを話した。","彼に、そのことを話すつもり。","彼から、そのことを聞いた。","トウルディム"],["友人と、家族の話をしている。","I told her about you.","彼女に君のことを話した。","彼女から君のことを聞いた。","彼女に君のことを話すよ。","トウルダー"],["会話のあとで。","I [told her] everything.","彼女に全部話した。","told him","tell her","トウルダー"]]
+    ["for","buy-for","for の弱形","for は、文の途中では弱く短い /fər/（イギリスなどでは /fə/）になることが多い。目安は「ファ」。強調するときや文の最後では、はっきり言う。from は最後に m の音が残る。",["旅行のおみやげを見せながら。","I got this for you.","これ、君に買ってきたよ。","これ、君からもらったよ。","これ、君といっしょに買ったよ。","ファ"],["手作りの物を見せながら。","I made it for her.","彼女のために作った。","彼女といっしょに作った。","彼女が作ってくれた。","ファ(ル) ハー"],["プレゼントの話。","I bought this [for] her.","彼女のためにこれを買った。","from","with","ファ(ル)"]],
+    ["to","send","to の弱形","to は、文の途中では弱く短い /tə/ になることが多い。目安は「タ」で、前の音によっては「ダ」に近く聞こえる。t のあとでは、前の音とくっつきやすい。強調するときや文の最後では「トゥー」。",["帰り道の電話。","I sent it to him.","彼に送ったよ。","彼から送られてきたよ。","彼のかわりに送ったよ。","タ"],["荷物をどうしたか聞かれて。","I gave it to them.","彼らにわたした。","彼らからもらった。","彼らのために買った。","ゲイヴィッ タ ゼム"],["荷物の話。","She sent a package [to] us.","彼女が私たちに荷物を送った。","for","from","タ"]],
+    ["him","tell","him の h が弱くなる","弱く言う him は、h が落ちて /ɪm/ になり、前の音につながることが多い。強調するときは h が残る。them も /ðəm/・/əm/ と弱くなるので、区別しにくいときは話の流れで判断する。",["友人の誕生日の話。","What did you give him?","彼に何をあげたの？","彼らに何をあげたの？","彼女に何をあげたの？","ギヴィム"],["予定が変わったあとで。","Did you tell him?","彼に話した？","彼女に話した？","彼らに話した？","テリム"],["予定の話。","I'll ask [him] later.","あとで彼に聞くよ。","them","her","アスキム"]],
+    ["her","pick-up","her の h が弱くなる","弱く言う her は、h が落ちて /ər/（イギリスなどでは /ə/）になることが多く、pick・her・up が一つにつながって聞こえる。強調するときは h が残る。",["駅へ行く前に。","I'll pick her up at six.","六時に彼女を迎えに行く。","六時に彼を迎えに行く。","六時に君を迎えに行く。","ピカラップ"],["車で出かける前に。","I'll drop her off.","彼女を降ろしてくるよ。","彼を降ろしてくるよ。","君を降ろしてあげるよ。","ドゥラッパロフ"],["駅での話。","Can you pick [her] up?","彼女を迎えに行ける？","him","them","ピカラップ"]],
+    ["can","give-hand","can の弱形","文の途中の can は、弱い /kən/（目安は「クン」）になることが多い。Yes, I can. のように最後に来るときは「キャン」とはっきり言う。can't は強めの「キャン(ト)」（イギリスなどでは「カーン(ト)」）になりやすく、t が聞こえないこともある。強さや長さだけで、いつも聞き分けられるわけではない。前後の話でも確かめ、迷ったら Can or can't? と聞き返そう。",["手伝いを頼んだ返事。","I can give you a hand tomorrow.","明日なら手伝える。","明日は手伝えない。","明日、手伝ってほしい。","クン"],["仕事の相談中に。","I can take care of it.","それは僕がやれるよ。","それは僕にはできない。","それは君がやって。","アイ クン テイケア"],["週末の話。","I [can] help you tomorrow.","明日なら手伝えるよ。","can't","could","クン"]],
+    ["cant","pick-up","can't の t が弱くなる","can't は「キャン(ト)」（イギリスなどでは「カーン(ト)」）と強めに言うことが多いが、t は聞こえないこともある。強さや長さだけで、いつも聞き分けられるわけではない。前後の話でも確かめ、迷ったら Can or can't? と聞き返そう。",["迎えを頼んだ返事。","I can't pick you up tonight.","今夜は迎えに行けない。","今夜は迎えに行ける。","今夜は迎えに来ないで。","キャン(ト)"],["外にいる時の電話。","I can't send it now.","今は送れない。","今、送れるよ。","今、送ったよ。","キャン(ト) センディッ(ト)"],["仕事中の電話。","I [can't] talk right now.","今は話せない。","can","could","キャン(ト)"]],
+    ["a","give-hand","a の弱形","give me は「ギミー」に近くなることが多い。a は弱く短い /ə/（目安は「ア」）。give me a hand のまとまりで「手伝って」。",["キッチンからの声。","Can you give me a hand?","手伝ってくれる？","手を見せてくれる？","手をはなしてくれる？","ギミー ア ハンド"],["みんなで片づけている時に。","Could you give us a hand?","僕たちを手伝ってくれる？","僕たちに手を見せてくれる？","僕たちが手伝おうか？","ギヴァサ ハンド"],["料理中に。","I'll make you [a] drink.","飲み物を作ってあげる。","the","another","ア"]],
+    ["letme","tell","let me の t が弱くなる","let me は、くだけた会話では t が弱くなり、「レミ」のように聞こえることが多い。ゆっくり話すときは t が残る。Let me know で「教えて」。",["予定を聞いた返事。","Let me know when you're free.","空いている時を教えて。","空いている時を教えてあげる。","空いているか分からない。","レミ ノウ"],["時間を提案したあとで。","Let me know if it works.","それで大丈夫か教えて。","それで大丈夫だと教えてあげる。","それが動くか分からない。","レミ ノウ"],["道に迷った人に。","[Let me] show you.","見せてあげる。","Let him","Let them","レミ"]],
+    ["didyou","bring","did you の変化","did you は、d と y が混ざって「ディジュ」/dɪdʒə/ のように聞こえることが多い。ゆっくり話すときは分かれる。過去のことを聞いている合図。Do you も短くなるので、迷ったら話の流れで確かめる。",["荷物を見ながら。","Did you bring the document?","書類を持ってきた？","書類を持ってくる？","書類を持ってきて。","ディジュ"],["雨の日。帰ってきた相手に。","Did you take an umbrella?","傘を持っていった？","傘を持っていく？","傘を持っていって。","ディジュ"],["帰ってきた家族に。","[Did you] make dinner?","夕食を作った？","Do you","Will you","ディジュ"]],
+    ["and","make-food","and の弱形","and は、弱い /ən/ や /n/（目安は「アン」「ン」）になることが多い。強調するときは d まで言う。or は「オア」「ア」に近い音で、どちらかを選ぶ意味。",["買い物の相談。","I'll get some bread and cheese.","パンとチーズを買うよ。","パンかチーズを買うよ。","チーズパンを買うよ。","ン"],["待ち合わせの相談。","Can you send me the time and place?","時間と場所を送ってくれる？","時間か場所を送ってくれる？","時間どおりに場所を送ってくれる？","タイマン(ド) プレイス"],["買い物の話。","I'll get coffee [and] tea.","コーヒーとお茶を買うよ。","or","but not","ン"]],
+    ["of","care","of の弱形","of は、弱い /əv/（目安は「アヴ」）になることが多い。子音の前では /ə/ だけに聞こえることもある。care of it は一つにつながって聞こえやすい。",["旅行の準備中。","I'll take care of it.","それは僕がやっておくよ。","気をつけるよ。","それを持っていくよ。","テイケアラヴィッ(ト)"],["旅行先でお世話になった人の話。","She took care of us.","彼女が世話をしてくれた。","彼女の世話をした。","彼女は僕たちに気をつけた。","ケアラヴァス"],["お店で。","Can I have a cup [of] tea?","お茶を一杯もらえますか？","and","for","カッパ(ヴ) ティー"]],
+    ["told","tell","told him / her の連結","told him は、h が落ちると d に him がつながって「トウルディム」のように聞こえる。her も同じ。これから話すなら I'll tell him。",["相談の途中で。","I told him about it.","彼に、そのことを話した。","彼に、そのことを話すつもり。","彼から、そのことを聞いた。","トウルディム"],["友人と、家族の話をしている。","I told her about you.","彼女に君のことを話した。","彼女から君のことを聞いた。","彼女に君のことを話すよ。","トウルダー"],["会話のあとで。","I [told her] everything.","彼女に全部話した。","told him","tell her","トウルダー"]]
   ];
   // 聞き取り（意味）の追加：[表現, 状況, 英文, 正解, ほか1, ほか2, 聞くポイント]
   const LISTENS = [
-    ["make-food","夕食のあとで。","I'm making tea. Do you want some?","お茶を淹れているけど、飲む？","お茶を淹れてほしいんだけど。","お茶を飲んでいるけど、淹れようか？","I'm making は「今、作っているところ」。Do you want some? は相手にすすめる言い方。"],
-    ["make-person","週末の話。","My friend made me dinner last night.","昨日の夜、友達が夕食を作ってくれた。","昨日の夜、友達に夕食を作った。","昨日の夜、友達と夕食を作った。","made のすぐ後の me が受け取る人。作ったのは最初の My friend。"],
-    ["buy-for","駅で。","I already bought your ticket.","君の切符は、もう買ってあるよ。","君の切符を、これから買うよ。","君が切符を買ってくれたんだね。","already bought で「もう買った」。これからなら I'll buy。"],
-    ["give-hand","荷物を運びながら。","Could you give him a hand with that?","それを運ぶ彼を、手伝ってくれる？","それを彼にわたしてくれる？","それを彼に手伝ってもらう？","give him a hand は「彼を手伝う」。わたすなら give him that。"],
-    ["send","予約の話。","They sent me the wrong ticket.","まちがったチケットが、私に届いた。","私が、まちがったチケットを送った。","チケットは、まだ届いていない。","送ったのは They（お店など）、受け取ったのは me。wrong は「まちがった」。"],
-    ["tell","待ち合わせの前に。","Tell her I'm on my way.","今向かっていると、彼女に伝えて。","彼女が今向かっているそうだよ。","今どこにいるか、彼女に聞いて。","Tell her 〜 は「彼女に伝えて」。向かっているのは I（話している人）。"],
-    ["say","電話のあとで。","She said she'd be late.","彼女は、遅れると言っていた。","彼女に、遅れると言った。","彼女は、遅れてごめんと言っていた。","she'd は she would の短い形。言った時点から見た、これからのこと。"],
-    ["ask","職場で。","He asked me to check the time.","彼に、時間を確認するよう頼まれた。","彼に、今何時か聞かれた。","彼に、時間を確認してもらった。","ask 人 to do は「〜するように頼む」。何時か聞かれたなら He asked me what time it was."],
-    ["show","お店で。","Could you show me a smaller one?","もっと小さいのを、見せてもらえますか？","これは、もっと小さくできますか？","もっと小さいのを、買ってもらえますか？","show me は「見せて」。a smaller one は「もっと小さいもの」。"],
-    ["bring","出かける前に。","You don't need to bring anything.","何も持ってこなくていいよ。","何も持ってきてはいけないよ。","何か持ってきてほしい。","don't need to は「しなくてもいい」。してはいけないなら can't / shouldn't。"],
-    ["pick-up","車の中で。","I'll drop you off and pick up the kids.","君を降ろしてから、子どもたちを迎えに行く。","子どもたちを降ろしてから、君を迎えに行く。","君と子どもたちを、いっしょに迎えに行く。","drop off は降ろす、pick up は迎える。だれがどちらかを聞き分ける。"],
-    ["care","旅行の前に。","My brother is taking care of the tickets.","チケットは、弟が用意してくれる。","弟は、チケットをなくさないように気をつけている。","チケットは、弟の分だけある。","take care of は「引き受けて済ませる」。気をつけるだけなら be careful with。"]
+    ["make-food","夕食のあと、家族が台所から声をかけてきた。","I'm making tea. Do you want some?","お茶を淹れているけど、飲む？","お茶を淹れてほしいんだけど。","お茶を飲んでいるけど、淹れようか？","I'm making は「今、作っているところ」。Do you want some? は相手にすすめる言い方。"],
+    ["make-person","友だちに、昨日の夜は何を食べたか聞いた。","My friend made me dinner last night.","昨日の夜、友達が夕食を作ってくれた。","昨日の夜、友達に夕食を作った。","昨日の夜、友達と夕食を作った。","made のすぐ後の me が受け取る人。作ったのは最初の My friend。"],
+    ["buy-for","駅で待ち合わせた友だちが、切符を見せながら言う。","I already bought your ticket.","君の切符は、もう買ってあるよ。","君の切符を、これから買うよ。","君が切符を買ってくれたんだね。","already bought で「もう買った」。これからなら I'll buy。"],
+    ["give-hand","彼が、大きな荷物を一人で運んでいる。近くの友だちに頼む。","Could you give him a hand with that?","彼があれを運ぶのを、手伝ってくれる？","それを彼にわたしてくれる？","それを彼に手伝ってもらう？","give him a hand は「彼を手伝う」。わたすなら give him that。"],
+    ["send","予約したチケットが届いたけど、日付がちがう。友だちに話す。","They sent me the wrong ticket.","まちがったチケットが送られてきた。","私が、まちがったチケットを送った。","チケットは、まだ届いていない。","送ったのは They（お店など）、受け取ったのは me。wrong は「まちがった」。"],
+    ["tell","三人で待ち合わせ。遅れている友だちから電話が来た。","Tell her I'm on my way.","今向かっていると、彼女に伝えて。","彼女が今向かっているそうだよ。","今どこにいるか、彼女に聞いて。","Tell her 〜 は「彼女に伝えて」。向かっているのは I（話している人）。"],
+    ["say","電話を切った友だちに、彼女が何と言ったか聞いた。","She said she'd call me back.","彼女は、かけ直すと言っていた。","彼女に、かけ直すと言った。","彼女は、かけ直してほしいと言っていた。","she'd は she would の短い形。言った時点から見た、これからのこと。"],
+    ["ask","会議の前。時計を見ていたら、どうしたのか聞かれた。","He asked me to check the time.","彼に、時間を確認するよう頼まれた。","彼に、今何時か聞かれた。","彼に、時間を確認してもらった。","ask 人 to do は「〜するように頼む」。何時か聞かれたなら He asked me what time it was."],
+    ["show","お店で、友だちが店員にたのんでいる。","Could you show me a smaller one?","もっと小さいのを、見せてもらえますか？","これは、もっと小さくできますか？","もっと小さいのを、買ってもらえますか？","show me は「見せて」。a smaller one は「もっと小さいもの」。"],
+    ["bring","家に招いてくれた友だちに、何か持っていこうかと聞いた。","You don't need to bring anything.","何も持ってこなくていいよ。","何も持ってきてはいけないよ。","何か持ってきてほしい。","don't need to は「しなくてもいい」。「持ってきてはいけない」なら mustn't や You're not allowed to 〜。shouldn't は「しないほうがいい」という助言。"],
+    ["pick-up","車で出かけるところ。家族が、このあとの予定を話す。","I'll drop you off and pick up the kids.","君を降ろしてから、子どもたちを迎えに行く。","子どもたちを降ろしてから、君を迎えに行く。","君と子どもたちを、いっしょに迎えに行く。","drop off は降ろす、pick up は迎える。だれがどちらかを聞き分ける。"],
+    ["care","旅行の準備中。友だちが、だれが何をするかを話す。","My brother is taking care of the tickets.","チケットは、弟が用意してくれる。","弟は、チケットをなくさないように気をつけている。","チケットは、弟の分だけある。","take care of は「引き受けて済ませる」。気をつけるだけなら be careful with。"]
   ];
   // 似た表現・前置詞を比べる問題の追加：[表現, 場面, 伝えたいこと, [英文, 和訳, 理由, 正解なら1]×3]
   const CONTRASTS = [
     ["make-food","家族が起きてくる前に、キッチンに立った。","みんなの分の朝食を作った、と伝える。",[["I made breakfast for everyone.","みんなのために朝食を作った。","for は「だれのためか」。",1],["I made everyone breakfast.","みんなに朝食を作った。","受け取る人を先に置く形。意味はほとんど同じ。",1],["I had breakfast with everyone.","みんなと朝食を食べた。","with は「いっしょに」。have は食べること。",0]]],
     ["make-person","友人と二人で台所に立った日のことを話す。","二人で作った、と伝える。",[["I made dinner with her.","彼女といっしょに夕食を作った。","with は「いっしょに」。作ったのは二人。",1],["I made dinner for her.","彼女のために夕食を作った。","for は「〜のために」。作ったのは自分。",0],["I made her dinner.","彼女に夕食を作った。","for her と同じで、受け取る人が彼女。",0]]],
-    ["buy-for","妹の誕生日のあとで、何をしたか聞かれた。","妹にあげるために買った、と伝える。",[["I bought a bag for my sister.","妹のためにバッグを買った。","for は受け取る人。",1],["I bought my sister a bag.","妹にバッグを買った。","人を先に置く形。意味はほとんど同じ。",1],["I borrowed a bag from my sister.","妹からバッグを借りた。","from は「〜から」。物が来た元。",0]]],
-    ["give-hand","重い袋をいくつも持っている。","袋を運ぶのを手伝ってほしい、と頼む。",[["Could you give me a hand with these bags?","この袋、手伝ってくれる？","with の後ろは、手伝ってほしいこと。",1],["Could you help me carry these bags?","この袋を運ぶのを手伝ってくれる？","help 人 の後ろに、すること（carry）をそのまま置ける。",1],["Could you give me these bags?","この袋をもらえる？","give me 物 は「物をちょうだい」。",0]]],
+    ["buy-for","妹の誕生日のあとで、何をしたか聞かれた。","妹にあげるために買った、と伝える。",[["I bought a bag for my sister.","妹のためにバッグを買った。","for は受け取る人。",1],["I bought my sister a bag.","妹にバッグを買った。","人を先に置く形。意味はほとんど同じ。",1],["I bought a bag from my sister.","妹からバッグを買った。","from は「〜から」。妹が売った人になる。",0]]],
+    ["give-hand","重い袋をいくつも持っている。","袋を運ぶのを手伝ってほしい、と頼む。",[["Could you give me a hand with these bags?","この袋、手伝ってくれる？","with の後ろは、手伝ってほしいこと。",1],["Could you help me carry these bags?","この袋を運ぶのを手伝ってくれる？","help 人 の後ろに、すること（carry）をそのまま置ける。",1],["Could you hold these bags for a second?","この袋、ちょっと持っていてくれる？","hold は「持ったままでいる」。運ぶ手伝いではなく、少しの間だけ持っていてもらうとき。",0]]],
     ["send","「あのファイル、だれに送った？」と聞かれた。","彼あてに送った、と伝える。",[["I sent it to him.","彼に送った。","to は届く先。",1],["I sent it for him.","彼のかわりに（彼のために）送った。","for だと、届く先ではなく「だれのためか」。",0],["I got it from him.","彼からもらった。","from は出どころ。向きが反対。",0]]],
     ["tell","友人の旅行の話を、もう聞いている。","旅行がどうだったか聞いた、と伝える。",[["She told me about the trip.","彼女が旅行のことを話してくれた。","about は話題。",1],["She told me to take a trip.","彼女に、旅行をするように言われた。","tell 人 to do は「〜するように言う」。",0],["She told me during the trip.","旅行の間に、彼女が話してくれた。","during は「いつ」。話の中身ではない。",0]]],
     ["say","約束に遅れて、友人を待たせてしまった。","彼に謝った、と伝える。",[["I said sorry to him.","彼にごめんと言った。","say の相手は to で足す。",1],["I told him I was sorry.","彼に、悪かったと伝えた。","tell は、すぐ後ろに相手を置く。",1],["I felt sorry for him.","彼を気の毒に思った。","feel sorry for は、謝るのではなく「かわいそうに思う」。",0]]],
     ["ask","仕事が終わらず、同僚に声をかけた。","手伝ってほしいと頼んだ、と伝える。",[["I asked her for help.","彼女に助けを求めた。","ask 人 for 物 は「〜を求める」。",1],["I asked her to help me.","彼女に、手伝ってくれるよう頼んだ。","ask 人 to do は「〜するよう頼む」。",1],["I asked her if she needed help.","彼女に、手伝いがいるか聞いた。","if は「〜かどうか」。手伝うのは自分のほう。",0]]],
     ["show","旅行のあとで、両親に会った。","写真を両親に見せた、と伝える。",[["I showed the photos to them.","写真を両親に見せた。","to は見せる相手。",1],["I showed them the photos.","両親に写真を見せた。","相手を先に置く形。意味はほとんど同じ。",1],["I showed her some photos of them.","彼女に、両親の写真を見せた。","of them は「両親が写っている」。見せた相手は her。",0]]],
     ["bring","友人の家に行く前に、その友人と電話している。","ケーキを持っていく、と伝える。",[["I'll bring some cake to your place.","君の家にケーキを持っていくね。","相手のいる所へ行くので bring。日本語は「持っていく」でも take ではない。",1],["I'll bring some cake.","ケーキを持っていくね。","行き先が分かっていれば、to your place は言わなくていい。",1],["I'll take some cake home.","ケーキを家に持って帰るね。","take 〜 home は「持って帰る」。",0]]],
-    ["pick-up","友人が、大きな荷物を持って駅に着く。","車で迎えに行く、と伝える。",[["I'll pick you up at the station.","駅に迎えに行くね。","pick 人 up は、迎えに行って乗せること。at は待ち合わせの場所。",1],["I'll drop you off at the station.","駅で降ろすね。","drop off は、送って降ろすこと。向きが反対。",0],["I'll meet you at the station.","駅で会おう。","会うことだけ。車で迎えに行くとは限らない。",0]]],
-    ["care","友人が旅行に行く間、猫を預かる。","猫の世話をする、と伝える。",[["I'll take care of your cat.","猫の世話をするよ。","take care of は、世話を引き受けること。of の後ろが世話をする相手。",1],["I'll look after your cat.","猫のめんどうを見るよ。","look after も自然。どちらでもよい。",1],["I'll be careful with your cat.","猫をそっと扱うよ。","be careful with は「気をつけて扱う」。世話をするとは限らない。",0]]]
+    ["pick-up","友人が、大きな荷物を持って駅に着く。","車で迎えに行く、と伝える。",[["I'll pick you up at the station.","駅に迎えに行くね。","pick 人 up は、迎えに行って乗せること。at は待ち合わせの場所。",1],["I'll come and get you at the station.","駅まで迎えに行くね。","come and get 人 も「迎えに行く」。くだけた言い方で、よく使う。",1],["I'll meet you at the station.","駅で会おう。","「駅で会う」こと。迎えに行って車に乗せる、とまでは言っていない。",0]]],
+    ["care","友人が旅行に行く間、猫を預かる。","猫の世話をする、と伝える。",[["I'll take care of your cat.","猫の世話をするよ。","take care of は、世話を引き受けること。of の後ろが世話をする相手。",1],["I'll look after your cat.","猫のめんどうを見るよ。","look after も自然。どちらでもよい。",1],["I'll be careful with your cat.","猫をそっと扱うよ。","be careful with は「気をつけて扱う」。世話をするとは限らない。",0]]],
+    // R-09（v197-p29）：どちらも自然な場面と、日本語からは区別しにくい言い方
+    ["send","駅へ向かう友人に、着いたら文字で連絡がほしい。","着いたらメッセージがほしい、と伝える。",[["Send me a message when you get there.","着いたらメッセージを送ってね。","send 人 a message は、アプリでもメールでも使える広い言い方。",1],["Text me when you get there.","着いたらメッセージしてね。","text 人 も自然。短くて、会話でよく使う。",1],["Call me when you get there.","着いたら電話してね。","call は電話。文字の連絡ではなくなる。",0]]],
+    ["tell","来週会えるか聞いたら、「仕事の予定がまだ分からない」と言われた。","分かったら連絡してほしい、と伝える。",[["Let me know when you find out.","分かったら知らせてね。","let me know は「知らせて」。予定や返事を待つときに、よく使う。",1],["Tell me when you find out.","分かったら教えてね。","tell me も自然。この場面では、意味の差はほとんどない。",1],["Tell me about it.","くわしく聞かせて。","tell me about は「〜のことを話して」。言い方によっては「ほんと、そうだよね」という相づちにもなる。",0]]],
+    ["ask","週末に留守にする。隣の人に、荷物の受け取りを頼みたい。","まず、お願いがあると切り出す。",[["Can I ask you a favor?","お願いしてもいい？","ask 人 a favor。for を入れた ask you for a favor も自然。",1],["Could you do me a favor?","お願いを聞いてもらえる？","do 人 a favor は「人のために一つしてあげる」。me が助けてもらう人。",1],["Can I do you a favor?","何かしてあげようか？","してあげるのが I、助けてもらうのが you。頼むのではなく、申し出になる。",0]]],
+    ["care","職場で、お客さんから問い合わせが来た。手が空いているのは自分。","自分が対応する、と伝える。",[["I'll take care of it.","私がやっておくよ。","take care of は「引き受けて済ませる」。頼まれごとにも、問題にも使える。",1],["I'll deal with it.","私が対応するよ。","deal with も自然。問題や面倒なことに向き合う感じになることがある。",1],["I'll think about it.","考えておくね。","think about は「考える」。対応するとは、まだ言っていない。",0]]]
   ];
   // 前置詞の基本イメージ：[語, イメージ, 例, 気をつけること]。代表的なイメージで、全部の使い方を説明する決まりではない
   const PREPS = [
@@ -384,7 +389,7 @@
     ["make-person-37",["My sister","made me some cocoa","when I got home","from work."],[[2,3,0,1]]],
     ["buy-for-31",["You should","buy a ticket","before","they sell out."],[[2,3,0,1]]],
     ["buy-for-42",["Let's buy","a drink","before the movie","starts."],[[2,3,0,1]]],
-    ["buy-for-48",["I brought a bottle","because","buying drinks every day","is expensive."],[[1,2,3,0]]],
+    ["buy-for-48",["I brought a water bottle","because","buying drinks every day","is expensive."],[[1,2,3,0]]],
     ["give-hand-39",["I can help you","with your homework","if","it's Japanese."],[[2,3,0,1]]],
     ["give-hand-43",["Can you help her","with her homework","while","I make dinner?"],[[2,3,0,1]]],
     ["give-hand-45",["If you have time tonight,","could you","help me","with my English homework?"],[[1,2,3,0]]],
@@ -413,7 +418,7 @@
   const ORDERS_NEW = [
     ["show","困っているが、急ぎではない。相手の都合に合わせたい。","時間があるときに、どれを押せばいいか見せてくれる？",["Can you show me","what to press","when","you have a minute?"],[[2,3,0,1]]],
     ["show","おいしかった料理の話。作り方を教えてもらった。","彼女が作り方を見せてくれたから、今週末にやってみるよ。",["She showed me","how to make it,","so I'll try it","this weekend."],[]],
-    ["show","初めての街を、相手が一人で歩く。迷うのが心配。","道に迷ったら、地図で今いる場所を見せてあげるよ。",["If you get lost,","I'll show you","where we are","on the map."],[[1,2,3,0]]],
+    ["show","初めての街を、二人で歩いている。相手が、今いる場所を気にしている。","場所が分からなくなったら、地図で今いる所を見せるよ。",["If you get confused,","I'll show you","where we are","on the map."],[[1,2,3,0]]],
     ["say","遅れてきた友人のことを話す。","彼は、なぜ遅れたかは言わなかったけど、ごめんとは言っていた。",["He didn't say","why he was late,","but he said","he was sorry."],[]]
   ];
   const push = (t, q) => { q.slot = t.examples.length; q.target = t.id; q.id = t.id + '-' + q.slot; q.added = true; t.examples.push(q); D.addAnswerRef(q.en, t.id + ':example:' + q.slot); return q.slot; };

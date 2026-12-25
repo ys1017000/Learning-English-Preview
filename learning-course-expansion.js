@@ -23,8 +23,8 @@ const bank={
  ['仕事の休憩中','飲み物を自分で用意するつもりだと話す。',["I'm going to make some tea.","紅茶を淹れるつもり。","make は用意する。"],["I'm going to get some tea.","紅茶を手に入れてくるつもり。","get は入手。作るかは不明。"],["I'm going to have some tea.","紅茶を飲むつもり。","have は飲むこと。"]]
  ]},
 'make-person':{
- recall:[['友達の来訪','君に昼食を作っておいたよ。','I made you lunch.','made you lunch'],['家族の朝','弟にお弁当を作るんだ。','I make my brother a packed lunch.','make my brother a packed lunch']],
- listen:[['家族の会話','Dad made us sandwiches.','父が私たちにサンドイッチを作った。','私たちが父にサンドイッチを作った。','父が私たちとサンドイッチを作った。','Dad が作り手、us が受け手。'],['友人を招く','I can make you a snack.','君に軽食を作ってあげられるよ。','君は私に軽食を作れるよ。','君と一緒に軽食を作れるよ。','I と you の役割。']],
+ recall:[['友達の来訪','君に昼食を作っておいたよ。','I made you lunch.','made you lunch'],['家族の朝','毎朝、弟にお弁当を作るんだ。','I make my brother lunch every morning.','make my brother lunch']],
+ listen:[['家族の会話','Dad made us sandwiches.','父が私たちにサンドイッチを作った。','私たちが父にサンドイッチを作った。','父が私たちとサンドイッチを作った。','Dad が作り手、us が受け手。'],['友人を招く','I can make you a snack.','君に何か軽いものを作ってあげられるよ。','君は私に軽食を作れるよ。','君と一緒に軽食を作れるよ。','I と you の役割。']],
  fast:[['帰宅した相手','何か温かいものを作ってあげようか？','Shall I make you something warm?'],['家族','姉が私にケーキを作ってくれた。','My sister made me a cake.']],
  react:[['寒い日に来客','I’m freezing! Is there anything hot to drink?','寒くて凍えそう！何か温かい飲み物はある？','I can make you some hot chocolate.','ココアを作ってあげられるよ。']],
  transfer:[['友人が疲れて訪ねてきた','相手のために簡単な食事を作ると申し出て、無理に食べなくていいと伝える。','I can make you a bowl of rice. You don’t have to eat it right away.','ご飯を用意できるよ。すぐに食べなくても大丈夫。','受け手への申し出と配慮。'],['来客前の相談','友人のために飲み物を作ったことと、どこに置いたかを説明する。','I made you a cup of cocoa. It’s on the kitchen table.','君にココアを淹れたよ。台所のテーブルにあるよ。','誰のためか、場所が伝わるか。']],
@@ -37,7 +37,7 @@ const bank={
  recall:[['旅の準備','友達に切符を買ってあげた。','I bought a ticket for my friend.','for my friend'],['お祝い','母に何か特別なものを買いたい。','I want to buy something special for Mom.','for Mom']],
  listen:[['買い物の話','He bought a book for his son.','彼は息子に本を買った。','息子が彼に本を買った。','彼は息子と本を買った。','for his son は受け手。'],['休憩','I bought lunch for everyone.','みんなの分の昼食を買った。','みんなと昼食を買った。','みんなから昼食を買った。','for / with / from の受け手・同行者・相手。']],
  fast:[['友達の誕生日','彼女に花を買わない？','Why don’t we buy some flowers for her?'],['映画館','私の分のチケットは買ってくれた？','Did you buy a ticket for me?']],
- react:[['友人と買い物','My brother loves puzzles, but I don’t know what to get him.','弟はパズルが好きだけど、何を買ってあげようか。','You could buy a puzzle book for him.','パズルの本を買ってあげてもいいね。']],
+ react:[['友人と買い物','My brother loves puzzles, but I don’t know what to get him.','弟はパズルが好きだけど、何をあげたらいいか分からないんだ。','You could buy a puzzle book for him.','パズルの本を買ってあげてもいいね。']],
  transfer:[['プレゼント選び','誰へのプレゼントかと、相手が喜びそうな理由を伝える。','I’m going to buy a scarf for my aunt. She loves bright colors.','おばにスカーフを買うつもり。明るい色が大好きなんだ。','受け手と好みの理由。'],['イベントの申し込み','友人の分もチケットを買ったと知らせ、お金は後でいいと伝える。','I bought an extra ticket for you. You can pay me back later.','君の分もチケットを買ったよ。お金は後でいいよ。','受け手、追加の安心材料。']],
  check:[['旅行先','祖母にマグカップを買った。','I bought a mug for my grandma.']],
  contrast:[
@@ -56,7 +56,7 @@ const bank={
  ['友人が荷物を運んでいる','自分から手助けを申し出る。',['Let me give you a hand.','手を貸すよ。','こちらから手伝う。'],['Let me know if you need a hand.','手が必要なら教えて。','必要になったら知らせてという申し出。'],['Give me a hand, please.','手を貸して。','自分への手助けの依頼。']]
  ]},
 'send':{
- recall:[['予約','確認書をこちらに送ってくれる？','Can you send me the confirmation?','send me the confirmation'],['仕事','彼に新しい予定を送ったよ。','I sent him the new schedule.','sent him the new schedule']],
+ recall:[['予約','予約の確認書を送ってくれる？','Can you send me the confirmation?','send me the confirmation'],['仕事','彼に新しい予定を送ったよ。','I sent him the new schedule.','sent him the new schedule']],
  listen:[['会議後','She sent us the notes yesterday.','昨日、彼女が私たちにメモを送った。','昨日、私たちが彼女にメモを送った。','彼女が今日メモを送る。','She が送り手、us が受け手、yesterday。'],['待ち合わせ','Could you send the address to me?','私に住所を送ってくれる？','私が君に住所を送ろうか？','住所を教えてあげようか？','Could you と to me。']],
  fast:[['明日の計画','後でその写真を送るね。','I’ll send you the photo later.'],['情報共有','もう彼らに招待状を送った？','Have you sent them the invitations yet?']],
  react:[['旅行を予約した友人','I can’t find the booking details. Do you have them?','予約の詳細が見つからない。持ってる？','Yes, I’ll send you the confirmation now.','うん、今確認書を送るね。']],
@@ -78,15 +78,15 @@ const bank={
  ['友人が理由を聞く','遅れた事情を詳しく知りたい。',['Can you tell me why you were late?','遅れた理由を教えてくれる？','tell 人＋情報。'],['Can you tell me to be on time?','時間を守るよう私に言ってくれる？','tell 人 to は指示。'],['Can you ask me why I was late?','私が遅れた理由を質問してくれる？','自分への質問を依頼。']]
  ]},
 'say':{
- recall:[['知人と別れる','おやすみって言って。','Please say goodnight.','say goodnight'],['会話の振り返り','何かおかしいこと言った？','Did I say anything weird?','say anything weird']],
+ recall:[['知人と別れる','みんなにおやすみって言って。','Say goodnight to everyone.','Say goodnight'],['会話の振り返り','何かおかしいこと言った？','Did I say anything weird?','say anything weird']],
  listen:[['会議の後','She said something about the budget.','彼女は予算について何か言った。','彼女が予算を尋ねた。','彼女が予算について何も言わなかった。','something about と anything / nothing。'],['会話','He didn’t say that to me.','彼はそのことを私には言わなかった。','私はそのことを彼には言わなかった。','彼は私にそう言った。','didn’t、to me に注意。']],
- fast:[['伝言','彼らによろしく伝えてね。','Say hi to them for me.'],['意見交換','私はそういう意味で言ったんじゃない。','That’s not what I meant to say.']],
+ fast:[['伝言','彼らによろしく伝えてね。','Say hi to them for me.'],['意見交換','そういうことが言いたかったんじゃないんだ。','That’s not what I was trying to say.']],
  react:[['友人が聞き落とした','What did the cashier say?','店員は何て言ってた？','She said we can pay at the counter.','カウンターで払えるって言ってた。']],
  transfer:[['会話で誤解された','言ったことが誤解されたと感じ、伝えたかったことを説明する。','I said it was difficult, not impossible. I meant we might need more time.','難しいと言ったんだ。無理という意味じゃない。もっと時間がいるかもってこと。','言った言葉と意図を区別。'],['友人の報告を聞く','相手が言った言葉を引用し、自分がどう感じたかを話す。','She said, “Take your time.” That made me feel better.','彼女は「ゆっくりでいいよ」と言った。それで気が楽になった。','引用と自分の感想。']],
  check:[['聞き違い','彼は何と言った？','What did he say?']],
  contrast:[
- ['友だちに「彼、何て答えたの？」と聞かれた。','彼の言葉を、そのまま引用して伝える。',['He said, “No problem.”','彼は「問題ないよ」と言った。','say で直接引用。'],['He told me it wasn’t a problem.','彼は私に問題ないと伝えた。','内容と聞き手に焦点。'],['He asked if there was a problem.','問題があるか聞いた。','質問を表す。']],
- ['相手がぽつりと言った一言が、よく聞き取れなかった。','口にした言葉そのものを確かめる。',['What exactly did you say?','具体的に何と言ったの？','発した言葉を確認。'],['What exactly did you mean?','具体的にどういう意味だったの？','意図を確認。'],['What exactly did you tell him?','彼に具体的に何を伝えたの？','特定の聞き手への情報を確認。']]
+ ['友だちに「彼、何て答えたの？」と聞かれた。','問題ないという彼の返事を伝える。',['He said, “No problem.”','彼は「問題ないよ」と言った。','say は、言った言葉をそのまま伝えられる。',true],['He told me it wasn’t a problem.','彼は、問題ないと言っていたよ。','tell 人 で、中身を伝える。この場面ではどちらも自然。',true],['He asked if there was a problem.','彼は、問題があるか聞いた。','ask if は「〜かどうか聞く」。返事ではなく質問になる。',false]],
+ ['相手がぽつりと言った一言が、よく聞き取れなかった。','聞き取れなかった言葉を、もう一度言ってもらう。',['Sorry, what did you say?','ごめん、何て言ったの？','say は口にした言葉。Sorry を付けると、やわらかく聞き返せる。',true],['Sorry, could you say that again?','ごめん、もう一度言ってくれる？','もう一度言ってほしいと頼む形。これも自然。',true],['Sorry, what do you mean?','ごめん、どういう意味？','mean は意味や意図。言葉は聞こえたが、意味が分からないとき。',false]]
  ]},
 'ask':{
  recall:[['友人との会話','彼女に新しい仕事のことを聞いた。','I asked her about her new job.','asked her about'],['学校','先生に試験のことを聞こう。','Let’s ask the teacher about the exam.','ask the teacher about']],
@@ -97,10 +97,10 @@ const bank={
  check:[['習い事の話','彼にレッスンについて聞いてみるよ。','I’ll ask him about the lessons.']],
  contrast:[
  ['友人のおすすめを知りたい','おすすめの店の情報を尋ねる。',['I asked her about the restaurant.','彼女にその店のことを聞いた。','about は話題・情報。'],['I asked her for a table.','彼女に席を用意してほしいと頼んだ。','for は求めるもの。'],['I asked her to book a table.','彼女に席の予約を頼んだ。','to do は行動を頼む。']],
- ['仕事のことで迷って、くわしい彼に相談した。','アドバイスを求めたと伝える。',['I asked him for some advice.','彼に助言を求めた。','for はほしいもの。'],['I asked him about the advice.','彼にその助言について聞いた。','すでにある助言のことを質問。'],['I asked him to take my advice.','私の助言を聞くよう彼に頼んだ。','相手への行動依頼。']]
+ ['仕事のことで迷って、くわしい彼に相談した。','アドバイスを求めたと伝える。',['I asked him for some advice.','彼に助言を求めた。','ask 人 for は「〜を求める」。advice に s は付けない。',true],['I asked him what I should do.','どうすればいいか、彼に聞いた。','ask 人 what 〜 で、相談の中身を言う形。これも自然。',true],['I asked him about his job.','彼に、彼の仕事のことを聞いた。','ask 人 about は話題。助言がほしいとは伝わらない。',false]]
  ]},
 'show':{
- recall:[['スマホ','その写真を見せてくれる？','Could you show me that picture?','show me'],['道案内','彼に駅への行き方を見せた。','I showed him how to get to the station.','showed him how']],
+ recall:[['スマホ','その写真を見せてくれる？','Could you show me that picture?','show me'],['道案内','彼に、地図で駅への行き方を教えた。','I showed him how to get to the station.','showed him how']],
  listen:[['職場','He showed her the results.','彼は彼女に結果を見せた。','彼女は彼に結果を見せた。','彼は彼女と結果を見た。','show は視覚的に示す。'],['料理','Could you show me how to chop this?','これの切り方を見せてくれる？','これの切り方を私が見せようか？','これを切ってくれる？','show me how はやり方の提示。']],
  fast:[['新しい趣味','今度、ギターの弾き方を見せるよ。','I’ll show you how to play the guitar sometime.'],['友人宅','彼らに庭を見せた。','We showed them the garden.']],
  react:[['駅の券売機','I’m not sure which button to press.','どのボタンを押せばいいか分からない。','I’ll show you which one to press.','どれを押すか見せるよ。']],
@@ -130,10 +130,10 @@ const bank={
  check:[['休日','駅に着いたら迎えに行くね。','I’ll pick you up when you get to the station.']],
  contrast:[
  ['友人が荷物を持って到着','車で迎えて一緒に移動すると明示する。',['I can pick you up outside the hotel.','ホテルの外まで迎えに行けるよ。','迎えて移動する。'],['I can meet you outside the hotel.','ホテルの外で会えるよ。','会うこと、移動は不明。'],['I can drop you off outside the hotel.','ホテルの外まで送れるよ。','送り届ける。']],
- ['家族を、駅まで車で送っているところ。','送って、そこで降ろすと伝える。',["I'll drop you off at the entrance.","入口で降ろすね。","drop off は送り届ける。"],["I'll pick you up at the entrance.","入口まで迎えに行くね。","pick up は迎える。"],["I'll wait for you at the entrance.","入口で待っているね。","移動ではなく待つ。"]]
+ ['家族を、駅まで車で送っているところ。','送って、そこで降ろすと伝える。',["I'll drop you off at the entrance.","入口で降ろすね。","drop 人 off は、送って降ろすこと。",true],["I'll let you out at the entrance.","入口で降ろすね。","let 人 out は「（車から）降ろす」。これも自然。",true],["I'll pick you up at the entrance.","入口まで迎えに行くね。","pick 人 up は迎えに行くこと。あとで迎えに来る約束になる。",false]]
  ]},
 'care':{
- recall:[['ペットの世話','旅行中は犬の世話をしてくれる？','Could you take care of the dog while I’m away?','take care of'],['仕事','その予約なら自分が対応した。','I took care of the reservation.','took care of']],
+ recall:[['ペットの世話','旅行中は犬の世話をしてくれる？','Could you take care of the dog while I’m away?','take care of'],['仕事','その予約なら、もうしておいたよ。','I took care of the reservation.','took care of']],
  listen:[['職場','I’ll take care of the emails.','メールの対応は私がするよ。','メールについて調べるよ。','メールの対応を君に頼むよ。','take care of は引き受ける。'],['家族','He took care of the kids all day.','彼は一日中子どもたちの世話をした。','彼は一日中子どもたちを心配した。','子どもたちが一日中彼の世話をした。','took care of と all day。']],
  fast:[['会議の準備','会場の手配は誰が担当する？','Who’s going to take care of the venue?'],['旅行','友達が犬の世話をしてくれる。','A friend will take care of my dog.']],
  react:[['食事の会計','Should we split the bill?','割り勘にしようか？','I’ll take care of the bill this time.','今回は私が払うよ。']],
@@ -299,8 +299,8 @@ compare('make-food',1,'休憩中。茶葉とお湯があり、自分で紅茶を
  ["I'll brew some tea.",'紅茶を淹れるね。','brew は抽出する行為を具体的に表す。',true],
  ["I'll get some tea.",'紅茶を用意してくるね。','get は調達する意味で、淹れることは明示しない。',false]]);
 compare('make-person',1,'友だちが、テーブルのケーキを見て「これ、どうしたの？」と聞いた。','ケーキを it で言い、相手のために作ったと伝える。',[
- ["I made it for you.",'あなたのために作ったんだ。','物が it のときは make it for 人。受け手は後ろに置く。',true],
- ["I made you it.",'（この語順はふつう使わない）','make 人 物 の形は、物が it だと不自然。it を先に言う。',false],
+ ["I made it for you.",'あなたのために作ったんだ。','物が it のときは make it for 人 が基本。受け手は後ろに置く。',true],
+ ["I made you it.",'（この語順はふつう使わない）','物が it のとき、make 人 物 の形はふつう避ける。it を先に言う。',false],
  ["I made it with you.",'あなたと一緒に作った。','with は一緒に作った人。だれのためかは伝わらない。',false]]);
 compare('buy-for',0,'友達に贈るため、自分でスカーフを買った。','彼女への贈り物として買ったことを伝える。',[
  ['I bought a scarf for her.','彼女にスカーフを買った。','for は誰のためか。',true],
@@ -330,10 +330,10 @@ compare('tell',0,'締切が変わったので、同僚に忘れず新日時を�
  ['I told her about the new deadline.','新しい締切のことを彼女に伝えた。','tell は情報を伝達する。',true],
  ['I let her know about the new deadline.','新しい締切のことを彼女に知らせた。','let 人 know は相手に知ってもらう、自然な通知表現。',true],
  ['I mentioned the new deadline to her.','彼女に新しい締切のことを話題に出した。','mention は言及。十分に伝えたかは明示しない。',false]]);
-compare('tell',1,'友人が遅れて到着した。責めずに理由を聞きたい。','遅れた理由を教えてほしいと尋ねる。',[
- ['Can you tell me why you were late?','遅れた理由を教えてくれる？','why 以下は間接疑問文で主語＋動詞。',true],
+compare('tell',1,'友人が、めずらしく大きく遅れて着いた。何があったのか知りたい。','遅れた理由を教えてほしいと尋ねる。',[
+ ['Can you tell me why you were late?','遅れた理由を教えてくれる？','why の後ろは「主語＋動詞」の順。言い方によっては責めて聞こえるので、心配なときは Did something happen? も自然。',true],
  ['Can you explain why you were late?','遅れた理由を説明してくれる？','explain は理由の説明を求める。口調によっては説明責任を求める感じにもなる。',true],
- ['Can you tell me when you left?','いつ出発したか教えてくれる？','when は時刻を聞く。遅れた理由とは別。',false]]);
+ ["Can you let me know if you'll be late?",'遅れそうなら知らせてくれる？','これから遅れるときの連絡を頼む言い方。もう遅れた理由は聞いていない。',false]]);
 compare('ask',0,'最近ある店に行った友人。料理や雰囲気を聞いた。予約は頼んでいない。','その店について情報を尋ねたと伝える。',[
  ['I asked her about the restaurant.','彼女にその店について聞いた。','about は質問の話題。',true],
  ['I asked her for a restaurant recommendation.','彼女におすすめの店を教えてもらうよう頼んだ。','for は求める情報・物。特定の店の感想とは異なる。',false],
@@ -372,6 +372,11 @@ const relatedTips={
  'collect 人':'collect 人 は特にイギリス英語で迎えに行くこと。pick 人 up も自然。',
  'give 人 a ride':'車などに乗せて移動する。pick 人 up は迎えに行くことまで表す。',
  'help 人 do':'help 人 (to) do は to の有無どちらも可能。help 人 with 物事も使える。',
+ 'brew tea':'brew は「お湯で抽出する」こと。ふだんは make some tea で十分。Shall I 〜? はイギリスでよく使う申し出で、Do you want me to 〜? も自然。',
+ 'bring anything':'Shall I 〜? はイギリスでよく使う。Should I bring anything? / Can I bring anything? も自然。',
+ 'bring 物（今いる所へ）':'今いる所へ持ってくるのを忘れた、なので bring。家を出るときの見方なら take も使う。',
+ 'tell 人 when':"when you're leaving は「いつ出るか」。Tell me when you leave. は「出るときに知らせて」の意味になりやすい。",
+ 'mean to say':"didn't mean to say は「言うつもりはなかった」。言いたいことがちがって伝わったときは、That's not what I meant.",
  'assist 人 with':'assist は help より改まった案内・業務などでよく使う。',
  'let 人 know if':'let 人 know は知らせる。if 以下は知らせる条件。if 以下が間接疑問なら「～かどうか」の意味にもなる。'
 };
@@ -397,17 +402,17 @@ const relatedBank={
  ['朝','コーヒーを淹れてくれる？','Could you make some coffee?','make coffee'],
  ['帰宅','夕食はまだ作っていない。',"I haven't made dinner yet.",'make dinner'],
  ['昼食','何か簡単なものを作ろう。',"Let's make something simple.",'make something simple'],
- ['料理','今日はスープを作るよ。',"I'm making soup today.",'make soup'],
+ ['料理','今日はスープを作っているんだ。',"I'm making soup today.",'make soup'],
  ['休日','彼はよく自分でパンを焼く。','He often makes his own bread.','make bread'],
  ['休憩','緑茶を淹れようか？','Shall I brew some green tea?','brew tea'],
  ['夕食','今日は誰が料理するの？',"Who's cooking dinner tonight?",'cook dinner'],
  ['朝食','朝はたいてい卵料理を作る。','I usually make eggs for breakfast.','make eggs']],
  'make-person':[
  ['家族','父にコーヒーを淹れた。','I made Dad some coffee.','make 人 coffee'],
- ['友人','君に何を作ろうか？','What shall I make you?','make 人 what'],
+ ['友人','君に何を作ろうか？','What can I make you?','make 人 what'],
  ['体調','彼女に温かい飲み物を作ろう。',"Let's make her a hot drink.",'make 人 a drink'],
  ['昼食','君のためにこれを作ったよ。','I made this for you.','make 物 for 人'],
- ['訪問','子どもたちに何か作ってあげられる？','Can you make the kids something?','make 人 something'],
+ ['訪問','子どもたちに、何か食べるものを作ってあげられる？','Can you make the kids something to eat?','make 人 something'],
  ['朝','今朝は彼に朝食を作らなかった。',"I didn't make him breakfast this morning.",'make 人 breakfast'],
  ['来客','友人にレモネードを作っている。',"I'm making my friend some lemonade.",'make 人 lemonade'],
  ['夕食','みんなの分のパスタを作るね。',"I'll make pasta for everyone.",'make 物 for 人']],
@@ -425,7 +430,7 @@ const relatedBank={
  ['料理','夕食の準備を手伝うよ。',"I'll help you with dinner.",'help 人 with'],
  ['準備','ちょっと手を貸してくれない？','Could you lend me a hand?','lend 人 a hand'],
  ['職場','彼女が設営を手伝ってくれた。','She helped me set things up.','help 人 do'],
- ['案内所','荷物についてお手伝いしましょうか？','May I assist you with your luggage?','assist 人 with'],
+ ['案内所','お荷物、お手伝いしましょうか？','May I assist you with your luggage?','assist 人 with'],
  ['片付け','手伝いが必要なら教えてね。','Let me know if I can help with anything.','let 人 know if','let-me-know'],
  ['会議','他に何か手伝えることはある？','Is there anything else I can help with?','help with'],
  ['家事','彼はいつも私に手を貸してくれる。','He always gives me a hand.','give 人 a hand']],
@@ -445,7 +450,7 @@ const relatedBank={
  'tell':[
  ['相談','何があったのか教えて。','Tell me what happened.','tell 人 what'],
  ['会話','どう感じているか教えてくれる？','Can you tell me how you feel?','tell 人 how'],
- ['約束','いつ出発するか教えて。','Tell me when you leave.','tell 人 when'],
+ ['約束','いつ出発するか教えて。',"Tell me when you're leaving.",'tell 人 when'],
  ['知らせ','予定が変わったら教えてね。','Let me know if your plans change.','let 人 know if','let-me-know'],
  ['仕事','どこに保存したか教えてくれる？','Could you tell me where you saved it?','tell 人 where'],
  ['友人','彼に待つよう伝えた。','I told him to wait.','tell 人 to'],
@@ -456,7 +461,7 @@ const relatedBank={
  ['会話','もう一度言ってくれる？','Could you say that again?','say that again'],
  ['会話','別の言い方をさせて。','Let me say it another way.','say it another way','let-me-x'],
  ['友人','彼女は私について何て言っていた？','What did she say about me?','say about'],
- ['相談','そんなつもりで言ったんじゃない。',"I didn't mean to say that.",'mean to say'],
+ ['相談','あんなことを言うつもりじゃなかったんだ。',"I didn't mean to say that.",'mean to say'],
  ['報告','彼女は遅れると言っていた。','She said she would be late.','say that 節'],
  ['会話','どういう意味か説明させて。','Let me explain what I mean.','explain what'],
  ['話し合い','君に何を言えばいいか分からない。',"I don't know what to say to you.",'what to say']],
@@ -485,7 +490,7 @@ const relatedBank={
  ['買い物','これを店に返品するつもり。',"I'm going to take this back to the store.",'take back'],
  ['電話','何か持っていこうか？','Shall I bring anything?','bring anything'],
  ['会社','明日、その書類を持ってきてもらえる？','Could you bring the document tomorrow?','bring a document'],
- ['外出','水を持っていくのを忘れた。','I forgot to take some water with me.','take 物 with 人'],
+ ['外出','水を持ってくるのを忘れた。','I forgot to bring some water.','bring 物（今いる所へ）'],
  ['台所','水を一杯持ってきてくれる？','Could you get me a glass of water?','get 人 a glass of water']],
  'pick-up':[
  ['買い物','帰りに牛乳を買ってきてくれる？','Can you pick up some milk on your way?','pick up on your way','pick-up-on-way'],
@@ -499,7 +504,7 @@ const relatedBank={
  'care':[
  ['家族','今日は犬の世話をするよ。',"I'll look after the dog today.",'look after'],
  ['職場','その問題は私が対応するよ。',"I'll deal with the problem.",'deal with'],
- ['予定','その手続きは対応できる？','Can you handle the paperwork?','handle paperwork'],
+ ['予定','書類の手続き、お願いできる？','Can you handle the paperwork?','handle paperwork'],
  ['家','洗濯はもう済ませたよ。',"I've taken care of the laundry.",'take care of'],
  ['友人','君がどう感じているかを大切に思ってる。','I care about how you feel.','care about how'],
  ['家族','母は祖父の世話をしている。','My mom is taking care of my grandpa.','take care of 人'],
@@ -547,7 +552,7 @@ const coreBank={
  'show':[
  ['how-to','show 人 how to do','やり方を見せる',[[16,'show me how to cut it'],[6,'showed him how to get to the station'],[9,'show you how to play the guitar']]],
  ['what-to','show 人 what to do','何をすればよいか見せる',[[19,'Show me what to do'],['仕事','最初に何をすればいいか見せてくれる？','Can you show me what to do first?','show me what to do'],['料理','彼女は何を入れればいいか見せてくれた。','She showed me what to add.','showed me what to add']]],
- ['where-to','show 人 where to do','どこで〜すればよいか見せる',[[17,'show you where to press'],['駅','どこで切符を買えばいいか見せてくれる？','Could you show me where to buy a ticket?','show me where to buy a ticket'],['仕事','彼がどこをクリックすればいいか見せてくれた。','He showed me where to click.','showed me where to click']]]],
+ ['where-to','show 人 where to do','どこで〜すればよいか見せる',[[17,'show you where to press'],['駅','どこで切符を買えばいいか教えてもらえますか？','Could you show me where to buy a ticket?','show me where to buy a ticket'],['仕事','彼がどこをクリックすればいいか見せてくれた。','He showed me where to click.','showed me where to click']]]],
  'bring':[
  ['document','bring a document','書類を持参する',[[21,'bring the document'],['会議','彼女は会議にその書類を持ってきた。','She brought the document to the meeting.','brought the document'],['出勤','明日は書類を持ってくるね。',"I'll bring the documents tomorrow.",'bring the documents']]],
  ['umbrella','take an umbrella','傘を持っていく',[[17,'Take an umbrella'],['外出','今朝、傘を持っていかなかった。',"I didn't take an umbrella this morning.",'take an umbrella'],['天気','念のため傘を持っていこう。',"Let's take an umbrella just in case.",'take an umbrella']]]],
@@ -602,13 +607,13 @@ const compoundBank={
    ['夕食の買い出し','buy 物 for 人 / pick 物 up','buy / pick','みんなのために飲み物を買うね。',"I'll buy some drinks for everyone.",'帰りにチーズも買ってくる。',"I'll pick up some cheese on the way home, too.",'pick upは途中で品物を入手することにも使える。']],
   extend:[
    ['友人がカフェの席を取ってくれた','buy 人 物 / because','buy / because','今度は僕が君にコーヒーをおごるよ。',"I'll buy you a coffee next time.",'今日、席を取ってくれたから。','You saved me a seat today.','buy you a coffeeはおごること。save 人 a seatは席を確保する。',"I'll buy you a coffee next time because you saved me a seat today."],
-   ['贈り物の相談','buy 物 for 人 / if','buy / if','彼女のために本を買うよ。',"I'll buy a book for her.",'まだ持っていなければ。',"She doesn't have it yet.",'ifの後は否定条件。yetは現時点までにまだ、の意味。',"I'll buy a book for her if she doesn't have it yet."]] },
+   ['贈り物の相談','buy 物 for 人 / if','buy / if','彼女のためにその本を買うよ。',"I'll buy that book for her.",'まだ持っていなければ。',"She doesn't have it yet.",'ifの後は否定条件。yetは現時点までにまだ、の意味。',"I'll buy that book for her if she doesn't have it yet."]] },
  'give-hand':{
   combine:[
    ['引っ越し当日の相談','give 人 a hand / carry','hand / carry','手を貸そうか？','Can I give you a hand?','この箱は僕が運ぶよ。',"I'll carry this box.",'Can I は自分がする申し出。Can you は相手に頼む表現。'],
    ['友人がレポートに困る','lend 人 a hand / look at','lend / look','手伝ってもらえる？','Could you lend me a hand?','この最初の段落を見てほしい。',"I'd like you to look at this first paragraph.",'lend me a hand / give me a hand / help me はどれも自然。look at は目を通すという依頼。']],
   extend:[
-   ['職場で助けを申し出る','give 人 a hand / if','hand / if','手伝うよ。',"I'll give you a hand.",'一人では終わらなさそうなら。',"You can't finish it on your own.",'on your ownは一人で。条件のcan’tは現時点での可能性。',"I'll give you a hand if you can't finish it on your own."],
+   ['職場で助けを申し出る','give 人 a hand / if','hand / if','手伝うよ。',"I'll give you a hand.",'一人では終わらなさそうなら。',"You can't finish it on your own.",'on your ownは一人で。ifの中は、これからのことでも現在形で言う。',"I'll give you a hand if you can't finish it on your own."],
    ['同僚との共同作業','give 人 a hand / so','hand / so','彼に手を貸した。','I gave him a hand.','だから早く終わった。','We finished early.','soは結果。becauseで理由を述べる場合とは情報の順番が異なる。','I gave him a hand, so we finished early.']]},
  'send':{
   combine:[
@@ -623,7 +628,7 @@ const compoundBank={
    ['友人への連絡','tell 人 about / let 人 know','tell / know','週末のことを聞かせてね。','Tell me about your weekend.','暇になったら知らせて。','Let me know when you have some time.','tell me aboutは内容の共有、let me knowは知らせてもらうこと。']],
   extend:[
    ['初めての共同作業','tell 人 how to / if','tell / if','やり方を説明するよ。',"I'll tell you how to do it.",'困ったら。','You get stuck.','tell how toは言葉で方法を伝える。実演するならshowも自然。',"I'll tell you how to do it if you get stuck."],
-   ['友人との意見交換','tell 人 how S V / because','tell / because','どう感じているか教えてほしい。','I want you to tell me how you feel.','君の気持ちを理解したいから。','I want to understand you.','how you feelは気持ちの内容。how do you feel?をそのまま埋め込まない。','I want you to tell me how you feel because I want to understand you.']]},
+   ['友人との意見交換','tell 人 how S V / because','tell / because','どう感じているか教えてほしい。','I want you to tell me how you feel.','君の気持ちを理解したいから。','I want to understand you.','how you feelは気持ちの内容。how do you feel?をそのまま埋め込まない。I want you to 〜 は強く聞こえることもあるので、やわらかくするなら I\'d like you to 〜。','I want you to tell me how you feel because I want to understand you.']]},
  'say':{
   combine:[
    ['意見が違う友人同士','say (that) + 文 / mean','say / mean','彼女は反対だと言っていた。','She said she disagreed.','どういう意味で言ったのか知りたい。','I want to know what she meant.','sayは発言内容が中心。meanは発言の意図を指す。'],
@@ -637,24 +642,24 @@ const compoundBank={
    ['授業中の相談','ask 人 if / ask 人 to do','ask / if / to','先生に、質問してもいいか聞いた。','I asked the teacher if I could ask a question.','もう一度説明してもらうように頼んだ。','I asked her to explain it again.','ask ifは〜かどうか尋ねる。ask 人 toは依頼。']],
   extend:[
    ['予定をすり合わせる','ask 人 about / because','ask / because','彼女に予定を聞くよ。',"I'll ask her about her schedule.",'会う時間を決めたいから。','I want to find a time to meet.','ask aboutは話題を尋ねる。find a time to meetは会える時間を見つける。',"I'll ask her about her schedule because I want to find a time to meet."],
-   ['難しい作業の相談','ask 人 for / if','ask / if','同僚に助けを求めよう。',"Let's ask our colleague for help.",'自分たちで解決できなければ。',"We can't solve this ourselves.",'ourselvesは自分たち自身で。if節で条件を付ける。',"Let's ask our colleague for help if we can't solve this ourselves."]] },
+   ['難しい作業の相談','ask 人 for / if','ask / if','同僚に助けを求めよう。',"Let's ask a colleague for help.",'自分たちで解決できなければ。',"We can't solve this ourselves.",'ourselvesは自分たち自身で。if節で条件を付ける。',"Let's ask a colleague for help if we can't solve this ourselves."]] },
  'show':{
   combine:[
    ['初めてスマホのアプリを使う',"show 人 how to / try 物 on one's own",'show / try','使い方を見せてくれる？','Can you show me how to use it?','あとで自分で試してみるよ。',"I'll try it on my own later.",'show how toは実演。try it on my ownは自分一人で試す。'],
    ['買い物で迷っている友人','show 人 which one / tell 人 why','show / tell','どれを選んだか見せて。','Show me which one you chose.','なぜ選んだかも教えて。','Tell me why you chose it, too.','which one you chose / why you chose it は疑問文の倒置をしない。']],
   extend:[
    ['料理を教える','show 人 how to / if','show / if','切り方を見せるよ。',"I'll show you how to chop it.",'その方が分かりやすければ。',"That's easier for you.",'showは実演や視覚的説明。easier for youは相手にとって容易という意味。',"I'll show you how to chop it if that's easier for you."],
-   ['職場で資料を探す','show 人 where to / so','show / so','ここで働き始めたばかりなんだ。',"I'm new here.",'ファイルがどこにあるか教えてくれる？','Can you show me where to find the file?','先に理由を言い、soで頼みごとにつなぐ。頼む文の後ろにbecauseを付けるより自然。',"I'm new here, so can you show me where to find the file?"]] },
+   ['職場で資料を探す','show 人 where to / so','show / so','ここに来たばかりなんだ。',"I'm new here.",'ファイルがどこにあるか教えてくれる？','Can you show me where to find the file?','先に理由を言い、soで頼みごとにつなぐ。頼む文の後ろにbecauseを付けるより自然。',"I'm new here, so can you show me where to find the file?"]] },
  'bring':{
   combine:[
    ['友人宅での夕食','bring 物 / take 物 home','bring / take','デザートを持っていくよ。',"I'll bring some dessert.",'残ったものは持ち帰っていい？','Can I take the leftovers home?','bringは相手や目的地へ持参。take homeは家へ持ち帰ること。'],
    ['ピクニックの準備','bring 人 物 / get 物','bring / get','みんなにコップを持っていくよ。',"I'll bring everyone some cups.",'飲み物は買ってきてくれる？','Can you get some drinks?','bringは運ぶ方向、getは入手することに焦点。']],
   extend:[
-   ['友人との外出','take 物 / if','take / if','ジャケットを持っていこう。',"Let's take our jackets.",'今夜寒くなるなら。',"It's going to get cold tonight.",'takeは出発地点から持っていく。ifの後は現在形で将来の条件を表せる。',"Let's take our jackets if it's going to get cold tonight."],
+   ['友人との外出','take 物 / if','take / if','ジャケットを持っていこう。',"Let's take our jackets.",'今夜寒くなるなら。',"It's going to get cold tonight.",'takeは出発地点から持っていく。ifの後は、これからのことでも it gets cold のような現在形がふつう。予報などで「寒くなりそう」と見込むときは it\'s going to get cold も自然。',"Let's take our jackets if it's going to get cold tonight."],
    ['友人の家で映画を見る','bring 物 / so','bring / so','スナックを持っていくね。',"I'll bring some snacks.",'君は何も用意しなくていいよ。',"You don't have to prepare anything.",'soは結果。don’t have toは不要であって禁止ではない。',"I'll bring some snacks, so you don't have to prepare anything."]] },
  'pick-up':{
   combine:[
-   ['映画館で待ち合わせ','pick 人 up / wait by','pick / wait','映画館の外で迎えに行くね。',"I'll pick you up outside the cinema.",'チケット売り場のそばで待ってて。','Wait by the ticket counter.','byはすぐそば、atは待ち合わせ地点、outsideは建物の外。wait for 人は待つ相手。'],
+   ['映画館で待ち合わせ','pick 人 up / wait by','pick / wait','映画館の外で迎えに行くね。',"I'll pick you up outside the cinema.",'チケット売り場のそばで待ってて。','Wait by the ticket counter.','byはすぐそば、atは待ち合わせ地点、outsideは建物の外。wait for 人は待つ相手。cinemaはイギリスなどの言い方で、アメリカではmovie theater。'],
    ['雨の日の送迎','pick 人 up / drop 人 off','pick / drop','会社まで迎えに行くよ。',"I'll pick you up from work.",'家の前で降ろすね。',"I'll drop you off in front of your house.",'pick upは迎える、drop offは送り届ける。代名詞はpick you upの位置。']],
   extend:[
    ['友人が帰りの交通手段に困る','pick 人 up / if','pick / if','駅まで迎えに行くよ。',"I'll pick you up at the station.",'バスに乗れなかったら。','You miss the bus.','miss the busは乗り遅れる。pick up atは迎える地点、fromは出発場所を示す。',"I'll pick you up at the station if you miss the bus."],
@@ -686,7 +691,7 @@ const joinedJa={
  'ask-29':'会う時間を決めたいから、彼女に予定を聞くよ。',
  'ask-30':'自分たちで解決できなければ、同僚に助けを求めよう。',
  'show-30':'そのほうが分かりやすければ、切り方を見せるよ。',
- 'show-31':'ここで働き始めたばかりなので、ファイルがどこにあるか教えてくれる？',
+ 'show-31':'ここに来たばかりだから、ファイルがどこにあるか教えてくれる？',
  'bring-30':'今夜寒くなるなら、上着を持っていこう。',
  'bring-31':'お菓子を持っていくから、何も用意しなくていいよ。',
  'pick-up-28':'バスに乗り遅れたら、駅まで迎えに行くよ。',

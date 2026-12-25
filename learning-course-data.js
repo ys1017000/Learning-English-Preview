@@ -11,8 +11,8 @@ const raw=[
 ['家での食事','昨日、スープを作ったよ。','I made soup yesterday.','What did you cook yesterday?','昨日は何を作ったの？'],
 ]],
 ['make-person','make 人 物','人に何かを作ってあげる','make 人 物 とすると、作ったものの受け手まで伝わる。for 人 を使う形も自然。',[
-['友人に朝食を出す','君にパンケーキを作ったよ。','I made you pancakes.','Those look good. Are they for me?','おいしそう。私の分？'],
-['同僚の休憩','あなたに紅茶を淹れたよ。','I made you some tea.','Did you make tea for everyone?','みんなの分の紅茶を淹れたの？'],
+['友人に朝食を出す','君にパンケーキを作ったよ。','I made you pancakes.','Something smells good.','いい匂いがするね。'],
+['同僚の休憩','あなたに紅茶を淹れたよ。','I made you some tea.','What’s this?','これは何？'],
 ['帰宅した家族','お母さんに夕食を作った。','I made Mom dinner.','What did you do for Mom today?','今日はお母さんに何をしてあげたの？'],
 ['体調がよくない友人','スープを作ってあげるね。',"I'll make you some soup.","I don't feel like eating much.",'あまり食べる気がしないな。'],
 ['友人の誕生日','友達にケーキを作った。','I made my friend a cake.','What did you do for your friend’s birthday?','友達の誕生日に何をしたの？'],
@@ -21,13 +21,13 @@ const raw=[
 ['旅行のお土産','妹にお土産を買った。','I bought a souvenir for my sister.','Did you get anything on your trip?','旅行先で何か買った？'],
 ['家でお祝い','父にプレゼントを買った。','I bought a gift for my dad.','What did you do for your dad’s birthday?','お父さんの誕生日に何をしたの？'],
 ['ライブの相談','君の分のチケットを買うよ。',"I'll buy a ticket for you.",'I haven’t booked my ticket yet.','まだチケットを取っていないんだ。'],
-['買い物帰り','隣人に花を買った。','I bought some flowers for my neighbor.','Who are those flowers for?','その花は誰のため？'],
+['買い物帰り','近所の人に花を買った。','I bought some flowers for my neighbor.','Who are those flowers for?','その花は誰のため？'],
 ['友人の引っ越し','友人にランプを買った。','I bought a lamp for my friend.','What did you get your friend for the new apartment?','友人の新居に何を買ったの？'],
 ]],
 ['give-hand','give 人 a hand','人を手伝う','give someone a hand は手助けをする口語表現。物を渡す give とは意味が違う。',[
 ['荷物を運ぶ友人','手伝おうか？','Can I give you a hand?','These boxes are really heavy.','この箱、すごく重いんだ。'],
 ['同僚が困っている','同僚を手伝った。','I gave my coworker a hand.','Why did you stay late at work?','どうして仕事で遅くまで残ったの？'],
-['料理の準備','ちょっと手を貸してくれる？','Could you give me a hand?','Do you need any help in the kitchen?','キッチンで何か手伝おうか？'],
+['料理の準備','ちょっと手を貸してくれる？','Could you give me a hand?','How’s dinner coming along?','夕食の準備はどう？'],
 ['イベント設営','あとで彼らを手伝うよ。',"I'll give them a hand later.",'Who’s going to help set up the chairs?','椅子を並べるのは誰が手伝う？'],
 ['新居の家具','家具を組み立てるのを手伝おうか？','Can I give you a hand with the furniture?','I still need to put the furniture together.','まだ家具を組み立てないといけないんだ。'],
 ]],
@@ -54,7 +54,7 @@ const raw=[
 ]],
 ['ask','ask 人 about 物事','人に〜について尋ねる','ask 人 about 物事。ask 人 for 物 は物や助けを求める。ask a question は質問する。',[
 ['旅行好きの友人','彼に旅行のことを聞いた。','I asked him about his trip.','What did you talk to him about?','彼と何について話したの？'],
-['職場','同僚に会議について聞いた。','I asked my coworker about the meeting.','How did you find out about the meeting?','会議についてどうやって知ったの？'],
+['職場','同僚に会議について聞いた。','I asked my coworker about the meeting.','Did you find out about the meeting?','会議のこと、分かった？'],
 ['お店','店員にその商品のことを聞いた。','I asked the clerk about the product.','Did you get any details about it?','詳しいことを聞けた？'],
 ['友人と計画','彼女に予定について聞くよ。',"I'll ask her about her plans.",'Do you know if she’s free?','彼女が空いているか知ってる？'],
 ['趣味の話','彼に新しいギターのことを聞いた。','I asked him about his new guitar.','What did you ask him?','彼に何を聞いたの？'],
@@ -76,7 +76,7 @@ const raw=[
 ['pick-up','pick 人 up','人を迎えに行く','pick up は迎えに行く・車などで拾う。代名詞は pick me up の順。物なら「受け取る」など別の意味も。',[
 ['駅で待ち合わせ','駅まで迎えに行くね。',"I'll pick you up at the station.",'Can you meet me when I get there?','着いたら会える？'],
 ['空港へ移動','空港で彼女を迎えた。','I picked her up at the airport.','How did she get to your house?','彼女はどうやって君の家に来たの？'],
-['仕事終わり','7時に迎えに来てくれる？','Could you pick me up at seven?','What time do you finish work?','何時に仕事が終わるの？'],
+['仕事終わり','7時に迎えに来てくれる？','Could you pick me up at seven?','How are you getting home tonight?','今夜はどうやって帰るの？'],
 ['友人と外出','彼を家の前で迎えに行くよ。',"I'll pick him up outside his house.",'How is he getting to the party?','彼はどうやってパーティーに来るの？'],
 ['家族の予定','学校へ子どもたちを迎えに行った。','I picked the kids up from school.','What did you do after work?','仕事の後は何をしたの？'],
 ]],
@@ -121,16 +121,16 @@ contrast.push(
 const elaborations=[
  [['It was pretty quick.','すぐできたよ。'],['I had some vegetables left over.','野菜が余っていたんだ。'],['Would you like some?','飲む？'],['We can eat them at the park.','公園で食べられるね。'],['It turned out really well.','とてもうまくできたよ。']],
  [['I hope you like them.','気に入ってくれるといいな。'],['You looked cold.','寒そうだったから。'],['She was busy all day.','母は一日中忙しかったから。'],['You can have it later if you want.','よかったら後で食べてね。'],['We shared it with everyone.','みんなで分けて食べたよ。']],
- [['She loves things from there.','妹はそこのものが好きなんだ。'],['I think he’ll like it.','気に入ってくれると思う。'],['We can go together.','一緒に行けるね。'],['It was her birthday.','彼女の誕生日だったんだ。'],['It should fit nicely in the living room.','リビングに合いそうだね。']],
+ [['She loves things from there.','妹はそこのものが好きなんだ。'],['He really liked it.','とても気に入ってくれたよ。'],['We can go together.','一緒に行けるね。'],['It was her birthday.','彼女の誕生日だったんだ。'],['It should fit nicely in the living room.','リビングに合うと思うよ。']],
  [['Let’s carry them together.','一緒に運ぼう。'],['There was a lot to do.','やることがたくさんあったんだ。'],['I still have to chop the onions.','まだ玉ねぎを切らなきゃ。'],['I’m free after lunch.','昼食後なら空いてるよ。'],['It looks like a two-person job.','二人でやったほうがよさそうだね。']],
  [['Let me know if it doesn’t open.','開けなかったら教えてね。'],['She needed it for the meeting.','彼女は会議で必要だったんだ。'],['They really enjoyed seeing them.','みんな写真を見て喜んでくれた。'],['It’s near the station.','駅の近くだよ。'],['He should have it now.','もう届いているはずだよ。']],
  [['He said it worked for him.','その時間で大丈夫だと言っていた。'],['I didn’t want to hide anything.','何も隠したくなかったんだ。'],['We’re looking for a solution now.','今、解決策を探しているよ。'],['It’s a long story.','長い話なんだ。'],['They seemed excited for me.','両親は楽しみにしてくれているみたい。']],
  [['We’ll see each other next week.','来週また会うよ。'],['He was really helpful.','とても助かったから。'],['He seemed nice.','感じがよさそうだった。'],['I hope I didn’t upset anyone.','誰かを嫌な気持ちにさせていないといいな。'],['I’m not sure why.','理由はよく分からない。']],
- [['He had a great time.','とても楽しかったそうだよ。'],['I wanted to know the time.','時間が知りたかったんだ。'],['I was thinking of buying it.','買おうかと思っていたんだ。'],['I’d like to arrange something soon.','近いうちに予定を決めたいな。'],['It looks really nice.','すごく良さそうだよ。']],
+ [['He had a great time.','とても楽しかったそうだよ。'],['It starts at ten.','十時からだって。'],['I was thinking of buying it.','買おうかと思っていたんだ。'],['I’d like to arrange something soon.','近いうちに予定を決めたいな。'],['It looks really nice.','すごく良さそうだよ。']],
  [['It was such a beautiful place.','本当にきれいな場所だった。'],['He really liked it.','彼はとても気に入ったよ。'],['We discussed a few changes.','いくつか変更について話した。'],['It’s easier than it looks.','見た目より簡単だよ。'],['I think it helped.','役に立ったと思う。']],
  [['Would you like it cold?','冷たいのがいい？'],['Feel free to take one.','よかったら一つ取ってね。'],['We’re ready to order.','注文できるよ。'],['We can share it.','一緒に使えるね。'],['He’s feeling a little better now.','今は少し良くなったよ。']],
  [['Text me when you arrive.','着いたら連絡してね。'],['Her flight was on time.','彼女の便は定刻通りだった。'],['I’ll wait outside.','外で待ってるよ。'],['Then we’ll head to the party together.','それから一緒にパーティーに向かうよ。'],['We went home together.','その後一緒に帰ったよ。']],
- [['Have a great trip!','旅行を楽しんできてね！'],['I’ll let you know when it’s sorted out.','解決したら知らせるよ。'],['She needed some help around the house.','家のことで少し手助けが必要だったんだ。'],['I’ll confirm the time with everyone.','みんなに時間を確認するね。'],['They know how often to water them.','水やりの頻度を知ってくれているよ。']]
+ [['Have a great trip!','旅行を楽しんできてね！'],['I’ll let you know when it’s sorted out.','解決したら知らせるよ。'],['She needed some help around the house.','家のことで少し手助けが必要だったんだ。'],['I’ll confirm the time with everyone.','みんなに時間を確認するね。'],['They know how often to water them.','どのくらい水をやればいいか、知っているよ。']]
 ];
 const targets=raw.map(([id,en,ja,note,rows],i)=>({id,en,ja,note,examples:rows.map(([scene,ja,en,audio,audioJa],slot)=>({id:id+'-'+slot,target:id,slot,scene,ja,en,audio,audioJa,more:elaborations[i][slot][0],moreJa:elaborations[i][slot][1]}))}));
 const byId=id=>targets.find(t=>t.id===id);
