@@ -259,5 +259,38 @@
       free: { q: 'What makes you feel comfortable with someone?', ja: '一緒にいて安心できるのは、どんな人？', sample: "I feel comfortable with someone who listens to me. I like to take things slow, so I'm glad when they don't rush me. How about you?", sja: '話を聞いてくれる人といると、安心する。ゆっくり進めたいほうだから、急かされないとうれしい。あなたは？' }
     }
   ];
-  w.DEEP_DATA = { PARTS, LESSONS };
+  // 近い言い方（どちらでも伝わる）と、問題で先に見せる「使う語」。日本語だけでは1つに決まらない部品に付ける
+  const NEAR = {
+    'i-want-to': ["I'd like to", 'want'],
+    'i-get': ['I understand', 'get'],
+    'i-can-see-why': ['I understand why', 'see'],
+    'i-feel-the-same-way': ['Me, too', 'feel'],
+    'its-not-just-you': ["You're not alone", 'just'],
+    'you-dont-have-to': ["You don't need to", 'have'],
+    'do-everything': ['do it all', 'everything'],
+    'by-yourself': ['on your own / alone', 'by'],
+    'let-people-down': ['disappoint people', 'let'],
+    'i-see-your-point': ['I get your point', 'see'],
+    'a-little-differently': ['a bit differently', 'little'],
+    'what-i-mean-is': ["What I'm trying to say is", 'mean'],
+    'i-didnt-mean-to': ["I wasn't trying to", 'mean'],
+    'youre-right': ["That's true", 'right'],
+    'tell-me': ['let me know', 'tell'],
+    'do-better': ['be better', 'do'],
+    'take-things-slow': ['go slow', 'take'],
+    'theres-no-pressure': ['No rush', 'pressure'],
+    'im-glad': ["I'm happy", 'glad'],
+    'is-it-okay-if': ['Can I / Do you mind if', 'okay'],
+    'im-comfortable-with': ["I'm okay with", 'comfortable'],
+    'let-me-know': ['tell me', 'let']
+  };
+  // つなぎ・入れかえの場面
+  const SCENES = {
+    words: { a1: '黙っている理由を聞かれた。説明しようとして、詰まった。', a2: 'ずっと黙っていたことがある。今日、話すと決めた。', a3: 'うれしいのか不安なのか、自分でもはっきりしない。', a4: '相手が、つらかったことを話してくれた。', a5: 'お礼を言いたい。でも、いい言葉が出てこない。', b1: '大事な話の始めに、切り出す。', b2: '相手が黙っている。責めずに、聞きたい。', c1: '大事な話を始めたのに、途中で詰まった。', c2: '同じ気持ちになったことがある。でも、言葉にするのは難しい。', o1: '言いにくいことを、切り出す前に。', o2: '相手が、手作りの物をくれた。', o3: '相手が、慣れない仕事の苦労を話している。' },
+    get: { a1: '相手の説明が、すとんと腹に落ちた。', a2: '相手が、忙しかった一週間のことを話してくれた。', a3: '相手が、仕事も家のことも抱えこんでいる。', a4: '頼まれると断れない。その理由を話す。', b1: '相手が、だれにも頼らずにがんばっている。', b2: '相手の「断れない」という悩みに、自分も覚えがある。', c1: '「自分だけがだめなんだ」と、相手が落ちこんでいる。', c2: '期待にこたえようと無理をしている相手に、共感する。', o1: '相手が、約束を急に取り消されたと話している。', o2: '相手に大事なことを任された。その気持ちにこたえたい。', o3: '相手が、大きな決断を前に悩んでいる。' },
+    view: { a1: '相手の意見に、完全には賛成できない。', a2: '「本当のことは、傷つけると思う？」と聞かれた。', a3: '二人で、隠しごとをしない関係について話している。', b1: '相手の意見を受けとめてから、自分の見方を出す。', b2: '「正直な意見は、失礼だと思う？」と聞かれた。', b3: '「正直だと、冷たくなる」と相手が言った。', c1: '「じゃあ、うそをつくの？」と誤解された。', c2: '「いつも本音で話すべき」と言われた。', o1: '「遠距離の恋愛は、うまくいくと思う？」と聞かれた。', o2: '相手の考えは分かる。でも、まだ納得しきれない。', o3: '「やめたいってこと？」と誤解された。' },
+    sorry: { a1: '冗談のつもりの一言で、相手が傷ついた。', a2: '相手の話を、途中でさえぎってしまった。', a3: '相手が、何か言いたそうにしている。', a4: '同じ失敗を、もうくり返したくない。', b1: '傷ついたと言われて、まず謝る。', b2: '「話を聞いてくれなかった」と言われた。', c1: '相手の話も聞かずに、言い返してしまった。', c2: '仲直りのあと、これからのことを話す。', o1: '連絡が遅れて、相手が心配していた。', o2: '予定が変わったのを、直前まで黙っていた。', o3: '電話する約束を、忘れてしまった。' },
+    pace: { a1: '付き合い始めたばかり。急ぎたくない。', a2: '相手が、不安な気持ちを打ち明けてくれた。', a3: '並んで歩いている。相手の気持ちを確かめたい。', a4: '「写真を一緒に撮ってもいい？」と聞かれた。', a5: '「家族に会ってほしい」と言われた。今は早いと感じる。', b1: '相手が、返事に迷っている。', c1: '「一緒に住もう」と言われた。気持ちはうれしい。', c2: '相手が、少し緊張していると話してくれた。', o1: '肩を寄せて、静かに座っている。', o2: '「二人の写真を、みんなに見せてもいい？」と聞かれた。', o3: '相手が、触れる前にちゃんと聞いてくれた。' }
+  };
+  w.DEEP_DATA = { PARTS, LESSONS, NEAR, SCENES };
 })(typeof window !== 'undefined' ? window : globalThis);

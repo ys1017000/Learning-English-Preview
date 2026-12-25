@@ -4,6 +4,7 @@ root = pathlib.Path(__file__).resolve().parent.parent; out = pathlib.Path(sys.ar
 h = (root / 'index.html').read_text(encoding='utf-8')
 h = re.sub(r'  <link rel="(manifest|apple-touch-icon)"[^>]*>\n', '', h)
 h = h.replace('<title>【Preview】心をつなぐ英語表現 - ホーム</title>', '<title>会話から学ぶ（試用版）</title>\n  <meta name="claude:search" content="英会話の練習アプリの試用版。短い会話を聞き、似た言い方を日本語訳で比べ、短い部品を声に出し、少しずつつないで会話で使う。5つの会話と、間隔をあけた復習がある。">')
+h = h.replace(', viewport-fit=cover', '')
 h = h.replace('</main>', '</main>\n  <main class="dp no-wt" id="dp" data-wait="1" data-nomic="1" hidden></main>', 1)
 h = h.replace('<script src="deep-home.js"></script>', '<script src="deep-home.js"></script><script src="course-voice.js"></script><script src="deep.js"></script>')
 h = re.sub(r'<h2>自由に練習する</h2>.*?</div>', '<p style="font-size:.92rem;color:var(--text-muted);margin-top:1.2rem">試用版です。記録は、このページだけに残ります。いつものアプリの記録とは別です。声の判定とAIとの会話は、ここでは使えません。</p>', h, flags=re.S)
