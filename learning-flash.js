@@ -163,6 +163,12 @@
     const left = open(r.lv); if (left.length) return turn(left);
     const all = open(2).concat(open(3)); return turn(all.length ? all : P[3]);
   }
+  // 今日ほかの練習で出た文（did＝教材の番号の集まり）は、同じ段階のほかの文があれば、そちらを出す。段階や記録は変えない
+  function freshKey(card, r, did) {
+    const k = nextKey(card, r), q = byKey(card, k); if (!did || !q || !did.has(q.id)) return k;
+    const o = okOf(r), rest = pools(card)[q.lv].filter(x => { const y = byKey(card, x); return y && !did.has(y.id); });
+    return rest.find(x => !o.includes(x)) || rest[0] || k;
+  }
   const question = (card, r) => byKey(card, nextKey(card, r));
   /* ---- やりかけの回 ---- { d: 日, w: 「まだ」だけ, q: [[カード, 文, 出し直しの回数]], p: いまの場所, f: { カード: 1回目の結果 }, t: 枚数 } */
   function saveRound(state, round) {
@@ -175,5 +181,5 @@
     if (!x.q.every(r => isArr(r) && card(r[0]) && typeof r[1] === 'string' && byKey(card(r[0]), r[1]))) return null;
     return { day: x.d, weakOnly: !!x.w, queue: x.q.map(r => ({ id: r[0], key: r[1], again: r[2] || 0 })), pos: x.p, first: Object.assign({}, x.f), total: x.t || x.q.length };
   }
-  w.LEARNING_FLASH = { KEY, SIZE, SECONDS, CHUNKS, TAGS, tagsOf, GAPS, cards, empty, load, save, pickRound, startedOn, answer, summary, question, byKey, nextKey, pools, need, passed, complete, saveRound, openRound };
+  w.LEARNING_FLASH = { KEY, SIZE, SECONDS, CHUNKS, TAGS, tagsOf, GAPS, cards, empty, load, save, pickRound, startedOn, answer, summary, question, byKey, nextKey, freshKey, pools, need, passed, complete, saveRound, openRound };
 })(typeof window !== 'undefined' ? window : globalThis);

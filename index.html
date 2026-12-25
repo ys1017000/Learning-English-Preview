@@ -100,7 +100,13 @@
     .home-plan{display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-top:1px solid var(--border);color:var(--text);text-decoration:none}.home-plan .home-ic{width:38px;height:38px;flex:none;font-size:1.1rem}.home-pt{flex:1;min-width:0}.home-pt strong,.home-pt small{display:block}.home-pt strong{font-size:.92rem;line-height:1.35}.home-pt small{font-size:.76rem;color:var(--text-muted)}.home-plan em{font-style:normal;font-size:.78rem;color:var(--text-muted);white-space:nowrap}.home-plan.done em{color:var(--primary);font-weight:700}
     .home-go{margin-top:.6rem}.home-note{font-size:.76rem;margin:.6rem 0 0}.home-done{font-weight:700;text-align:center;margin:.8rem 0 .2rem}.home-more{margin-bottom:.6rem}.home-off{opacity:.5}
     @media (prefers-reduced-motion:reduce){.home-bar i{transition:none}}
-  </style>
+  .hm-unit small{display:block;font-size:.72rem;color:var(--text-muted)}.hm-unit>strong{display:block;font-size:.98rem;line-height:1.4;margin:.1rem 0 .45rem}
+.hm-strip{display:grid;grid-template-columns:auto 1fr;column-gap:.6rem;align-items:center;margin:.3rem 0 .5rem;font-size:.78rem}.hm-sn{font-weight:700}.hm-dots{display:flex;gap:4px}.hm-dots i{flex:1;height:7px;border-radius:9px;background:rgba(255,255,255,.14)}.hm-dots .d{background:var(--primary)}.hm-dots .n{background:transparent;box-shadow:inset 0 0 0 2px #f6c667}.hm-st{grid-column:2;color:var(--text-muted);font-size:.76rem;margin-top:.2rem}.hm-st b{color:#f6c667}
+.hm-gap{margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--border);margin-bottom:.45rem}.hm-time{font-size:.85rem}.hm-time b{font-size:1.25rem}
+.hm-list{list-style:none;margin:.2rem 0 0;padding:0}.hm-list li{display:flex;gap:.6rem;align-items:flex-start;padding:.6rem .5rem;border-radius:12px;margin:0 -.5rem}.hm-list li.n{background:rgba(246,198,103,.12);box-shadow:inset 0 0 0 1.5px rgba(246,198,103,.6)}.hm-no{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem;background:rgba(255,255,255,.14)}.hm-list .n .hm-no{background:#f6c667;color:#23301f}.hm-list .d .hm-no{background:var(--primary);color:var(--on-primary)}.hm-list .d{opacity:.75}.hm-list strong{display:flex!important;justify-content:space-between;font-size:.95rem}.hm-list em{font-style:normal;font-weight:400;font-size:.78rem;color:var(--text-muted)}.hm-list small,.hm-list .home-pt a{display:block;font-size:.78rem;color:var(--text-muted);line-height:1.5}.hm-list a b{color:var(--text)}.hm-list .home-ic{width:34px;height:34px}
+#homePractice summary{list-style:none;cursor:pointer;display:block;position:relative;padding-right:1.6rem}#homePractice summary::-webkit-details-marker{display:none}#homePractice summary::after{content:'⌄';position:absolute;right:.2rem;top:.2rem;font-size:1.2rem;color:var(--primary)}#homePractice[open] summary::after{content:'⌃'}#homePractice summary small{display:block;font-size:.76rem;color:var(--text-muted)}.hm-links{display:grid;gap:.4rem;margin-top:.8rem}.hm-links a{color:var(--primary);text-decoration:none;font-size:.86rem}
+.hm-strip{color:var(--text);text-decoration:none}.hm-list .home-pt a{text-decoration:none;padding:.3rem 0}.hm-lead{font-size:.76rem;margin:0 0 .3rem}.hm-list .d{opacity:1}.hm-list .d strong{color:var(--text-muted)}#homePractice summary:focus-visible{outline:2px solid var(--primary);outline-offset:4px}
+</style>
 </head>
 <body>
   <header>
@@ -114,7 +120,7 @@
     <div class="home-col">
     <div class="fuu-hello" id="fuuHello"></div>
     <section class="card home-today" id="todayCard" aria-label="今日の学習"></section>
-    <section class="card" id="homePractice"><h2 class="home-h">個別の練習</h2><div class="hub-tiles" id="practiceTiles"></div></section>
+    <details class="card" id="homePractice"><summary><strong>自分で選んで練習する</strong><small>したいときだけ。瞬発カード・関連表現・AI英会話など</small></summary><div class="hub-tiles" id="practiceTiles"></div><div class="hm-links"><a href="learning-course.html?mode=expression">コースの一覧から選ぶ ›</a><a href="learning-course.html?mode=review">復習の一覧から選ぶ ›</a></div></details>
     <div class="card quote-card" id="quoteCard">
       <div class="muted quote-label">💬 今日の名言</div>
       <div id="quoteEn" class="en-text quote-en"></div>
@@ -130,8 +136,6 @@
       <div id="quoteList" style="display:none; margin-top:0.6rem;"></div>
     </div>
 
-    <a href="learning-course.html?mode=expression" class="course-home-link home-more"><span>📚</span><span><strong>学習コース</strong><small>表現力・発話力の練習を自分で選ぶ</small></span><span>›</span></a>
-    <a href="learning-course.html?mode=review" class="course-home-link home-more"><span>🔁</span><span><strong>復習・定着</strong><small id="courseHomeDue">今日の復習・苦手集中・ランダム</small></span><span>›</span></a>
     <a href="menu.html" class="course-home-link home-more"><span>🧩</span><span><strong>その他の学習メニュー</strong><small>クイズ・表現集・会話・リスニング・英作文・カレンダーなど</small></span><span>›</span></a>
     </div>
       <nav class="hub-tabs home-side" aria-label="学習メニュー">
@@ -149,7 +153,7 @@
   </div>
 
   <script src="common.js?v=109"></script>
-  <script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-kit.js"></script><script src="learning-course-u02.js"></script><script src="learning-course-engine.js"></script><script src="learning-flash.js"></script><script src="learning-ledger.js"></script><script src="learning-ai-record.js"></script><script src="learning-plan.js"></script>
+  <script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-kit.js"></script><script src="learning-course-u02.js"></script><script src="learning-course-engine.js"></script><script src="learning-flash.js"></script><script src="learning-ledger.js"></script><script src="learning-ai-record.js"></script><script src="learning-plan.js"></script><script src="learning-daily.js"></script>
   <script src="roadmap-data.js?v=22"></script>
   <script>
     if (location.hash === '#calendar') location.replace('menu.html#calendar');
@@ -159,18 +163,10 @@
       const h = new Date().getHours(), streak = EA.calcStreak(EA.getStore().history);
       let face = 'normal', msg = '';
       const hi = h < 5 ? 'まだ起きてるの？' : h < 11 ? 'おはよう！' : h < 18 ? 'おかえり！' : 'こんばんは！';
-      try {
-        const rd = EA.getRoadmap(), today = EA.dateKey();
-        if (rd.start && window.RM) {
-          const p = RM.position(rd.start, today);
-          if (p.state === 'active') {
-            const slots = RM.planFor(p, RM.cardsByWeek(EA.getCustomPhrases()), rd.start), done = rd.done[today] || [];
-            // 数えるのは毎日のメインの枠だけ（＋のおまけ枠は入れない）
-            const left = slots.filter(s => !s.extra && !done.includes(s.id)).length;
-            if (!left) { face = 'cheer'; msg = '今日のメニューはぜんぶできた！<br>おつかれさま'; }
-            else msg = hi + '<br>今日はあと <em>' + left + 'つ</em> で完了だよ';
-          }
-        }
+      try {   // 今日の学習の残りを言う
+        const x = window.LEARNING_DAILY.state(), left = x.rows.filter(r => !r.done).length;
+        if (!left) { face = 'cheer'; msg = '今日の学習は、ぜんぶできた！<br>おつかれさま'; }
+        else msg = hi + '<br>今日は' + (left < x.rows.filter(r => !r.none).length || x.t.t >= 30 ? 'あと ' : '') + '<em>' + left + 'つ</em> だよ';
       } catch (e) {}
       if (!msg) msg = hi + '<br>今日もちょっとだけ英語しよう';
       if (face !== 'cheer' && streak >= 3 && streak % 7 === 0) { face = 'cheer'; msg += '<br><em>' + streak + '日</em> つづいてるね！'; }
@@ -178,34 +174,24 @@
       box.innerHTML = EA.fuu(face, 84) + '<div class="fh-bubble">' + msg + '</div>';
     }
     // 今日の学習（learning-plan.js のプラン）。終わったかどうかは、学習の結果から自動で決まる
-    const P = window.LEARNING_PLAN, L = window.LEARNING_COURSE, F = window.LEARNING_FLASH, D = window.LEARNING_COURSE_DATA;
+    const P = window.LEARNING_PLAN, L = window.LEARNING_COURSE, D = window.LEARNING_COURSE_DATA;
     const min = s => Math.floor(s / 60), url = (m, s) => 'learning-course.html?mode=' + m + (m === 'review' ? '' : '&unit=' + L.currentUnit().id) + (s ? '&stage=' + s : '');
-    // コースの「次にすること」：やりかけ → まだの練習 → もう一度（いまのユニットは、教材と記録から決まる）
-    function nextStage(mode) { const x = L.nextStage(mode); return { href: url(mode, x.id), name: x.name, on: x.open }; }
-    function goTo(id, info) {
-      if (id === 'expr') return nextStage('expression');
-      if (id === 'speak') { const n = nextStage('speaking'), st = F.load(), rd = F.openRound(F.cards(D), st); return rd ? { href: 'learning-flash.html?go=1', name: '瞬発カード', on: true } : n; }
-      if (id === 'flash') return { href: 'learning-flash.html?go=1', name: '瞬発カード', on: !!F.openRound(F.cards(D), F.load()) };
-      if (id === 'weak') return { href: url('review', 'weak') + '&practice=1', name: '苦手集中' };
-      if (id === 'apply') return { href: url('review', 'random') + '&practice=1', name: 'ランダム復習' };
-      if (info.own && info.course === info.own) return { href: 'ai-review.html', name: '会話で出た苦手の復習' };
-      if (info.course) return { href: url('review') + '&practice=1', name: '今日の復習' };
-      return { href: 'learning-flash.html?go=1', name: '瞬発カードの復習' };
-    }
+    // ホームの表示。中身（いまのユニット・今日の順番・次の練習）は learning-daily.js が、いまある記録から決める
     function renderToday() {
-      const day = P.today(), s = P.load(), info = P.gather(day, s), rows = P.plan(s, day, info), t = P.total(s, day), q = P.quota(day), all = rows.every(r => r.done), box = document.getElementById('todayCard');
-      const first = rows.find(r => !r.done && goTo(r.id, info).on) || rows.find(r => !r.done), go = first && goTo(first.id, info), pct = Math.min(100, Math.round(t.t / 60 / s.goal * 100));
-      box.innerHTML = '<div class="home-row"><h2 class="home-h">今日の学習</h2><span class="muted">' + (P.weekend(day) ? '土日：復習と応用の日' : '平日：コースと復習の日') + '</span></div>' +
-        '<div class="home-time"><b>' + min(t.t) + '</b>分 / ' + s.goal + '分</div><div class="home-bar" role="progressbar" aria-label="今日の学習時間" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
-        rows.map(r => { const g = goTo(r.id, info); return '<a class="home-plan' + (r.done ? ' done' : '') + '" href="' + EA.esc(g.href) + '"><span class="hub-tic home-ic">' + r.icon + '</span><span class="home-pt"><strong>' + EA.esc(r.name) + '</strong><small>' + r.min + '分' + (r.note ? '・' + EA.esc(r.note) : '') + '</small></span><em>' + (r.none ? '今日はなし' : r.done ? '✓ できた' : r.sec >= 30 ? Math.max(1, min(r.sec)) + '分' : 'まだ') + '</em></a>'; }).join('') +
-        (go ? '<a class="btn home-go" href="' + EA.esc(go.href) + '">' + (go.on ? '続きから：' : '始める：') + EA.esc(go.name) + '</a>' : '<p class="home-done">今日の分は、ぜんぶできました！</p>') +
-        '<p class="muted home-note">新しいフレーズ：' + (q.n ? '今日 ' + q.n + 'つまで' : '今日は出しません') + '（' + EA.esc(q.why) + '）</p>' + (P.isBroken() ? '<p class="muted">学習時間の記録を読めませんでした。時間は数えられません。</p>' : '');
-      return all;
+      const T = window.LEARNING_DAILY, x = T.state(), nx = T.next(x), q = P.quota(x.day), t = x.t, u = x.u, esc = EA.esc, goal = x.s.goal, pct = Math.min(100, Math.round(t.t / 60 / goal * 100)), box = document.getElementById('todayCard');
+      const strip = (mode, nm, W) => '<a class="hm-strip" href="' + esc(url(mode)) + '"><span class="hm-sn">' + nm + '</span><span class="hm-dots" aria-hidden="true">' + W.done.map((d, i) => '<i class="' + (d ? 'd' : i === W.n ? 'n' : '') + '"></i>').join('') + '</span><span class="hm-st"><b>' + (W.n + 1) + '</b>/' + W.total + ' ' + esc(W.name) + (W.done.every(Boolean) ? '（ひととおり終わり）' : '') + '</span></a>';
+      const line = a => { const s = (a.t ? '<b>' + esc(a.t.replace(/（.+）$/, '')) + '</b>' : '') + (a.sub ? (a.t ? '　' : '') + esc(a.sub) : ''); return a.href ? '<a href="' + esc(a.href) + '">' + s + '\u2060<span aria-hidden="true">\u00a0›</span></a>' : '<small>' + (a.sub || !a.t ? s : esc(a.t)) + '</small>'; };
+      box.innerHTML = '<div class="hm-unit"><small>いまのユニット</small><strong>ユニット' + esc(D.unitName(u)) + '　' + esc(u.title) + '</strong>' + strip('expression', '表現力', x.E) + strip('speaking', '発話力', x.S) + '</div>' +
+        '<div class="home-row hm-gap"><h2 class="home-h">今日の学習</h2><span class="hm-time"><b>' + min(t.t) + '</b>分 / ' + goal + '分</span></div>' +
+        '<div class="home-bar" role="progressbar" aria-label="今日の学習時間" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
+        '<p class="muted hm-lead">' + (x.wk ? '土日は、復習と応用の日。上から順に進みます。' : '平日は、新しい学習と復習。上から順に進みます。') + '</p><ol class="hm-list">' +
+        x.rows.map((r, i) => '<li class="' + (r.done ? 'd' : nx && nx.row === r ? 'n' : '') + '"><span class="hm-no">' + (r.done && !r.skip ? '✓' : i + 1) + '</span><span class="home-pt"><strong>' + T.NAMES[r.id] + '<em>' + (r.none ? '今日はなし' : r.skip ? 'ここまで' : r.done ? '✓ できた' : r.sec >= 30 ? T.mins(r.sec) + ' / ' + r.min + '分' : r.min + '分') + '</em></strong>' + T.lines(x, r).map(line).join('') + '</span><span class="hub-tic home-ic">' + r.icon + '</span></li>').join('') + '</ol>' +
+        (nx ? '<a class="btn home-go" href="' + esc(nx.href) + '">' + (t.t - t.other >= 30 || nx.on ? '続きから：' + nx.no + ' ' + esc(T.NAMES[nx.row.id]) : '今日の学習を始める') + '</a><p class="muted home-note">次は「' + esc(nx.name) + '」。終わるごとに、次の練習へ案内します。途中でやめても、続きは残ります。</p>' : '<p class="home-done">今日の分は、ぜんぶできました！</p>') +
+        '<p class="muted home-note">新しいフレーズ：' + (q.n ? '今日 ' + q.n + 'つまで' : '今日は出しません') + '（' + esc(q.why) + '）</p>' + (P.isBroken() ? '<p class="muted">学習時間の記録を読めませんでした。時間は数えられません。</p>' : '');
     }
     function renderPractice() {
       const x = [['learning-flash.html', '⚡', '瞬発カード'], [url('related'), '🧩', '関連表現'], [url('speaking', 'listen'), '🎧', '聞き取り'], [url('review', 'weak') + '&practice=1', '🎯', '苦手集中'], [url('review', 'random') + '&practice=1', '🔀', 'ランダム復習']];
       document.getElementById('practiceTiles').innerHTML = x.map(a => '<a class="hub-tile" href="' + EA.esc(a[0]) + '"><span class="hub-tic">' + a[1] + '</span><span class="hub-tl">' + a[2] + '</span></a>').join('') + '<a class="hub-tile" href="ai-talk.html"><span class="hub-tic">💬</span><span class="hub-tl">AI英会話' + (localStorage.getItem('learning-ai-link.v1') ? '' : '<br>見本') + '</span></a>';
-      const c = L.summary(); document.getElementById('courseHomeDue').textContent = c.due ? '今日の復習 ' + c.due + '件・苦手集中・ランダム' : '今日の復習・苦手集中・ランダム';
     }
     function renderHome() { renderToday(); renderPractice(); renderHello(); }
     document.addEventListener('DOMContentLoaded', renderHome);

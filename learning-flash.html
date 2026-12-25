@@ -31,13 +31,14 @@ body.fl-practicing>header{display:none}
 .fl-line{min-height:54px;border:1px dashed var(--border);border-radius:10px;padding:.5rem;display:flex;flex-wrap:wrap;gap:.4rem;align-content:center}
 .fl-line button{width:auto;padding:.4rem .65rem}
 </style>
+<style>.dl-path{display:flex;gap:.35rem;margin:0 0 .9rem}.dl-path span{flex:1;min-width:0;text-align:center;font-size:.74rem;padding:.45rem .15rem;border-radius:10px;background:rgba(255,255,255,.08);color:var(--text-muted)}.dl-path .d{background:rgba(116,190,138,.22);color:var(--text)}.dl-path .n{box-shadow:inset 0 0 0 1.5px #f6c667;color:#f6c667;font-weight:700}.dl-next{margin:1rem 0;padding:.95rem;border-radius:14px;background:rgba(246,198,103,.1);box-shadow:inset 0 0 0 1.5px rgba(246,198,103,.55)}.dl-next small{display:block;color:var(--text-muted);font-size:.8rem}.dl-next strong{display:block;font-size:1.1rem;line-height:1.45;margin:.15rem 0}.dl-next p{margin:.2rem 0 .8rem;font-size:.85rem;color:var(--text-muted);line-height:1.6}.dl-all{text-align:center;background:rgba(116,190,138,.14);box-shadow:none}.dl-skip{display:block;width:100%;min-height:44px;margin-top:.45rem;background:none;border:0;color:var(--text);font:inherit;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.dl-over{font-size:.82rem;margin:.2rem 0 .6rem;color:var(--text-muted)}.dl-over button{min-height:36px;padding:0 .3rem;background:none;border:0;color:#f6c667;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}</style>
 </head>
 <body>
 <header><a href="index.html" class="logo">心をつなぐ英語表現 <span style="font-size:.65rem;font-weight:700;color:#fff;background:#b45309;padding:.2rem .45rem;border-radius:999px;">PREVIEW</span></a><span id="streakBadge" class="streak-badge">🔥 0日連続学習</span></header>
 <main class="container">
 <div id="flScreen" class="no-wt"></div>
 </main>
-<script src="common.js?v=109"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-course-kit.js"></script><script src="learning-course-u02.js"></script><script src="learning-course-engine.js"></script><script src="learning-flash.js"></script><script src="learning-ledger.js"></script><script src="learning-ai-record.js"></script><script src="learning-plan.js"></script>
+<script src="common.js?v=109"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-course-kit.js"></script><script src="learning-course-u02.js"></script><script src="learning-course-engine.js"></script><script src="learning-flash.js"></script><script src="learning-ledger.js"></script><script src="learning-ai-record.js"></script><script src="learning-plan.js"></script><script src="learning-daily.js"></script>
 <script>
 'use strict';
 (function(){
@@ -45,7 +46,7 @@ const F=window.LEARNING_FLASH,D=window.LEARNING_COURSE_DATA,X=window.LEARNING_CO
 const ask=new URLSearchParams(location.search).get('unit'),unitId=ask?D.unit(ask).id:'',trial=!!unitId&&!!D.unit(unitId).trial;   // 試作：やりかけの回と記録帳には入れない
 const list=F.cards(D,unitId||undefined),byId=id=>list.find(c=>c.id===id);
 const today=()=>{const x=new Date();return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/86400000;};
-const P=window.LEARNING_PLAN;
+const P=window.LEARNING_PLAN,L=window.LEARNING_COURSE,DAILY=window.LEARNING_DAILY?.guided?window.LEARNING_DAILY:null;   // DAILY＝今日の学習から来たとき
 let state=F.load(),round=null,rest=0,order=null,timer=0,saveFailed=false;
 const btn=(act,label,sec,extra)=>'<button type="button" class="btn'+(sec?' btn-secondary':'')+'" data-act="'+act+'"'+(extra||'')+'>'+label+'</button>';
 const back='<a class="btn btn-secondary" href="learning-course.html'+(trial?'?mode=expression&unit='+unitId:'')+'">学習コースに戻る</a>';
@@ -55,7 +56,7 @@ const newLeft=()=>{if(trial)return {n:list.length,why:'試作',left:list.length}
 function home(){
  stop();round=null;order=null;practicing(false);state=F.load();
  const s=F.summary(list,state,today()),old=F.openRound(list,state),q=newLeft(),left=old?old.queue.length-old.pos:0;
- screen.innerHTML='<section class="card"><h2>⚡ 瞬発カード</h2><p class="fl-note">日本語を見たら、<b>答えが出る前に声に出す</b>。出たらまねして、もう1回言う。1回 '+F.SIZE+'個、1〜2分。</p>'+
+ screen.innerHTML=(DAILY?'<section class="card">'+DAILY.html()+'</section>':'')+'<section class="card"><h2>⚡ 瞬発カード</h2><p class="fl-note">日本語を見たら、<b>答えが出る前に声に出す</b>。出たらまねして、もう1回言う。1回 '+F.SIZE+'個、1〜2分。</p>'+
   '<div class="fl-actions">'+(old?btn('resume','続きから（あと'+left+'問）')+btn('start','新しくはじめる',true):btn('start','はじめる（'+F.SIZE+'個）'))+(s.weak?btn('weak','「まだ」だけ（'+Math.min(F.SIZE,s.weak)+'個）',true):'')+btn('order','並び替え（5問）',true)+back+'</div>'+
   '<p class="fl-note">始めた組み合わせ <b>'+s.started+' / '+s.total+'</b><br>かたまりが言えた <b>'+s.sentence+'</b>　基本文まで <b>'+s.own+'</b>　応用文まで <b>'+s.done+'</b><br>30日あけても言えた <b>'+s.stable+'</b>　今日の復習 <b>'+s.due+'</b></p>'+
   (s.started<s.total?'<p class="fl-note">今日の新しい組み合わせ：あと <b>'+Math.min(q.left,s.total-s.started)+'</b>（'+e(q.why)+'）</p>':'')+
@@ -65,7 +66,7 @@ function start(weakOnly){
  state=F.load();
  const picked=F.pickRound(list,state,today(),weakOnly,newLeft().left);
  if(!picked.length){home();return;}
- round={day:today(),weakOnly,queue:picked.map(c=>({id:c.id,key:F.nextKey(c,state.cards[c.id]),again:0})),pos:0,first:{},total:picked.length};rest=Date.now();
+ round={day:today(),weakOnly,queue:(did=>picked.map(c=>({id:c.id,key:F.freshKey(c,state.cards[c.id],did),again:0})))(L?L.practised(L.load()||L.empty()):null),pos:0,first:{},total:picked.length};rest=Date.now();
  if(!trial)F.saveRound(state,round);F.save(state);show();
 }
 function resume(){state=F.load();round=F.openRound(list,state);if(!round){home();return;}rest=Date.now();show();}
@@ -109,7 +110,7 @@ function result(){
  stop();practicing(false);
  const ids=Object.keys(round.first),ok=ids.filter(id=>round.first[id]).length,ng=ids.filter(id=>!round.first[id]);
  round=null;
- screen.innerHTML='<section class="card"><h2>おつかれさま！</h2><p class="fl-ja">1回目で言えた：'+ok+' / '+ids.length+'</p>'+(ng.length?'<p class="fl-note">もう一度ねらうもの</p>'+ng.map(id=>{const c=byId(id);return '<p><b lang="en">'+e(c.chunk[0])+'</b><br><span class="fl-note">'+e(c.chunk[1])+'</span></p>';}).join(''):'<p class="fl-note">ぜんぶ言えました。</p>')+(saveFailed?'<p class="fl-note">記録を保存できませんでした。ブラウザの保存領域を確認してください。</p>':'')+'<div class="fl-actions">'+btn('start','つぎの'+F.SIZE+'個')+btn('order','並び替え（5問）',true)+btn('home','最初の画面へ',true)+back+'</div></section>';
+ screen.innerHTML='<section class="card">'+(DAILY?DAILY.html():'')+'<h2>おつかれさま！</h2><p class="fl-ja">1回目で言えた：'+ok+' / '+ids.length+'</p>'+(ng.length?'<p class="fl-note">もう一度ねらうもの</p>'+ng.map(id=>{const c=byId(id);return '<p><b lang="en">'+e(c.chunk[0])+'</b><br><span class="fl-note">'+e(c.chunk[1])+'</span></p>';}).join(''):'<p class="fl-note">ぜんぶ言えました。</p>')+(saveFailed?'<p class="fl-note">記録を保存できませんでした。ブラウザの保存領域を確認してください。</p>':'')+'<div class="fl-actions">'+btn('start',DAILY?'もう1セット':'つぎの'+F.SIZE+'個',!!DAILY)+btn('order','並び替え（5問）',true)+btn('home','最初の画面へ',true)+(DAILY?'<a class="btn btn-secondary" href="index.html">今日はここまで</a>':back)+'</div></section>';
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function startOrder(){
@@ -137,7 +138,7 @@ function nextOrder(){
  order.pos++;
  if(order.pos<order.rows.length){showOrder();return;}
  const s=order.score,n=order.rows.length;order=null;practicing(false);
- screen.innerHTML='<section class="card"><h2>並び替え '+s+' / '+n+'</h2><div class="fl-actions">'+btn('order','もう5問')+btn('start','瞬発カードをする',true)+btn('home','最初の画面へ',true)+back+'</div></section>';
+ screen.innerHTML='<section class="card"><h2>並び替え '+s+' / '+n+'</h2><div class="fl-actions">'+btn('order','もう5問')+btn('start','瞬発カードをする',true)+btn('home','最初の画面へ',true)+(DAILY?'<a class="btn btn-secondary" href="index.html">今日はここまで</a>':back)+'</div></section>';
 }
 screen.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
