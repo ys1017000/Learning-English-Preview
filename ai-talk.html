@@ -29,19 +29,21 @@ const A=window.LEARNING_AI,M=window.LEARNING_AI_MOCK,D=window.LEARNING_COURSE_DA
 const set={mode:'daily',level:'normal',min:5,text:true,ja:false},LV={easy:'やさしい',normal:'ふつう',hard:'深い話も'};
 let talk=null,step=0,draft='',err='',fail='',busy=false,openJa={},openEn={},hint=false,from=0,edit=null,mats=[],voiceUsed=false,run=0;
 const trial=new URLSearchParams(location.search).get('try')==='1'&&!!K.conf();if(trial)set.min=1;   // 「AIの確認」から来たとき：1分を選んでおく
-let use=!!K.conf(),lines=null,state='',muted=false,bill=null,kept=false,wait='',tell='',form={url:'',code:''},quiz=null;   // use＝本物のAI、lines＝つながっている会話
+let use=!!K.conf(),lines=null,state='',muted=false,bill=null,kept=false,wait='',tell='',form={url:'',code:''},quiz=null,openLog=false;   // use＝本物のAI、lines＝つながっている会話
 const TG=D.units[0].targets.map(t=>({id:t.id,en:t.en})),isReal=()=>talk?.real===true;
 const btn=(a,t,sec,x)=>'<button type="button" class="btn'+(sec?' btn-secondary':'')+'" data-a="'+a+'"'+(x||'')+'>'+t+'</button>',seg=(k,o)=>'<div class="at-seg" role="group">'+Object.entries(o).map(([v,t])=>'<button type="button" data-set="'+k+'" data-v="'+v+'" class="'+(String(set[k])===v?'on':'')+'" aria-pressed="'+(String(set[k])===v)+'">'+t+'</button>').join('')+'</div>';
 // 語の区切りで見る（natural は naturally の中に数えない）
 const flat=t=>' '+t.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim()+' ',hasWords=(t,q)=>flat(t).includes(flat(q));
 const ST={ok:'達成',part:'一部達成',no:'まだ',na:'評価なし'},VW={intent:'伝わったか',accuracy:'文の正しさ',natural:'自然さ',choice:'表現の選び方',combine:'組み合わせ'},KD={error:'直したい所',suggest:'別の言い方（いまの文も正しい）',unsure:'はっきりしない'};
+// 会話の全文（AIの発言も）。英文の語をタップすると意味が出る（common.js の単語タップ）
+const logHtml=t=>'<div class="at-log" style="margin:.7rem 0 0">'+t.map(x=>'<div class="at-b '+(x.who==='ai'?'ai':'me')+'"><small>'+(x.who==='ai'?'AI':'自分')+'</small><div lang="en">'+e(x.text)+'</div>'+(x.who==='ai'?'<div class="r"><button type="button" class="at-s" data-speak="'+e(x.text)+'">🔊 聞く</button></div>':'')+'</div>').join('')+'</div>';
 // つなぐ設定（1回だけ）と、本物／見本の切り替え
 function linkBox(){
  const c=K.conf(),old=K.saved();
  return (tell?'<div class="at-err" role="status">'+e(tell)+'</div>':'')+(c?'<section class="card"><p class="at-lab">相手</p><div class="at-seg" role="group"><button type="button" data-use="1" class="'+(use?'on':'')+'" aria-pressed="'+use+'">本物のAI</button><button type="button" data-use="0" class="'+(use?'':'on')+'" aria-pressed="'+!use+'">見本</button></div>'+(use?'<p class="at-note">あなたの声が OpenAI に送られます。録音は残しません（不正の確認のため、OpenAI に最大30日残ることがあります）。<b>本名・住所・相手の個人的な話は、言わないでください。</b></p>':'')+'</section>':'')+
  '<details class="card" id="atLink"'+(tell&&!c?' open':'')+'><summary>'+(c?'AIのつなぎ方・利用料':'本物のAIとつなぐ（最初の1回）')+'</summary>'+(c?'<p class="at-note">つなぎ先：'+e(new URL(c.url).hostname)+'</p>'+(bill?'<p style="margin:0">今月 <b>'+bill.yen+'円</b> / '+bill.limit+'円（推定）</p>'+(bill.stop?'<p class="at-note">上限に近づいたので、AIだけ止めています。</p>':bill.warn?'<p class="at-note">⚠ 上限の80%をこえました。</p>':''):'')+'<div class="at-row">'+btn('bill','利用料を見る',true)+btn('unlink','つなぐのをやめる',true)+'</div><p class="at-note"><a href="ai-check.html">AIの確認（接続の試験）</a></p>':
  '<p class="at-note">Cloudflare の画面に出る住所と、自分で決めた登録用の合言葉を入れます。<b>OpenAI の鍵は、ここに入れないでください。</b></p><label class="at-lab" for="atUrl">サーバーの住所</label><input type="text" id="atUrl" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://〜.workers.dev" value="'+e(form.url)+'"><label class="at-lab" for="atCode">登録用の合言葉</label><input type="password" id="atCode" autocomplete="off" value="'+e(form.code)+'"><div style="height:.6rem"></div>'+btn('link','指紋・顔で登録する'))+'</details>'+
- (old.length?'<details class="card"><summary>残した会話（'+old.length+'）</summary>'+old.slice().reverse().map(t=>'<div class="at-turn"><b>'+new Date(t.at).toLocaleDateString('ja-JP')+'　'+e(M.MODES[t.mode]?.[0]||'')+'</b><details><summary>文字を見る</summary>'+t.turns.map(x=>'<p style="margin:.3rem 0"><small>'+(x.who==='ai'?'AI':'自分')+'</small> <span lang="en">'+e(x.text)+'</span></p>').join('')+'</details><button type="button" class="at-s" data-del="'+e(t.id)+'">消す</button></div>').join('')+'<p class="at-note">この端末だけに残っています。バックアップには入りません。</p></details>':'');
+ (old.length?'<details class="card"><summary>残した会話（'+old.length+'）</summary>'+old.slice().reverse().map(t=>'<div class="at-turn"><b>'+new Date(t.at).toLocaleDateString('ja-JP')+'　'+e(M.MODES[t.mode]?.[0]||'')+'</b><details><summary>文字を見る</summary>'+logHtml(t.turns)+'</details><button type="button" class="at-s" data-del="'+e(t.id)+'">消す</button></div>').join('')+'<p class="at-note">この端末だけに残っています。バックアップには入りません。</p></details>':'');
 }
 function setup(){
  V.cancel();talk=null;lines=null;kept=false;wait='';quiz=null;document.getElementById('atNote').hidden=use;
@@ -119,6 +121,7 @@ function review(){
  const real=isReal();if(talk.st==='ended'&&!real)grade();const me=talk.turns.filter(t=>t.who==='me'),cs=real?looks():cands(),own=real?cs.filter(c=>!c.key.startsWith('t:')):cs,auto=real&&B.load().auto,good=me.filter(t=>talk.evals[t.id]&&A.effective(talk.evals[t.id]).states.intent!=='na'&&!A.effective(talk.evals[t.id]).points.some(p=>p.kind==='error')).length;
  box.innerHTML=(talk.lost?'<div class="at-err">'+e(K.WHY.lost)+'</div>':'')+(err?'<div class="at-err" role="alert">'+e(err)+'</div>':'')+(wait?'<div class="at-err" role="status">'+e(wait)+'</div>':'')+(real&&me.length&&!wait&&!talk.graded?'<section class="card">'+btn('regrade','もう一度、添削をたのむ')+'</section>':'')+
  '<section class="card"><h2>ふり返り</h2>'+(me.length?'<p style="margin:0">話した回数 <b>'+me.length+'</b>　直したい所がなかった文 <b>'+good+'</b></p><p class="at-note">点数は付けません。言い方がちがっても、伝わる自然な文なら正しい文です。</p>':'<p style="margin:0">まだ話していないので、添削はありません。</p>')+'</section>'+
+ (talk.turns.length?'<details class="card" id="atAll"'+(openLog?' open':'')+'><summary><b>会話の全文を見る（AIの発言も）</b></summary><p class="at-note">英語の単語をタップすると、意味と熟語が出ます。</p>'+logHtml(talk.turns)+'</details>':'')+
  (me.length?'<section class="card"><h2>あなたの文</h2>'+me.map(t=>{const rec=talk.evals[t.id];if(!rec||(!rec.fix&&Object.values(rec.ai.states).every(v=>v==='na')))return '<div class="at-turn"><span lang="en">'+e(t.text)+'</span><p class="at-note">'+(wait&&!rec?'添削を待っています…':'評価なし（苦手にも入れません）')+'</p>'+(!rec?'':edit===t.id?'<input type="text" id="atEdit" aria-label="正しく直した英文" value="'+e(t.text)+'"><div class="at-row">'+btn('editok','これに直す','',' data-id="'+t.id+'"')+btn('editno','やめる',true)+'</div>':'<button type="button" class="at-s" data-edit="'+t.id+'">聞き取りがちがう・直す</button>')+'</div>';const x=A.effective(rec),drop=rec.fix?.drop||[];
   return '<div class="at-turn"><b lang="en">'+e(x.said)+'</b>'+(rec.fix?.said?'<p class="at-note">聞き取りを直しました（元：<span lang="en">'+e(rec.said)+'</span>）。発音や速さの評価には使いません。</p>':'')+'<div class="at-st">'+A.VIEWS.filter(k=>x.states[k]!=='na').map(k=>'<span>'+VW[k]+'：'+ST[x.states[k]]+'</span>').join('')+'</div>'+
   rec.ai.points.map((p,i)=>'<div class="at-pt '+p.kind+(drop.includes(i)?' off':'')+'"><b>'+KD[p.kind]+'</b><p><span lang="en">'+e(p.quote)+'</span> → <strong lang="en">'+e(p.better)+'</strong></p><p class="at-note">'+e(p.why)+'</p>'+(drop.includes(i)?'<p class="at-note">この指摘は使いません。</p>':'<button type="button" class="at-s" data-drop="'+t.id+':'+i+'">この指摘はちがう</button>')+'</div>').join('')+
@@ -136,6 +139,7 @@ box.addEventListener('click',ev=>{
  if(d.del){K.remove(d.del);setup();return;}
  if(d.quiz!==undefined){quiz={i:Number(d.quiz),open:false};review();return;}
  const el=document.getElementById('atDraft');if(el)draft=el.value;
+ if(d.speak){EA.speak(d.speak,'en-US');return;}
  if(d.say){const t=talk.turns.find(x=>x.id===d.say);EA.speak(t.text,'en-US');return;}
  if(d.ja){openJa[d.ja]=!openJa[d.ja];live();return;}if(d.en){openEn[d.en]=true;lines?liveReal():live();return;}
  if(d.drop){const i=d.drop.lastIndexOf(':'),id=d.drop.slice(0,i);talk.evals[id]=A.fix(talk.evals[id],{drop:[Number(d.drop.slice(i+1))]},Date.now());mats=[];quiz=null;resave();if(kept)K.save(talk);review();return;}
@@ -151,6 +155,7 @@ box.addEventListener('click',ev=>{
  else if(a==='mat'){const have=D.units[0].targets.flatMap(t=>t.examples.map(q=>q.en));mats=M.material(cands().map(c=>c.target||'other')).map(m=>A.material(m,have));review();}
 });
 window.addEventListener('pagehide',()=>{V.cancel();if(lines&&spoke(talk.turns)){const x=lines,now=Date.now();lines=null;keepTalk(x.id,set.mode,(now-from)/1000,[],now);}});
+box.addEventListener('toggle',ev=>{if(ev.target.id==='atAll')openLog=ev.target.open;},true);
 box.addEventListener('change',ev=>{if(ev.target.id==='atAuto')B.change(s=>{s.auto=ev.target.checked;return true;});});
 // 本物のAIのときだけの操作。扱ったら true
 // 問題を残し、残ったものに印を付ける
