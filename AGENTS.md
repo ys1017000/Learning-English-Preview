@@ -5,7 +5,7 @@
 ここで試して、よかった変更だけを Claude が本番に取りこみます。
 
 **作業の前に、このファイルと `CLAUDE.md` の両方を読んで従ってください。**
-- **いまの状態・次にやること・作業中の目じるしは `docs/STATUS.md`、ユーザーが決めたことは `docs/DECISIONS.md`。作業の前に読み、終わったら STATUS.md を更新してください。**
+- **作業の指示・承認の状況・作業中の目じるしは、非公開の Learning-English-Docs の `TASKS.md`、レビューは `REVIEW.md`。いまの版と試験の状態は `docs/STATUS.md`、ユーザーが決めたことは `docs/DECISIONS.md`。作業の前に最新を読み、終わったら更新してください。** 読む順番は Learning-English-Docs の `README.md`。
 - アプリの決め事（話し言葉の英文、localStorage、見た目に合わせる、など）は `CLAUDE.md` のとおりです。
 - ただし `CLAUDE.md` の「main に push する」などの手順は本番用です。ここでは、下の「プレビューでのルール」が優先です。
 
