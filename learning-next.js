@@ -76,8 +76,8 @@
   }
 
   /* 聞き取れなかった原因：目安を出し、本人が直せる。決めつけない（設計 8） */
-  const CAUSES = { link: '音のつながり', weak: '弱い音・消える音', fast: '速さ', word: '知らない語・言い方', form: '文の形', mean: '聞こえたが、意味を取りちがえた' };
-  const FEATURE = { for: 'weak', to: 'weak', him: 'weak', her: 'weak', can: 'weak', cant: 'weak', a: 'weak', and: 'weak', of: 'weak', letme: 'link', didyou: 'link', told: 'link' };
+  const CAUSES = { link: '音のつながり', weak: '弱い音・消える音', fast: '速さ', word: '知らない語・言い方', form: '文の形', mean: '聞こえたが、意味を取りちがえた', nuance: '意味は分かったが、気持ち・意図が分からない', voice: '話す人の声・発音に慣れていない' };
+  const FEATURE = { for: 'weak', to: 'weak', him: 'weak', her: 'weak', can: 'weak', cant: 'weak', a: 'weak', and: 'weak', of: 'weak', letme: 'link', didyou: 'link', told: 'link', itup: 'link', aboutit: 'link', lotof: 'link' };
   function guessCause(item, o) {
     if (item.kind === 'sound') return FEATURE[item.feature] || 'link';
     if (o.correct && o.slow > 0) return 'fast'; if (o.correct && o.plays > 1) return 'fast';
@@ -85,7 +85,7 @@
   }
   // 理由ごとの回数（30日分）。本人が直したものを優先。3回以上のものだけ「多い理由」とする
   function causes(s) { const n = {}; (s ? s.log : []).forEach(x => { const c = Array.isArray(x.y) && (x.y[1] || x.y[0]); if (CAUSES[c]) n[c] = (n[c] || 0) + 1; }); return Object.keys(n).map(c => ({ c, name: CAUSES[c], n: n[c], often: n[c] >= 3 })).sort((a, b) => b.n - a.n || (a.c < b.c ? -1 : 1)); }
-  const ADVICE = { link: ['sound', '弱い音・つながる音'], weak: ['sound', '弱い音・つながる音'], fast: ['listen', '聞き取り（ゆっくり → 通常の順で）'], word: ['learn', '表現を知る'], form: ['build', '語順を組み立てる'], mean: ['mean', '意味を確かめる'] };
+  const ADVICE = { link: ['sound-link', 'つながる音だけ'], weak: ['sound-weak', '弱い音だけ'], fast: ['listen-speed', 'すばやく意味をつかむ'], word: ['learn', '表現を知る'], form: ['build', '語順を組み立てる'], mean: ['mean', '意味を確かめる'], nuance: ['contrast', '似た表現を比べる'], voice: ['listen', '聞き取り（答えのあとに、別の声でも聞く）'] };
   const NEXT = w.LEARNING_NEXT = { ON, SAVE_CAUSE, NAMES, goals, rates, stablePhrases, queue, toItem, source, skips, weekly, CAUSES, causes, guessCause, ADVICE };
   if (L() && L().setReviewSource) L().setReviewSource(source);
 })(typeof window !== 'undefined' ? window : globalThis);

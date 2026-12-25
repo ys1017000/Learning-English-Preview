@@ -5,7 +5,7 @@ const N = window.LEARNING_NEXT, G = window.LEARNING_LEDGER, L = window.LEARNING_
 let x = 5; const rng = () => (x = (x * 1664525 + 1013904223) >>> 0) / 4294967296;
 eq([N.ON, N.SAVE_CAUSE], [false, true], '切り替えは承認のあと'); eq(N.source(L.empty(), day, 12, rng), null);
 const s = G.empty(), put = (item, ab, d, r, q, o) => G.add(s, { day: d, item: 'u01.' + item, ab, form: { mean: 'mean', nuance: 'nuance', form: 'order', listen: 'listen', speed: 'basic', apply: 'scene' }[ab], q: q || item + '-' + d, r, first: true, src: 'x', ...(o || {}) });
-let g = N.rates(s); eq([g.mean.total, g.nuance.total, g.form.total, g.listen.total, g.speed.total, g.apply.total, g.talk.total, g.talk.rate], [12, 12, 42, 24, 30, 12, 0, null]); eq([g.mean.seen, g.mean.rate], [0, 0]);
+let g = N.rates(s); eq([g.mean.total, g.nuance.total, g.form.total, g.listen.total, g.speed.total, g.apply.total, g.talk.total, g.talk.rate], [12, 12, 42, 27, 30, 12, 0, null]); eq([g.mean.seen, g.mean.rate], [0, 0]);
 [0, 1, 4].forEach(i => put('send', 'mean', day - 20 + i, 1)); put('tell', 'mean', day - 3, 0); g = N.rates(s); eq([g.mean.seen, g.mean.done, g.mean.weak], [2, 1, 1]);
 // 瞬発力：時間を計っていない「言えた」は、習得に数えない
 [0, 1, 4].forEach(i => put('send-photo', 'speed', day - 20 + i, 1, 'p' + i, { self: true })); eq(N.rates(s).speed.done, 0); [5, 6, 7].forEach(i => put('send-photo', 'speed', day - 20 + i, 1, 'p' + i, { ms: 2000 })); eq(N.rates(s).speed.done, 1);

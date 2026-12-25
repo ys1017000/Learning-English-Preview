@@ -20,9 +20,17 @@ const compoundStages={
 const extraStages={
  mean:['mean','意味を確かめる','英文を読んで、いちばん近い意味を選ぶ'],
  sound:['sound','弱い音・つながる音を聞き取る','for・him・let me など、弱く短くなる音に慣れる'],
+ // 聞き取りの分野別（設計 8）。発話力コースの一覧には並べず、「聞き取り」の段階の中から開く
+ 'sound-weak':['sound-weak','弱い音だけ','for・to・can・and などが、弱く短くなる音'],
+ 'sound-link':['sound-link','つながる音だけ','pick it up・about it・a lot of・told him など'],
+ 'sound-drop':['sound-drop','消える音・変わる音だけ','him・can’t・let me・did you など'],
+ 'listen-speed':['listen-speed','すばやく意味をつかむ','聞き終わってから10秒以内に答えるのが目安'],
  test:['test','ユニットテスト','6つの力を5問ずつ。ヒントなしで、力ごとの結果を見る']
 };
-const hasExtra=(m,s,unit)=>(unit||'u01')==='u01'&&(m==='expression'&&['mean','test'].includes(s)&&!!d.means?.length||m==='speaking'&&s==='sound'&&!!d.sounds?.length);
+const soundGroups={'sound-weak':['for','to','can','a','and','of'],'sound-link':['told','itup','aboutit','lotof'],'sound-drop':['him','her','cant','letme','didyou']};
+// 教材があるユニットだけに出す（後のユニットも、教材を入れれば同じ練習が出る）
+const unitBank=(k,unit)=>(d[k]||[]).filter(q=>unitOf(d.byId(q.target))===(unit||'u01'));
+const hasExtra=(m,s,unit)=>m==='expression'&&['mean','test'].includes(s)&&!!unitBank('means',unit).length||m==='speaking'&&(s==='sound'||s==='listen-speed')&&!!unitBank('sounds',unit).length||m==='speaking'&&Object.hasOwn(soundGroups,s)&&unitBank('sounds',unit).some(q=>soundGroups[s].includes(q.feature));
 const compoundKind=k=>Object.hasOwn(compoundStages,k);
 // v195-p2：表現力コースは「思い出す」2つ・「組み立てる」2つを1つずつにまとめる（よく使う組み合わせのあるユニットだけ）。
 // 保存キー（expression:recall / expression:build）と記録の形はそのまま。旧 core-recall / core-build のURL・記録も残す。
@@ -38,7 +46,7 @@ const steps={
  expression:[['1　知識・理解',['learn','mean']],['2　似た表現を比べる',['contrast']],['3　よく使う組み合わせ・語順',['recall','build']],['4　聞き取り',[]],['5　瞬発・発話',[]],['6　応用',[]],['7　ユニットテスト',['test']]],
  speaking:[['1　決まった表現で話す',['fast']],['2　表現を組み合わせて話す',['combine','extend']],['3　ヒントを減らして話す',['core-speak']],['4　場面に合う表現を選んで話す',['nuance','react','transfer']],['5　自由に話す（AIとの会話）',[]],['聞き取り',['listen','sound']],['確認',['check']]]
 };
-const stepsFor=(mode,unit='u01')=>unit==='u01'&&d.means?.length&&steps[mode]||null;
+const stepsFor=(mode,unit='u01')=>!!unitBank('means',unit).length&&steps[mode]||null;
 function stagesFor(mode,unit='u01'){
  const list=stageList(mode,unit),st=stepsFor(mode,unit);if(!st)return list;
  const order=st.flatMap(x=>x[1]);return list.slice().sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
@@ -306,14 +314,23 @@ function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01
  }
  if(!validStage(mode,stage))return [];
  unit=d.unit(unit).id;
- if(stage==='test')return hasExtra(mode,stage,unit)?testPlan(s,rng):[];
+ if(stage==='test')return hasExtra(mode,stage,unit)?testPlan(s,rng,unit):[];
  if(merged(mode,stage,unit))return stage==='recall'?drillPlan(s,unit,rng):buildPlan(s,unit,rng);
  if(compoundKind(stage)&&unit!=='u01'||extraStages[stage]&&!hasExtra(mode,stage,unit))return [];
  // 弱い音：音の種類ごとに1問ずつ
  if(stage==='sound'){
-  const rows=[...new Map(d.sounds.map(q=>[q.feature,q.target])).entries()];
-  return shuffle(rows,rng).map(([feature,target])=>make(d.byId(target),'sound',[],{feature})).filter(Boolean);
+  const rows=[...new Map(unitBank('sounds',unit).map(q=>[q.feature,q.target])).entries()],n=([f,t])=>s.records[t+':sound:'+f]?.attempts||0;
+  // 1回12問まで。出た回数の少ない音から
+  return shuffle(shuffle(rows,rng).sort((a,b)=>n(a)-n(b)).slice(0,12),rng).map(([feature,target])=>make(d.byId(target),'sound',[],{feature})).filter(Boolean);
  }
+ // 分野別：同じ音を、ちがう英文で2回ずつ
+ if(soundGroups[stage]){
+  const rows=[...new Map(unitBank('sounds',unit).filter(q=>soundGroups[stage].includes(q.feature)).map(q=>[q.feature,q.target])).entries()];
+  const one=shuffle(rows,rng).map(([feature,target])=>make(d.byId(target),'sound',[],{feature})).filter(Boolean),two=shuffle(one,rng);
+  if(two.length>1&&two[0].feature===one.at(-1)?.feature)two.push(two.shift());
+  return [...one,...two.map(x=>make(d.byId(x.target),'sound',[x.slot],{feature:x.feature})).filter(Boolean)];
+ }
+ if(stage==='listen-speed')return shuffle(d.unit(unit).targets,rng).map(t=>make(t,'listen')).filter(Boolean).slice(0,10);
  if(coreStageValid(mode,stage)){
   const kind=coreKinds[stage],groups=shuffle(groupsFor(unit),rng),items=[];
   for(const g of groups){
@@ -416,8 +433,8 @@ function reviewRows(s=load()||empty(),stage='weak',day=today(),rng=Math.random){
 const reviewStage=x=>['weak','random'].includes(x)||/^weak-/.test(x||'')&&!!abilityKinds[x.slice(5)]?x:'due';
 // ユニットテスト：力ごとに5問。出た回数の少ない問題から、できるだけちがう表現で
 const testParts=[['mean',['mean']],['nuance',['contrast']],['form',['build']],['listen',['listen','listen','listen','sound','sound']],['speed',['fast']],['apply',['transfer']]];
-function testPlan(s,rng){
- const all=d.unit('u01').targets,used={},items=[];
+function testPlan(s,rng,unit='u01'){
+ const all=d.unit(unit).targets,used={},items=[];
  for(const [ab,kinds] of testParts){
   const rows=shuffle(all,rng).sort((a,b)=>(used[a.id]||0)-(used[b.id]||0)).slice();let n=0;
   for(const t of rows){
@@ -503,5 +520,5 @@ function summary(s=load()||empty(),unit=null){
  const records=Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&(!unit||unitOf(d.byId(r.target))===unit));
  const now=dueRows(s);return {due:now.filter(r=>!unit||unitOf(d.byId(r.target))===unit).length+extras(today(),now).filter(id=>!unit||unitOf(d.byId(id))===unit).length,targets:new Set(records.map(r=>r.target)).size,attempts:records.reduce((n,r)=>n+(r.attempts||0),0),long:new Set(records.filter(r=>!r.group&&r.level>=2&&r.ok&&!['pattern','word'].includes(r.assessment?.hintLevel)&&['fast','react','transfer','nuance'].includes(r.kind)).map(r=>r.target)).size,next:records.filter(r=>r.due>today()).sort((a,b)=>a.due-b.due)[0]?.due};
 }
-window.LEARNING_COURSE={setExtraSource:f=>{extraSource=f;},extras,setReviewSource:f=>{reviewSource=f;},valid,key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,compoundKind,wordTiles,orderTiles,orderResult,altOrders,stepsFor,reviewRows,reviewStage,abilityKinds,abilityNames,testScore,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint,patternHint,reviewSize,reviewSizes,drillGap,mergedStages};
+window.LEARNING_COURSE={soundGroups,setExtraSource:f=>{extraSource=f;},extras,setReviewSource:f=>{reviewSource=f;},valid,key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,compoundKind,wordTiles,orderTiles,orderResult,altOrders,stepsFor,reviewRows,reviewStage,abilityKinds,abilityNames,testScore,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint,patternHint,reviewSize,reviewSizes,drillGap,mergedStages};
 })();
