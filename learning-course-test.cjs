@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const mem={english_app_store:'existing',english_app_course_steps_v1:'{"u01":{"1":"done"}}','learning-english-preview.speaking.v1':'{}'};
 const storage={getItem:key=>mem[key]??null,setItem:(key,v)=>mem[key]=v};
 const ctx=vm.createContext({window:{},localStorage:storage,Date,Math,console});
-for(const f of ['learning-course-data.js','learning-course-expansion.js','learning-course-scenes.js','learning-course-explain.js','learning-course-engine.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx,{filename:f});
+for(const f of ['learning-course-data.js','learning-course-expansion.js','learning-course-scenes.js','learning-course-explain.js','learning-course-kit.js','learning-course-engine.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx,{filename:f});
 const D=ctx.window.LEARNING_COURSE_DATA,L=ctx.window.LEARNING_COURSE;
 assert.equal(D.targets.length,18);assert.equal(D.units.length,2);assert.equal(D.units[0].targets.length,12);assert.equal(D.units[1].targets.length,6);
 assert.equal(D.nuances.length,36);assert.equal(D.contrasts.length,36);

@@ -5,12 +5,14 @@
   const ON = false;          // true にすると「今日の復習」を記録帳から作る（承認のあと）
   const SAVE_CAUSE = true;   // 聞き取れなかった理由を記録帳に残す（C-35 で承認）
   const NAMES = { mean: '意味', nuance: 'ニュアンス', form: '文型・語順', listen: '聞き取り', speed: '瞬発力', apply: '応用', talk: '自由会話' };
-  const U = 'u01.', split = k => { const i = k.lastIndexOf('|'); return [k.slice(0, i), k.slice(i + 1)]; };
-  const inU1 = g => w.LEARNING_COURSE_DATA.units[0].targets.some(t => t.id === g.target);   // 記録帳の対象はユニット01だけ
+  const split = k => { const i = k.lastIndexOf('|'); return [k.slice(0, i), k.slice(i + 1)]; };
+  // 記録帳の対象のユニット（教材の ledger。いまはユニット01だけ。広げるのは承認のあと）
+  const units = () => { const d = w.LEARNING_COURSE_DATA; return d.ledgerUnits ? d.ledgerUnits() : d.units.slice(0, 1); }, targets = () => units().flatMap(u => u.targets);
+  const pre = target => (units().find(u => u.targets.some(t => t.id === target)) || { id: 'u01' }).id + '.', bare = it => it.slice(it.indexOf('.') + 1), inUnits = g => targets().some(t => t.id === g.target);
   const D = () => w.LEARNING_COURSE_DATA, L = () => w.LEARNING_COURSE, G = () => w.LEARNING_LEDGER;
-  /* 力ごとの対象（ユニット01）。自由会話は、AIとの会話ができるまで対象外 */
+  /* 力ごとの対象（記録帳の対象のユニット）。自由会話は、AIとの会話ができるまで対象外 */
   function goals() {
-    const t = D().units[0].targets.map(x => U + x.id), g = D().coreGroups.filter(inU1).map(x => U + x.id), s = Array.from(new Set((D().sounds || []).map(x => U + 'sound-' + x.feature)));
+    const t = targets().map(x => pre(x.id) + x.id), g = D().coreGroups.filter(inUnits).map(x => pre(x.target) + x.id), s = Array.from(new Set((D().sounds || []).filter(inUnits).map(x => pre(x.target) + 'sound-' + x.feature)));
     return { mean: t, nuance: t, form: t.concat(g), listen: t.concat(s), speed: g, apply: t, talk: [] };
   }
   // 習得率＝対象のうち、習得を確認したもの。まだ評価していないものは分けて出す（苦手とは数えない）
@@ -24,7 +26,7 @@
     return out;
   }
   // 30日あけても言えたフレーズの数（コロケーションの組み合わせだけ）
-  const stablePhrases = s => D().coreGroups.filter(g => inU1(g) && g.basic && ['speed', 'form'].some(ab => (s.skills[U + g.id + '|' + ab] || {}).stable)).length;
+  const stablePhrases = s => D().coreGroups.filter(g => inUnits(g) && g.basic && ['speed', 'form'].some(ab => (s.skills[pre(g.target) + g.id + '|' + ab] || {}).stable)).length;
 
   /* 今日の復習：失敗した翌日の分 → 期限を過ぎた分 → 今日の分 → 苦手。
      1つの力ばかりにならないように、7日以上待っている力は1問は入れ、同じ順位の中では、まだ出していない力を先にする（M-07） */
@@ -40,9 +42,9 @@
   }
   // 記録帳の1件 → コースの問題。最近言えた文は避ける。新しい対象は足さない
   function toItem(s, k, state, day, rng) {
-    const [it, ab] = split(k), id = it.slice(U.length), r = s.skills[k], g = D().coreById(id), rnd = rng || Math.random, used = new Set((r ? r.wins : []).map(x => String(x[1]).replace(/^\w+:/, '')));
+    const [it, ab] = split(k), id = bare(it), un = it.slice(0, it.indexOf('.')), r = s.skills[k], g = D().coreById(id), rnd = rng || Math.random, used = new Set((r ? r.wins : []).map(x => String(x[1]).replace(/^\w+:/, '')));
     let target = g ? g.target : id, opts = g ? { group: id } : {}, kinds = { mean: ['mean'], nuance: ['contrast', 'nuance'], form: g ? ['recall', 'build'] : ['build'], listen: ['listen'], speed: g ? ['related'] : ['fast'], apply: ['transfer', 'react', 'combine', 'extend'] }[ab] || [];
-    if (id.startsWith('sound-')) { const f = id.slice(6), q = D().sounds.find(x => x.feature === f); if (!q) return null; target = q.target; opts = { feature: f }; kinds = ['sound']; }
+    if (id.startsWith('sound-')) { const f = id.slice(6), q = D().sounds.find(x => x.feature === f && pre(x.target) === un + '.'); if (!q) return null; target = q.target; opts = { feature: f }; kinds = ['sound']; }
     const t = D().byId(target); if (!t) return null;
     kinds = kinds.slice(day % kinds.length).concat(kinds.slice(0, day % kinds.length));
     for (const kind of kinds) {
@@ -59,8 +61,8 @@
      意味が分かっていても、話す・聞く練習は飛ばさない。応用は、応用の習得が確認できたときだけ */
   const STAGE = { learn: 'mean', mean: 'mean', contrast: 'nuance', build: 'form', listen: 'listen', fast: 'speed', transfer: 'apply' };
   function skips(s, day) {
-    const T = D().units[0].targets, recent = new Set(s.log.filter(x => x.r === 0 && day - x.d < 14).map(x => x.k + '|' + x.a));
-    const sure = (id, ab) => { const ks = ab === 'speed' ? D().coreGroups.filter(g => g.target === id).map(g => U + g.id + '|speed') : [U + id + '|' + ab]; return ks.length > 0 && ks.every(k => { const r = s.skills[k]; return r && G().mastered(k, r) && r.due > day && r.back === undefined && !recent.has(k); }); };
+    const T = targets(), recent = new Set(s.log.filter(x => x.r === 0 && day - x.d < 14).map(x => x.k + '|' + x.a));
+    const sure = (id, ab) => { const ks = ab === 'speed' ? D().coreGroups.filter(g => g.target === id).map(g => pre(g.target) + g.id + '|speed') : [pre(id) + id + '|' + ab]; return ks.length > 0 && ks.every(k => { const r = s.skills[k]; return r && G().mastered(k, r) && r.due > day && r.back === undefined && !recent.has(k); }); };
     return Object.keys(STAGE).map(st => { const ab = STAGE[st], ok = T.filter(t => sure(t.id, ab)).map(t => t.id); return { stage: st, ab, ok, left: T.length - ok.length, all: ok.length === T.length }; }).filter(x => x.ok.length);
   }
 
@@ -80,13 +82,13 @@
   const CAUSES = { link: '音のつながり', weak: '弱い音・消える音', fast: '速さ', word: '知らない語・言い方', form: '文の形', mean: '聞こえたが、意味を取りちがえた', nuance: '意味は分かったが、気持ち・意図が分からない', voice: '話す人の声・発音に慣れていない' };
   const FEATURE = { for: 'weak', to: 'weak', him: 'weak', her: 'weak', can: 'weak', cant: 'weak', a: 'weak', and: 'weak', of: 'weak', letme: 'link', didyou: 'link', told: 'link', itup: 'link', aboutit: 'link', lotof: 'link' };
   function guessCause(item, o) {
-    if (item.kind === 'sound') return FEATURE[item.feature] || 'link';
+    if (item.kind === 'sound') return FEATURE[item.feature] || (((D().sounds || []).find(x => x.feature === item.feature) || {}).group === 'link' ? 'link' : 'weak');
     if (o.correct && o.slow > 0) return 'fast'; if (o.correct && o.plays > 1) return 'fast';
     return null;                                 // 答えだけでは分からないときは、選ばない
   }
   // 理由ごとの回数（30日分）。本人が直したものを優先。3回以上のものだけ「多い理由」とする
   function causes(s) { const n = {}; (s ? s.log : []).forEach(x => { const c = Array.isArray(x.y) && (x.y[1] || x.y[0]); if (CAUSES[c]) n[c] = (n[c] || 0) + 1; }); return Object.keys(n).map(c => ({ c, name: CAUSES[c], n: n[c], often: n[c] >= 3 })).sort((a, b) => b.n - a.n || (a.c < b.c ? -1 : 1)); }
   const ADVICE = { link: ['sound-link', 'つながる音だけ'], weak: ['sound-weak', '弱い音だけ'], fast: ['listen-speed', 'すばやく意味をつかむ'], word: ['learn', '表現を知る'], form: ['build', '語順を組み立てる'], mean: ['mean', '意味を確かめる'], nuance: ['contrast', '似た表現を比べる'], voice: ['listen', '聞き取り（答えのあとに、別の声でも聞く）'] };
-  const NEXT = w.LEARNING_NEXT = { ON, SAVE_CAUSE, NAMES, goals, rates, stablePhrases, queue, toItem, source, skips, weekly, CAUSES, causes, guessCause, ADVICE };
+  const NEXT = w.LEARNING_NEXT = { ON, SAVE_CAUSE, NAMES, goals, rates, stablePhrases, queue, toItem, source, skips, weekly, CAUSES, causes, guessCause, ADVICE, bare };
   if (L() && L().setReviewSource) L().setReviewSource(source);
 })(typeof window !== 'undefined' ? window : globalThis);

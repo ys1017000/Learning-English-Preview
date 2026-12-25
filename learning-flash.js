@@ -6,7 +6,7 @@
   const KEY = 'english_app_flash_v1';
   const SIZE = 6;
   const SECONDS = { 1: 3, 2: 5, 3: 7 };   // かたまり3・基本文5・応用文7秒（C-01）。学習の結果を見て後から調整する
-  // かたまり：[英語, 日本語]
+  // かたまり：[英語, 日本語]。ここにあるのはユニット01の分だけ。後のユニットは、教材のファイルの card に書く（learning-course-kit.js）
   const CHUNKS = {
     'make-food-coffee': ['make some coffee', 'コーヒーを淹れる'],
     'make-food-dinner': ['make dinner', '夕食を作る'],
@@ -36,10 +36,7 @@
     'pick-up-person': ['pick you up', '君を（車で）迎えに行く'],
     'pick-up-drop-off': ['drop me off', '私を（車から）降ろす'],
     'care-person': ['take care of your cat', '君の猫の世話をする'],
-    'care-deal-with': ['deal with the problem', 'その問題に対応する'],
-    'be-late-run': ["I'm running late", '遅れそう'],
-    'be-late-for': ['be late for work', '仕事に遅れる'],
-    'be-late-time': ['be ten minutes late', '10分遅れる']
+    'care-deal-with': ['deal with the problem', 'その問題に対応する']
   };
 
   // 教材の分類（1枚に複数つけてよい）：collocation＝コロケーション / pattern＝文型 / preposition＝前置詞 / nuance＝ニュアンス（語の選び方）
@@ -56,20 +53,20 @@
     'show-how-to': ['pattern'], 'show-what-to': ['pattern'], 'show-where-to': ['pattern'],
     'bring-document': ['collocation', 'nuance'], 'bring-umbrella': ['collocation', 'nuance'],
     'pick-up-person': ['collocation', 'pattern'], 'pick-up-drop-off': ['collocation', 'pattern'],
-    'care-person': ['collocation', 'preposition'], 'care-deal-with': ['collocation', 'preposition'],
-    'be-late-run': ['collocation', 'nuance'], 'be-late-for': ['collocation', 'preposition'], 'be-late-time': ['collocation', 'pattern']
+    'care-person': ['collocation', 'preposition'], 'care-deal-with': ['collocation', 'preposition']
   };
 
-  // unit を言わないときはユニット01。ほかのユニットのカードを、いつもの出題に混ぜない
+  const chunkOf = g => CHUNKS[g.id] || g.chunk, tagsOf = g => TAGS[g.id] || g.tags || [];
+  // unit を言わないときは、準備のできたユニット全部（前のユニットから順）。試作のユニットは混ぜない
   function cards(D, unit) {
-    const ids = D.units ? D.unit(unit || 'u01').targets.map(t => t.id) : null;
+    const ids = !D.units ? null : (unit ? [D.unit(unit)] : D.readyUnits ? D.readyUnits() : D.units.slice(0, 1)).flatMap(u => u.targets.map(t => t.id));
     const perTarget = {};
-    return (D.coreGroups || []).filter(g => CHUNKS[g.id] && (!ids || ids.includes(g.target))).map((g, i) => {
+    return (D.coreGroups || []).filter(g => chunkOf(g) && (!ids || ids.includes(g.target))).map((g, i) => {
       const t = D.byId(g.target);
       perTarget[g.target] = (perTarget[g.target] || 0) + 1;
       return {
         id: g.id, target: g.target, pattern: g.en, order: perTarget[g.target] * 100 + i,
-        chunk: CHUNKS[g.id], tags: TAGS[g.id] || [], sentences: (g.basic || g.slots).map(s => t.examples[s]).filter(Boolean),   // 段階2：基本文
+        chunk: chunkOf(g), tags: tagsOf(g), sentences: (g.basic || g.slots).map(s => t.examples[s]).filter(Boolean),   // 段階2：基本文
         applied: (g.applied || g.slots).map(s => t.examples[s]).filter(Boolean)     // 段階3：応用文（まだ分けていない組み合わせは同じ文）
       };
     });
@@ -178,5 +175,5 @@
     if (!x.q.every(r => isArr(r) && card(r[0]) && typeof r[1] === 'string' && byKey(card(r[0]), r[1]))) return null;
     return { day: x.d, weakOnly: !!x.w, queue: x.q.map(r => ({ id: r[0], key: r[1], again: r[2] || 0 })), pos: x.p, first: Object.assign({}, x.f), total: x.t || x.q.length };
   }
-  w.LEARNING_FLASH = { KEY, SIZE, SECONDS, CHUNKS, TAGS, GAPS, cards, empty, load, save, pickRound, startedOn, answer, summary, question, byKey, nextKey, pools, need, passed, complete, saveRound, openRound };
+  w.LEARNING_FLASH = { KEY, SIZE, SECONDS, CHUNKS, TAGS, tagsOf, GAPS, cards, empty, load, save, pickRound, startedOn, answer, summary, question, byKey, nextKey, pools, need, passed, complete, saveRound, openRound };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -28,6 +28,7 @@ const extraStages={
  test:['test','ユニットテスト','6つの力を5問ずつ。ヒントなしで、力ごとの結果を見る']
 };
 const soundGroups={'sound-weak':['for','to','can','a','and','of'],'sound-link':['told','itup','aboutit','lotof'],'sound-drop':['him','her','cant','letme','didyou']};
+(d.sounds||[]).forEach(q=>{const g=soundGroups['sound-'+q.group];if(g&&!g.includes(q.feature))g.push(q.feature);});   // 後のユニットの音は、教材側の group で分ける
 // 教材があるユニットだけに出す（後のユニットも、教材を入れれば同じ練習が出る）
 // 試作ユニット（trial）は、ほかのユニットの表現を1つ借りる。plain のユニットには、増やした段階を出さない
 const inUnit=(id,unit)=>{const u=d.unit(unit||'u01');return !u.plain&&u.targets.some(t=>t.id===id);};
@@ -64,9 +65,9 @@ function stageList(mode,unit='u01'){
 }
 const coreStageValid=(m,s)=>Object.hasOwn(coreKinds,s)&&(m==='expression'?s!=='core-speak':m==='speaking'&&s==='core-speak');
 const oldListen=['listen','聞いて分かる（旧練習）','音声の聞き分け'];
-// 関連表現を種類で選ぶ（設計 14）。種類の目じるしは瞬発カードと同じもの（learning-flash.js の TAGS）
+// 関連表現を種類で選ぶ（設計 14）。種類の目じるしは瞬発カードと同じもの（learning-flash.js の tagsOf）
 const typeNames={collocation:'コロケーション',pattern:'文型',preposition:'前置詞',nuance:'ニュアンス'};
-const typeGroups=(type,unit)=>{const T=window.LEARNING_FLASH?.TAGS||{};return groupsFor(unit).filter(g=>T[g.id]?.includes(type));};
+const typeGroups=(type,unit)=>{const f=window.LEARNING_FLASH?.tagsOf||(g=>g.tags||[]);return groupsFor(unit).filter(g=>f(g).includes(type));};
 const relatedSpec=s=>{
  const type=typeof s==='string'&&s.match(/^type-([a-z]+)-(5|10)$/);
  if(type)return Object.hasOwn(typeNames,type[1])?{type:type[1],target:'type',count:Number(type[2])}:null;
@@ -549,5 +550,14 @@ function summary(s=load()||empty(),unit=null){
  const records=Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&(!unit||unitOf(d.byId(r.target))===unit));
  const now=dueRows(s);return {due:now.filter(r=>!unit||unitOf(d.byId(r.target))===unit).length+extras(today(),now).filter(id=>!unit||unitOf(d.byId(id))===unit).length,targets:new Set(records.map(r=>r.target)).size,attempts:records.reduce((n,r)=>n+(r.attempts||0),0),long:new Set(records.filter(r=>!r.group&&r.level>=2&&r.ok&&!['pattern','word'].includes(r.assessment?.hintLevel)&&['fast','react','transfer','nuance'].includes(r.kind)).map(r=>r.target)).size,next:records.filter(r=>r.due>today()).sort((a,b)=>a.due-b.due)[0]?.due};
 }
-window.LEARNING_COURSE={typeNames,typeGroups,hasExtra,inUnit,soundGroups,setExtraSource:f=>{extraSource=f;},extras,setReviewSource:f=>{reviewSource=f;},valid,key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,compoundKind,wordTiles,orderTiles,orderResult,altOrders,stepsFor,reviewRows,reviewStage,abilityKinds,abilityNames,testScore,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint,patternHint,reviewSize,reviewSizes,drillGap,mergedStages};
+// いまのユニット：準備のできたユニットを前から見て、まだ終わっていない練習があるもの。全部終わっていれば最後のユニット
+const readyUnits=()=>d.readyUnits?d.readyUnits():d.units.slice(0,1);
+const unitLeft=(u,s)=>['expression','speaking'].some(m=>stagesFor(m,u.id).some(x=>!s.finished[sk(m,x[0],u.id)]));
+const currentUnit=(s=load()||empty())=>{const a=readyUnits();return a.find(u=>unitLeft(u,s))||a[a.length-1];};
+// 次にする練習：やりかけ → まだの練習 → もう一度
+function nextStage(mode,s=load()||empty(),unit=currentUnit(s).id){
+ const list=stagesFor(mode,unit),k=id=>sk(mode,id,unit),open=list.find(x=>{const o=s.sessions[k(x[0])];return o&&o.revision===revision&&!o.complete&&o.items&&o.items.length>o.pos;}),next=list.find(x=>!s.finished[k(x[0])]),x=open||next||list[0];
+ return {unit,id:x[0],name:x[1],open:!!open,again:!open&&!next};
+}
+window.LEARNING_COURSE={isTrial,readyUnits,currentUnit,nextStage,typeNames,typeGroups,hasExtra,inUnit,soundGroups,setExtraSource:f=>{extraSource=f;},extras,setReviewSource:f=>{reviewSource=f;},valid,key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,compoundKind,wordTiles,orderTiles,orderResult,altOrders,stepsFor,reviewRows,reviewStage,abilityKinds,abilityNames,testScore,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint,patternHint,reviewSize,reviewSizes,drillGap,mergedStages};
 })();

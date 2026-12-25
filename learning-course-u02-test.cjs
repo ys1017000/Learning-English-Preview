@@ -3,7 +3,7 @@ const assert = require('assert'), fs = require('fs'); global.window = {}; let me
 const load = f => (0, eval)(fs.readFileSync(__dirname + '/' + f + '.js', 'utf8'));
 ['learning-course-data', 'learning-course-expansion', 'learning-course-more', 'learning-course-scenes', 'learning-course-explain'].forEach(load);
 const D = window.LEARNING_COURSE_DATA, before = JSON.stringify(D.units[1].targets.map(t => t.examples.map(q => [q.id, q.en]))), u1 = JSON.stringify(D.units[0].targets), n1 = D.coreGroups.length;
-['learning-course-u02', 'learning-course-engine', 'learning-flash', 'learning-ledger', 'learning-next'].forEach(load);
+['learning-course-kit', 'learning-course-u02', 'learning-course-engine', 'learning-flash', 'learning-ledger', 'learning-next'].forEach(load);
 const L = window.LEARNING_COURSE, F = window.LEARNING_FLASH, day = 21000, U = 'u02t', T = D.byId('be-late'); let x = 7; const rng = () => (x = (x * 1664525 + 1013904223) >>> 0) / 4294967296;
 assert.strictEqual(JSON.stringify(D.units[0].targets), u1);                                         // ユニット01は変わらない
 JSON.parse(before).forEach((t, i) => t.forEach(([id, en], k) => assert.deepStrictEqual([D.units[1].targets[i].examples[k].id, D.units[1].targets[i].examples[k].en], [id, en])));   // 番号も英文も同じ

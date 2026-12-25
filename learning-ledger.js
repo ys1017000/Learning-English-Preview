@@ -143,10 +143,15 @@
     try { w.localStorage.setItem(KEY, JSON.stringify(s)); last = { ok: true, why: '' }; return true; }
     catch (e) { last = { ok: false, why: '記録帳を保存できませんでした。端末の空きを確認してください' }; return false; }
   }
+  // 番号の頭＝その表現のあるユニット（u01.…）。どのユニットを記録するかは、呼ぶ側が渡す targets で決まる（教材の ledger。learning-course-kit.js）
+  const DATA = () => w.LEARNING_COURSE_DATA;
+  const pre = target => { const d = DATA(), u = d && d.units.find(x => !x.trial && x.targets.some(t => t.id === target)); return (u ? u.id : 'u01') + '.'; };
+  const cardTarget = id => { const d = DATA(), g = d && d.coreById && d.coreById(id); return g ? g.target : null; };
+  const cardIn = (id, targets) => { const t = cardTarget(id); return !targets || t === null || targets.includes(t); };
   const oldCounts = targets => {
     let c = 0, f = 0;
     try { const x = readJson(COURSE_KEY); Object.values((x && x.records) || {}).forEach(r => { if (!targets || targets.includes(r.target)) c += r.attempts || 0; }); } catch (e) {}
-    try { const x = readJson(FLASH_KEY); Object.values((x && x.cards) || {}).forEach(r => { f += r.n || 0; }); } catch (e) {}
+    try { const x = readJson(FLASH_KEY); Object.entries((x && x.cards) || {}).forEach(([id, r]) => { if (cardIn(id, targets)) f += r.n || 0; }); } catch (e) {}
     return { c, f };
   };
   // 最初の1回だけ：コースと瞬発カードの「段階」と「次の復習日」を写す。成功の回数・時間・ヒントは作らない
@@ -163,12 +168,12 @@
     let x = null; try { x = readJson(COURSE_KEY); } catch (e) {}
     Object.values((x && x.records) || {}).forEach(r => {
       const m = isObj(r) && KIND[r.kind]; if (!m || !targets.includes(r.target) || !int(r.due) || !int(r.level)) return;
-      put('u01.' + (r.feature ? 'sound-' + r.feature : r.group || r.target), m[0], Math.min(Math.max(r.level, 0), STEPS.length - 1), r.due, !!r.ok); n.c++;
+      put(pre(r.target) + (r.feature ? 'sound-' + r.feature : r.group || r.target), m[0], Math.min(Math.max(r.level, 0), STEPS.length - 1), r.due, !!r.ok); n.c++;
     });
     x = null; try { x = readJson(FLASH_KEY); } catch (e) {}
     Object.keys((x && x.cards) || {}).forEach(id => {
-      const r = x.cards[id]; if (!isObj(r) || !int(r.due) || r.s !== undefined) return;
-      put('u01.' + id, 'speed', r.lv < 3 ? 0 : Math.min((r.step || 0) + 1, STEPS.length - 1), r.due, !r.weak); n.f++;
+      const r = x.cards[id]; if (!isObj(r) || !int(r.due) || r.s !== undefined || !cardIn(id, targets)) return;
+      put(pre(cardTarget(id)) + id, 'speed', r.lv < 3 ? 0 : Math.min((r.step || 0) + 1, STEPS.length - 1), r.due, !r.weak); n.f++;
     });
     s.seed = { day, c: n.c, f: n.f }; s.targets = targets.slice();
     const b = oldCounts(targets); s.base = { c: b.c, f: b.f };
@@ -190,19 +195,19 @@
     // 聞き直し・低速・文字で確認は、正解でも「助けあり」。前と同じく失敗とは別に残す
     const helped = !hint && ['listen', 'sound', 'react'].includes(item.kind) && !!a.assisted && done;
     const stuck = a.method === 'self' && a.outcome === 'assisted' && !hint;
-    return { day: o.day, item: 'u01.' + (item.feature ? 'sound-' + item.feature : item.group || item.target), ab: m[0], form: o.applied && item.kind === 'related' ? 'scene' : m[1], q: (['contrast', 'nuance', 'mean', 'sound'].includes(item.kind) ? item.kind + ':' : '') + item.target + '-' + item.slot, r: done && !stuck || helped ? 1 : 0,
+    return { day: o.day, item: pre(item.target) + (item.feature ? 'sound-' + item.feature : item.group || item.target), ab: m[0], form: o.applied && item.kind === 'related' ? 'scene' : m[1], q: (['contrast', 'nuance', 'mean', 'sound'].includes(item.kind) ? item.kind + ':' : '') + item.target + '-' + item.slot, r: done && !stuck || helped ? 1 : 0,
       first: !o.retry && !(o.earlier || []).some(x => same(x) && failed(x)), hint: hint || helped, alt, self: !objective, slow: a.outcome === 'considered', src: item.kind,
       ms: Number.isFinite(a.speechStartMs) ? a.speechStartMs : objective && Number.isFinite(o.ms) ? o.ms : undefined };
   }
   function fromFlash(id, lv, q, ok, first, day) {
-    return { day, item: 'u01.' + id, ab: 'speed', form: { 1: 'chunk', 2: 'basic', 3: 'scene' }[lv] || 'basic', q: lv === 1 ? id + ':chunk' : q, r: ok ? 1 : 0, first, self: true, src: 'flash' };
+    return { day, item: pre(cardTarget(id)) + id, ab: 'speed', form: { 1: 'chunk', 2: 'basic', 3: 'scene' }[lv] || 'basic', q: lv === 1 ? id + ':chunk' : q, r: ok ? 1 : 0, first, self: true, src: 'flash' };
   }
   // 並行して記録している間の照合：いまの記録で増えた回数と、記録帳に入った回数
   function compare(day) {
     const s = load(); if (!s) return { none: s === null, broken: s === false, why: last.why };
     const now = oldCounts(s.targets), rows = s.log, cnt = k => (s.cnt && s.cnt[k]) || 0;
     let oldDue = 0; try { const x = readJson(COURSE_KEY); Object.values((x && x.records) || {}).forEach(r => { if ((s.targets || []).includes(r.target) && r.due <= day) oldDue++; }); } catch (e) {}
-    try { const x = readJson(FLASH_KEY); Object.values((x && x.cards) || {}).forEach(r => { if (r.due <= day) oldDue++; }); } catch (e) {}
+    try { const x = readJson(FLASH_KEY); Object.entries((x && x.cards) || {}).forEach(([id, r]) => { if (r.due <= day && cardIn(id, s.targets)) oldDue++; }); } catch (e) {}
     return { since: s.seed && s.seed.day, course: { old: now.c - s.base.c, now: cnt('c') }, flash: { old: now.f - s.base.f, now: cnt('f') }, due: { old: oldDue, now: due(s, day).length }, skills: Object.keys(s.skills).length, log: rows.length, size: JSON.stringify(s).length, growth: growth(s, weekOf(day) - 21, day) };
   }
 

@@ -1,5 +1,13 @@
 # プレビューでの変更メモ
 
+## v197-p35（2026-12-25・Claude）
+- なに：ユニット01専用だった処理を、後のユニットでも使える形にした。教材のファイルを書くだけで、全部の段階・瞬発カード・関連表現・ホームの「次の学習」に出る。足し方は docs/UNIT-KIT.md
+- なぜ：T-15（12-25 18:03）。教材を足すたびに処理を書き足さなくてよいようにする
+- 見た目：いまは変わらない（準備のできたユニットが01だけのため）。ついでに、試作 be late の瞬発カードの回数が、記録帳の照合の数に混ざっていたのを直した
+- 記録：保存の形・番号・バックアップは同じ。記録帳の対象も、ユニット01だけのまま
+- ファイル：learning-course-kit.js（新しい）・learning-course-kit-test.cjs（新しい）・learning-course-u02.js・learning-course-engine.js・learning-course.html・learning-flash.js・learning-flash.html・learning-ledger.js・learning-next.js・learning-progress.html・index.html・ai-talk.html・ai-review.html・試験2つ・common.js・sw.js・docs
+- 本番へ：まだ
+
 ## v197-p34（p33 を含む。2026-12-25・Claude）
 - なに：ユニット02の6表現の見直しと、1表現（be late / run late）の試作
   1. ユニット02の一覧に「02（試作）」を追加。be late だけで、表現力7段階・発話力5段階・瞬発カード・関連表現を通せる（組み合わせ3つ×基本文5・応用文10、意味5、比べる3、聞き取り3、応用3、つなぐ4、並び替え6、解説）
