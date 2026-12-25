@@ -180,13 +180,13 @@ delete mem[L.key];
 let recall=view('?mode=expression&stage=recall');const rq=L.example(L.load().sessions['expression:recall'].items[0]);
 // 反復練習：最初に1回だけ説明（毎問の案内文は出さない）→ はじめる
 assert(recall.screen.innerHTML.includes('1回目')&&recall.screen.innerHTML.includes('はじめる')&&!recall.screen.innerHTML.includes('＿＿＿'));recall.act('gate-go');assert(!recall.screen.innerHTML.includes('空欄の語句を思い出そう'));
-assert(recall.screen.innerHTML.includes('＿＿＿')&&!recall.screen.innerHTML.includes(rq.en)&&recall.screen.innerHTML.includes('今回使う型・語句'));recall.act('reveal');assert(recall.screen.innerHTML.includes('⚠ まちがえやすい')&&!recall.screen.innerHTML.includes('色の見方'));assert(recall.screen.innerHTML.includes('空欄：')&&recall.screen.innerHTML.includes('すぐ言えた・次へ')&&recall.screen.innerHTML.includes('ヒントを使ったので'));recall.act('ok');assert.equal(L.load().sessions['expression:recall'].pos,1);assert(!recall.screen.innerHTML.includes('data-act="next"'));
+assert(recall.screen.innerHTML.includes('＿＿')&&!recall.screen.innerHTML.includes(rq.en)&&recall.screen.innerHTML.includes('型：'));recall.act('reveal');assert(recall.screen.innerHTML.includes('⚠ まちがえやすい')&&!recall.screen.innerHTML.includes('色の見方'));assert(recall.screen.innerHTML.includes('空欄：')&&recall.screen.innerHTML.includes('すぐ言えた・次へ')&&recall.screen.innerHTML.includes('ヒントを使ったので'));recall.act('ok');assert.equal(L.load().sessions['expression:recall'].pos,1);assert(!recall.screen.innerHTML.includes('data-act="next"'));
 {const its=L.load().sessions['expression:recall'].items;
  for(let i=1;i<18;i++){recall.act('reveal');recall.act(['pattern','word'].includes(L.speechHint('expression','recall',{items:its,pos:i},its[i],L.load()).level)?'ok':'ok');}
  assert.equal(L.load().sessions['expression:recall'].pos,18);assert(recall.screen.innerHTML.includes('前半おわり')&&recall.screen.innerHTML.includes('後半へ（18問）'));
- recall.act('gate-go');assert(recall.screen.innerHTML.includes('＿＿＿'));
+ recall.act('gate-go');assert(recall.screen.innerHTML.includes('＿＿'));
  const r3=its.findIndex((x,i)=>i>18&&x.round===3);for(let i=18;i<r3;i++){recall.act('reveal');recall.act(L.speechHint('expression','recall',{items:its,pos:i},its[i],L.load()).level==='none'?'ok':'ok');}
- assert(recall.screen.innerHTML.includes('英文全体を言ってみよう')&&!recall.screen.innerHTML.includes('＿＿＿')&&recall.screen.innerHTML.includes('型のヒントを見る')&&recall.screen.innerHTML.includes('答えを確認する'));
+ assert(recall.screen.innerHTML.includes('英文全体を、声に出して言おう')&&!recall.screen.innerHTML.includes('＿＿')&&recall.screen.innerHTML.includes('ヒントを見る')&&recall.screen.innerHTML.includes('答えを見る'));
  recall.act('reveal');assert(recall.screen.innerHTML.includes('すぐ言えた・次へ')&&!recall.screen.innerHTML.includes('ヒントを使ったので'));}
 // 目安の判定：学ぶ語句が入っていれば◎で「すぐ言えた」を強調、なければ✕で「言えなかった」を強調（押すのは自分）
 {delete mem[L.key];const jv=view('?mode=expression&stage=recall');jv.act('gate-go');const it=L.load().sessions['expression:recall'].items[0],g=L.drillGap(it,L.example(it));
