@@ -6,7 +6,7 @@
   let L = null, step = null, q = [], total = 0, hits = {}, first = new Map(), again = new Set(), timer = 0, isReview = false, said = '', lost = [], failed = false, cat = null;
   const btn = (a, t, c = '', x = '') => '<button type="button" class="dp-b ' + c + '" data-a="' + a + '"' + x + '>' + t + '</button>', link = (h, t, c = '') => '<a class="dp-b ' + c + '" href="' + h + '">' + t + '</a>';
   const say = (t, r) => EA.speak(t, 'en-US', r), kana = t => { const k = EA.kanaOf ? EA.kanaOf(t) : ''; return k ? '<p class="dp-kana">' + e(k) + '</p>' : ''; };
-  const top = n => '<div class="dp-top"><a class="dp-x" href="index.html" aria-label="ホームへ（続きは残ります）">✕</a><div class="dp-bar" role="progressbar" aria-label="進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(n * 100) + '"><i style="width:' + n * 100 + '%"></i></div></div>' + (failed ? '<p class="dp-tip" role="alert">記録を保存できませんでした。端末の空きを確認してください。練習は続けられます。</p>' : '');
+  const top = n => '<div class="dp-top"><a class="dp-x" href="deep-list.html" aria-label="ホームへ（続きは残ります）">✕</a><div class="dp-bar" role="progressbar" aria-label="進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(n * 100) + '"><i style="width:' + n * 100 + '%"></i></div></div>' + (failed ? '<p class="dp-tip" role="alert">記録を保存できませんでした。端末の空きを確認してください。練習は続けられます。</p>' : '');
   const put = (h, bottom) => { box.innerHTML = h; window.scrollTo(0, bottom ? document.body.scrollHeight : 0); };
   const stop = () => { clearTimeout(timer); timer = 0; V?.cancel(); };
   const done = () => total ? Math.max(0, Math.min(1, (total - new Set(q.map(x => x.item.id)).size) / total)) : 0;
@@ -83,15 +83,15 @@
     const st = E.load(), ok = [...first.values()].filter(Boolean).length, n = first.size;
     if (isReview) {
       const r = E.review(st, today()), l = E.nextLesson(st);
-      put(top(1) + '<div class="dp-mid" style="text-align:center"><div>' + EA.fuu('happy', 96) + '</div><h1>' + (n ? '復習、ここまで' : '今日の復習はありません') + '</h1>' + (n ? '<p>すぐできた：<b>' + ok + '</b> / ' + n + '</p>' : '') + (r.total ? '<p><small>残りの' + r.total + '問は、続けても、明日でも大丈夫です。</small></p>' : '') + '</div><div class="dp-foot">' + (l ? link('deep.html?l=' + l.id, '会話の続きへ：' + e(l.title)) : '') + (r.total ? link('deep.html?review=1', 'もう少し復習する', 'sub') : '') + link('index.html', '今日はここまで', 'sub') + '</div>'); return;
+      put(top(1) + '<div class="dp-mid" style="text-align:center"><div>' + EA.fuu('happy', 96) + '</div><h1>' + (n ? '復習、ここまで' : '今日の復習はありません') + '</h1>' + (n ? '<p>すぐできた：<b>' + ok + '</b> / ' + n + '</p>' : '') + (r.total ? '<p><small>残りの' + r.total + '問は、続けても、明日でも大丈夫です。</small></p>' : '') + '</div><div class="dp-foot">' + (l ? link('deep.html?l=' + l.id, '会話の続きへ：' + e(l.title)) : '') + (r.total ? link('deep.html?review=1', 'もう少し復習する', 'sub') : '') + link('deep-list.html', '今日はここまで', 'sub') + '</div>'); return;
     }
     const p = E.progress(st, L), all = E.steps(L), i = all.findIndex(s => s.id === step);
     if (p.all && step === 'use') {
       const nl = E.nextLesson(st);
-      put(top(1) + '<div class="dp-mid"><div style="text-align:center">' + EA.fuu('cheer', 104) + '<h1>この会話、ひととおりできました</h1></div><p class="dp-tip"><b>できること：</b>' + e(L.can) + '<br><small>身についたかは、明日からの復習で確かめます。</small></p><ul class="dp-list">' + L.joins.filter(j => j[1] === 3).map(j => '<li><b lang="en">' + e(j[2]) + '</b>' + e(j[3]) + '</li>').join('') + '</ul></div><div class="dp-foot">' + link('ai-talk.html', 'AIと話してみる') + (nl ? link('deep.html?l=' + nl.id, '次の会話：' + e(nl.title), 'sub') : '') + link('index.html', '今日はここまで', 'sub') + '</div>'); return;
+      put(top(1) + '<div class="dp-mid"><div style="text-align:center">' + EA.fuu('cheer', 104) + '<h1>この会話、ひととおりできました</h1></div><p class="dp-tip"><b>できること：</b>' + e(L.can) + '<br><small>身についたかは、明日からの復習で確かめます。</small></p><ul class="dp-list">' + L.joins.filter(j => j[1] === 3).map(j => '<li><b lang="en">' + e(j[2]) + '</b>' + e(j[3]) + '</li>').join('') + '</ul></div><div class="dp-foot">' + link('ai-talk.html', 'AIと話してみる') + (nl ? link('deep.html?l=' + nl.id, '次の会話：' + e(nl.title), 'sub') : '') + link('deep-list.html', '今日はここまで', 'sub') + '</div>'); return;
     }
     const nx = p.step || all[i + 1] || all[0];
-    put(top(1) + '<div class="dp-mid" style="text-align:center"><div>' + EA.fuu('happy', 96) + '</div><h1>「' + all[i].name + '」できました</h1>' + (n ? '<p>すぐできた：<b>' + ok + '</b> / ' + n + '</p>' : '') + '<p><small>' + (i + 1) + ' / ' + all.length + '</small></p></div><div class="dp-foot">' + btn('step', '次へ：' + nx.name + '（約' + E.minutes(st, L, nx.id) + '分）', '', ' data-s="' + nx.id + '"') + link('index.html', '今日はここまで（続きは残ります）', 'sub') + '</div>');
+    put(top(1) + '<div class="dp-mid" style="text-align:center"><div>' + EA.fuu('happy', 96) + '</div><h1>「' + all[i].name + '」できました</h1>' + (n ? '<p>すぐできた：<b>' + ok + '</b> / ' + n + '</p>' : '') + '<p><small>' + (i + 1) + ' / ' + all.length + '</small></p></div><div class="dp-foot">' + btn('step', '次へ：' + nx.name + '（約' + E.minutes(st, L, nx.id) + '分）', '', ' data-s="' + nx.id + '"') + link('deep-list.html', '今日はここまで（続きは残ります）', 'sub') + '</div>');
   }
 
   box.addEventListener('click', ev => {

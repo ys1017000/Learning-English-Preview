@@ -1,0 +1,49 @@
+/* 入れかえ練習の進み方と記録（新設計 v0.28）。
+   記録は deep-engine.js と同じ考え：瞬発カードと同じ場所・同じ形（english_app_flash_v1）に、番号の頭「d.」で足す。新しい保存の形は作らない。
+   型（d.f.組.番号）と部品（d.p.組.番号）を別に記録する。復習では、同じ文をくり返さず、ちがう組み合わせで出す */
+(function (w) {
+  'use strict';
+  const S = w.SWAP_DATA, F = w.LEARNING_FLASH; if (!S || !F) return;
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1), set = id => S.find(x => x.id === id);
+  const fid = (s, k) => 'd.f.' + s.id + '.' + k, pid = (s, n) => 'd.p.' + s.id + '.' + n;
+  // 型 k × 部品 n の文
+  function make(s, k, n) {
+    const f = s.frames[k], p = s.pieces[n], ing = f[1].includes('{ing}');
+    return { set: s.id, k, n, frame: f[0], tag: f[3], piece: ing ? p[1] : p[0], en: cap(f[1].replace('{ing}', p[1]).replace('{}', p[0])), ja: f[2].replace(/\{(\d)\}/g, (_, i) => p[2 + +i]) };
+  }
+  // 1つの組は3回（1回 約2分）：1つの型で部品を入れかえる → 部品はそのまま、型を入れかえる → 新しい部品で、全部まぜる
+  const TIMES = [{ id: 1, name: '部品を入れかえる' }, { id: 2, name: '型を入れかえる' }, { id: 3, name: '全部まぜる' }];
+  const load = () => F.load(), has = (st, id) => !!st.cards[id];
+  const doneTime = (st, s, t) => t === 1 ? has(st, fid(s, 0)) && [0, 1, 2, 3].every(n => has(st, pid(s, n))) : t === 2 ? [1, 2].every(k => has(st, fid(s, k))) : [4, 5].every(n => has(st, pid(s, n)));
+  function progress(st, s) { const d = TIMES.map(t => doneTime(st, s, t.id)), i = d.indexOf(false); return { done: d, at: i < 0 ? 3 : i, time: i < 0 ? null : TIMES[i], all: i < 0, started: d[0] }; }
+  const next = st => { const s = S.find(x => !progress(st, x).all); return s ? { set: s, time: progress(st, s).time } : null; };
+  const shuffle = (a, r = Math.random) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // 同じ部品・同じ型が続きすぎないように並べる
+  function spread(a, key) { const out = [], rest = a.slice(); while (rest.length) { const l = out[out.length - 1]; let i = rest.findIndex(x => !l || x[key] !== l[key]); if (i < 0) i = 0; out.push(rest.splice(i, 1)[0]); } return out; }
+  /* 1回分の列。hint：'piece'＝部品の英語を見せる、''＝何も見せない。型は、1回目はずっと、2・3回目は最初だけ見せる */
+  function queue(st, s, t, r = Math.random) {
+    const Q = (k, n, o) => Object.assign(make(s, k, n), o), four = [0, 1, 2, 3];
+    if (t === 1) return [...four.map(n => Q(0, n, { hint: 'piece', show: true })), ...shuffle(four, r).map(n => Q(0, n, { show: true }))];
+    if (t === 2) return [...[0, 1, 2].map(k => Q(k, 0, { show: true })), ...[0, 1, 2].map(k => Q(k, 1, { show: true })), ...spread(shuffle([0, 1, 2].map(k => Q(k, 2 + k % 2, {})), r), 'k')];
+    const i = S.indexOf(s), old = S.slice(0, i).filter(x => progress(st, x).started), mix = old.length ? shuffle(old, r).slice(0, 2).map(x => Object.assign(make(x, Math.floor(r() * 3), Math.floor(r() * 4)), { old: true })) : [];
+    return [Q(0, 4, { hint: 'piece' }), Q(1, 5, { hint: 'piece' }), ...spread(shuffle([Q(2, 4, {}), Q(0, 5, {}), Q(1, 4, {}), Q(2, 5, {}), ...mix], r), 'k')];
+  }
+  /* 「まだ」は、2つあとにもう一度。そのときは部品だけ見せる。言えたら、さらに最後にもう一度、何も見せずに */
+  function after(q, ok) { const [c, ...rest] = q; if (!ok) rest.splice(Math.min(2, rest.length), 0, Object.assign({}, c, { hint: 'piece', again: true })); else if (c.again) rest.push(Object.assign({}, c, { hint: '', again: false, last: true })); return rest; }
+
+  // 期限の来た型は、ちがう部品2つで。期限の来た部品は、ちがう型で。約2分ぶん（1問 約10秒）まで
+  function review(st, day, r = Math.random, max = 12) {
+    const due = [], all = Object.keys(st.cards).filter(id => /^d\.[fp]\./.test(id) && st.cards[id].due <= day).map(id => { const [, a, sid, n] = id.split('.'), s = set(sid); return s && { id, a, s, n: +n, r: st.cards[id] }; }).filter(Boolean).sort((x, y) => Number(y.r.weak === true) - Number(x.r.weak === true) || x.r.due - y.r.due);
+    const used = new Set(), put = (s, k, n) => { const key = s.id + k + '-' + n; if (used.has(key)) return false; used.add(key); due.push(Object.assign(make(s, k, n), { review: true })); return true; };
+    for (const x of all) {
+      if (due.length >= max) break; const ps = x.s.pieces.map((_, n) => n).filter(n => has(st, pid(x.s, n))), ks = [0, 1, 2].filter(k => has(st, fid(x.s, k)));
+      if (x.a === 'f') { let c = 0; for (const n of shuffle(ps, r).sort((a, b) => Number(st.cards[pid(x.s, b)].due <= day) - Number(st.cards[pid(x.s, a)].due <= day))) if (c < 2 && due.length < max && put(x.s, x.n, n)) c++; }
+      else if (!due.some(q => q.set === x.s.id && q.n === x.n)) for (const k of shuffle(ks, r)) if (put(x.s, k, x.n)) break;
+    }
+    return { list: spread(due, 'set'), total: all.length };
+  }
+  // 記録：型と部品の両方に、その回の最初の答えだけ
+  function record(id, ok, day) { const st = load(); F.answer(st, id, !!ok, day, 'c', null); return F.save(st); }
+  const nextDay = (st, s) => { const a = [0, 1, 2].map(k => st.cards[fid(s, k)]).filter(Boolean).map(r => r.due); return a.length ? Math.min(...a) : null; };
+  w.SWAP = { S, TIMES, set, fid, pid, make, load, progress, next, queue, after, review, record, nextDay };
+})(typeof window !== 'undefined' ? window : globalThis);
