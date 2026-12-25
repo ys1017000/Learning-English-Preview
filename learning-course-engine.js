@@ -113,7 +113,7 @@ const labels={recall:'語句の想起',contrast:'似た表現の選択',listen:'
 // 180日に届いたあとは180日ごと。間隔を変えても、保存済みの復習日（due）は書きかえない
 const intervals=[1,3,7,14,30,60,180];
 const reviewSizes=[6,12,24];
-const reviewSize=(n,day=today())=>Number.isInteger(n)&&n>=4&&n<=24?n:[0,6].includes(new Date(day*86400000).getUTCDay())?24:12;
+const reviewSize=(n,day=today())=>reviewSizes.includes(n)?n:[0,6].includes(new Date(day*86400000).getUTCDay())?24:12;
 const today=()=>{const x=new Date();return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/86400000;};
 const empty=()=>({records:{},sessions:{},finished:{},seen:{},recent:{},order:{}});
 let failed=false,blocked=false;
@@ -317,12 +317,6 @@ let reviewSource=null;
 let extraSource=null;const FORM=['build','transfer','fast','combine','extend','recall','related'],extraKinds=['build','transfer','fast'];
 function extras(day=today(),rows=[]){const have=new Set(rows.filter(r=>FORM.includes(r.kind)&&!r.group).map(r=>r.target));return (extraSource?extraSource(day):[]).filter(id=>d.byId(id)&&!have.has(id));}
 function withExtras(items,s,rng,day,size){const add=[];for(const id of extras(day,items).slice(0,3)){for(let i=0;i<extraKinds.length;i++){const kind=extraKinds[(day+i)%extraKinds.length],slot=choose(s,d.byId(id),kind,rng,[],{});if(slot!==null){add.push({target:id,kind,slot,source:'ai'});break;}}}return add.length?add.concat(items).slice(0,size):items;}
-// 今日もう練習した英文（同じ日に、同じ文をくり返さないため）。記録や習得の判定には使わない
-function practised(s,day=today()){
- const out=new Set();
- Object.entries(s.sessions).forEach(([k,o])=>{if(!o||o.revision!==revision||!Array.isArray(o.items)||!(s.finished[k]?.day===day||!o.complete&&o.pos))return;o.items.slice(0,o.complete?undefined:o.pos).forEach(i=>{if(!['learn','mean','sound','contrast','nuance'].includes(i.kind))out.add(i.target+'-'+i.slot);});});
- return out;
-}
 function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01',limit=12){
  const make=(t,kind,exclude=[],opts={},source='current')=>{const slot=choose(s,t,kind,rng,exclude,opts);return slot===null?null:{target:t.id,kind,slot,...(opts.group?{group:opts.group}:{}),...(opts.feature?{feature:opts.feature}:{}),...(source==='current'?{}:{source})};};
  if(mode==='review'){
@@ -374,18 +368,18 @@ function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01
   return items;
  }
  if(mode==='related'){
-  const spec=relatedSpec(stage),group=d.coreById?.(spec.target),did=practised(s,day),again=(t,q)=>Number(did.has(t.id+'-'+q.slot));
+  const spec=relatedSpec(stage),group=d.coreById?.(spec.target);
   // 種類で選んだとき：その種類の組み合わせを順番に回り、苦手 → 出た回数の少ない文から
   if(spec.type){
    const weak=g=>{const r=s.records[recordKey({target:g.target,kind:'related',group:g.id})];return r&&!r.ok?1:0;};
-   const rows=shuffle(typeGroups(spec.type,unit),rng).sort((a,b)=>weak(b)-weak(a)).map(g=>{const t=d.byId(g.target);return shuffle(poolFor(s,t,'related',{group:g.id}),rng).sort((a,b)=>again(t,a)-again(t,b)||seenTotal(s,t,a,'related')-seenTotal(s,t,b,'related')).map(q=>({target:t.id,kind:'related',slot:q.slot,group:g.id}));}),out=[];
+   const rows=shuffle(typeGroups(spec.type,unit),rng).sort((a,b)=>weak(b)-weak(a)).map(g=>{const t=d.byId(g.target);return shuffle(poolFor(s,t,'related',{group:g.id}),rng).sort((a,b)=>seenTotal(s,t,a,'related')-seenTotal(s,t,b,'related')).map(q=>({target:t.id,kind:'related',slot:q.slot,group:g.id}));}),out=[];
    while(out.length<spec.count&&rows.some(r=>r.length))for(const r of rows)if(r.length&&out.length<spec.count)out.push(r.shift());
    return out;
   }
   if(group){
    if(!d.unit(unit).targets.some(t=>t.id===group.target))return [];
    const t=d.byId(group.target),last=s.recent[recordKey({target:t.id,kind:'related',group:group.id})];
-   return shuffle(poolFor(s,t,'related',{group:group.id}),rng).sort((a,b)=>again(t,a)-again(t,b)||Number(a.slot===last)-Number(b.slot===last)||seenTotal(s,t,a,'related')-seenTotal(s,t,b,'related')||Number(!!group.applied?.includes(a.slot))-Number(!!group.applied?.includes(b.slot))).slice(0,spec.count).map(q=>({target:t.id,kind:'related',slot:q.slot,group:group.id}));
+   return shuffle(poolFor(s,t,'related',{group:group.id}),rng).sort((a,b)=>Number(a.slot===last)-Number(b.slot===last)||seenTotal(s,t,a,'related')-seenTotal(s,t,b,'related')||Number(!!group.applied?.includes(a.slot))-Number(!!group.applied?.includes(b.slot))).slice(0,spec.count).map(q=>({target:t.id,kind:'related',slot:q.slot,group:group.id}));
   }
   const targets=spec.target==='learned'?d.targets.filter(t=>learned(s,t.id)):d.unit(unit).targets.filter(t=>spec.target==='all'||t.id===spec.target);
   const score=r=>r?(r.due<=day?4:0)+(!r.ok?2:0):1;
@@ -394,7 +388,7 @@ function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01
    const last=s.recent[t.id+':related'];
    const priorityFor=q=>{const r=q.coreId&&s.records[recordKey({target:t.id,kind:'related',group:q.coreId})];return r?(r.due<=day?4:0)+(!r.ok?2:0):1;};
    const repeated=q=>Number(q.slot===(q.coreId?s.recent[recordKey({target:t.id,kind:'related',group:q.coreId})]:last));
-   const rows=shuffle(poolFor(s,t,'related'),rng).sort((a,b)=>again(t,a)-again(t,b)||priorityFor(b)-priorityFor(a)||repeated(a)-repeated(b)||seenTotal(s,t,a,'related')-seenTotal(s,t,b,'related'));
+   const rows=shuffle(poolFor(s,t,'related'),rng).sort((a,b)=>priorityFor(b)-priorityFor(a)||repeated(a)-repeated(b)||seenTotal(s,t,a,'related')-seenTotal(s,t,b,'related'));
    return rows.map(q=>({target:t.id,kind:'related',slot:q.slot,...(q.coreId?{group:q.coreId}:{})}));
   }).filter(a=>a.length);
   const items=[];
@@ -565,5 +559,5 @@ function nextStage(mode,s=load()||empty(),unit=currentUnit(s).id){
  const list=stagesFor(mode,unit),k=id=>sk(mode,id,unit),open=list.find(x=>{const o=s.sessions[k(x[0])];return o&&o.revision===revision&&!o.complete&&o.items&&o.items.length>o.pos;}),next=list.find(x=>!s.finished[k(x[0])]),x=open||next||list[0];
  return {unit,id:x[0],name:x[1],open:!!open,again:!open&&!next};
 }
-window.LEARNING_COURSE={practised,isTrial,readyUnits,currentUnit,nextStage,typeNames,typeGroups,hasExtra,inUnit,soundGroups,setExtraSource:f=>{extraSource=f;},extras,setReviewSource:f=>{reviewSource=f;},valid,key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,compoundKind,wordTiles,orderTiles,orderResult,altOrders,stepsFor,reviewRows,reviewStage,abilityKinds,abilityNames,testScore,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint,patternHint,reviewSize,reviewSizes,drillGap,mergedStages};
+window.LEARNING_COURSE={isTrial,readyUnits,currentUnit,nextStage,typeNames,typeGroups,hasExtra,inUnit,soundGroups,setExtraSource:f=>{extraSource=f;},extras,setReviewSource:f=>{reviewSource=f;},valid,key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,compoundKind,wordTiles,orderTiles,orderResult,altOrders,stepsFor,reviewRows,reviewStage,abilityKinds,abilityNames,testScore,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint,patternHint,reviewSize,reviewSizes,drillGap,mergedStages};
 })();
