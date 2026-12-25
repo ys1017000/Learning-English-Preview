@@ -7,7 +7,7 @@
   const KEY = 'english_app_ledger_v1', STEPS = [1, 3, 7, 14, 30, 60, 180], STABLE = 4, LOG_DAYS = 30, WINS = 8;
   const ABILITY = { mean: '意味', nuance: 'ニュアンス', form: '文型・語順', speed: '瞬発力', listen: '聞き取り', apply: '応用', talk: '自由会話' };
   // 話し始め・答えるまでの目標（ミリ秒）。設計13。無い形式は時間を評価しない
-  const TARGET = { chunk: 3000, basic: 5000, nuance: 10000, order: 15000, combine: 10000, listen: 10000 };
+  const TARGET = { mean: 5000, chunk: 3000, basic: 5000, nuance: 10000, order: 15000, combine: 10000, listen: 10000 };
   const COURSE_KEY = 'learning-english-preview.learning-course.v1', FLASH_KEY = 'english_app_flash_v1';
   const KIND = { mean: ['mean', 'mean'], sound: ['listen', 'listen'], recall: ['form', 'basic'], build: ['form', 'order'], contrast: ['nuance', 'nuance'], nuance: ['nuance', 'speech'], listen: ['listen', 'listen'], fast: ['speed', 'basic'], related: ['speed', 'basic'], react: ['apply', 'react'], transfer: ['apply', 'scene'], combine: ['apply', 'combine'], extend: ['apply', 'combine'] };
   // 飛ばした理由（M-06）。飛ばした所は、できなかったこと・まだやっていないことと区別する

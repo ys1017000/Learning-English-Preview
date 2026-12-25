@@ -36,7 +36,10 @@
     'pick-up-person': ['pick you up', '君を（車で）迎えに行く'],
     'pick-up-drop-off': ['drop me off', '私を（車から）降ろす'],
     'care-person': ['take care of your cat', '君の猫の世話をする'],
-    'care-deal-with': ['deal with the problem', 'その問題に対応する']
+    'care-deal-with': ['deal with the problem', 'その問題に対応する'],
+    'be-late-run': ["I'm running late", '遅れそう'],
+    'be-late-for': ['be late for work', '仕事に遅れる'],
+    'be-late-time': ['be ten minutes late', '10分遅れる']
   };
 
   // 教材の分類（1枚に複数つけてよい）：collocation＝コロケーション / pattern＝文型 / preposition＝前置詞 / nuance＝ニュアンス（語の選び方）
@@ -53,12 +56,15 @@
     'show-how-to': ['pattern'], 'show-what-to': ['pattern'], 'show-where-to': ['pattern'],
     'bring-document': ['collocation', 'nuance'], 'bring-umbrella': ['collocation', 'nuance'],
     'pick-up-person': ['collocation', 'pattern'], 'pick-up-drop-off': ['collocation', 'pattern'],
-    'care-person': ['collocation', 'preposition'], 'care-deal-with': ['collocation', 'preposition']
+    'care-person': ['collocation', 'preposition'], 'care-deal-with': ['collocation', 'preposition'],
+    'be-late-run': ['collocation', 'nuance'], 'be-late-for': ['collocation', 'preposition'], 'be-late-time': ['collocation', 'pattern']
   };
 
-  function cards(D) {
+  // unit を言わないときはユニット01。ほかのユニットのカードを、いつもの出題に混ぜない
+  function cards(D, unit) {
+    const ids = D.units ? D.unit(unit || 'u01').targets.map(t => t.id) : null;
     const perTarget = {};
-    return (D.coreGroups || []).filter(g => CHUNKS[g.id]).map((g, i) => {
+    return (D.coreGroups || []).filter(g => CHUNKS[g.id] && (!ids || ids.includes(g.target))).map((g, i) => {
       const t = D.byId(g.target);
       perTarget[g.target] = (perTarget[g.target] || 0) + 1;
       return {

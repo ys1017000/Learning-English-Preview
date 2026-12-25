@@ -6,10 +6,11 @@
   const SAVE_CAUSE = true;   // 聞き取れなかった理由を記録帳に残す（C-35 で承認）
   const NAMES = { mean: '意味', nuance: 'ニュアンス', form: '文型・語順', listen: '聞き取り', speed: '瞬発力', apply: '応用', talk: '自由会話' };
   const U = 'u01.', split = k => { const i = k.lastIndexOf('|'); return [k.slice(0, i), k.slice(i + 1)]; };
+  const inU1 = g => w.LEARNING_COURSE_DATA.units[0].targets.some(t => t.id === g.target);   // 記録帳の対象はユニット01だけ
   const D = () => w.LEARNING_COURSE_DATA, L = () => w.LEARNING_COURSE, G = () => w.LEARNING_LEDGER;
   /* 力ごとの対象（ユニット01）。自由会話は、AIとの会話ができるまで対象外 */
   function goals() {
-    const t = D().units[0].targets.map(x => U + x.id), g = D().coreGroups.map(x => U + x.id), s = Array.from(new Set((D().sounds || []).map(x => U + 'sound-' + x.feature)));
+    const t = D().units[0].targets.map(x => U + x.id), g = D().coreGroups.filter(inU1).map(x => U + x.id), s = Array.from(new Set((D().sounds || []).map(x => U + 'sound-' + x.feature)));
     return { mean: t, nuance: t, form: t.concat(g), listen: t.concat(s), speed: g, apply: t, talk: [] };
   }
   // 習得率＝対象のうち、習得を確認したもの。まだ評価していないものは分けて出す（苦手とは数えない）
@@ -23,7 +24,7 @@
     return out;
   }
   // 30日あけても言えたフレーズの数（コロケーションの組み合わせだけ）
-  const stablePhrases = s => D().coreGroups.filter(g => g.basic && ['speed', 'form'].some(ab => (s.skills[U + g.id + '|' + ab] || {}).stable)).length;
+  const stablePhrases = s => D().coreGroups.filter(g => inU1(g) && g.basic && ['speed', 'form'].some(ab => (s.skills[U + g.id + '|' + ab] || {}).stable)).length;
 
   /* 今日の復習：失敗した翌日の分 → 期限を過ぎた分 → 今日の分 → 苦手。
      1つの力ばかりにならないように、7日以上待っている力は1問は入れ、同じ順位の中では、まだ出していない力を先にする（M-07） */

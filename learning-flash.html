@@ -37,20 +37,21 @@ body.fl-practicing>header{display:none}
 <main class="container">
 <div id="flScreen" class="no-wt"></div>
 </main>
-<script src="common.js?v=109"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-course-engine.js"></script><script src="learning-flash.js"></script><script src="learning-ledger.js"></script><script src="learning-ai-record.js"></script><script src="learning-plan.js"></script>
+<script src="common.js?v=109"></script><script src="learning-course-data.js"></script><script src="learning-course-expansion.js"></script><script src="learning-course-more.js"></script><script src="learning-course-scenes.js"></script><script src="learning-course-explain.js"></script><script src="learning-course-u02.js"></script><script src="learning-course-engine.js"></script><script src="learning-flash.js"></script><script src="learning-ledger.js"></script><script src="learning-ai-record.js"></script><script src="learning-plan.js"></script>
 <script>
 'use strict';
 (function(){
 const F=window.LEARNING_FLASH,D=window.LEARNING_COURSE_DATA,X=window.LEARNING_COURSE_EXPLAIN||{},e=EA.esc,screen=document.getElementById('flScreen');
-const list=F.cards(D),byId=id=>list.find(c=>c.id===id);
+const unitId=D.unit(new URLSearchParams(location.search).get('unit')).id,trial=!!D.unit(unitId).trial;   // 試作：やりかけの回と記録帳には入れない
+const list=F.cards(D,unitId),byId=id=>list.find(c=>c.id===id);
 const today=()=>{const x=new Date();return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/86400000;};
 const P=window.LEARNING_PLAN;
 let state=F.load(),round=null,rest=0,order=null,timer=0,saveFailed=false;
 const btn=(act,label,sec,extra)=>'<button type="button" class="btn'+(sec?' btn-secondary':'')+'" data-act="'+act+'"'+(extra||'')+'>'+label+'</button>';
-const back='<a class="btn btn-secondary" href="learning-course.html">学習コースに戻る</a>';
+const back='<a class="btn btn-secondary" href="learning-course.html'+(trial?'?mode=expression&unit='+unitId:'')+'">学習コースに戻る</a>';
 function practicing(on){document.body.classList.toggle('fl-practicing',on);window.scrollTo(0,0);}
 function stop(){clearTimeout(timer);timer=0;}
-const newLeft=()=>{const q=P?P.quota(today()):{n:3,why:''};return {...q,left:Math.max(0,q.n-F.startedOn(state,today()))};};
+const newLeft=()=>{if(trial)return {n:list.length,why:'試作',left:list.length};const q=P?P.quota(today()):{n:3,why:''};return {...q,left:Math.max(0,q.n-F.startedOn(state,today()))};};
 function home(){
  stop();round=null;order=null;practicing(false);state=F.load();
  const s=F.summary(list,state,today()),old=F.openRound(list,state),q=newLeft(),left=old?old.queue.length-old.pos:0;
@@ -65,7 +66,7 @@ function start(weakOnly){
  const picked=F.pickRound(list,state,today(),weakOnly,newLeft().left);
  if(!picked.length){home();return;}
  round={day:today(),weakOnly,queue:picked.map(c=>({id:c.id,key:F.nextKey(c,state.cards[c.id]),again:0})),pos:0,first:{},total:picked.length};rest=Date.now();
- F.saveRound(state,round);F.save(state);show();
+ if(!trial)F.saveRound(state,round);F.save(state);show();
 }
 function resume(){state=F.load();round=F.openRound(list,state);if(!round){home();return;}rest=Date.now();show();}
 function current(){const it=round.queue[round.pos],card=byId(it.id);return {it,card,q:F.byKey(card,it.key)};}
@@ -97,9 +98,9 @@ function judge(ok){
  // 「まだ」は、ほかのカードのあとに、言えるまで出す
  if(!ok)round.queue.splice(Math.min(round.queue.length,round.pos+3),0,{id:it.id,key:it.key,again:it.again+1});
  round.pos++;const end=round.pos>=round.queue.length;
- F.saveRound(state,end?null:round);
+ if(!trial)F.saveRound(state,end?null:round);
  // 記録帳（裏で記録）：いまの記録を写してから、この答えを入れる。時間は計っていないので「未計測」
- const U=D.units[0].targets.map(t=>t.id),G=window.LEARNING_LEDGER;G?.open(U,today());
+ const U=D.units[0].targets.map(t=>t.id),G=trial?null:window.LEARNING_LEDGER;G?.open(U,today());
  if(!F.save(state))saveFailed=true;else G?.log(U,G.fromFlash(it.id,q.lv,q.id,ok,first,today()),'f');
  EA.countSpeak();EA.updateStreakBadge();
  if(end){P?.flashSet();EA.courseStudy?.(true);result();}else show();
