@@ -34,7 +34,7 @@
     return { state: 'new' };
   }
   const flat = s => String(s || '').replace(/[（(]/g, '「').replace(/[）)]/g, '」').replace(/〔|〕/g, '').replace(/\s+/g, ' ').trim();   // 補足のかっこは1組だけにする
-  function row(x) { const ex = [x.example, x.exampleJa ? flat(x.exampleJa) : ''].filter(Boolean).join(' '); return [w.EA.CUSTOM_CAT, x.en.trim(), flat(x.ja) + (x.why ? '（' + flat(x.why) + '）' : ''), (ex ? ex + ' ' : '') + '〔AI会話・' + (KINDS[x.kind] || KINDS.own) + '〕']; }
+  function row(x) { const ex = same(x.en, x.example || '') ? '' : [x.example, x.exampleJa ? flat(x.exampleJa) : ''].filter(Boolean).join(' '); return [w.EA.CUSTOM_CAT, x.en.trim(), flat(x.ja) + (x.why ? '（' + flat(x.why) + '）' : ''), (ex ? ex + ' ' : '') + '〔AI会話・' + (KINDS[x.kind] || KINDS.own) + '〕']; }
   function add(x) { if (!x || !/[a-z]/i.test(x.en || '') || !String(x.ja || '').trim()) return false; const l = mine(); if (l.some(p => norm(p[1]) === norm(x.en))) return false; l.unshift(row(x)); return w.EA.saveCustomPhrases(l) !== false; }
   // 取り消し：この印が付いたものだけを消す（前から本人が入れていたものは消さない）
   function remove(en) { const l = mine(), i = l.findIndex(p => p[1] === en && TAG.test(p[3] || '')); if (i < 0) return false; l.splice(i, 1); return w.EA.saveCustomPhrases(l) !== false; }
