@@ -13,14 +13,14 @@
   }
   // 2割・1割の表現 x × 部品 n の文
   const makeX = (x, n, o) => Object.assign(make(x, 0, n), { x: x.id, tier: x.tier }, o);
-  const ids = c => c.x ? [xid(xset(c.x))] : [fid(set(c.set), c.k), pid(set(c.set), c.n)];
+  const ids = c => c.read ? [] : c.x ? [xid(xset(c.x))] : [fid(set(c.set), c.k), pid(set(c.set), c.n)];
   /* 1回の中身は 7：2：1（問題数の目安）。いちばん使う動詞の列のうしろに、必ず知っておきたい表現1つ（2問）と、知っておくと便利な表現1つ（1問）
      まだ見ていないものから。全部見たら、復習の近いもの */
   function pickX(st, tier, r) { const a = X.filter(x => x.tier === tier); return a.find(x => !has(st, xid(x))) || a.slice().sort((p, q) => st.cards[xid(p)].due - st.cards[xid(q)].due)[0]; }
   function extras(st, r = Math.random) {
     const out = [], m = pickX(st, 2, r), n = pickX(st, 1, r), ns = shuffle([0, 1, 2], r), fresh = x => !has(st, xid(x));
-    if (m) { const f = fresh(m); out.push(makeX(m, f ? 0 : ns[0], f ? { hint: 'piece', show: true } : {}), makeX(m, f ? 1 : ns[1], f ? { show: true } : {})); }
-    if (n) { const f = fresh(n); out.push(makeX(n, f ? 0 : ns[0], f ? { hint: 'piece', show: true } : {})); }
+    if (m) { const f = fresh(m); out.push(makeX(m, f ? 0 : ns[0], f ? { show: true, kana: true } : {}), makeX(m, f ? 1 : ns[1], f ? { show: true } : {})); }
+    if (n) { const f = fresh(n); out.push(makeX(n, f ? 0 : ns[0], f ? { show: true, kana: true } : {})); }
     return out;
   }
   const lesson = (st, s, t, r = Math.random) => queue(st, s, t, r).concat(extras(st, r));
@@ -33,16 +33,18 @@
   const shuffle = (a, r = Math.random) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // 同じ部品・同じ型が続きすぎないように並べる
   function spread(a, key) { const out = [], rest = a.slice(); while (rest.length) { const l = out[out.length - 1]; let i = rest.findIndex(x => !l || x[key] !== l[key]); if (i < 0) i = 0; out.push(rest.splice(i, 1)[0]); } return out; }
-  /* 1回分の列。hint：'piece'＝部品の英語を見せる、''＝何も見せない。型は、1回目はずっと、2・3回目は最初だけ見せる */
+  /* 1回分の列。入れる部品は見せない（見えていると、写すだけになる）。
+     show＝型だけ見せる（最初のうち）。kana＝答えにカタカナを出す（最初のうち。あとは、押すと出る）
+     read＝読む問題：カタカナありで読む → なしで読む → 音で確かめる。思い出す力とは別なので、記録には入れない */
   function queue(st, s, t, r = Math.random) {
-    const Q = (k, n, o) => Object.assign(make(s, k, n), o), four = [0, 1, 2, 3];
-    if (t === 1) return [...four.map(n => Q(0, n, { hint: 'piece', show: true })), ...shuffle(four, r).map(n => Q(0, n, { show: true }))];
-    if (t === 2) return [...[0, 1, 2].map(k => Q(k, 0, { show: true })), ...[0, 1, 2].map(k => Q(k, 1, { show: true })), ...spread(shuffle([0, 1, 2].map(k => Q(k, 2 + k % 2, {})), r), 'k')];
+    const Q = (k, n, o) => Object.assign(make(s, k, n), o), four = [0, 1, 2, 3], N = { show: true, kana: true }, R = { read: true };
+    if (t === 1) return [Q(0, 0, N), Q(0, 1, N), Q(0, 0, R), Q(0, 1, R), Q(0, 2, N), Q(0, 3, N), Q(0, 2, R), Q(0, 3, R), ...spread(shuffle(four, r).map(n => Q(0, n, {})), 'n')];
+    if (t === 2) return [...[0, 1, 2].map(k => Q(k, 0, N)), Q(1, 0, R), Q(2, 0, R), ...[0, 1, 2].map(k => Q(k, 1, { show: true })), ...spread(shuffle([0, 1, 2].map(k => Q(k, 2 + k % 2, {})), r), 'k')];
     const i = S.indexOf(s), old = S.slice(0, i).filter(x => progress(st, x).started), mix = old.length ? shuffle(old, r).slice(0, 2).map(x => Object.assign(make(x, Math.floor(r() * 3), Math.floor(r() * 4)), { old: true })) : [];
-    return [Q(0, 4, { hint: 'piece' }), Q(1, 5, { hint: 'piece' }), ...spread(shuffle([Q(2, 4, {}), Q(0, 5, {}), Q(1, 4, {}), Q(2, 5, {}), ...mix], r), 'k')];
+    return [Q(0, 4, N), Q(1, 5, N), Q(0, 4, R), Q(1, 5, R), ...spread(shuffle([Q(2, 4, {}), Q(0, 5, {}), Q(1, 4, {}), Q(2, 5, {}), ...mix], r), 'k')];
   }
-  /* 「まだ」は、2つあとにもう一度。そのときは部品だけ見せる。言えたら、さらに最後にもう一度、何も見せずに */
-  function after(q, ok) { const [c, ...rest] = q; if (!ok) rest.splice(Math.min(2, rest.length), 0, Object.assign({}, c, { hint: 'piece', again: true })); else if (c.again) rest.push(Object.assign({}, c, { hint: '', again: false, last: true })); return rest; }
+  /* 「まだ」は、2つあとにもう一度。そのときは型だけ見せる。言えたら、さらに最後にもう一度、何も見せずに。読む問題は、2つあとにもう一度だけ */
+  function after(q, ok) { const [c, ...rest] = q; if (!ok) rest.splice(Math.min(2, rest.length), 0, Object.assign({}, c, { show: true, kana: true, again: true })); else if (c.again && !c.read) rest.push(Object.assign({}, c, { show: false, kana: false, again: false, last: true })); return rest; }
 
   // 期限の来た型は、ちがう部品2つで。期限の来た部品は、ちがう型で。約2分ぶん（1問 約10秒）まで
   function reviewCore(st, day, r, max) {
