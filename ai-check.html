@@ -34,7 +34,7 @@ function render(){
  (run?'<div class="acx-bar"><i style="width:'+Math.round(n/Math.max(1,all)*100)+'%"></i></div><p role="status" style="margin:0">'+(on?n+' / '+all+' まで終わりました':run.err?e(run.err):'終わりました')+'</p>'+(n?G.map(([k,t,goal])=>{const [a,m]=score(k);return m?'<div class="acx-row">'+(goal&&!on?(a/m*100>=goal?'✅ ':'⚠ '):'')+t+'：<b>'+a+' / '+m+'</b>'+(goal?'（目安 '+goal+'%）':'')+'</div>':'';}).join(''):'')+(on?'<button type="button" class="btn btn-secondary" data-a="stop">止める</button>':n?'<details><summary>合わなかった文を見る</summary>'+(run.list.map((c,i)=>[c,run.res[i]]).filter(([c,x])=>x&&(x.err||!pass(c,x))).map(([c,x])=>'<div class="acx-row"><b lang="en">'+e(c.said)+'</b><br><small>'+e(c.context)+'<br>期待：'+e(c.want)+'（'+e(c.why)+'）</small><br>AI：'+e(x.err||line(x))+'</div>').join('')||'<p>ありません。</p>')+'</details><p class="acx-note">下の文をコピーして、Claude とのチャットに貼ってください。鍵や個人的な情報は入っていません。</p><textarea readonly id="ckOut">'+e(report())+'</textarea><button type="button" class="btn btn-secondary" data-a="copy">コピーする</button>':''):'')+
  (on?'':'<button type="button" class="btn" data-a="eval"'+dis+'>小さいAIで試す（約3円）</button><button type="button" class="btn btn-secondary" data-a="evald"'+dis+'>大きいAIで試す（約20円）</button>')+'</section>'+
  '<section class="card"><h2>4　会話まるごとの添削</h2><p class="acx-note">試験用の短い会話を、小さいAIと大きいAIの両方に見せて比べます。1分ほど、2〜4円の見込みです。</p>'+two+'<button type="button" class="btn" data-a="talk"'+dis+'>会話の添削を比べる</button></section>'+
- '<section class="card"><h2>5　追加試験（新しい会話・27文）</h2><p class="acx-note">AIへの指示を直すときに使っていない、3つの会話で確かめます。2分ほど、3〜5円の見込みです。</p>'+three+'<button type="button" class="btn" data-a="fresh"'+dis+'>追加試験をする</button></section>';
+ '<section class="card"><h2>5　追加試験2（新しい会話・22文）</h2><p class="acx-note">AIへの指示を直すときに使っていない、新しい2つの会話で、小さいAIだけを確かめます。30秒ほど、1円未満の見込みです。</p>'+three+'<button type="button" class="btn" data-a="fresh"'+dis+'>追加試験をする</button></section>';
 }
 async function first(){
  busy=true;one='<div class="acx-box" role="status">確かめています…</div>';render();
@@ -49,8 +49,8 @@ function good(t,x){if(t.want==='note')return null;if(!x)return false;const er=su
 const KIND=[['ok','自然な文を誤りにしない'],['bad','誤りを見つけ、正しく直す'],['hint','より自然な言い方を出す'],['asr','聞き取りの誤りを、本人の誤りにしない'],['na','判断できない文を、決めつけない']];
 async function whole(which){
  const put=t=>{if(which==='fresh')three=t;else two=t;};busy=true;window.EA_HOLD=true;K.stay(true);put('<div class="acx-box" role="status">確かめています…</div>');render();
- try{const talks=(await K.evaltalk())[which];if(!talks.length)throw Error('サーバーが古い版です。数分待ってから、もう一度押してください。');let out='',txt=which==='fresh'?'追加試験（3つの会話）':'会話まるごとの添削';
-  for(const [job,name] of [['reviews','小さいAI'],['reviewd','大きいAI']]){const a=await K.usage(),t0=Date.now(),rs=[];let bad='';
+ try{const talks=(await K.evaltalk())[which];if(!talks.length)throw Error('サーバーが古い版です。数分待ってから、もう一度押してください。');let out='',txt=which==='fresh'?'追加試験2（2つの会話）':'会話まるごとの添削';
+  for(const [job,name] of which==='fresh'?[['reviews','小さいAI']]:[['reviews','小さいAI'],['reviewd','大きいAI']]){const a=await K.usage(),t0=Date.now(),rs=[];let bad='';
    for(const [i,list] of talks.entries()){put(out+'<div class="acx-box" role="status">'+name+'：'+(i+1)+' / '+talks.length+' つ目の会話</div>');render();
     let r=null;try{r=await K.run(job,{turns:list.map(({id,who,text})=>({id,who,text})),targets:[{id:'send',en:'send 人 物'}]});}catch(x){bad=x.message;}
     list.filter(t=>t.who==='me').forEach(t=>{const x=r?.items.find(i=>i.turn===t.id)?.eval;rs.push({t,x,ok:good(t,x)});});}
