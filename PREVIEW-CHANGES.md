@@ -1,5 +1,12 @@
 # プレビューでの変更メモ
 
+## v197-p40（枝 redesign-20261225 だけ。2026-12-25・Claude）
+- なに：新設計の一連の学習。会話を聞く → 似た言い方を和訳で比べる → 部品を口に出す → 短く・長くつなぐ → 別の組み合わせと聞き取り → 会話で使う → 復習。会話5つ・部品47・問題124。ホームは「復習」と「次の会話」だけにし、前のホームは home-classic.html に残した
+- なぜ：新しい学習方針（設計 v0.28）
+- 記録：保存の形・場所・バックアップは同じ。くわしくは docs/DEEP-KIT.md
+- ファイル：deep-data.js・deep-engine.js・deep.js・deep-home.js・deep.html・deep.css・deep-test.cjs・home-classic.html・tools/deep-trial.py・docs/DEEP-KIT.md（以上、新しい）・index.html・learning-ledger.js（照合から新しい記録を除く）・learning-plan.js・common.js・sw.js・docs
+- 本番へ：まだ。公開中のプレビュー（main）にも入れていない
+
 ## v197-p39（2026-12-25・Claude）
 - なに：本人の指示（19:29「一旦まえのに戻せ」）で、画面を v197-p35 に戻した。p36〜p38（ホームの作り替え・回答画面の手直し・5分レッスンの見本）は外した。中身は Git の履歴（6850293）に残っている
 - 記録：変えていない

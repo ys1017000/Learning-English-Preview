@@ -147,7 +147,8 @@
   const DATA = () => w.LEARNING_COURSE_DATA;
   const pre = target => { const d = DATA(), u = d && d.units.find(x => !x.trial && x.targets.some(t => t.id === target)); return (u ? u.id : 'u01') + '.'; };
   const cardTarget = id => { const d = DATA(), g = d && d.coreById && d.coreById(id); return g ? g.target : null; };
-  const cardIn = (id, targets) => { const t = cardTarget(id); return !targets || t === null || targets.includes(t); };
+  const cardIn = (id, targets) => { if (id.startsWith('d.')) return false;   // 新しい会話の記録（deep-engine.js）は、照合に入れない
+    const t = cardTarget(id); return !targets || t === null || targets.includes(t); };
   const oldCounts = targets => {
     let c = 0, f = 0;
     try { const x = readJson(COURSE_KEY); Object.values((x && x.records) || {}).forEach(r => { if (!targets || targets.includes(r.target)) c += r.attempts || 0; }); } catch (e) {}
