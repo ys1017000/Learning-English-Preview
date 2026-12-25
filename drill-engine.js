@@ -13,7 +13,7 @@
   }
   // 2割・1割の表現 x × 部品 n の文
   const makeX = (x, n, o) => Object.assign(make(x, 0, n), { x: x.id, tier: x.tier }, o);
-  const ids = c => c.read || c.talk ? [] : c.x ? [xid(xset(c.x))] : [fid(set(c.set), c.k), pid(set(c.set), c.n)];
+  const ids = c => c.part ? [] : c.build ? ['d.b.' + c.set] : c.read || c.talk ? [] : c.x ? [xid(xset(c.x))] : [fid(set(c.set), c.k), pid(set(c.set), c.n)];
   /* 1回の中身は 7：2：1（問題数の目安）。いちばん使う動詞の列のうしろに、必ず知っておきたい表現1つ（2問）と、知っておくと便利な表現1つ（1問）
      まだ見ていないものから。全部見たら、復習の近いもの */
   function pickX(st, tier, r) { const a = X.filter(x => x.tier === tier); return a.find(x => !has(st, xid(x))) || a.slice().sort((p, q) => st.cards[xid(p)].due - st.cards[xid(q)].due)[0]; }
@@ -27,7 +27,16 @@
      正解がないので、記録には入れない。3回目は1回目と同じ一言に、ちがう答えで */
   const K = w.DRILL_TALK || {};
   const talk = (s, i, o) => K[s.id] && K[s.id][i] ? Object.assign({ talk: true, set: s.id, i, line: K[s.id][i][0], ja: K[s.id][i][1], parts: K[s.id][i].slice(2), key: s.verb || s.frames[0][0] }, o) : null;
-  const lesson = (st, s, t, r = Math.random) => queue(st, s, t, r).concat(extras(st, r), talk(s, t === 2 ? 1 : 0, { other: t === 3 }) || []);
+  const lesson = (st, s, t, r = Math.random) => queue(st, s, t, r).concat(builds(s, t), extras(st, r), talk(s, t === 2 ? 1 : 0, { other: t === 3 }) || []);
+  /* 組み立てる：土台 ＋ つなぐ言葉 ＋ 部品。how：1＝1つ足す、2＝2つ足す、3＝足す部品を入れかえる
+     show＝日本語の部品を、英語の順番で見せる。記録は d.b.組 */
+  const B = w.DRILL_BUILD || {};
+  function build(s, how, o) {
+    const b = B[s.id]; if (!b) return null; const add = how === 1 ? [b[2]] : how === 2 ? [b[2], b[3]] : [b[4]];
+    const en = b[0] + add.map(x => (x[0][0] === ',' ? '' : ' ') + x[0] + ' ' + x[2]).join(''), ja = b[4 + how];
+    return Object.assign({ build: how, set: s.id, blocks: [[b[0], b[1], 0], ...add.flatMap((x, i) => [[x[0], x[1], -1], [x[2], x[3], i + 1]])], en: en + (/？$/.test(ja) ? '?' : '.'), ja }, o);
+  }
+  const builds = (s, t) => (t === 1 ? [build(s, 1, { show: true }), build(s, 2, { show: true }), build(s, 3, { show: true })] : t === 2 ? [build(s, 3, { show: true }), build(s, 1, {})] : [build(s, 3, {}), build(s, 2, {})]).filter(Boolean);
   // 1回目の前半が全部すぐ言えたら、後半は同じ型をくり返さず、残りの型2つへ進む（2回目を飛ばせる）
   const jump = s => [[1, 0], [2, 1], [1, 2], [2, 3]].map(([k, n]) => Object.assign(make(s, k, n), { show: true, jump: true }));
   // 1つの組は3回（1回 約2分）：1つの型で部品を入れかえる → 部品はそのまま、型を入れかえる → 新しい部品で、全部まぜる
@@ -44,13 +53,17 @@
      read＝読む問題：カタカナありで読む → なしで読む → 音で確かめる。思い出す力とは別なので、記録には入れない */
   function queue(st, s, t, r = Math.random) {
     const Q = (k, n, o) => Object.assign(make(s, k, n), o), four = [0, 1, 2, 3], N = { show: true, kana: true }, R = { read: true };
-    if (t === 1) return [Q(0, 0, N), Q(0, 1, N), Q(0, 1, R), Q(0, 2, N), Q(0, 3, N), Q(0, 3, R), ...spread(shuffle(four, r).map(n => Q(0, n, {})), 'n')];
+    if (t === 1) return [Q(0, 1, N), Q(0, 2, N), Q(0, 2, R), Q(0, 3, N), Q(0, 0, N), Q(0, 3, R), ...spread(shuffle(four, r).map(n => Q(0, n, {})), 'n')];
     if (t === 2) return [...[0, 1, 2].map(k => Q(k, 0, N)), Q(1, 0, R), Q(2, 0, R), ...[0, 1, 2].map(k => Q(k, 1, { show: true })), ...spread(shuffle([0, 1, 2].map(k => Q(k, 2 + k % 2, {})), r), 'k')];
     const i = S.indexOf(s), old = S.slice(0, i).filter(x => progress(st, x).started), mix = old.length ? shuffle(old, r).slice(0, 2).map(x => Object.assign(make(x, Math.floor(r() * 3), Math.floor(r() * 4)), { old: true })) : [];
     return [Q(0, 4, N), Q(1, 5, N), Q(0, 4, R), Q(1, 5, R), ...spread(shuffle([Q(2, 4, {}), Q(0, 5, {}), Q(1, 4, {}), Q(2, 5, {}), ...mix], r), 'k')];
   }
   /* 「まだ」は、2つあとにもう一度。そのときは型だけ見せる。言えたら、さらに最後にもう一度、何も見せずに。読む問題は、2つあとにもう一度だけ */
-  function after(q, ok) { const [c, ...rest] = q; if (!ok) rest.splice(Math.min(2, rest.length), 0, Object.assign({}, c, { show: true, kana: true, again: true })); else if (c.again && !c.read) rest.push(Object.assign({}, c, { show: false, kana: false, again: false, last: true })); return rest; }
+  function after(q, ok) { const [c, ...rest] = q;
+    if (c.part) return rest;
+    // 組み立てで詰まったら、足した部品だけに戻ってから、もう一度
+    if (!ok && c.build) { const b = c.blocks[c.blocks.length - 1]; return [{ build: c.build, part: true, set: c.set, blocks: [b], en: b[0], ja: b[1] }, Object.assign({}, c, { show: true, again: true }), ...rest]; }
+    if (!ok) rest.splice(Math.min(2, rest.length), 0, Object.assign({}, c, { show: true, kana: true, again: true })); else if (c.again && !c.read) rest.push(Object.assign({}, c, { show: false, kana: false, again: false, last: true })); return rest; }
 
   // 期限の来た型は、ちがう部品2つで。期限の来た部品は、ちがう型で。約2分ぶん（1問 約10秒）まで
   function reviewCore(st, day, r, max) {
@@ -74,5 +87,5 @@
   // 記録：型と部品の両方に、その回の最初の答えだけ
   function record(id, ok, day) { const st = load(); F.answer(st, id, !!ok, day, 'c', null); return F.save(st); }
   const nextDay = (st, s) => { const a = [0, 1, 2].map(k => st.cards[fid(s, k)]).filter(Boolean).map(r => r.due); return a.length ? Math.min(...a) : null; };
-  w.DRILL = { S, X, K, talk, jump, ids, xid, extras, lesson, TIMES, set, fid, pid, make, load, progress, next, queue, after, review, record, nextDay };
+  w.DRILL = { S, X, K, B, build, builds, talk, jump, ids, xid, extras, lesson, TIMES, set, fid, pid, make, load, progress, next, queue, after, review, record, nextDay };
 })(typeof window !== 'undefined' ? window : globalThis);
