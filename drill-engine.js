@@ -37,8 +37,9 @@
     return Object.assign({ build: how, set: s.id, blocks: [[b[0], b[1], 0], ...add.flatMap((x, i) => [[x[0], x[1], -1], [x[2], x[3], i + 1]])], en: en + (/？$/.test(ja) ? '?' : '.'), ja }, o);
   }
   const builds = (s, t) => (t === 1 ? [build(s, 1, { show: true }), build(s, 2, { show: true }), build(s, 3, { show: true })] : t === 2 ? [build(s, 3, { show: true }), build(s, 1, {})] : [build(s, 3, {}), build(s, 2, {})]).filter(Boolean);
-  // 1回目の前半が全部すぐ言えたら、後半は同じ型をくり返さず、残りの型2つへ進む（2回目を飛ばせる）
-  const jump = s => [[1, 0], [2, 1], [1, 2], [2, 3]].map(([k, n]) => Object.assign(make(s, k, n), { show: true, jump: true }));
+  /* やさしすぎるときの近道：最初の2つで詰まらなければ、同じ型はくり返さず、残りの型2つ（部品も新しいもの）へ。2回目も飛ばす。
+     このとき1回の中身は、1文4・組み立て3・必ず2・便利1で、ちょうど 7：2：1 */
+  const jump = s => [[1, 3], [2, 0]].map(([k, n], i) => Object.assign(make(s, k, n), { show: true, jump: i + 1 }));
   // 1つの組は3回（1回 約2分）：1つの型で部品を入れかえる → 部品はそのまま、型を入れかえる → 新しい部品で、全部まぜる
   const TIMES = [{ id: 1, name: '部品を入れかえる' }, { id: 2, name: '型を入れかえる' }, { id: 3, name: '全部まぜる' }];
   const load = () => F.load(), has = (st, id) => !!st.cards[id];
@@ -53,10 +54,10 @@
      read＝読む問題：カタカナありで読む → なしで読む → 音で確かめる。思い出す力とは別なので、記録には入れない */
   function queue(st, s, t, r = Math.random) {
     const Q = (k, n, o) => Object.assign(make(s, k, n), o), four = [0, 1, 2, 3], N = { show: true, kana: true }, R = { read: true };
-    if (t === 1) return [Q(0, 1, N), Q(0, 2, N), Q(0, 2, R), Q(0, 3, N), Q(0, 0, N), Q(0, 3, R), ...spread(shuffle(four, r).map(n => Q(0, n, {})), 'n')];
+    if (t === 1) return [Q(0, 1, N), Q(0, 2, N), Q(0, 2, R), Q(0, 3, { show: true, kana: true, gate: true }), Q(0, 0, N), Q(0, 3, R), ...spread(shuffle(four, r).map(n => Q(0, n, {})), 'n')];
     if (t === 2) return [...[0, 1, 2].map(k => Q(k, 0, N)), Q(1, 0, R), Q(2, 0, R), ...[0, 1, 2].map(k => Q(k, 1, { show: true })), ...spread(shuffle([0, 1, 2].map(k => Q(k, 2 + k % 2, {})), r), 'k')];
     const i = S.indexOf(s), old = S.slice(0, i).filter(x => progress(st, x).started), mix = old.length ? shuffle(old, r).slice(0, 2).map(x => Object.assign(make(x, Math.floor(r() * 3), Math.floor(r() * 4)), { old: true })) : [];
-    return [Q(0, 4, N), Q(1, 5, N), Q(0, 4, R), Q(1, 5, R), ...spread(shuffle([Q(2, 4, {}), Q(0, 5, {}), Q(1, 4, {}), Q(2, 5, {}), ...mix], r), 'k')];
+    return [Q(0, 4, N), Q(1, 5, N), Q(1, 5, R), ...spread(shuffle([Q(2, 4, {}), Q(0, 5, {}), Q(1, 4, {}), Q(2, 5, {}), ...mix], r), 'k')];
   }
   /* 「まだ」は、2つあとにもう一度。そのときは型だけ見せる。言えたら、さらに最後にもう一度、何も見せずに。読む問題は、2つあとにもう一度だけ */
   function after(q, ok) { const [c, ...rest] = q;
@@ -85,7 +86,8 @@
     return { list: spread(list, 'set'), total: core.length + must.length + nice.length };
   }
   // 記録：型と部品の両方に、その回の最初の答えだけ
-  function record(id, ok, day) { const st = load(); F.answer(st, id, !!ok, day, 'c', null); return F.save(st); }
+  // soft＝何も押さずに進んだ。「言えた」とは言いきれないので、復習の間隔は3日より長くしない（すでに長いものは、そのまま）
+  function record(id, ok, day, soft) { const st = load(), old = st.cards[id], was = old && Number.isInteger(old.iv) ? old.iv : -1, r = F.answer(st, id, !!ok, day, 'c', null); if (ok && soft && Number.isInteger(r.iv) && r.iv > Math.max(1, was)) { r.iv = Math.max(1, was); r.due = day + F.GAPS[r.iv]; r.sg = r.due; } return F.save(st); }
   const nextDay = (st, s) => { const a = [0, 1, 2].map(k => st.cards[fid(s, k)]).filter(Boolean).map(r => r.due); return a.length ? Math.min(...a) : null; };
   w.DRILL = { S, X, K, B, build, builds, talk, jump, ids, xid, extras, lesson, TIMES, set, fid, pid, make, load, progress, next, queue, after, review, record, nextDay };
 })(typeof window !== 'undefined' ? window : globalThis);

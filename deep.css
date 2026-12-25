@@ -29,3 +29,6 @@
 .dp-ja,.dp h1,.dp-ask,.dp-tip,.dp-row b,.dh h1,.dh p,.dh-path b,.dp-list li{word-break:auto-phrase}.dp-ja,.dp-en,.dh-now h1,.dp h1{text-wrap:balance}
 header:has(+ .dh) .logo{font-size:1rem}
 .dp-home{flex:1}.dp-home h2{font-size:1.1rem;margin:1.6rem 0 .5rem}.dp-home .dh-now{margin-top:.4rem}
+/* 小さい画面でも、押すボタンが下に隠れないように */
+#dp>.dp-foot{position:sticky;bottom:0;padding:.7rem 0 calc(.7rem + env(safe-area-inset-bottom,0px));margin-bottom:-1.4rem;background:linear-gradient(transparent,var(--dk-deep,#0a1a11) 35%)}
+@media (max-height:700px){#dp .dp-mid{gap:.45rem;padding:.3rem 0}#dp .dp-top{margin-bottom:.3rem}#dp .dp-list{margin:.2rem 0;gap:.35rem}#dp .dp-list li{padding:.45rem .8rem}}
