@@ -1,5 +1,12 @@
 # プレビューでの変更メモ
 
+## v197-p28（2026-12-25・Claude）
+- なに：「新しく覚える表現」で隠すのは、まったく同じ表現だけにした（R-02 の再指摘）。close と closed、use と used のように形が似たものは、隠さず「似た言い方」として出し、前からある意味も添える。新しいものを先に並べる
+- なぜ：形だけでは意味が同じか分からない。例外の語を足していく方法は、もれが出る
+- ファイル：learning-ai-words.js・learning-ai-words-test.cjs・ai-talk.html・common.js・sw.js
+- 記録：変えていない
+- 本番へ：まだ
+
 ## v197-p27（2026-12-25・Claude）
 - なに：「新しく覚える表現」を、ChatGPTのレビュー（R-01〜R-04）で直した
   1. 重複の判定：動詞が同じだけの別の表現（send a reminder など）を、教材にあるとしない。形のちがい（s・ed・ing）だけをそろえ、interested と interesting、used to と be used to は分ける
