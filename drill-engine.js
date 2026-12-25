@@ -13,7 +13,7 @@
   }
   // 2割・1割の表現 x × 部品 n の文
   const makeX = (x, n, o) => Object.assign(make(x, 0, n), { x: x.id, tier: x.tier }, o);
-  const ids = c => c.read ? [] : c.x ? [xid(xset(c.x))] : [fid(set(c.set), c.k), pid(set(c.set), c.n)];
+  const ids = c => c.read || c.talk ? [] : c.x ? [xid(xset(c.x))] : [fid(set(c.set), c.k), pid(set(c.set), c.n)];
   /* 1回の中身は 7：2：1（問題数の目安）。いちばん使う動詞の列のうしろに、必ず知っておきたい表現1つ（2問）と、知っておくと便利な表現1つ（1問）
      まだ見ていないものから。全部見たら、復習の近いもの */
   function pickX(st, tier, r) { const a = X.filter(x => x.tier === tier); return a.find(x => !has(st, xid(x))) || a.slice().sort((p, q) => st.cards[xid(p)].due - st.cards[xid(q)].due)[0]; }
@@ -23,7 +23,13 @@
     if (n) { const f = fresh(n); out.push(makeX(n, f ? 0 : ns[0], f ? { show: true, kana: true } : {})); }
     return out;
   }
-  const lesson = (st, s, t, r = Math.random) => queue(st, s, t, r).concat(extras(st, r));
+  /* 会話で使う：相手の一言に、自分のことで「答える → もう一言 → 聞き返す」。教材は drill-talk.js。
+     正解がないので、記録には入れない。3回目は1回目と同じ一言に、ちがう答えで */
+  const K = w.DRILL_TALK || {};
+  const talk = (s, i, o) => K[s.id] && K[s.id][i] ? Object.assign({ talk: true, set: s.id, i, line: K[s.id][i][0], ja: K[s.id][i][1], parts: K[s.id][i].slice(2), key: s.verb || s.frames[0][0] }, o) : null;
+  const lesson = (st, s, t, r = Math.random) => queue(st, s, t, r).concat(extras(st, r), talk(s, t === 2 ? 1 : 0, { other: t === 3 }) || []);
+  // 1回目の前半が全部すぐ言えたら、後半は同じ型をくり返さず、残りの型2つへ進む（2回目を飛ばせる）
+  const jump = s => [[1, 0], [2, 1], [1, 2], [2, 3]].map(([k, n]) => Object.assign(make(s, k, n), { show: true, jump: true }));
   // 1つの組は3回（1回 約2分）：1つの型で部品を入れかえる → 部品はそのまま、型を入れかえる → 新しい部品で、全部まぜる
   const TIMES = [{ id: 1, name: '部品を入れかえる' }, { id: 2, name: '型を入れかえる' }, { id: 3, name: '全部まぜる' }];
   const load = () => F.load(), has = (st, id) => !!st.cards[id];
@@ -38,7 +44,7 @@
      read＝読む問題：カタカナありで読む → なしで読む → 音で確かめる。思い出す力とは別なので、記録には入れない */
   function queue(st, s, t, r = Math.random) {
     const Q = (k, n, o) => Object.assign(make(s, k, n), o), four = [0, 1, 2, 3], N = { show: true, kana: true }, R = { read: true };
-    if (t === 1) return [Q(0, 0, N), Q(0, 1, N), Q(0, 0, R), Q(0, 1, R), Q(0, 2, N), Q(0, 3, N), Q(0, 2, R), Q(0, 3, R), ...spread(shuffle(four, r).map(n => Q(0, n, {})), 'n')];
+    if (t === 1) return [Q(0, 0, N), Q(0, 1, N), Q(0, 1, R), Q(0, 2, N), Q(0, 3, N), Q(0, 3, R), ...spread(shuffle(four, r).map(n => Q(0, n, {})), 'n')];
     if (t === 2) return [...[0, 1, 2].map(k => Q(k, 0, N)), Q(1, 0, R), Q(2, 0, R), ...[0, 1, 2].map(k => Q(k, 1, { show: true })), ...spread(shuffle([0, 1, 2].map(k => Q(k, 2 + k % 2, {})), r), 'k')];
     const i = S.indexOf(s), old = S.slice(0, i).filter(x => progress(st, x).started), mix = old.length ? shuffle(old, r).slice(0, 2).map(x => Object.assign(make(x, Math.floor(r() * 3), Math.floor(r() * 4)), { old: true })) : [];
     return [Q(0, 4, N), Q(1, 5, N), Q(0, 4, R), Q(1, 5, R), ...spread(shuffle([Q(2, 4, {}), Q(0, 5, {}), Q(1, 4, {}), Q(2, 5, {}), ...mix], r), 'k')];
@@ -68,5 +74,5 @@
   // 記録：型と部品の両方に、その回の最初の答えだけ
   function record(id, ok, day) { const st = load(); F.answer(st, id, !!ok, day, 'c', null); return F.save(st); }
   const nextDay = (st, s) => { const a = [0, 1, 2].map(k => st.cards[fid(s, k)]).filter(Boolean).map(r => r.due); return a.length ? Math.min(...a) : null; };
-  w.DRILL = { S, X, ids, xid, extras, lesson, TIMES, set, fid, pid, make, load, progress, next, queue, after, review, record, nextDay };
+  w.DRILL = { S, X, K, talk, jump, ids, xid, extras, lesson, TIMES, set, fid, pid, make, load, progress, next, queue, after, review, record, nextDay };
 })(typeof window !== 'undefined' ? window : globalThis);
