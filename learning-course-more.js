@@ -39,7 +39,7 @@
       ["b","来たばかりの友人に、のどがかわいていないか気づかう。","何か飲み物を作ろうか？","Can I make you a drink?","make you a drink"],
       ["b","パーティーで、友人が親切にしてくれた。","彼女が飲み物を作ってくれた。","She made me a drink.","made me a drink"],
       ["a","外から帰ってきた相手。寒そうにしている。","温かい飲み物を作るから、座ってて。","Sit down and I'll make you a hot drink."],
-      ["a","キッチンに立ったついでに。","自分のお茶を淹れるけど、君もいる？","I'm making some tea. Would you like some?"],
+      ["a","キッチンに立ったついでに。","お茶を淹れているところ。君の分も淹れようか？","I'm making some tea. Can I make you some too?"],
       ["a","のどが痛いと言う相手に。","のどが痛いなら、はちみつ入りのお茶を淹れるよ。","If your throat hurts, I'll make you some tea with honey."],
       ["a","パーティーで、もてなす側の自分が忙しい。","みんなに飲み物を作っていて、まだ何も食べていない。","I've been making drinks for everyone, so I haven't eaten yet."],
       ["a","お酒を飲めない友人に気づかう。","お酒の入っていない飲み物を作ってあげられるよ。","I can make you a drink without any alcohol in it."],
@@ -64,7 +64,7 @@
       ["b","暑い日に、駅でしたことを話す。","駅で飲み物を買った。","I bought a drink at the station.","bought a drink"],
       ["a","映画が始まるまで少し時間がある。","映画が始まる前に、飲み物を買おう。","Let's buy a drink before the movie starts."],
       ["a","手伝ってくれた友人にお礼がしたい。","すごく助かったよ。飲み物をおごらせて。","You helped me a lot. Let me buy you a drink."],
-      ["a","前におごってもらったので、今度は自分の番。","前回は君が買ってくれたから、今日は僕が飲み物を買うね。","You paid last time, so I'll buy the drinks today."],
+      ["a","前におごってもらったので、今度は自分の番。","前回は君が払ってくれたから、今日は僕が飲み物を買うね。","You paid last time, so I'll buy the drinks today."],
       ["a","財布を忘れたことに気づいた。","財布を忘れたんだ。飲み物を買ってもらってもいい？","I forgot my wallet. Could you buy me a drink?"],
       ["a","散歩の途中。相手が疲れてきた様子。","飲み物を買って、あそこに座ろうよ。","Let's buy some drinks and sit over there."],
       ["a","飲み物を買いに行くが、相手の好みが分からない。","飲み物を買ってくるね。冷たいのと温かいの、どっちがいい？","I'm going to buy some drinks. Do you want something hot or cold?"],
@@ -74,7 +74,7 @@
     ["give-hand-hand", [0,1,2,3,5], [13,14,26,28,29], [
       ["a","相手が料理中。自分は今の用事がもうすぐ終わる。","これが終わったら手伝うよ。","I'll give you a hand when I finish this."],
       ["a","引っ越しの日、友人が来てくれたおかげで早く終わった。","君が手伝ってくれなかったら、まだ終わっていなかったよ。","If you hadn't given me a hand, I'd still be working."],
-      ["a","手伝いたいが、やり方を知らない。","手伝いたいんだけど、何をすればいいか教えて。","I'd like to give you a hand, but tell me what to do."],
+      ["a","手伝いたいが、やり方を知らない。","手伝いたいんだけど、何をすればいいか分からないんだ。","I'd like to give you a hand, but I don't know what to do."],
       ["a","重い荷物を一人で運ぼうとしている相手に。","一人で運ばないで。今手伝うから。","Don't carry that alone. I'll give you a hand."],
       ["a","前に手伝ってもらった友人が、今度は困っている。","前に手伝ってくれたから、今度は僕が手伝うよ。","You gave me a hand last time, so it's my turn now."]
     ]],
@@ -125,7 +125,7 @@
       ["b","相手の旅行のようすが見たい。","写真を何枚か送って。","Send me some photos.","Send me some photos"],
       ["a","きれいな景色を見て、相手を思い出した。","君が好きそうだと思って、この写真を送ったよ。","I sent you this photo because I thought you'd like it."],
       ["a","旅行に行く相手に。ようすを知りたい。","着いたら写真を送ってね。","Send me a photo when you get there."],
-      ["a","二人でとった写真を、自分も持っていたい。","さっきとった写真を送ってくれる？ すごくよかったから。","Could you send me the photo we just took? I love it."],
+      ["a","二人でとった写真を、自分も持っていたい。","さっき撮った写真を送ってくれる？ すごく気に入ったんだ。","Could you send me the photo we just took? I love it."],
       ["a","店で、どちらを買うか迷っている。","写真を二枚送るね。どっちがいいか教えて。","I'll send you two photos. Tell me which one you like."],
       ["a","電波が悪く、写真が送れなかった。","写真を送ろうとしたけど、電波が悪かった。","I tried to send you a photo, but the connection was bad."],
       ["a","料理の写真をほめられた。","作ったものの写真を母に送ったら、おどろいていた。","When I sent my mom a photo of my cooking, she was surprised."],
@@ -183,7 +183,7 @@
       ["a","電話の声がとぎれた。","音が切れちゃった。最後に言ったことを、もう一度言ってくれる？","You cut out for a second. Can you say the last thing again?"],
       ["a","何回も聞き返して、申し訳なく思っている。","何度もごめんね。もう一度言ってもらえる？","I'm sorry to keep asking, but could you say it again?"],
       ["a","相手が気づくまで、くり返した話。","彼に聞こえていなかったから、もう一度言った。","I said it again because he didn't hear me."],
-      ["a","約束を守ってほしいと、前にも伝えた。","前にも言ったけど、もう一度言うね。無理しないで。","I've said this before, but I'll say it again. Don't push yourself too hard."],
+      ["a","相手が、また夜おそくまで仕事をしている。前にも声をかけた。","前にも言ったけど、もう一度言うね。無理しないで。","I've said this before, but I'll say it again. Don't push yourself too hard."],
       ["a","相手の国の言葉を教えてもらっている。","「おはよう」をもう一度言って。そのあと、まねしてみる。","Say \"good morning\" again, and I'll try to copy you."],
       ["a","相手がじょうだんを言ったのか分からない。","もう一度言ってくれる？ じょうだんなのか分からなくて。","Can you say that again? I'm not sure if you're joking."]
     ]],
@@ -382,7 +382,7 @@
   // フレーズ単位の並び替え：[例文の番号, フレーズに分けた文, 正しいほかの順番（番号の並び）]
   const ORDERS = [
     ["make-food-32",["I'll make","some coffee","while","you get dressed."],[[2,3,0,1]]],
-    ["make-food-45",["Let's make dinner","together","and then","watch a movie."],[]],
+    ["make-food-45",["Let's make dinner","together","and then","watch a movie."],[[0,2,3,1]]],
     ["make-food-50",["We need to","go shopping","before","we make dinner."],[[2,3,0,1]]],
     ["make-person-34",["If your throat hurts,","I'll make you","some tea","with honey."],[[1,2,3,0]]],
     ["make-person-36",["I can make you","a drink","without any alcohol","in it."],[]],
@@ -394,10 +394,10 @@
     ["give-hand-43",["Can you help her","with her homework","while","I make dinner?"],[[2,3,0,1]]],
     ["give-hand-45",["If you have time tonight,","could you","help me","with my English homework?"],[[1,2,3,0]]],
     ["send-75",["I'll send you","the link","five minutes before","we start."],[[2,3,0,1]]],
-    ["send-86",["I'll send you the file","so you can","read it","before the meeting."],[]],
+    ["send-86",["I'll send you the file","so you can","read it","before the meeting."],[[1,2,3,0]]],
     ["send-90",["Do you know","who I should","send","this file to?"],[]],
     ["tell-39",["I'll let you know","as soon as","I finish","work."],[[1,2,3,0]]],
-    ["tell-40",["Let me know","when you get home","so","I don't worry."],[[1,0,2,3]]],
+    ["tell-40",["Let me know","when you get home","so","I don't worry."],[[1,0,2,3],[2,3,0,1]]],
     ["tell-44",["I wish","you had let me know","earlier","that you couldn't come."],[]],
     ["say-39",["I'm sorry","to keep asking,","but could you","say it again?"],[]],
     ["say-40",["I said it again","because","he didn't","hear me."],[[1,2,3,0]]],
@@ -407,19 +407,19 @@
     ["bring-36",["I'll bring","the document","when","I see you tomorrow."],[[2,3,0,1]]],
     ["bring-41",["I brought all the documents","because I didn't know","which ones","I needed."],[[1,2,3,0]]],
     ["bring-49",["If it's sunny,","we don't need to","take","an umbrella."],[[1,2,3,0]]],
-    ["pick-up-34",["I'll drop you off","by the entrance","so you","don't get wet."],[]],
-    ["pick-up-37",["Could you","drop me off","at the station","on your way to work?"],[[3,0,1,2]]],
+    ["pick-up-34",["I'll drop you off","by the entrance","so you","don't get wet."],[[2,3,0,1]]],
+    ["pick-up-37",["Could you","drop me off","at the station","on your way to work?"],[[3,0,1,2],[0,3,1,2]]],
     ["pick-up-39",["I'm late","because I had to","drop my son off","at school."],[[1,2,3,0]]],
     ["care-30",["If you're busy,","I can","take care of that","for you."],[[1,2,3,0]]],
     ["care-39",["We should deal with","the problem","before","it gets bigger."],[[2,3,0,1]]],
     ["care-43",["She stays calm","when","she has to deal with","a problem."],[[1,2,3,0]]]
   ];
-  // 並び替えのために足した文：[表現, 場面, 和訳, フレーズに分けた文, ほかの順番]
+  // 並び替えのために足した文：[表現, 場面, 和訳, フレーズに分けた文, ほかの順番, 練習する型]
   const ORDERS_NEW = [
-    ["show","困っているが、急ぎではない。相手の都合に合わせたい。","時間があるときに、どれを押せばいいか見せてくれる？",["Can you show me","what to press","when","you have a minute?"],[[2,3,0,1]]],
-    ["show","おいしかった料理の話。作り方を教えてもらった。","彼女が作り方を見せてくれたから、今週末にやってみるよ。",["She showed me","how to make it,","so I'll try it","this weekend."],[]],
-    ["show","初めての街を、二人で歩いている。相手が、今いる場所を気にしている。","場所が分からなくなったら、地図で今いる所を見せるよ。",["If you get confused,","I'll show you","where we are","on the map."],[[1,2,3,0]]],
-    ["say","遅れてきた友人のことを話す。","彼は、なぜ遅れたかは言わなかったけど、ごめんとは言っていた。",["He didn't say","why he was late,","but he said","he was sorry."],[]]
+    ["show","困っているが、急ぎではない。相手の都合に合わせたい。","時間があるときに、どれを押せばいいか見せてくれる？",["Can you show me","what to press","when","you have a minute?"],[[2,3,0,1]],"show 人 what to do"],
+    ["show","おいしかった料理の話。作り方を教えてもらった。","彼女が作り方を見せてくれたから、今週末にやってみるよ。",["She showed me","how to make it,","so I'll try it","this weekend."],[],"show 人 how to do"],
+    ["show","初めての街を、二人で歩いている。相手が、今いる場所を気にしている。","場所が分からなくなったら、地図で今いる所を見せるよ。",["If you get confused,","I'll show you","where we are","on the map."],[[1,2,3,0]],"show 人 where 主語＋動詞"],
+    ["say","遅れてきた友人のことを話す。","彼は、なぜ遅れたかは言わなかったけど、ごめんとは言っていた。",["He didn't say","why he was late,","but he said","he was sorry."],[],"say (that) / say why 主語＋動詞"]
   ];
   const push = (t, q) => { q.slot = t.examples.length; q.target = t.id; q.id = t.id + '-' + q.slot; q.added = true; t.examples.push(q); D.addAnswerRef(q.en, t.id + ':example:' + q.slot); return q.slot; };
   PHRASES.forEach(([id, basic, applied, rows]) => {
@@ -431,11 +431,52 @@
     });
     g.all = [...new Set([...g.slots, ...g.basic, ...g.applied])];
   });
-  ORDERS_NEW.forEach(([target, scene, ja, chunks, alts]) => push(D.byId(target), { role: 'related', level: 'applied', scene, ja, en: chunks.join(' '), focus: D.byId(target).en, chunks, alts }));
+  ORDERS_NEW.forEach(([target, scene, ja, chunks, alts, focus]) => push(D.byId(target), { role: 'related', level: 'applied', scene, ja, en: chunks.join(' '), focus: focus || D.byId(target).en, chunks, alts }));
   ORDERS.forEach(([id, chunks, alts]) => {
     const i = id.lastIndexOf('-'), q = D.byId(id.slice(0, i)).examples[+id.slice(i + 1)];
     if (!q || q.en !== chunks.join(' ')) throw Error('invalid order: ' + id);
     q.chunks = chunks; q.alts = alts;
+  });
+  // 単語の並び替えで、見本のほかに正解にする自然な順番（同じ単語だけで作れるもの。文の終わりの yesterday などは、エンジンが自動で前にも認める）
+  const WORD_ALTS = {
+    'make-food-5': ["First I'll make coffee."],
+    'make-food-29': ["Right now I'm making coffee."],
+    'make-food-40': ["Right now I'm making dinner."],
+    'buy-for-30': ['First I need to buy a ticket.'],
+    'buy-for-41': ['At the station I bought a drink.'],
+    'send-9': ['Later I’ll send you the photo.'],
+    'send-16': ['When you arrive send me a message.'],
+    'send-28': ['Before I got to the station I sent her a message.'],
+    'send-33': ['Send this file to him too please.'],
+    'send-39': ["Later I'll send you a message."],
+    'tell-19': ['If your plans change let me know.'],
+    'tell-28': ["If I'm running late I'll let her know."],
+    'tell-29': ['If you need anything let me know.'],
+    'tell-35': ['Let me know by Friday please.'],
+    'ask-24': ["If we need it let's ask him for help."],
+    'show-9': ['Sometime I’ll show you how to play the guitar.'],
+    'bring-17': ['When you go out take an umbrella.'],
+    'bring-27': ["Just in case let's take an umbrella."],
+    'pick-up-15': ['When you get to the station I’ll pick you up.'],
+    'pick-up-17': ["At six I'll pick you up."],
+    'pick-up-25': ['He dropped off the kids at school.']
+  };
+  Object.entries(WORD_ALTS).forEach(([id, alts]) => {
+    const i = id.lastIndexOf('-'), q = D.byId(id.slice(0, i))?.examples[+id.slice(i + 1)], key = s => s.toLowerCase().replace(/[.?!,]/g, '').split(' ').sort().join(' ');
+    if (!q || q.chunks || alts.some(a => key(a) !== key(q.en))) throw Error('invalid word order: ' + id);
+    q.altEn = alts;
+  });
+  // ヒントと「今回の練習対象」に出す型の名前。if のない文や、人を言わない文、用事に使う文もあるので、文に合う名前にする
+  const LABELS = {
+    'tell-let-know': ['let 人 know（if / when 〜）', '（〜なら・〜したら）知らせる'],
+    'buy-for-ticket': ['buy (人) a ticket / buy a ticket (for 人)', '（人の）切符・チケットを買う'],
+    'buy-for-drink': ['buy (人) a drink / buy a drink (for 人)', '（人に）飲み物を買う'],
+    'care-person': ['take care of 人・動物・用事', '人・動物の世話をする／用事を引き受ける']
+  };
+  Object.entries(LABELS).forEach(([id, [en, ja]]) => {
+    const g = D.coreById(id), old = g.en;
+    g.en = en; g.ja = ja;
+    D.byId(g.target).examples.forEach(q => { if (q.focus === old) q.focus = en; });
   });
   const TIPS = {
     'give-hand-6': 'give him a hand は、発表や演奏のあとなどでは「彼に拍手を」の意味にもなる。困っている人の話なら「手伝ってあげて」と伝わる。',

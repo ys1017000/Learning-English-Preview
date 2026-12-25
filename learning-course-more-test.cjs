@@ -54,6 +54,12 @@ ch.forEach(q => {
   const id = [...Array(n).keys()]; assert.strictEqual(L.orderResult(q, T, id), 'best'); q.alts.forEach(a => { assert.deepStrictEqual(a.slice().sort(), id); assert.strictEqual(L.orderResult(q, T, a), 'alt', q.en); }); assert.strictEqual(L.orderResult(q, T, id.slice().reverse()), '', q.en); assert.strictEqual(L.orderResult(q, T, id.slice(1)), '');
 });
 { const q = { en: 'I made breakfast this morning.' }, T = L.orderTiles(q); assert.strictEqual(L.orderResult(q, T, [3, 4, 0, 1, 2]), 'alt'); assert.strictEqual(L.orderResult(q, T, [1, 0, 2, 3, 4]), ''); assert.strictEqual(L.altOrders({ en: 'Can you make dinner tonight?' }).length, 0); }
+// 単語の並び替え：教材で決めた別の自然な順番も正解。まちがった順番は不正解のまま（T-08）
+{ const alt = u1.flatMap(t => t.examples.filter(q => q.altEn)); assert.strictEqual(alt.length, 21);
+  alt.forEach(q => { const T = L.orderTiles(q); q.altEn.forEach(a => { const left = T.slice(), ids = L.orderTiles({ en: a, keepCase: q.keepCase }).map(w => { const k = left.findIndex(t => t.word === w.word); assert(k >= 0, a + ' / ' + w.word); return left.splice(k, 1)[0].i; }); assert.strictEqual(L.orderResult(q, T, ids), 'alt', a); }); assert.strictEqual(L.orderResult(q, T, T.map(t => t.i)), 'best'); assert.strictEqual(L.orderResult(q, T, T.map(t => t.i).reverse()), '', q.en); });
+  const kids = D.byId('pick-up').examples[25], K = L.orderTiles(kids); assert.strictEqual(L.orderResult(kids, K, [0, 1, 2, 3, 5, 4, 6]), ''); }
+// ヒントの型は、文に合う名前（if のない文に「know if」と出さない）
+u1.forEach(t => t.examples.forEach(q => { if (/\bif\b/.test(q.focus || '') && !/（if/.test(q.focus)) assert(/\bif\b/i.test(q.en), q.id + ' ' + q.focus); assert(!/wh節|S V/.test(q.focus || ''), q.id); }));
 // ユニットテスト：6つの力を5問ずつ・同じ問題は出ない・ヒントなし・力ごとの結果
 { const st = L.empty(), a = L.plan('expression', 'test', st, rng, day); assert.strictEqual(a.length, 30); assert.strictEqual(new Set(a.map(i => i.kind + i.target + i.slot + (i.feature || ''))).size, 30);
   const se = L.session('expression', 'test', st, true, rng, day); se.items.forEach(i => assert.strictEqual(L.speechHint('expression', 'test', se, i, st).level, 'none'));

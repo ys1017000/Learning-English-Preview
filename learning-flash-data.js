@@ -28,7 +28,7 @@
     { id: 'co-difference', word: 'difference', chunk: ['tell the difference', '違いがわかる・見分ける'], tip: 'この tell は「話す」ではなく「見分ける」。',
       ex: [['違いがわからない。', "I can't tell the difference.", '2つのお茶を飲み比べた。'], ['この2つの違い、わかる？', 'Can you tell the difference between these two?', 'そっくりな2枚の写真を見せて。'], ['違いは簡単にわかるよ。', "It's easy to tell the difference.", '本物とにせものの見分け方を聞かれた。']] },
     { id: 'co-lie', word: 'lie', chunk: ['tell a lie', 'うそをつく'], tip: '会話では lie だけでもよく使う（He lied to me.）。',
-      ex: [['小さなうそをついた。', 'I told a small lie.', '誕生日の準備を、本人にかくすために。'], ['うそをつかないで。', "Don't tell lies.", '子どもに注意する。'], ['彼は私にうそをついた。', 'He told me a lie.', '友だちにうそをつかれたことを話す。']] },
+      ex: [['小さなうそをついた。', 'I told a little lie.', '誕生日の準備を、本人にかくすために。'], ['うそをつかないで。', "Don't tell lies.", '子どもに注意する。'], ['彼は私にうそをついた。', 'He told me a lie.', '友だちにうそをつかれたことを話す。']] },
     { id: 'give-hand-hand', word: 'hand', chunk: ['give me a hand', '私に手を貸す'], tip: '軽い手伝いに使う、くだけた言い方。',
       ex: [['手伝おうか？', 'Can I give you a hand?', '友だちが重い荷物を運んでいる。'], ['ちょっと手を貸してくれる？', 'Could you give me a hand for a minute?', '引っ越しの荷物が重い。少しだけ手伝ってほしい。'], ['彼はいつも手を貸してくれる。', 'He always gives me a hand.', '家事をよく手伝ってくれる家族のことを話す。']] },
     { id: 'ask-for', word: 'favor', chunk: ['ask you for a favor', '君にお願いをする'], tip: '会話では Can you do me a favor? もよく使う。',
@@ -183,7 +183,7 @@
   const NUANCES = [
     { id: 'nu-chance', a: ['chance', 'たまたまのタイミング・ひま。気軽'], b: ['opportunity', '先につながる良い機会。少し改まる'],
       qs: [
-        { scene: '忙しくて昼ごはんを食べるひまがなかった、と友だちに話す。', opts: ["I didn't get a chance to eat lunch.", "I didn't get an opportunity to eat lunch."], ok: [0], why: '「ひまがなかった」は chance。opportunity は改まった言い方で、昼ごはんの話には大げさに聞こえやすい。' },
+        { scene: '忙しくて昼ごはんを食べるひまがなかった、と友だちに気軽に話す。', opts: ["I didn't get a chance to eat lunch.", "I didn't get an opportunity to eat lunch."], ok: [0], why: '「ひまがなかった」は chance。opportunity は改まった言い方で、昼ごはんの話には大げさに聞こえやすい。' },
         { scene: '仕事で大きな企画を任された。いい機会だと話す。', opts: ["It's a great opportunity.", "It's a great chance."], ok: [0, 1], why: 'どちらも言える。opportunity のほうが「将来につながる」感じが強い。' }],
       rev: [['旅行中に忙しくて、お土産を買うひまがなかったと話す。', "I didn't get a chance to buy souvenirs."], ['海外で働く機会をもらって、うれしいと話す。', "I'm happy to have the opportunity to work abroad."]] },
     { id: 'nu-believe', a: ['think', 'ふつうの「〜と思う」'], b: ['believe', '本気で信じている。重みがある'],
@@ -208,14 +208,14 @@
       rev: [['外は寒そう。上着を持っていくといいかもと、やわらかく教える。', 'You might want to take a jacket.'], ['とてもいい映画だった。見たほうがいいと、はっきりすすめる。', 'You should watch it.']] },
     { id: 'nu-get', a: ['get', 'ピンときた・わかった。くだけた言い方'], b: ['understand', 'きちんと理解した。落ち着いた言い方'],
       qs: [
-        { scene: '友だちが冗談の意味を説明してくれた。軽く「あ、わかった」と言う。', opts: ['Oh, I get it.', 'Oh, I understand.'], ok: [0], why: '冗談や説明がピンときたときは get it が自然。understand は少しかたい。' },
+        { scene: '友だちが冗談の意味を説明してくれた。くだけた言い方で、軽く「あ、わかった」と言う。', opts: ['Oh, I get it.', 'Oh, I understand.'], ok: [0], why: 'I understand. でも意味は通じるが、少しかたい。冗談や説明がピンときたときは get it が自然。understand は少しかたい。' },
         { scene: '相手がつらい気持ちを話してくれた。気持ちはわかると伝える。', opts: ['I understand how you feel.', 'I get how you feel.'], ok: [0, 1], why: 'どちらも言える。understand は落ち着いていて、get は友だちっぽい。' }],
       rev: [['ゲームのルールを教わった。「あ、もうわかった」と軽く言う。', 'Okay, I get it now.'], ['相手が、来られない理由を話してくれた。事情はわかったと、落ち着いて言う。', "I understand. Don't worry about it."]] }
   ];
 
   /* 副詞・比較・品詞・語順：もとの文に言葉を足す・形を変える。1問目は並び替え、あとは声に出す */
   const FORMS = [
-    { id: 'fm-more-verb', label: '動詞 ＋ more', mean: '「もっと〜する」の more は、文の最後に置く',
+    { id: 'fm-more-verb', label: '動詞 ＋ more', mean: '「もっと〜する」の more は、動詞のあとに置く（use English more のように、物があれば、そのあと）',
       model: ['もっと話したい。', 'I want to talk more.'],
       qs: [['I want to practice.', '＋ more', 'もっと練習したい。', 'I want to practice more.'], ['We should travel.', '＋ more', 'もっと旅行したほうがいいね。', 'We should travel more.'], ['You need to rest.', '＋ more', 'もっと休まないとだめだよ。', 'You need to rest more.']],
       rev: [['もっと会いたい。', 'I want to see you more.'], ['もっと英語を使いたい。', 'I want to use English more.']],

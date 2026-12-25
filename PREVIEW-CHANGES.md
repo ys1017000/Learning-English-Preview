@@ -1,5 +1,18 @@
 # プレビューでの変更メモ
 
+## v197-p31（2026-12-25・Claude）
+- なに：ユニット01の教材の再監査（T-08。例文619を、表現ごとではなく文の種類ごとに並べて読み直した）
+  1. 語順の問題の誤判定：自然な別の順番が不正解になっていた25文を、正解にした（If you need anything let me know. / He dropped off the kids at school. / First I'll make coffee. など）
+  2. ヒントの型と文のずれ：if のない文に「let 人 know if」、人を言わない文に「buy 人 a ticket」、用事の文に「take care of 人・動物」と出ていた。文に合う名前に直した。並び替えの4文も、使う型に直した
+  3. 英文4：手伝いを断る形の but tell me 〜、店での choose、「拍手を」に聞こえる give everyone a hand、型を使っていなかった1文
+  4. 和訳14、場面1、返事のあとの一言1（メニューを頼んだのに「注文できるよ」と続いていた）
+  5. ヒントと解説の専門用語（受益者、間接疑問、wh節 など）を、ふつうの言葉に
+  6. 瞬発カード：英文1、場面2、説明2
+- なぜ：自然な答えを不正解にしない。ヒントを見て、ちがう型の文を作ってしまわないようにする
+- ファイル：learning-course-data.js・-expansion.js・-more.js・-engine.js・learning-flash-data.js・learning-course-more-test.cjs・common.js・sw.js
+- 記録：教材の番号も、保存の形も変えていない。学習の記録はそのまま続く
+- 本番へ：まだ
+
 ## v197-p30（2026-12-25・Claude）
 - なに：ChatGPTのレビュー R-15・R-16 と、R-07〜R-11 の直しの再点検
   1. bring と take の比べる問題：話し手が自分の家で待っている場面だと、はっきり書いた（bring だけが合う場面に）。take が自然になる場面も説明に足した

@@ -61,8 +61,8 @@ const stageInfo=(m,s,unit)=>hasExtra(m,s)?extraStages[s]:merged(m,s,unit)?merged
 // 学習する型の許容範囲を示す。例文によって人を置かない形・派生形も使う。
 const fullHints={
  'make-food':'make + 食べ物・飲み物','make-person':'make 人 物 / make 物 for 人','buy-for':'buy 人 物 / buy 物 for 人',
- 'give-hand':'give 人 a hand','send':'send 人 物 / send 物 to 人','tell':'tell 人 内容 / about 内容 / to do / wh節',
- 'say':'say + 内容（人は to 人）','ask':'ask 人 about / for / to do / if・wh節','show':'show 人 物 / show 物 to 人 / show 人 wh語 + to do',
+ 'give-hand':'give 人 a hand','send':'send 人 物 / send 物 to 人','tell':'tell 人 内容 / about 内容 / to do / what・how 〜',
+ 'say':'say + 内容（人は to 人）','ask':'ask 人 about / for / to do / if・what 〜','show':'show 人 物 / show 物 to 人 / show 人 how / what + to do',
  'bring':'bring 物 / bring 人 物 / bring 物 to 場所','pick-up':'pick 人 up / pick up 人','care':'take care of 人・物',
  'be-ready':'be / get ready（for / to）','be-late':'be late / run late / 動詞 + late','be-worried':'be worried about / worry about',
  'work-on':'work on / work in','feel-like':'feel like + 名詞 / -ing または feel + 形容詞','have-time':'have time / make time（for / to）/ have a minute'
@@ -135,12 +135,14 @@ function altOrders(q){
  const n=q.en.trim().split(/\s+/).length,k=m[1].split(' ').length,ids=[...Array(n).keys()];
  return [[...ids.slice(n-k),...ids.slice(0,n-k)]];
 }
+// 教材で決めた別の順番（altEn）も、同じように正解にする
+const altSentence=(q,said)=>(q.altEn||[]).some(s=>wordTiles(s,q.keepCase||[]).map(t=>t.word).join('|')===said);
 // 返り値：'best'＝見本と同じ / 'alt'＝別の自然な語順 / ''＝ちがう
 function orderResult(q,tiles,ids){
  if(wordOrderCorrect(tiles,ids))return 'best';
  if(ids.length!==tiles.length||new Set(ids).size!==ids.length)return '';
  const said=wordSequence(tiles,ids).join('|');
- return altOrders(q).some(o=>wordSequence(tiles,o).join('|')===said)?'alt':'';
+ return altOrders(q).some(o=>wordSequence(tiles,o).join('|')===said)||altSentence(q,said)?'alt':'';
 }
 function wordSequence(tiles,ids){
  const byId=new Map(tiles.map(t=>[t.i,t.word]));
