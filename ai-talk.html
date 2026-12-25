@@ -39,27 +39,27 @@ const ST={ok:'達成',part:'一部達成',no:'まだ',na:'評価なし'},VW={int
 const logHtml=(t,plus)=>'<div class="at-log" style="margin:.7rem 0 0">'+t.map(x=>'<div class="at-b '+(x.who==='ai'?'ai':'me')+'"><small>'+(x.who==='ai'?'AI':'自分')+'</small><div lang="en">'+e(x.text)+'</div>'+(x.who==='ai'?'<div class="r"><button type="button" class="at-s" data-speak="'+e(x.text)+'">🔊 聞く</button>'+(plus?'<button type="button" class="at-s" data-own="'+e(x.id)+'">＋ この文から追加</button>':'')+'</div>':'')+'</div>').join('')+'</div>';
 // 新しく覚える表現（C-38）：AIの発言から。苦手（言いまちがえた所）とは分けて、本人が選んだものだけをマイ単語帳に入れる
 function newHtml(){
- const s=B.load(),L=(picks||[]).map((x,i)=>({x,i,l:N.look(x,s)})),show=L.filter(o=>o.l.state==='new'||o.x.added),dup=L.filter(o=>!show.includes(o));
+ const s=B.load(),L=(picks||[]).map((x,i)=>({x,i,l:N.look(x,s)})),show=L.filter(o=>['new','near'].includes(o.l.state)||o.x.added).slice(0,5),dup=L.filter(o=>!['new','near'].includes(o.l.state)&&!o.x.added);
  return '<section class="card" id="atNew"><h2>新しく覚える表現</h2><p class="at-note" style="margin-top:0">AIの発言にあった、覚えておくと役に立つ言い方です。下の「復習に入れる候補」（言いまちがえた所）とは別です。選んだものだけ、マイ単語帳に入ります。</p>'+
- (picks===null?btn('pick',picking?'選んでいます…':'AIに選んでもらう（約1円）',false,picking?' disabled':''):
- (show.length?show.map(({x,i})=>'<div class="at-turn"><b lang="en">'+e(x.en)+'</b><div class="at-st"><span>'+N.KINDS[x.kind]+'</span></div><p style="margin:.2rem 0">'+e(x.ja)+'</p><p class="at-note">'+e(x.why)+'</p>'+(N.same(x.en,x.example)?'':'<p style="margin:.4rem 0 0" lang="en">例：'+e(x.example)+'</p><p class="at-note" style="margin-top:.1rem">'+e(x.exampleJa)+'</p>')+'<div style="display:flex;flex-wrap:wrap;gap:.4rem"><button type="button" class="at-s" data-speak="'+e(x.example)+'">🔊 聞く</button><button type="button" class="at-s" data-pickadd="'+i+'">'+(x.added?'✓ 入れました（取り消す）':'＋ マイ単語帳に入れる')+'</button></div></div>').join(''):'<p style="margin:0">今回は、新しく入れたい表現はありませんでした。</p>')+
+ (picks===null?'<p class="at-note">押すと、<b>この会話の文字（あなたとAIの両方。長いときは新しい60発言）</b>を OpenAI に送ります。声・マイ単語帳・苦手は送りません。</p>'+btn('pick',picking?'選んでいます…':'AIに選んでもらう（約1円）',false,picking?' disabled':''):
+ (show.length?show.map(({x,i,l})=>'<div class="at-turn"><b lang="en">'+e(x.en)+'</b><div class="at-st"><span>'+N.KINDS[x.kind]+'</span></div><p style="margin:.2rem 0">'+e(x.ja)+'</p><p class="at-note">'+e(x.why)+'</p>'+(N.same(x.en,x.example)?'':'<p style="margin:.4rem 0 0" lang="en">例：'+e(x.example)+'</p><p class="at-note" style="margin-top:.1rem">'+e(x.exampleJa)+'</p>')+''+(l.state==='near'?'<p class="at-note">似た言い方が、もうあります（'+e(l.where)+'：<span lang="en">'+e(l.en)+'</span>）。意味がちがえば、入れてください。</p>':'')+'<div style="display:flex;flex-wrap:wrap;gap:.4rem"><button type="button" class="at-s" data-speak="'+e(x.example)+'">🔊 聞く</button><button type="button" class="at-s" data-pickadd="'+i+'">'+(x.added?'✓ 入れました（取り消す）':'＋ マイ単語帳に入れる')+'</button></div></div>').join(''):'<p style="margin:0">今回は、新しく入れたい表現はありませんでした。</p>')+
  (dup.length?'<details><summary class="at-note">もうあるので出さなかった表現（'+dup.length+'）</summary>'+dup.map(({x,l})=>'<p class="at-note"><b lang="en">'+e(x.en)+'</b> '+e(x.ja)+'<br>'+e(l.where)+'：<span lang="en">'+e(l.en)+'</span></p>').join('')+'</details>':''))+
  (newMsg?'<p class="at-note" role="status">'+e(newMsg)+'</p>':'')+
- (own?'<div class="at-turn"><p class="at-lab">自分で選んで追加</p><p class="at-note">覚えたい所だけを残してください。</p><label class="at-lab" for="owEn">英語</label><textarea id="owEn" rows="3" data-n="'+own.n+'" autocapitalize="none" autocomplete="off">'+e(own.en)+'</textarea><label class="at-lab" for="owJa">意味</label><textarea id="owJa" rows="2">'+e(own.ja)+'</textarea><div class="at-row">'+btn('owtr','訳を調べる',true)+btn('owadd','追加する')+'</div><div class="at-row">'+btn('owno','やめる',true)+'</div></div>':'')+
+ (own?'<div class="at-turn"><p class="at-lab">自分で選んで追加</p><p class="at-note">覚えたい所だけを残してください。「訳を調べる」を押すと、下の英語の欄の文字だけを、外部の無料翻訳（MyMemory）に送ります。本名や住所は消してください。</p><label class="at-lab" for="owEn">英語</label><textarea id="owEn" rows="3" data-n="'+own.n+'" autocapitalize="none" autocomplete="off">'+e(own.en)+'</textarea><label class="at-lab" for="owJa">意味</label><textarea id="owJa" rows="2">'+e(own.ja)+'</textarea><div class="at-row">'+btn('owtr','訳を調べる',true)+btn('owadd','追加する')+'</div><div class="at-row">'+btn('owno','やめる',true)+'</div></div>':'')+
  '<p class="at-note"><a href="addword.html">マイ単語帳を開く</a>（この画面を離れると、残していない会話の文字は消えます）</p></section>';
 }
 // 書きかけの文字を、描き直す前に取っておく。中身をこちらから変えたとき（n を進める）は、古い欄の文字で上書きしない
 let ownN=0;const keepOwn=()=>{const x=document.getElementById('owEn');if(own&&x&&x.dataset.n===String(own.n)){own.en=x.value;own.ja=document.getElementById('owJa').value;}};
 async function pickNew(){
  if(picking)return;const my=run;picking=true;newMsg='';review();let got=null,msg='';
- try{got=(await K.run('pick',{turns:talk.turns.slice(-60).map(({id,who,text})=>({id,who,text})),known:TG.map(t=>t.en).slice(0,80)})).items;}catch(x){msg=x.message;}
+ try{got=(await K.run('pick',{turns:talk.turns.slice(-60).map(({id,who,text})=>({id,who,text})),known:N.known()})).items;}catch(x){msg=x.message;}
  picking=false;if(my!==run||!talk)return;picks=got;newMsg=msg;review();
 }
 function newAct(a){
  if(a==='pick'){pickNew();return true;}
  if(a==='owno'){own=null;newMsg='';review();return true;}
  if(a==='owtr'){keepOwn();const o=own,q=o.en.trim();if(!q)return true;newMsg='調べています…';review();EA.translate(q,'en|ja').then(r=>{if(own!==o)return;keepOwn();if(r.ok){o.ja=r.text;o.n=++ownN;}newMsg=r.ok?'自動の訳です。おかしければ直してください。':r.text;review();});return true;}
- if(a==='owadd'){keepOwn();const x={kind:'own',en:own.en.trim(),ja:own.ja.trim(),why:'',example:own.from===own.en.trim()?'':own.from,exampleJa:''};if(!/[a-z]/i.test(x.en)||!x.ja){newMsg='英語と意味を入れてください。';review();return true;}const l=N.look(x,B.load());if(l.state!=='new'){newMsg='もうあります（'+l.where+'：'+l.en+'）。';review();return true;}if(N.add(x)){own=null;newMsg='「'+x.en+'」をマイ単語帳に入れました。';}else newMsg='保存できませんでした。';review();return true;}
+ if(a==='owadd'){keepOwn();const x={kind:'own',en:own.en.trim(),ja:own.ja.trim(),why:'',example:own.from===own.en.trim()?'':own.from,exampleJa:''};if(!/[a-z]/i.test(x.en)||!x.ja){newMsg='英語と意味を入れてください。';review();return true;}const l=N.look(x,B.load());if(!['new','near'].includes(l.state)){newMsg='もうあります（'+l.where+'：'+l.en+'）。';review();return true;}if(N.add(x)){own=null;newMsg='「'+x.en+'」をマイ単語帳に入れました。';}else newMsg='保存できませんでした。';review();return true;}
  return false;
 }
 // つなぐ設定（1回だけ）と、本物／見本の切り替え
