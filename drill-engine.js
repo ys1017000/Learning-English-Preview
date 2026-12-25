@@ -8,7 +8,8 @@
   const fid = (s, k) => 'd.f.' + s.id + '.' + k, pid = (s, n) => 'd.p.' + s.id + '.' + n;
   // 型 k × 部品 n の文
   function make(s, k, n) {
-    const f = s.frames[k], p = s.pieces[n], ing = f[1].includes('{ing}');
+    const f = s.frames[k], p = s.pieces[n].slice(), ing = f[1].includes('{ing}');
+    if (Array.isArray(p[0])) p[0] = p[0][k]; // 型によって部品の形が変わるとき（some help → any help）
     return { set: s.id, k, n, frame: f[0], tag: f[3], piece: ing ? p[1] : p[0], en: cap(f[1].replace('{ing}', p[1]).replace('{}', p[0])), ja: f[2].replace(/\{(\d)\}/g, (_, i) => p[2 + +i]) };
   }
   // 2割・1割の表現 x × 部品 n の文
@@ -37,7 +38,7 @@
     return Object.assign({ build: how, set: s.id, blocks: [[b[0], b[1], 0], ...add.flatMap((x, i) => [[x[0], x[1], -1], [x[2], x[3], i + 1]])], en: en + (/？$/.test(ja) ? '?' : '.'), ja }, o);
   }
   const builds = (s, t) => (t === 1 ? [build(s, 1, { show: true }), build(s, 2, { show: true }), build(s, 3, { show: true })] : t === 2 ? [build(s, 3, { show: true }), build(s, 1, {})] : [build(s, 3, {}), build(s, 2, {})]).filter(Boolean);
-  /* やさしすぎるときの近道：最初の2つで詰まらなければ、同じ型はくり返さず、残りの型2つ（部品も新しいもの）へ。2回目も飛ばす。
+  /* やさしすぎるときの近道：最初の2つで「言えた」を押し、詰まらなければ、同じ型はくり返さず、残りの型2つ（部品も新しいもの）へ。2回目も飛ばす。
      このとき1回の中身は、1文4・組み立て3・必ず2・便利1で、ちょうど 7：2：1 */
   const jump = s => [[1, 3], [2, 0]].map(([k, n], i) => Object.assign(make(s, k, n), { show: true, jump: i + 1 }));
   // 1つの組は3回（1回 約2分）：1つの型で部品を入れかえる → 部品はそのまま、型を入れかえる → 新しい部品で、全部まぜる
