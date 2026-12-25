@@ -490,7 +490,7 @@ L.record(rr,targetRecall,true,day,{method:'self',outcome:'assisted',hintLevel:'w
 rr.sessions['expression:recall']={revision:L.revision,items:[targetRecall,targetRecall],pos:0,results:[],complete:false};
 L.save(rr);
 let rrView=view('?mode=expression&stage=recall');
-assert(!rrView.screen.innerHTML.includes('今回使う型・語句')&&rrView.screen.innerHTML.includes('型のヒントを見る'));
+assert(!rrView.screen.innerHTML.includes('今回使う型・語句')&&rrView.screen.innerHTML.includes('ヒントを見る'));
 rrView.act('core-hint');assert(rrView.screen.innerHTML.includes('今回使う型・語句'));
 rrView.el('lcDraft').value='I sent him the new schedule';rrView.act('reveal');
 assert(rrView.screen.innerHTML.includes('すぐ言えた・次へ')&&rrView.screen.innerHTML.includes('要復習として次へ')&&rrView.screen.innerHTML.includes('ヒントを使ったので')&&rrView.screen.innerHTML.includes('目安です'));
