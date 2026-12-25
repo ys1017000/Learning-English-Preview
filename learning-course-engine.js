@@ -64,7 +64,12 @@ function stageList(mode,unit='u01'){
 }
 const coreStageValid=(m,s)=>Object.hasOwn(coreKinds,s)&&(m==='expression'?s!=='core-speak':m==='speaking'&&s==='core-speak');
 const oldListen=['listen','聞いて分かる（旧練習）','音声の聞き分け'];
+// 関連表現を種類で選ぶ（設計 14）。種類の目じるしは瞬発カードと同じもの（learning-flash.js の TAGS）
+const typeNames={collocation:'コロケーション',pattern:'文型',preposition:'前置詞',nuance:'ニュアンス'};
+const typeGroups=(type,unit)=>{const T=window.LEARNING_FLASH?.TAGS||{};return groupsFor(unit).filter(g=>T[g.id]?.includes(type));};
 const relatedSpec=s=>{
+ const type=typeof s==='string'&&s.match(/^type-([a-z]+)-(5|10)$/);
+ if(type)return Object.hasOwn(typeNames,type[1])?{type:type[1],target:'type',count:Number(type[2])}:null;
  const match=typeof s==='string'&&s.match(/^(all|learned|[a-z-]+)-(5|10|20|30)$/);
  return match&&(match[1]==='all'||match[1]==='learned'||d.byId(match[1])||d.coreById?.(match[1]))?{target:match[1],count:Number(match[2])}:null;
 };
@@ -363,6 +368,13 @@ function plan(mode,stage,s=load()||empty(),rng=Math.random,day=today(),unit='u01
  }
  if(mode==='related'){
   const spec=relatedSpec(stage),group=d.coreById?.(spec.target);
+  // 種類で選んだとき：その種類の組み合わせを順番に回り、苦手 → 出た回数の少ない文から
+  if(spec.type){
+   const weak=g=>{const r=s.records[recordKey({target:g.target,kind:'related',group:g.id})];return r&&!r.ok?1:0;};
+   const rows=shuffle(typeGroups(spec.type,unit),rng).sort((a,b)=>weak(b)-weak(a)).map(g=>{const t=d.byId(g.target);return shuffle(poolFor(s,t,'related',{group:g.id}),rng).sort((a,b)=>seenTotal(s,t,a,'related')-seenTotal(s,t,b,'related')).map(q=>({target:t.id,kind:'related',slot:q.slot,group:g.id}));}),out=[];
+   while(out.length<spec.count&&rows.some(r=>r.length))for(const r of rows)if(r.length&&out.length<spec.count)out.push(r.shift());
+   return out;
+  }
   if(group){
    if(!d.unit(unit).targets.some(t=>t.id===group.target))return [];
    const t=d.byId(group.target),last=s.recent[recordKey({target:t.id,kind:'related',group:group.id})];
@@ -537,5 +549,5 @@ function summary(s=load()||empty(),unit=null){
  const records=Object.values(s.records).filter(r=>d.byId(r.target)&&Object.hasOwn(labels,r.kind)&&(!unit||unitOf(d.byId(r.target))===unit));
  const now=dueRows(s);return {due:now.filter(r=>!unit||unitOf(d.byId(r.target))===unit).length+extras(today(),now).filter(id=>!unit||unitOf(d.byId(id))===unit).length,targets:new Set(records.map(r=>r.target)).size,attempts:records.reduce((n,r)=>n+(r.attempts||0),0),long:new Set(records.filter(r=>!r.group&&r.level>=2&&r.ok&&!['pattern','word'].includes(r.assessment?.hintLevel)&&['fast','react','transfer','nuance'].includes(r.kind)).map(r=>r.target)).size,next:records.filter(r=>r.due>today()).sort((a,b)=>a.due-b.due)[0]?.due};
 }
-window.LEARNING_COURSE={hasExtra,inUnit,soundGroups,setExtraSource:f=>{extraSource=f;},extras,setReviewSource:f=>{reviewSource=f;},valid,key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,compoundKind,wordTiles,orderTiles,orderResult,altOrders,stepsFor,reviewRows,reviewStage,abilityKinds,abilityNames,testScore,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint,patternHint,reviewSize,reviewSizes,drillGap,mergedStages};
+window.LEARNING_COURSE={typeNames,typeGroups,hasExtra,inUnit,soundGroups,setExtraSource:f=>{extraSource=f;},extras,setReviewSource:f=>{reviewSource=f;},valid,key,revision,stages,stagesFor,groupsFor,recordKey,coreStatus,labels,sk,validStage,stageInfo,empty,load,save,failed:()=>failed,shuffle,example,plan,record,session,retry,commit,dueRows,summary,today,dayLabel,learned,unitOf,poolFor,choiceAssessment,compoundKind,wordTiles,orderTiles,orderResult,altOrders,stepsFor,reviewRows,reviewStage,abilityKinds,abilityNames,testScore,wordSequence,wordOrderCorrect,moveWord,shuffledWords,speechHint,patternHint,reviewSize,reviewSizes,drillGap,mergedStages};
 })();

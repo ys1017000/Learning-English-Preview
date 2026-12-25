@@ -16,6 +16,9 @@ const P = (m, s, st = L.empty()) => L.plan(m, s, st, rng, day, U), want = { expr
 for (const m in want) { const ids = L.stagesFor(m, U).map(s => s[0]); for (const s in want[m]) { assert(ids.includes(s), m + s + ids); const a = P(m, s); assert.strictEqual(a.length, want[m][s], m + ' ' + s + ' ' + a.length); assert.strictEqual(new Set(a.map(i => (i.ab || '') + i.kind + i.slot)).size, a.length); assert(a.every(i => i.target === 'be-late' && L.valid(i))); } }
 assert.strictEqual(L.plan('related', 'be-late-run-10', L.empty(), rng, day, U).length, 10);
 { const t = P('expression', 'test'); ['mean', 'nuance', 'form', 'listen', 'speed', 'apply'].forEach(ab => assert.strictEqual(t.filter(i => i.ab === ab).length, 5)); }
+// 関連表現を種類で選ぶ
+for (const [k, n] of Object.entries({ collocation: 1, pattern: 1, preposition: 1, nuance: 1 })) { const g = L.typeGroups(k, 'u01').map(x => x.id); assert(g.length >= n); for (const c of [5, 10]) { const s = 'type-' + k + '-' + c; assert(L.validStage('related', s)); const a = L.plan('related', s, L.empty(), rng, day, 'u01'); assert.strictEqual(a.length, c); assert(a.every(i => g.includes(i.group) && L.valid(i))); assert.strictEqual(new Set(a.map(i => i.target + i.slot)).size, c); } }
+assert(!L.validStage('related', 'type-other-5'));
 // 並び替えの正解と別の順番
 T.examples.filter(q => q.chunks).forEach(q => { const o = L.orderTiles(q); assert.strictEqual(L.orderResult(q, o, o.map(i => i.i)), 'best'); q.alts.forEach(a => assert.strictEqual(L.orderResult(q, o, a), 'alt')); });
 // いまのユニット02と、ユニット01の瞬発カード・記録帳は変わらない
