@@ -311,7 +311,7 @@
   const SOUNDS = [
     ["for","buy-for","for の弱形","for は、文の途中では弱く短い /fər/（イギリスなどでは /fə/）になることが多い。目安は「ファ」。強調するときや文の最後では、はっきり言う。from は最後に m の音が残る。",["旅行のおみやげを見せながら。","I got this for you.","これ、君に買ってきたよ。","これ、君からもらったよ。","これ、君といっしょに買ったよ。","ファ"],["手作りの物を見せながら。","I made it for her.","彼女のために作った。","彼女といっしょに作った。","彼女が作ってくれた。","ファ(ル) ハー"],["プレゼントの話。","I bought this [for] her.","彼女のためにこれを買った。","from","with","ファ(ル)"]],
     ["to","send","to の弱形","to は、文の途中では弱く短い /tə/ になることが多い。目安は「タ」で、前の音によっては「ダ」に近く聞こえる。t のあとでは、前の音とくっつきやすい。強調するときや文の最後では「トゥー」。",["帰り道の電話。","I sent it to him.","彼に送ったよ。","彼から送られてきたよ。","彼のかわりに送ったよ。","タ"],["荷物をどうしたか聞かれて。","I gave it to them.","彼らにわたした。","彼らからもらった。","彼らのために買った。","ゲイヴィッ タ ゼム"],["荷物の話。","She sent a package [to] us.","彼女が私たちに荷物を送った。","for","from","タ"]],
-    ["him","tell","him の h が弱くなる","弱く言う him は、h が落ちて /ɪm/ になり、前の音につながることが多い。強調するときは h が残る。them も /ðəm/・/əm/ と弱くなるので、区別しにくいときは話の流れで判断する。",["友人の誕生日の話。","What did you give him?","彼に何をあげたの？","彼らに何をあげたの？","彼女に何をあげたの？","ギヴィム"],["予定が変わったあとで。","Did you tell him?","彼に話した？","彼女に話した？","彼らに話した？","テリム"],["予定の話。","I'll ask [him] later.","あとで彼に聞くよ。","them","her","アスキム"]],
+    ["him","tell","him の h が弱くなる","弱く言う him は、h が落ちて /ɪm/ になり、前の音につながることが多い。強調するときは h が残る。them も /ðəm/・/əm/ と弱くなり、音だけでは him と区別できないこともある。話の流れで判断しよう。",["友人の誕生日の話。","What did you give him?","彼に何をあげたの？","彼は君に何をあげたの？","彼女に何をあげたの？","ギヴィム"],["予定が変わったあとで。","Did you tell him?","彼に話した？","彼女に話した？","彼は話した？","テリム"],["予定の話。","I'll ask [him] later.","あとで彼に聞くよ。","you","her","アスキム"]],
     ["her","pick-up","her の h が弱くなる","弱く言う her は、h が落ちて /ər/（イギリスなどでは /ə/）になることが多く、pick・her・up が一つにつながって聞こえる。強調するときは h が残る。",["駅へ行く前に。","I'll pick her up at six.","六時に彼女を迎えに行く。","六時に彼を迎えに行く。","六時に君を迎えに行く。","ピカラップ"],["車で出かける前に。","I'll drop her off.","彼女を降ろしてくるよ。","彼を降ろしてくるよ。","君を降ろしてあげるよ。","ドゥラッパロフ"],["駅での話。","Can you pick [her] up?","彼女を迎えに行ける？","him","them","ピカラップ"]],
     ["can","give-hand","can の弱形","文の途中の can は、弱い /kən/（目安は「クン」）になることが多い。Yes, I can. のように最後に来るときは「キャン」とはっきり言う。can't は強めの「キャン(ト)」（イギリスなどでは「カーン(ト)」）になりやすく、t が聞こえないこともある。強さや長さだけで、いつも聞き分けられるわけではない。前後の話でも確かめ、迷ったら Can or can't? と聞き返そう。",["手伝いを頼んだ返事。","I can give you a hand tomorrow.","明日なら手伝える。","明日は手伝えない。","明日、手伝ってほしい。","クン"],["仕事の相談中に。","I can take care of it.","それは僕がやれるよ。","それは僕にはできない。","それは君がやって。","アイ クン テイケア"],["週末の話。","I [can] help you tomorrow.","明日なら手伝えるよ。","can't","could","クン"]],
     ["cant","pick-up","can't の t が弱くなる","can't は「キャン(ト)」（イギリスなどでは「カーン(ト)」）と強めに言うことが多いが、t は聞こえないこともある。強さや長さだけで、いつも聞き分けられるわけではない。前後の話でも確かめ、迷ったら Can or can't? と聞き返そう。",["迎えを頼んだ返事。","I can't pick you up tonight.","今夜は迎えに行けない。","今夜は迎えに行ける。","今夜は迎えに来ないで。","キャン(ト)"],["外にいる時の電話。","I can't send it now.","今は送れない。","今、送れるよ。","今、送ったよ。","キャン(ト) センディッ(ト)"],["仕事中の電話。","I [can't] talk right now.","今は話せない。","can","could","キャン(ト)"]],
@@ -348,7 +348,7 @@
     ["say","約束に遅れて、友人を待たせてしまった。","彼に謝った、と伝える。",[["I said sorry to him.","彼にごめんと言った。","say の相手は to で足す。",1],["I told him I was sorry.","彼に、悪かったと伝えた。","tell は、すぐ後ろに相手を置く。",1],["I felt sorry for him.","彼を気の毒に思った。","feel sorry for は、謝るのではなく「かわいそうに思う」。",0]]],
     ["ask","仕事が終わらず、同僚に声をかけた。","手伝ってほしいと頼んだ、と伝える。",[["I asked her for help.","彼女に助けを求めた。","ask 人 for 物 は「〜を求める」。",1],["I asked her to help me.","彼女に、手伝ってくれるよう頼んだ。","ask 人 to do は「〜するよう頼む」。",1],["I asked her if she needed help.","彼女に、手伝いがいるか聞いた。","if は「〜かどうか」。手伝うのは自分のほう。",0]]],
     ["show","旅行のあとで、両親に会った。","写真を両親に見せた、と伝える。",[["I showed the photos to them.","写真を両親に見せた。","to は見せる相手。",1],["I showed them the photos.","両親に写真を見せた。","相手を先に置く形。意味はほとんど同じ。",1],["I showed her some photos of them.","彼女に、両親の写真を見せた。","of them は「両親が写っている」。見せた相手は her。",0]]],
-    ["bring","友人の家に行く前に、その友人と電話している。","ケーキを持っていく、と伝える。",[["I'll bring some cake to your place.","君の家にケーキを持っていくね。","相手のいる所へ行くので bring。日本語は「持っていく」でも take ではない。",1],["I'll bring some cake.","ケーキを持っていくね。","行き先が分かっていれば、to your place は言わなくていい。",1],["I'll take some cake home.","ケーキを家に持って帰るね。","take 〜 home は「持って帰る」。",0]]],
+    ["bring","友人の家に行く前に、その友人と電話している。","ケーキを持っていく、と伝える。",[["I'll bring some cake to your place.","君の家にケーキを持っていくね。","相手のいる所へ行くので、bring がふつう。日本語の「持っていく」が、いつも take になるわけではない。",1],["I'll bring some cake.","ケーキを持っていくね。","行き先が分かっていれば、to your place は言わなくていい。",1],["I'll take some cake home.","ケーキを家に持って帰るね。","take 〜 home は「持って帰る」。",0]]],
     ["pick-up","友人が、大きな荷物を持って駅に着く。","車で迎えに行く、と伝える。",[["I'll pick you up at the station.","駅に迎えに行くね。","pick 人 up は、迎えに行って乗せること。at は待ち合わせの場所。",1],["I'll come and get you at the station.","駅まで迎えに行くね。","come and get 人 も「迎えに行く」。くだけた言い方で、よく使う。",1],["I'll meet you at the station.","駅で会おう。","「駅で会う」こと。迎えに行って車に乗せる、とまでは言っていない。",0]]],
     ["care","友人が旅行に行く間、猫を預かる。","猫の世話をする、と伝える。",[["I'll take care of your cat.","猫の世話をするよ。","take care of は、世話を引き受けること。of の後ろが世話をする相手。",1],["I'll look after your cat.","猫のめんどうを見るよ。","look after も自然。どちらでもよい。",1],["I'll be careful with your cat.","猫をそっと扱うよ。","be careful with は「気をつけて扱う」。世話をするとは限らない。",0]]],
     // R-09（v197-p29）：どちらも自然な場面と、日本語からは区別しにくい言い方
@@ -437,6 +437,12 @@
     if (!q || q.en !== chunks.join(' ')) throw Error('invalid order: ' + id);
     q.chunks = chunks; q.alts = alts;
   });
+  const TIPS = {
+    'give-hand-6': 'give him a hand は、発表や演奏のあとなどでは「彼に拍手を」の意味にもなる。困っている人の話なら「手伝ってあげて」と伝わる。',
+    'make-person-9': 'Shall I 〜? は、イギリスでよく使う申し出。アメリカなどでは Do you want me to make you something warm? や Can I make you something warm? もよく使う。',
+    'make-person-24': 'Shall I 〜? は、イギリスでよく使う申し出。Should I make him a drink? / Do you want me to make him a drink? も自然。',
+    'care-16': 'look after はイギリスなどでとくによく使う。take care of the dog も自然で、どちらも広く通じる。'
+  };
   CONTRASTS.forEach(([target, scene, goal, options]) => {
     const slot = D.contrasts.filter(q => q.target === target).length;
     D.contrasts.push({ id: target + '-contrast-' + slot, target, slot, scene, goal, options: options.map(([en, ja, note, ok]) => ({ en, ja, note, correct: !!ok })) });
@@ -449,6 +455,8 @@
     return { target, feature, name, note, scene, en: m ? text.replace(m[0], m[1]) : text, ja, hear, distractors: [x, y], ...(m ? { word: m[1], cloze: text.replace(m[0], '＿＿＿') } : {}) };
   }));
   LISTENS.forEach(([target, scene, en, ja, x, y, tip]) => push(D.byId(target), { role: 'listen', scene, en, ja, distractors: [x, y], tip }));
+  // R-15：地域による言い方と、二つの意味に取れる言い方の説明（練習の番号と答えは変えない）
+  D.targets.forEach(t => t.examples.forEach(x => { if (TIPS[x.id]) x.tip = TIPS[x.id]; }));
   D.targets.forEach(t => ['means', 'sounds'].forEach(k => D[k].filter(q => q.target === t.id).forEach((q, slot) => { q.slot = slot; })));
   MULTI.forEach(([target, scene, goal, partner, partnerJa, en, ja, other, tip]) => push(D.byId(target), { role: 'transfer', scene, goal: '次のことを、2文以上で伝えよう。', points: goal.split('／'), partner, partnerJa, en, ja, other, tip }));
 })();

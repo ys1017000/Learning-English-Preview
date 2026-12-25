@@ -23,7 +23,7 @@
         ['rule', '物が it のときは make it for you の順にする（this なら I made you this. も自然）'],
         ['warn', 'with は「一緒に作る相手」。make it with you ＝ あなたと一緒に作る']
       ],
-      link: [['make you', 'メイキュ'], ['made it for you', 'メイディッ フォユ'], ['make her a drink', 'メイカラ ドリンク（her の h が弱くなる）']]
+      link: [['make you', 'メイキュ'], ['made it for you', 'メイディッ フォユ'], ['make her a drink', 'メイカラ ドリンク（her の h が弱くなることが多い）']]
     },
     'buy-for': {
       mean: '人に物を買ってあげる',
@@ -33,7 +33,7 @@
         ['rule', '物が it のときは buy it for you の順にする（this なら I bought you this. も自然）'],
         ['warn', 'from は「買った店・相手」。I bought it from him ＝ 彼から買った']
       ],
-      link: [['buy you', 'バイユ'], ['bought it', 'ボーリッ(ト)（t がラ行っぽくなる）'], ['for me', 'フォミ（for は軽く）']]
+      link: [['buy you', 'バイユ'], ['bought it', 'ボーリッ(ト)（アメリカなどでは t がラ行に近くなる）'], ['for me', 'フォミ（for は軽く）']]
     },
     'give-hand': {
       mean: '人を手伝う',
@@ -43,7 +43,7 @@
         ['rule', '何を手伝うかを言うときは help 人 with 〜（help me with my homework）'],
         ['warn', 'help my homework とは言わない。人を先に：help me with 〜。give him a hand は、場面によって「彼に拍手を」の意味にもなる']
       ],
-      link: [['give me a hand', 'ギミア ハンド'], ['help you with', 'ヘルピュ ウィズ'], ['gave him a hand', 'ゲイヴィマ ハンド（h が消える）']]
+      link: [['give me a hand', 'ギミア ハンド'], ['help you with', 'ヘルピュ ウィズ'], ['gave him a hand', 'ゲイヴィマ ハンド（h が弱くなって、落ちることが多い）']]
     },
     'send': {
       mean: '人に物・情報を送る',
@@ -53,7 +53,7 @@
         ['rule', '物が it のときは send it to me を基本にする（send me it は、地域によっては使われる）'],
         ['warn', '「メッセージする」は text でも言える（I\'ll text you.）']
       ],
-      link: [['send me', 'センミ（d が消える）'], ['sent it', 'セニッ(ト)'], ['send you', 'センジュ']]
+      link: [['send me', 'センミ（d が弱くなることが多い）'], ['sent it', 'セニッ(ト)'], ['send you', 'センジュ']]
     },
     'tell': {
       mean: '人に伝える・教える',
@@ -73,7 +73,7 @@
         ['rule', '人を入れるなら say 〜 to 人。人を先に言いたいなら tell 人'],
         ['warn', '聞き返しは Could you say that again? が自然']
       ],
-      link: [['say that again', 'セイ ザラゲン（t がラ行っぽくなる）'], ['said it', 'セディッ(ト)'], ['she said she', 'シー セッ シー（d は飲みこむ）']]
+      link: [['say that again', 'セイ ザラゲン（アメリカなどでは t がラ行に近くなる）'], ['said it', 'セディッ(ト)'], ['she said she', 'シー セッ シー（d は、はじかないことが多い）']]
     },
     'ask': {
       mean: '人に尋ねる・頼む',
@@ -83,7 +83,7 @@
         ['rule', '人を言うときは、ask のすぐ後ろ（ask him about 〜）。ask a question / ask for help のように、人を言わない形もある'],
         ['warn', 'Can I ask you 〜? は自分が聞く。Can you ask her 〜? は相手に頼む']
       ],
-      link: [['ask him', 'アスキム（h が消える）'], ['asked her', 'アスクター'], ['ask you', 'アスキュ']]
+      link: [['ask him', 'アスキム（h が弱くなって、落ちることが多い）'], ['asked her', 'アスクター'], ['ask you', 'アスキュ']]
     },
     'show': {
       mean: '人に見せる・やり方を示す',
@@ -93,7 +93,7 @@
         ['rule', '物が it のときは show it to me を基本にする'],
         ['warn', 'show は、実際にやって見せる・画面や地図で見せる感じ。言葉だけなら tell / explain が合うが、「教えて」と頼むときは、どちらも自然なことが多い']
       ],
-      link: [['show me', 'ショウミ'], ['how to', 'ハウタ（to は軽く）'], ['showed him', 'ショウディム（h が消える）']]
+      link: [['show me', 'ショウミ'], ['how to', 'ハウタ（to は軽く）'], ['showed him', 'ショウディム（h が弱くなって、落ちることが多い）']]
     },
     'bring': {
       mean: '持ってくる／持っていく',
@@ -103,7 +103,7 @@
         ['rule', '「傘を持っていって」は Take an umbrella.'],
         ['warn', '日本語が「持っていく」でも、相手の所へなら bring（I\'ll bring it to your place.）。見方や地域によって、bring と take のどちらも使われる場面もある']
       ],
-      link: [['bring it', 'ブリンイッ(ト)（g をはっきり言わない）'], ['take an umbrella', 'テイカナンブレラ'], ['brought it', 'ブローリッ(ト)']]
+      link: [['bring it', 'ブリンイッ(ト)（ng のあとに、強いグを足さない）'], ['take an umbrella', 'テイカナンブレラ'], ['brought it', 'ブローリッ(ト)']]
     },
     'pick-up': {
       mean: '人を迎えに行く（pick 人 up）。反対の「人を送って、降ろす」は drop 人 off',

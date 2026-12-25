@@ -346,9 +346,9 @@ compare('show',1,'道を聞かれ、スマホの地図を開いて指で道順�
  ['Let me show you how to get there.','そこへの行き方を見せるね。','show は見せて示す。画面を見せる場面に、いちばん合う。',true,true],
  ['Let me tell you how to get there.','そこへの行き方を教えるね。','tell は言葉で伝える言い方。地図を見せながらでも自然。',true],
  ['Let me look up how to get there.','そこへの行き方を調べるね。','look up は調べる。もう地図は出ているので、この場面には合わない。',false]]);
-compare('bring',0,'自分はパーティーの主催者。会場に来る友人にジュースを持ってきてほしい。','会場を到着点として、持参を頼む。',[
+compare('bring',0,'自分の家でパーティーをする。家で準備をしながら、来る友人に電話で頼む。','自分のいる所まで、ジュースを持ってきてもらう。',[
  ['Can you bring some juice to the party?','パーティーにジュースを持ってきてくれる？','bring は話し手・聞き手や話題の到着点への移動。',true],
- ['Can you take some juice to the party?','パーティーにジュースを持っていってくれる？','take は出発点から別の場所へ運ぶ視点。文法は正しいが主催者の迎える視点では bring が合う。',false],
+ ['Can you take some juice to the party?','パーティーにジュースを持っていってくれる？','take は、話し手のいる所ではない場所へ運ぶとき。自分が家で待っているこの場面には合わない。ほかの人の家のパーティーに持っていってもらうなら自然。',false],
  ['Can you get some juice for the party?','パーティー用にジュースを用意してくれる？','get は入手・調達。会場への持参は明示しない。',false]]);
 compare('bring',1,'自宅で留守番するあなた。外出する友人に、玄関の荷物を車へ運ぶよう頼む。','荷物を車まで運んでもらうように頼む。',[
  ['Could you take this bag to the car?','この荷物を車に持っていってくれる？','今いる場所を出発点として運ぶ。',true,true],

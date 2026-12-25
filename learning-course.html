@@ -268,7 +268,7 @@ function render(){
   else{
    const jd=draft.trim()?judge(draft,dg?(dg.level===3?q.gap:dg.answer):q.gap):null;
    if(draft.trim())h+='<p class="lc-small">あなたの回答：'+e(draft)+'</p>'+judgeHtml(jd);
-   h+='<div class="lc-feedback"><h3>'+(dg?(dg.level===3?'答え':'空欄：'+e(dg.answer)):'空欄：'+e(q.gap))+'</h3>'+model(q.en,q.ja)+coreDetail()+explain(t)+'</div>';
+   h+='<div class="lc-feedback"><h3>'+(dg?(dg.level===3?'答え':'空欄：'+e(dg.answer)):'空欄：'+e(q.gap))+'</h3>'+model(q.en,q.ja)+coreDetail()+explain(t)+(q.tip?'<p class="lc-note">'+e(q.tip)+'</p>':'')+'</div>';
    // ボタンはいつも同じ4つ・同じ順（FB-08）。目安の判定に合うボタンを強調（FB-06）
    if(lastResult===null){const pick=jd?{ok:'ok',mid:'considered',ng:'weak'}[jd]:'ok';
     h+=(!stuck&&(guidedHint()||assisted)?'<p class="lc-note">ヒントを使ったので、言えても後日ヒントなしでもう一度出ます。</p>':'')+'<div class="lc-actions">'+(stuck?btn('weak','言えなかった・要復習として次へ'):btn('ok','すぐ言えた・次へ',pick!=='ok')+btn('considered','少し考えて言えた・次へ',pick!=='considered')+btn('alternative','別の言い方で言えた・次へ',true)+btn('weak','言えなかった・要復習として次へ',pick!=='weak'))+'</div>';}
@@ -325,7 +325,7 @@ function render(){
    if(draft.trim())h+='<p class="lc-small">認識された英文</p><div class="lc-model" lang="en">'+e(draft)+'</div>';
    if(L.compoundKind(k)){
     h+='<div class="lc-feedback"><h3>回答例</h3>'+model(q.en,q.ja)+(k==='extend'?'<h3>短文に分けると</h3>'+q.parts.map(p=>'<p class="lc-note"><b lang="en">'+e(p.en)+'</b> — '+e(p.ja)+'</p>').join(''):'')+'<p>'+e(q.tip)+'</p><p class="lc-note">確認：二つの内容が伝わり、'+(k==='extend'?'内容同士の関係も伝わったか。':'学んだ表現を組み合わせられたか。')+'模範解答と違っても、対象表現で二つの意図が伝われば成功です。</p></div>';
-   }else h+='<div class="lc-feedback"><h3>回答例</h3>'+model(q.en,q.ja)+(k==='nuance'?'<h3>別の意図なら</h3>'+model(q.alt,q.altJa,'alt')+'<p>'+e(q.note)+'</p>':q.points?'':explain(t))+(k==='transfer'?'<p class="lc-note">確認点：'+e(q.tip||'場面に合う意図が伝わるか。')+'</p>':(k==='related'||item.group)&&q.tip?'<p class="lc-note">'+e(q.tip)+'</p>':'')+(q.points?'<p class="lc-note">別の答え方：<span lang="en">'+e(q.other)+'</span></p><p class="lc-note">例と同じでなくてOK。確認点が伝わっていれば「言えた」。自動採点はしていません。</p>':'<p class="lc-note">今回の練習対象：'+e(q.focus||t.en)+(item.group?'（'+e(q.focusJa)+'）':'')+(q.related?' ＋ '+e(D.byId(q.related).en):'')+'。自然な別解も会話ではOK。対象の表現を使えなかった場合は復習へ。自動採点はしていません。</p>')+'</div>';
+   }else h+='<div class="lc-feedback"><h3>回答例</h3>'+model(q.en,q.ja)+(k==='nuance'?'<h3>別の意図なら</h3>'+model(q.alt,q.altJa,'alt')+'<p>'+e(q.note)+'</p>':q.points?'':explain(t))+(k==='transfer'?'<p class="lc-note">確認点：'+e(q.tip||'場面に合う意図が伝わるか。')+'</p>':q.tip&&!q.points?'<p class="lc-note">'+e(q.tip)+'</p>':'')+(q.points?'<p class="lc-note">別の答え方：<span lang="en">'+e(q.other)+'</span></p><p class="lc-note">例と同じでなくてOK。確認点が伝わっていれば「言えた」。自動採点はしていません。</p>':'<p class="lc-note">今回の練習対象：'+e(q.focus||t.en)+(item.group?'（'+e(q.focusJa)+'）':'')+(q.related?' ＋ '+e(D.byId(q.related).en):'')+'。自然な別解も会話ではOK。対象の表現を使えなかった場合は復習へ。自動採点はしていません。</p>')+'</div>';
    if(lastResult===null&&!session.complete){
     const open=k==='transfer'||k==='react',pick=guess();h+=guessHtml();
     if(L.compoundKind(k)){
