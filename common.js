@@ -3674,21 +3674,34 @@
     const alts = rankedVoices(lang).filter(v => !base || v.name !== base.name);
     return alts.find(v => String(v.lang).replace('_', '-') === lang && voiceScore(v, lang) > 0) || alts.find(v => voiceScore(v, lang) > 0) || alts[0] || base;
   }
-  function speakThen(text, lang, rate, onEnd, who) {
-    let called = false;
-    const fin = () => { if (called) return; called = true; clearTimeout(guard); if (onEnd) onEnd(); };
+  // onSilent：声を変えて読み直しても鳴らないときに呼ぶ（あるときは、黙って次へ進まない）
+  function speakThen(text, lang, rate, onEnd, who, onSilent) {
+    let called = false, started = false, retried = false, watch = 0;
+    const fin = () => { if (called) return; called = true; clearTimeout(guard); clearTimeout(watch); if (onEnd) onEnd(); };
+    const mute = () => { if (called || started) return; called = true; clearTimeout(guard); clearTimeout(watch); if (onSilent) onSilent(); else if (onEnd) onEnd(); };
     // 端末によって onend が来ないことがあるので、文字数から長めの時間で保険をかける
-    const guard = setTimeout(fin, 2500 + String(text || '').length * 180 / (rate || 1));
-    if (!('speechSynthesis' in window) || !text) { setTimeout(fin, 300); return; }
+    const guard = setTimeout(() => { if (!started && onSilent) mute(); else fin(); }, (onSilent ? 5000 : 2500) + String(text || '').length * 180 / (rate || 1));
+    if (!('speechSynthesis' in window) || !text) { setTimeout(!text || !onSilent ? fin : mute, 300); return; }
     const synth = window.speechSynthesis;
     if (!cachedVoices.length) loadVoices();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang || 'en-US'; u.rate = rate || 1.0;
     const v = who ? voiceFor(u.lang, who) : pickVoice(u.lang); if (v) u.voice = v;
     if (who === 'A') u.pitch = 0.9; else if (who === 'B') u.pitch = 1.2;
-    u.onend = fin; u.onerror = fin;
+    // onSilent があるときだけ：1.5秒たっても始まらない・エラーのときは、端末の標準の声で読み直す（speak と同じ）。
+    // ほかの画面は自分で cancel して止めるので、読み直すと止めたあとに鳴ってしまう。前と同じ動きのままにする
+    const listen = x => { x.onstart = () => { started = true; clearTimeout(watch); }; x.onend = () => { if (called) return; started = true; fin(); }; x.onerror = () => { if (onSilent && !started) retry(); else fin(); }; };
+    const retry = () => {
+      if (called || started) return; if (retried) { mute(); return; } retried = true; clearTimeout(watch);
+      u.onstart = u.onend = u.onerror = null;
+      try { synth.cancel(); } catch (e) {}
+      setTimeout(() => { if (called) return; const u2 = new SpeechSynthesisUtterance(text); u2.lang = u.lang; u2.rate = u.rate; u2.pitch = u.pitch; listen(u2); try { synth.resume(); } catch (e) {} synth.speak(u2); watch = setTimeout(retry, 2500); }, 150);
+    };
+    listen(u);
     try { synth.resume(); } catch (e) {}
-    synth.speak(u);
+    synth.speak(u); if (onSilent) watch = setTimeout(retry, 1500);
+    // 途中で止めたとき（別の画面へ移ったとき）に使う
+    return () => { called = true; clearTimeout(guard); clearTimeout(watch); };
   }
   // iPhone の Safari は「最初の読み上げ」が画面タップの中で起きないと、その後のタイマーからの読み上げを出さない。
   // 最初のタップで無音の読み上げを1回して、読み上げを使える状態にしておく
@@ -5449,7 +5462,7 @@
 
   /* ---------- 公開 ---------- */
   // アップデートのたびに sw.js の CACHE 名と一緒に上げる
-  const APP_VERSION = 'v197-p50';
+  const APP_VERSION = 'v197-p51';
   // 🗺 今日のみちのり（ホームとロードマップで共通）：メインの枠を道でつなぐ。hrefOf(slot) でタップ先を決める
   const SLOT_ICON = { am: '☀️', noon: '🍱', kc: '🧩', night: '🌙', p1: '📝', p2: '🔁', p3: '🗣' };
   function slotEmoji(s) { return (/^(\p{Extended_Pictographic}\uFE0F?)/u.exec(s.title || '') || [''])[0] || SLOT_ICON[s.id] || ''; }

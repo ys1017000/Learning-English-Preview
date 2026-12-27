@@ -8,11 +8,16 @@
   let h = null, again = false, step = '', i = 0, miss = [], backs = [], run = 0, said = '', shown = false, total = 1, n = 0;
   const btn = (a, t, c = '') => '<button type="button" class="dp-b ' + c + '" data-h="' + a + '">' + t + '</button>';
   const icon = (a, t, l) => '<button type="button" class="icon-btn" data-h="' + a + '" aria-label="' + l + '">' + t + '</button>';
-  const quiet = () => { run++; try { window.speechSynthesis.cancel(); } catch (x) {} };
+  // 止めるのは、自分が鳴らしているときだけ。止めた直後の読み上げは消えることがあるので、少し待ってから鳴らす
+  let off = null, cut = 0;
+  const quiet = () => { run++; if (!off) return; off(); off = null; try { window.speechSynthesis.cancel(); cut = Date.now(); } catch (x) {} };
   const put = html => { D.stop(); D.progress(Math.min(.98, n / total)); D.put(D.top() + html); };
   const said1 = () => said ? '<p class="dp-said">聞こえた英語：<span lang="en">' + e(said) + '</span></p>' : '';
   // 読み上げが終わったら fn へ。止めたとき・別の画面へ移ったときは進まない
-  const speak = (t, who, rate, fn) => { const my = ++run; EA.speakThen(t, 'en-US', rate, () => { if (my === run && fn) fn(); }, who); };
+  const speak = (t, who, rate, fn) => { if (off) quiet(); const my = ++run, go = () => { if (my !== run) return; off = EA.speakThen(t, 'en-US', rate, () => { if (my !== run) return; off = null; if (fn) fn(); }, who, () => { if (my === run) mute(); }) || null; }, w = 180 - (Date.now() - cut); if (w > 0) setTimeout(go, w); else go(); };
+  // 音が鳴らないまま、黙って進まない
+  function mute() { off = null; run++; back0 = { step, i }; step = 'mute'; put('<p class="dp-ask">音が鳴っていないようです</p><div class="dp-mid"><p class="dp-ja">下のボタンで、もう一度ためしてください</p><p class="dp-tip">・スマホの音量（メディアの音量）を上げる<br>・iPhone は、横のスイッチの消音を切る<br>・Bluetooth のイヤホンにつながっていないか見る</p></div><div class="dp-foot">' + btn('sound', '🔊 音を鳴らしてみる') + '<button type="button" class="dp-b sub" data-a="home">やめる</button></div>'); }
+  let back0 = null;
   const st = () => E.load(), card = x => st().cards[id(x)];
   // 次にやる会話：復習の日が来たもの → まだのもの
   function next() { const d = D.day(), c = st().cards, due = H.filter(x => c[id(x)] && c[id(x)].due <= d).sort((a, b) => c[id(a)].due - c[id(b)].due); return due[0] || H.find(x => !c[id(x)]) || null; }
@@ -84,6 +89,7 @@
     else if (a === 'show') { shown = true; back(i); } else if (a === 'mic') { quiet(); V.toggle('dpIn', b, v => { said = v; }, { continuous: true }); }
     else if (a === 'ways') { quiet(); n++; if (V?.isActive()) V.finish(ways); else ways(); } else if (a === 'way') { quiet(); speak(backs[i].r[+b.dataset.j][1], backs[i].who === 'A' ? 'B' : 'A', 1); }
     else if (a === 'retry') { quiet(); said = ''; back(i); play(); } else if (a === 'nextback') { quiet(); n++; back(i + 1); play(); }
+    else if (a === 'sound') { const o = back0; if (o.step === 'listen' || o.step === 'last') listen(o.step === 'last'); else if (o.step === 'copy') copy(o.i, copyBare); else if (o.step === 'back' || o.step === 'ways') { step = ''; back(o.i); } else if (o.step === 'ans') ans(o.i); else check(o.i); }
     else if (a === 'yes') finish(true); else if (a === 'no') finish(false);
   });
   const play = () => { if (step === 'back') speak(backs[i].en, backs[i].who, 1); };
