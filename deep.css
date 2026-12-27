@@ -36,3 +36,7 @@ header:has(+ .dh) .logo{font-size:1rem}
 .he-two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.he-two>div{display:grid;place-items:center;gap:.2rem;padding:1.3rem .5rem;border-radius:20px;background:rgba(127,127,127,.14);border:3px solid transparent;transition:border-color .2s}.he-two b{font-size:1.8rem;color:var(--primary)}.he-two .on{border-color:var(--primary)}
 .he-ways li{display:grid;grid-template-columns:1fr 44px;gap:.4rem;align-items:center}
 #heT,#heG{display:flex;flex-direction:column;gap:.7rem}
+
+/* 型で返す（reply.js） */
+.rp-stage{text-align:center;margin:0 0 .2rem!important}.rp-opts{display:grid;gap:.5rem}#dp .rp-opts .dp-b{justify-content:space-between;gap:1rem;min-height:50px}.rp-opts small{color:var(--text-muted);font-weight:400}.dp-list .rp-w{border:0;color:var(--text);font-size:1.08rem;line-height:1.4}.dp-list li.rp-on{outline:2px solid var(--primary)}
+#rpG{display:grid;justify-items:center;justify-self:stretch}

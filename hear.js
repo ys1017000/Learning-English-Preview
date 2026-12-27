@@ -14,9 +14,9 @@
   const put = html => { D.stop(); D.progress(Math.min(.98, n / total)); D.put(D.top() + html); };
   const said1 = () => said ? '<p class="dp-said">聞こえた英語：<span lang="en">' + e(said) + '</span></p>' : '';
   // 読み上げが終わったら fn へ。止めたとき・別の画面へ移ったときは進まない
-  const speak = (t, who, rate, fn) => { if (off) quiet(); const my = ++run, go = () => { if (my !== run) return; off = EA.speakThen(t, 'en-US', rate, () => { if (my !== run) return; off = null; if (fn) fn(); }, who, () => { if (my === run) mute(); }) || null; }, w = 180 - (Date.now() - cut); if (w > 0) setTimeout(go, w); else go(); };
+  const speak = (t, who, rate, fn, back) => { if (off) quiet(); const my = ++run, go = () => { if (my !== run) return; off = EA.speakThen(t, 'en-US', rate, () => { if (my !== run) return; off = null; if (fn) fn(); }, who, () => { if (my === run) mute(back); }) || null; }, w = 180 - (Date.now() - cut); if (w > 0) setTimeout(go, w); else go(); };
   // 音が鳴らないまま、黙って進まない
-  function mute() { off = null; run++; back0 = { step, i }; step = 'mute'; put('<p class="dp-ask">音が鳴っていないようです</p><div class="dp-mid"><p class="dp-ja">下のボタンで、もう一度ためしてください</p><p class="dp-tip">・スマホの音量（メディアの音量）を上げる<br>・iPhone は、横のスイッチの消音を切る<br>・Bluetooth のイヤホンにつながっていないか見る</p></div><div class="dp-foot">' + btn('sound', '🔊 音を鳴らしてみる') + '<button type="button" class="dp-b sub" data-a="home">やめる</button></div>'); }
+  function mute(fn) { off = null; run++; back0 = { step, i, fn }; step = 'mute'; put('<p class="dp-ask">音が鳴っていないようです</p><div class="dp-mid"><p class="dp-ja">下のボタンで、もう一度ためしてください</p><p class="dp-tip">・スマホの音量（メディアの音量）を上げる<br>・iPhone は、横のスイッチの消音を切る<br>・Bluetooth のイヤホンにつながっていないか見る</p></div><div class="dp-foot">' + btn('sound', '🔊 音を鳴らしてみる') + '<button type="button" class="dp-b sub" data-a="home">やめる</button></div>'); }
   let back0 = null;
   const st = () => E.load(), card = x => st().cards[id(x)];
   // 次にやる会話：復習の日が来たもの → まだのもの
@@ -74,7 +74,7 @@
 
   // ⏸ から戻ったとき、音声の途中だった画面は、その文からもう一度
   function resume() { if (step === 'listen' || step === 'last') line(); else if (step === 'check') check(i); else if (step === 'copy') copy(i, copyBare); }
-  window.HEAR = { H, id, next, stop() { quiet(); step = ''; }, pause: quiet, resume, playing: () => ['listen', 'last', 'check', 'copy'].includes(step), cardHtml() {
+  window.HEAR = { H, id, next, speak, quiet, stop() { quiet(); step = ''; }, pause: quiet, resume, playing: () => ['listen', 'last', 'check', 'copy'].includes(step), cardHtml() {
     const m = next(), c = st().cards; return '<section class="dh-now" style="margin-top:1rem"><p><b>聞いて返す</b>　<small>会話を聞いて、自分ならどう返すか</small></p>' + (m ? '<h1>' + e(m.title) + '</h1>' + btn('go', (c[id(m)] ? '復習する' : '始める') + '（約' + (c[id(m)] ? 5 : 6) + '分）', 'sub') : '<p>今日の分は終わりました。</p>') + '<details style="margin-top:.6rem"><summary style="min-height:44px;padding:.6rem 0">会話の一覧（' + H.length + '本）</summary>' + H.map(x => '<button type="button" class="dp-b sub" style="margin-top:.5rem" data-h="pick" data-id="' + x.id + '">' + (c[id(x)] ? '✓ ' : '') + e(x.title) + '</button>').join('') + '</details></section>'; } };
 
   box.addEventListener('click', ev => {
@@ -89,7 +89,7 @@
     else if (a === 'show') { shown = true; back(i); } else if (a === 'mic') { quiet(); V.toggle('dpIn', b, v => { said = v; }, { continuous: true }); }
     else if (a === 'ways') { quiet(); n++; if (V?.isActive()) V.finish(ways); else ways(); } else if (a === 'way') { quiet(); speak(backs[i].r[+b.dataset.j][1], backs[i].who === 'A' ? 'B' : 'A', 1); }
     else if (a === 'retry') { quiet(); said = ''; back(i); play(); } else if (a === 'nextback') { quiet(); n++; back(i + 1); play(); }
-    else if (a === 'sound') { const o = back0; if (o.step === 'listen' || o.step === 'last') listen(o.step === 'last'); else if (o.step === 'copy') copy(o.i, copyBare); else if (o.step === 'back' || o.step === 'ways') { step = ''; back(o.i); } else if (o.step === 'ans') ans(o.i); else check(o.i); }
+    else if (a === 'sound') { const o = back0; if (o.fn) { step = ''; o.fn(); } else if (o.step === 'listen' || o.step === 'last') listen(o.step === 'last'); else if (o.step === 'copy') copy(o.i, copyBare); else if (o.step === 'back' || o.step === 'ways') { step = ''; back(o.i); } else if (o.step === 'ans') ans(o.i); else check(o.i); }
     else if (a === 'yes') finish(true); else if (a === 'no') finish(false);
   });
   const play = () => { if (step === 'back') speak(backs[i].en, backs[i].who, 1); };
